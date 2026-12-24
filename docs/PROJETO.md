@@ -15,6 +15,12 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Voltar a jogar: surpresa na fisgada, coleção quase completa, missões diárias, peixe do dia.
 - Depois: dia e noite, chuva, piracema, mais mapas, peixes lendários.
 
+## Direção visual (referência enviada em 24/12)
+- Aconchegante e colorido, formas arredondadas, câmera de cima em diagonal.
+- Lago com juncos, vitórias-régias, trapiche, barco e sombras de peixes.
+- Cartão inferior com silhuetas dos peixes, álbum e botão grande "Jogar a linha".
+- Arte própria: a referência guia o estilo, sem copiar.
+
 ## Monetização (proposta)
 Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Primeira versão: anúncio opcional com recompensa e compra para remover anúncios.
