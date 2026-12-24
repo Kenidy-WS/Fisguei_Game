@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { criarMundo, fracaoLago, naDoca, beira, DOCA_PONTA, NIVEL_AGUA } from './mundo.js';
+import { criarMundo, NIVEL_AGUA } from './mundo.js';
+import { MAPAS, doca, naDoca, pontoNaAgua } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { criarSombras, criarParticulas } from './efeitos.js';
 import { PEIXES, REGIOES } from './peixes.js';
@@ -30,20 +31,22 @@ Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 18, bottom: -18, n
 sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.03;
 cena.add(hemi, sol);
 
+let mapa = MAPAS[estado.regiao];
 const mundo = criarMundo(cena);
+mundo.regiao(estado.regiao);
 const pescador = criarPescador(cena);
-pescador.raiz.position.copy(DOCA_PONTA).add(new THREE.Vector3(0.25, 0, 0.12));
-pescador.raiz.rotation.y = Math.PI + 0.5;
-pescador.raiz.scale.setScalar(1.28);
-const sombras = criarSombras(cena);
+pescador.raiz.rotation.y = 2.25;
+pescador.raiz.scale.setScalar(1.15);
+const sombras = criarSombras(cena, mapa);
 const fx = criarParticulas(cena);
 
+const lampiao = new THREE.PointLight('#ffb84d', 14, 9, 1.6);
 // Luz conforme a hora do aparelho
 const hora = new Date().getHours();
 if (hora >= 19 || hora < 5) {
   hemi.color.set('#8fa8e0'); hemi.groundColor.set('#24324a'); hemi.intensity = 1.5;
   sol.color.set('#a8c0ff'); sol.intensity = 0.8; mundo.luz('#8598c8'); cena.background.set('#3c5a48');
-  const luz = new THREE.PointLight('#ffb84d', 14, 9, 1.6); luz.position.copy(mundo.lampiao); cena.add(luz);
+  cena.add(lampiao);
 } else if (hora >= 17 || hora < 7) {
   hemi.color.set('#ffe3c2'); sol.color.set('#ffb469'); sol.intensity = 2.1; sol.position.set(-14, 11, 5); mundo.luz('#ffe2cc');
 }
@@ -65,10 +68,11 @@ let fase = 'livre'; // livre, arremesso, espera, fisgada, briga, puxando, result
 let tf = 0, espera = 0, beliscoes = [], peixe = null, peso = 0, zona = 'raso';
 let tensao = 0, progresso = 0, segurando = false, arranco = 0, proxArranco = 0, mergulho = 0, estalo = 0, iscaUsada = 'minhoca', salto = 0;
 const ESTILOS = { calmo: { dura: 0.8, pausa: 1.3, recolhe: 1.05 }, arisco: { dura: 0.6, pausa: 0.6, recolhe: 1.05 }, pesado: { dura: 1.45, pausa: 1.15, recolhe: 0.85 }, saltador: { dura: 0.9, pausa: 1, recolhe: 1 } };
-const origem = new THREE.Vector3(), alvo = new THREE.Vector3(-1.2, NIVEL_AGUA, -0.5), pos = new THREE.Vector3();
+const origem = new THREE.Vector3(), alvo = new THREE.Vector3(), pos = new THREE.Vector3();
+vestirRegiao();
 
 const ui = criarUI(estado, {
-  jogar: () => arremessar(pontoAleatorio()),
+  jogar: () => arremessar(pontoNaAgua(mapa, 0.8)),
   segurar: (v) => { segurando = v; },
   continuar: () => { mudar('livre'); ui.livre(); },
   viajar: (id) => { estado.regiao = id; salvar(estado); vestirRegiao(); ui.livre(); },
@@ -76,25 +80,22 @@ const ui = criarUI(estado, {
 });
 pescador.cor(VARAS[estado.vara].cor);
 function vestirRegiao() {
-  const r = REGIOES.find((x) => x.id === estado.regiao);
-  mundo.regiao(r);
+  mapa = MAPAS[estado.regiao];
+  mundo.regiao(estado.regiao);
+  sombras.mudarMapa(mapa);
+  lampiao.position.copy(mundo.lampiao);
+  pescador.raiz.position.copy(doca(mapa).ponta).addScaledVector(doca(mapa).dir, 0.2);
+  alvo.copy(pontoNaAgua(mapa, 1)).setY(NIVEL_AGUA);
 }
-vestirRegiao();
 if (!estado.missoes || estado.missoes.dia !== hoje()) { estado.missoes = missoesDoDia(estado.nivel); salvar(estado); }
 ui.livre();
 
 function mudar(f) { fase = f; tf = 0; }
-function pontoAleatorio() {
-  for (;;) {
-    const p = beira(Math.random() * 6.283, 0.2 + Math.random() * 0.65);
-    if (!naDoca(p.x, p.z) && p.x < 2.2 && p.z < 4) return p.setY(NIVEL_AGUA);
-  }
-}
 function arremessar(p) {
   if (fase !== 'livre') return;
   iniciarSom(); som.arremesso(); vibrar('leve');
   alvo.copy(p).setY(NIVEL_AGUA);
-  zona = fracaoLago(p.x, p.z) < 0.6 ? 'fundo' : 'raso';
+  zona = mapa.d(p.x, p.z) > mapa.fundo ? 'fundo' : 'raso';
   iscaUsada = estado.isca;
   if (iscaUsada !== 'minhoca') {
     estado.iscas[iscaUsada]--;
@@ -175,7 +176,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   if (fase === 'briga') { segurando = true; return; }
   raio.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
   const h = raio.ray.intersectPlane(plano, new THREE.Vector3());
-  if (fase === 'livre' && (!h || fracaoLago(h.x, h.z) > 0.92 || naDoca(h.x, h.z))) return;
+  if (fase === 'livre' && (!h || mapa.d(h.x, h.z) < 0.25 || naDoca(mapa, h.x, h.z))) return;
   tocarNaAgua(h);
 });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { segurando = false; });
@@ -250,7 +251,7 @@ function passo(dt) {
     }
     tensao = Math.max(0, tensao);
     // o peixe se debate e vem na direção do trapiche
-    const perto = new THREE.Vector3(-0.3, NIVEL_AGUA, 2.6);
+    const perto = doca(mapa).ponta.clone().add(new THREE.Vector3(-1.4, -0.46, -0.9));
     pos.lerpVectors(alvo, perto, Math.max(0, progresso) * 0.8);
     pos.x += Math.sin(tempo * (puxando ? 9 : 3)) * (puxando ? 0.5 : 0.2);
     pos.z += Math.cos(tempo * (puxando ? 7 : 2.3)) * (puxando ? 0.35 : 0.15);

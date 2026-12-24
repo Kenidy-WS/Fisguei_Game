@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { NIVEL_AGUA, fracaoLago, beira, naDoca } from './mundo.js';
+import { NIVEL_AGUA } from './mundo.js';
+import { pontoNaAgua } from './mapas.js';
 
 /** Sombras de peixes que nadam no lago. */
-export function criarSombras(cena) {
+export function criarSombras(cena, inicial) {
   const forma = new THREE.Shape();
   forma.moveTo(0.55, 0);
   forma.bezierCurveTo(0.4, 0.22, -0.05, 0.2, -0.32, 0.04);
@@ -10,12 +11,8 @@ export function criarSombras(cena) {
   forma.bezierCurveTo(-0.05, -0.2, 0.4, -0.22, 0.55, 0);
   const geo = new THREE.ShapeGeometry(forma, 8);
   geo.rotateX(-Math.PI / 2);
-  const ponto = () => {
-    for (;;) {
-      const p = beira(Math.random() * 6.283, Math.random() * 0.82);
-      if (!naDoca(p.x, p.z)) return p;
-    }
-  };
+  let mapa = inicial;
+  const ponto = () => pontoNaAgua(mapa, 0.7);
   const lista = Array.from({ length: 7 }, (_, i) => {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#0b2f3d', transparent: true, opacity: 0.38, depthWrite: false }));
     const s = 0.65 + (i % 4) * 0.22;
@@ -28,6 +25,10 @@ export function criarSombras(cena) {
     atrair(alvo) {
       atraido = lista.reduce((a, b) => (a.m.position.distanceTo(alvo) < b.m.position.distanceTo(alvo) ? a : b));
       atraido.alvo = alvo.clone();
+    },
+    mudarMapa(novo) {
+      mapa = novo; atraido = null;
+      for (const f of lista) { f.m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012); f.destino = ponto(); f.m.visible = true; }
     },
     soltar() { if (atraido) { atraido.destino = ponto(); atraido.v = 1.6; atraido = null; } },
     esconder(v) { if (atraido) atraido.m.visible = !v; },
@@ -42,6 +43,7 @@ export function criarSombras(cena) {
         const quer = Math.atan2(-d.z, d.x);
         f.ang += Math.atan2(Math.sin(quer - f.ang), Math.cos(quer - f.ang)) * Math.min(1, dt * 2.5);
         const passo = (preso ? 1.4 : f.v) * dt;
+        if (!preso && mapa.d(f.m.position.x + Math.cos(f.ang) * 0.6, f.m.position.z - Math.sin(f.ang) * 0.6) < 0.2) f.destino = ponto();
         f.m.position.x += Math.cos(f.ang) * passo; f.m.position.z -= Math.sin(f.ang) * passo;
         f.m.rotation.y = f.ang + Math.sin(t * 7 * f.v + f.s * 9) * 0.12;
         if (!preso) f.m.scale.setScalar(f.s);
