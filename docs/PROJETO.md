@@ -7,13 +7,15 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Propostas (ainda não validadas)
-- Controles com um dedo: arrastar para arremessar, tocar quando a boia afundar.
-- Briga: segurar para recolher, soltar quando a linha esticar demais.
-- Arrebentar a linha no fundo perde a isca especial.
-- Primeira versão: 1 mapa, 12 peixes brasileiros, álbum com silhuetas e recordes.
-- Voltar a jogar: surpresa na fisgada, coleção quase completa, missões diárias, peixe do dia.
-- Depois: dia e noite, chuva, piracema, mais mapas, peixes lendários.
+## Implementado na 0.2.0 (ajustável após teste)
+- Toque na água (ou botão) arremessa; toque quando a boia afundar; antes disso espanta o peixe.
+- Briga: segurar recolhe, soltar quando puxar. Quatro jeitos de brigar: calmo, arisco, pesado, saltador.
+- 48 peixes em 4 regiões (Lago nível 1, Pantanal 4, Amazônia 7, Litoral 10), com prêmio por região completa.
+- Variedade sem ser maçante: peso e recorde, versão dourada (4%), peixes noturnos, favorecimento do que falta no álbum.
+- 3 varas, 3 iscas, 3 missões diárias e peixe do dia.
+
+## Depois
+Clima, piracema, cenário próprio por região, conquistas.
 
 ## Direção visual (referência enviada em 24/12)
 - Aconchegante e colorido, formas arredondadas, câmera de cima em diagonal.

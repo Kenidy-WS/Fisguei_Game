@@ -1,0 +1,80 @@
+import * as THREE from 'three';
+import { NIVEL_AGUA, fracaoLago, beira, naDoca } from './mundo.js';
+
+/** Sombras de peixes que nadam no lago. */
+export function criarSombras(cena) {
+  const forma = new THREE.Shape();
+  forma.moveTo(0.55, 0);
+  forma.bezierCurveTo(0.4, 0.22, -0.05, 0.2, -0.32, 0.04);
+  forma.lineTo(-0.56, 0.18); forma.lineTo(-0.48, 0); forma.lineTo(-0.56, -0.18); forma.lineTo(-0.32, -0.04);
+  forma.bezierCurveTo(-0.05, -0.2, 0.4, -0.22, 0.55, 0);
+  const geo = new THREE.ShapeGeometry(forma, 8);
+  geo.rotateX(-Math.PI / 2);
+  const ponto = () => {
+    for (;;) {
+      const p = beira(Math.random() * 6.283, Math.random() * 0.82);
+      if (!naDoca(p.x, p.z)) return p;
+    }
+  };
+  const lista = Array.from({ length: 7 }, (_, i) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#0b2f3d', transparent: true, opacity: 0.38, depthWrite: false }));
+    const s = 0.65 + (i % 4) * 0.22;
+    m.scale.setScalar(s); m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012);
+    cena.add(m);
+    return { m, s, destino: ponto(), v: 0.35 + Math.random() * 0.4, ang: Math.random() * 6 };
+  });
+  let atraido = null;
+  return {
+    atrair(alvo) {
+      atraido = lista.reduce((a, b) => (a.m.position.distanceTo(alvo) < b.m.position.distanceTo(alvo) ? a : b));
+      atraido.alvo = alvo.clone();
+    },
+    soltar() { if (atraido) { atraido.destino = ponto(); atraido.v = 1.6; atraido = null; } },
+    esconder(v) { if (atraido) atraido.m.visible = !v; },
+    tamanho(k) { if (atraido) atraido.m.scale.setScalar(k); },
+    animar(t, dt) {
+      for (const f of lista) {
+        const preso = f === atraido;
+        const d = (preso ? f.alvo : f.destino).clone().sub(f.m.position).setY(0);
+        const dist = d.length();
+        if (preso && dist < 0.62) continue;
+        if (!preso && dist < 0.3) { f.destino = ponto(); f.v = 0.35 + Math.random() * 0.4; continue; }
+        const quer = Math.atan2(-d.z, d.x);
+        f.ang += Math.atan2(Math.sin(quer - f.ang), Math.cos(quer - f.ang)) * Math.min(1, dt * 2.5);
+        const passo = (preso ? 1.4 : f.v) * dt;
+        f.m.position.x += Math.cos(f.ang) * passo; f.m.position.z -= Math.sin(f.ang) * passo;
+        f.m.rotation.y = f.ang + Math.sin(t * 7 * f.v + f.s * 9) * 0.12;
+        if (!preso) f.m.scale.setScalar(f.s);
+      }
+    },
+  };
+}
+
+/** Respingos, ondas circulares e brilhos. */
+export function criarParticulas(cena) {
+  const vivas = [];
+  const anel = new THREE.RingGeometry(0.86, 1, 36); anel.rotateX(-Math.PI / 2);
+  const gota = new THREE.SphereGeometry(0.06, 6, 5);
+  const novo = (geo, cor, pos, dados) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cor, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.copy(pos); cena.add(m); vivas.push({ m, idade: 0, ...dados });
+  };
+  return {
+    onda(p, tam = 0.9, vida = 1.1) { novo(anel, '#eafffb', p.clone().setY(NIVEL_AGUA + 0.02), { vida, tipo: 'anel', tam }); },
+    respingo(p, n = 14, forca = 1, cor = '#e8fbff') {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, r = Math.random() * 1.3 * forca;
+        novo(gota, cor, p, { vida: 0.7, tipo: 'gota', v: new THREE.Vector3(Math.cos(a) * r, 1.5 + Math.random() * 2.4 * forca, Math.sin(a) * r) });
+      }
+    },
+    animar(dt) {
+      for (let i = vivas.length - 1; i >= 0; i--) {
+        const o = vivas[i]; o.idade += dt;
+        const k = o.idade / o.vida;
+        if (k >= 1) { cena.remove(o.m); o.m.material.dispose(); vivas.splice(i, 1); continue; }
+        if (o.tipo === 'anel') { o.m.scale.setScalar(0.12 + k * o.tam); o.m.material.opacity = (1 - k) * 0.75; }
+        else { o.v.y -= 9 * dt; o.m.position.addScaledVector(o.v, dt); o.m.material.opacity = 1 - k * k; }
+      }
+    },
+  };
+}

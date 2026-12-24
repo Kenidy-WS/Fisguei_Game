@@ -5,18 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fisguei</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#9fd4e8;font-family:-apple-system,system-ui,sans-serif;
-    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  canvas{display:block;touch-action:none}
-  #titulo,#aviso{position:fixed;left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none}
-  #titulo{top:calc(env(safe-area-inset-top) + 18px);font-size:28px;font-weight:800}
-  #titulo small{display:block;font-size:14px;font-weight:500;letter-spacing:.08em}
-  #aviso{bottom:calc(env(safe-area-inset-bottom) + 28px);font-size:17px;font-weight:600}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:#98c656;color:#33472f;
+    font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{display:block}
+  body>canvas{touch-action:none}
+  button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+  button:active:not(:disabled){transform:scale(.96)}
+  #topo{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:8px;align-items:stretch}
+  .pilula{background:rgba(255,253,246,.95);border-radius:18px;padding:7px 14px;box-shadow:0 3px 10px rgba(30,60,20,.22);font-weight:800;font-size:14px}
+  #pNivel{text-align:center;line-height:1.05}#pNivel b{display:block;font-size:20px}
+  #pXp{flex:1;font-size:12px}#pXp div:first-child{display:flex;justify-content:space-between;margin:3px 0 5px}
+  .trilho{height:9px;background:#dfe8d2;border-radius:9px;overflow:hidden}.trilho i{display:block;height:100%;width:0;background:#7cc15a;border-radius:9px}
+  #pMoedas{display:flex;align-items:center;gap:5px;font-size:16px}
+  #btSom{padding:0 11px;font-size:17px}
+  #aviso{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 72px);width:max-content;max-width:90%;
+    background:rgba(30,55,35,.78);color:#fff;padding:9px 16px;border-radius:30px;font-weight:700;font-size:15px;text-align:center;pointer-events:none}
+  #aviso.forte{background:#e5533d;font-size:24px;padding:14px 24px;animation:pulo .35s ease-in-out infinite alternate}
+  @keyframes pulo{to{transform:translateX(-50%) scale(1.08)}}
+  #painel{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:460px;margin:auto;
+    background:rgba(255,253,246,.97);border-radius:24px;padding:12px;box-shadow:0 8px 26px rgba(30,60,20,.3)}
+  .linha{display:flex;gap:8px;margin-bottom:9px}
+  .linha button{flex:1;background:#eef3e4;border-radius:14px;padding:9px 4px;font-weight:800;font-size:13px}
+  #btMissoes.alerta{background:#ffe29a;animation:brilha .8s infinite alternate}@keyframes brilha{to{background:#ffd04d}}
+  #cabecalho{display:flex;gap:8px;align-items:center;margin-bottom:8px}#doDia{flex:1;display:flex;align-items:center;gap:8px}
+  #btRegiao{background:#dcefd8;border-radius:14px;padding:9px 10px;font-weight:800;font-size:12px}#doDia canvas{width:52px;height:29px}
+  #doDia b{display:block;font-size:13px}#doDia span{font-size:11px;opacity:.7}
+  #iscas{margin-bottom:9px}#iscas button{font-size:12px;padding:7px 2px;border:2px solid transparent}#iscas button.sel{border-color:#5f9440;background:#e2f0d4}
+  .grande{width:100%;background:#5f9440;color:#fff;border-radius:18px;padding:13px;font-weight:900;font-size:18px;box-shadow:0 4px 0 #43702a}
+  #pBriga .rotulo{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin:2px 0 4px}
+  #pBriga .trilho{height:16px;margin-bottom:8px}#progresso{background:#3c9bd0!important}
+  #dica{text-align:center;font-weight:900;margin:2px 0 8px}#dica.perigo{color:#d83c27}
+  #btRecolher{height:78px;font-size:21px;touch-action:none}
+  #janela{position:fixed;inset:0;background:rgba(18,40,26,.55);display:flex;align-items:flex-end;justify-content:center}
+  #folha{width:100%;max-width:480px;max-height:calc(100% - env(safe-area-inset-top) - 24px);overflow-y:auto;background:#fffaf0;
+    border-radius:28px 28px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 18px);animation:sobe .28s ease-out}
+  @keyframes sobe{from{transform:translateY(40%);opacity:0}}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}h2{margin:0;font-size:23px}h3{margin:14px 0 6px;font-size:15px}
+  .fechar{width:40px;height:40px;border-radius:14px;background:#eef3e4;font-weight:900}
+  .grade{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .carta{background:#fff;border-radius:18px;padding:8px;box-shadow:0 2px 8px rgba(40,60,20,.14);text-align:center}
+  .carta canvas{width:100%;height:auto}.carta b,.carta small,.carta i{display:block}.carta small{font-size:11px;opacity:.75;min-height:28px}
+  .carta i{font-size:10px;font-weight:900;font-style:normal;text-transform:uppercase}.carta.falta{background:#f0f1ea}
+  .carta.ouro{background:linear-gradient(160deg,#fff6cf,#ffdd7a)}
+  .abas button{font-size:12px;padding:9px 2px}.abas .sel{background:#5f9440;color:#fff}.captura .detalhe{font-size:13px;opacity:.75;margin:2px 0 8px}
+  .item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:11px;margin-bottom:8px}
+  .item div{flex:1}.item b,.item span{display:block}.item span{font-size:12px;opacity:.7}
+  .menor{background:#5f9440;color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;min-width:82px}.menor:disabled{background:#d5dccb;color:#6d7866}
+  .saldo{margin:0;font-weight:800}
+  .captura{text-align:center}.captura canvas{width:100%;height:auto}.captura i{display:inline-block;color:#fff;font-style:normal;font-weight:900;border-radius:20px;padding:5px 16px}
+  .captura p{margin:4px 0 10px;font-weight:700}.captura .peso{font-size:32px;font-weight:900}.captura .subiu{background:#fff0bd;border-radius:14px;padding:10px}
 </style>
 </head>
 <body>
-<div id="titulo">Fisguei<small>Pesca e Coleção</small></div>
-<div id="aviso">Toque na água para arremessar</div>
+<div id="topo">
+  <div class="pilula" id="pNivel"><b id="nivel">1</b>Nível</div>
+  <div class="pilula" id="pXp"><div><span>Experiência</span><span id="xpTxt"></span></div><div class="trilho"><i id="xpBarra"></i></div></div>
+  <div class="pilula" id="pMoedas">🪙 <span id="moedas">0</span></div>
+  <button class="pilula" id="btSom" aria-label="Som"></button>
+</div>
+<div id="aviso" hidden></div>
+<div id="painel">
+  <div id="pLivre">
+    <div id="cabecalho"><div id="doDia"></div><button id="btRegiao"></button></div>
+    <div class="linha"><button id="btAlbum"></button><button id="btLoja">🎣 Loja</button><button id="btMissoes">⭐ Missões</button></div>
+    <div class="linha" id="iscas"></div>
+    <button class="grande" id="btJogar">Jogar a linha</button>
+  </div>
+  <div id="pBriga" hidden>
+    <div id="dica"></div>
+    <div class="rotulo"><span>Tensão da linha</span></div><div class="trilho"><i id="tensao"></i></div>
+    <div class="rotulo"><span>Peixe chegando</span></div><div class="trilho"><i id="progresso"></i></div>
+    <button class="grande" id="btRecolher">Recolher</button>
+  </div>
+</div>
+<div id="janela" hidden><div id="folha"></div></div>
 <script src="jogo.js"></script>
 </body>
 </html>
