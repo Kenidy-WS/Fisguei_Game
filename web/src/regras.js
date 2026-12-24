@@ -1,14 +1,22 @@
 import { PEIXES, REGIOES } from './peixes.js';
 
+// A ordem é a gravada no progresso: varas novas entram no fim.
+// barras: força, velocidade, sensibilidade (1 a 5).
 export const VARAS = [
-  { nome: 'Vara de bambu', preco: 0, cor: '#a8823c', resistencia: 1, recolhe: 1, texto: 'A companheira de sempre.' },
-  { nome: 'Vara de fibra', preco: 300, cor: '#8a3b24', resistencia: 1.3, recolhe: 1.12, texto: 'Aguenta mais e recolhe melhor.' },
-  { nome: 'Vara de carbono', preco: 1200, cor: '#243746', resistencia: 1.7, recolhe: 1.28, texto: 'Para os gigantes do fundo.' },
+  { nome: 'Vara de bambu', preco: 0, cor: '#a8823c', resistencia: 1, recolhe: 1, janela: 1, amortece: 1, pesado: 1, barras: [2, 2, 3], texto: 'Equilibrada. A companheira de sempre.' },
+  { nome: 'Vara de fibra', preco: 300, cor: '#8a3b24', resistencia: 1.25, recolhe: 1.08, janela: 1.1, amortece: 0.6, pesado: 1, barras: [3, 3, 3], texto: 'Enverga e amortece os puxões. A mais fácil.' },
+  { nome: 'Vara de carbono', preco: 1200, cor: '#243746', resistencia: 1.75, recolhe: 1.2, janela: 0.85, amortece: 1, pesado: 1, barras: [5, 3, 2], texto: 'Força para os gigantes. Exige fisgar rápido.' },
+  { nome: 'Vara de mão', preco: 150, cor: '#d9b45a', resistencia: 0.85, recolhe: 1.25, janela: 1.4, amortece: 1, pesado: 0.6, barras: [1, 3, 5], texto: 'Leve: fácil de fisgar, sofre com peixe grande.' },
+  { nome: 'Vara com carretilha', preco: 700, cor: '#2f7d8c', resistencia: 0.95, recolhe: 1.55, janela: 1, amortece: 1.15, pesado: 1, barras: [3, 5, 3], texto: 'Recolhe num piscar, arrebenta se bobear.' },
 ];
 export const ISCAS = {
   minhoca: { nome: 'Minhoca', preco: 0, pacote: 0, texto: 'Nunca acaba.' },
   massa: { nome: 'Massa', preco: 40, pacote: 5, texto: 'Atrai peixes pacíficos, comuns e incomuns.' },
   especial: { nome: 'Isca especial', preco: 120, pacote: 5, texto: 'Chama peixes raros.' },
+};
+export const MODOS = {
+  tranquilo: { nome: 'Relaxante', icone: 'folha', texto: 'A linha não arrebenta. Sem lendários.' },
+  desafio: { nome: 'Desafio', icone: 'raio', texto: 'Dá para perder o peixe. Rende 50% a mais.' },
 };
 export const xpNecessario = (nivel) => 40 + (nivel - 1) * 30;
 

@@ -1,170 +1,293 @@
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, desenharPeixe } from './peixes.js';
-import { VARAS, ISCAS, xpNecessario, peixeDoDia } from './regras.js';
-import { som } from './sistema.js';
+import { VARAS, ISCAS, MODOS, xpNecessario, peixeDoDia } from './regras.js';
+import { som, vibrar } from './sistema.js';
+import { icone } from './icones.js';
 
+export const VERSAO = '0.4.0';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+/** Elemento com marcação fixa do próprio jogo (ícones e textos internos). */
+const html = (tag, cls, marcacao) => { const e = el(tag, cls); e.innerHTML = marcacao; return e; };
 const figura = (peixe, w, opc) => { const c = el('canvas'); c.width = w; c.height = Math.round(w * 0.56); desenharPeixe(c, peixe, opc); return c; };
 const kg = (v) => (v < 1 ? `${Math.round(v * 1000)} g` : `${v.toFixed(1).replace('.', ',')} kg`);
+const moedaTxt = (n) => `${icone('moeda', 18)}<span>${n}</span>`;
+const onde = (p) => (p.zona === 'fundo' ? 'Água funda' : p.zona === 'raso' ? 'Água rasa' : 'Qualquer água');
 
 export function criarUI(estado, acoes) {
-  const painel = $('#painel'), janela = $('#janela'), folha = $('#folha'), aviso = $('#aviso');
+  const janela = $('#janela'), folha = $('#folha'), aviso = $('#aviso'), premio = $('#premio');
+  let moedasVistas = null, fechando = 0;
 
+  function contar(alvo) {
+    const caixa = $('#pMoedas');
+    if (moedasVistas === null || moedasVistas === alvo) { caixa.innerHTML = moedaTxt(alvo); moedasVistas = alvo; return; }
+    const de = moedasVistas, t0 = performance.now(); moedasVistas = alvo;
+    caixa.classList.remove('pulsa'); void caixa.offsetWidth; caixa.classList.add('pulsa');
+    const passo = (t) => {
+      if (moedasVistas !== alvo) return;
+      const k = Math.min(1, (t - t0) / 600);
+      caixa.innerHTML = moedaTxt(Math.round(de + (alvo - de) * k));
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
   function topo() {
     $('#nivel').textContent = estado.nivel;
-    $('#xpTxt').textContent = `${estado.xp} / ${xpNecessario(estado.nivel)}`;
-    $('#xpBarra').style.width = `${(100 * estado.xp) / xpNecessario(estado.nivel)}%`;
-    $('#moedas').textContent = estado.moedas;
+    $('#xpAnel').style.strokeDashoffset = 119.4 * (1 - estado.xp / xpNecessario(estado.nivel));
+    contar(estado.moedas);
+    const r = REGIOES.find((x) => x.id === estado.regiao);
+    const lista = PEIXES.filter((p) => p.regiao === r.id);
+    $('#btRegiao').innerHTML = `<b>${r.nome}</b><span>${lista.filter((p) => estado.album[p.id]).length} de ${lista.length} espécies</span>`;
     const prontas = estado.missoes?.lista.some((m) => m.feito >= m.total && !m.pago);
-    $('#btMissoes').classList.toggle('alerta', !!prontas);
+    $('[data-menu=missoes]').classList.toggle('alerta', !!prontas);
   }
-  const mostrar = (id) => { for (const n of ['#pLivre', '#pBriga']) $(n).hidden = n !== id; painel.hidden = !id; };
+  const mostrar = (id) => {
+    for (const n of ['#pLivre', '#pBriga']) $(n).hidden = n !== id;
+    $('#doDia').hidden = id !== '#pLivre';
+    $('#topo').hidden = id === '#pBriga';
+  };
   const falar = (txt, forte) => { aviso.textContent = txt || ''; aviso.hidden = !txt; aviso.classList.toggle('forte', !!forte); };
 
   function livre(msg) {
     topo(); mostrar('#pLivre');
-    $('#btAlbum').textContent = `📖 ${Object.keys(estado.album).length}/${PEIXES.length}`;
-    $('#btRegiao').textContent = `🗺️ ${REGIOES.find((r) => r.id === estado.regiao).nome}`;
     const dia = peixeDoDia(estado.nivel, estado.regiao);
-    $('#doDia').replaceChildren(figura(dia, 150, { silhueta: !estado.album[dia.id] }), el('div', null, ''));
-    $('#doDia').lastChild.append(el('b', null, `Peixe do dia: ${dia.nome}`), el('span', null, 'Vale o dobro de moedas'));
-    const iscas = $('#iscas');
-    iscas.replaceChildren(...Object.entries(ISCAS).map(([id, i]) => {
-      const qtd = id === 'minhoca' ? '∞' : estado.iscas[id];
-      const b = el('button', 'isca' + (estado.isca === id ? ' sel' : ''), `${i.nome} · ${qtd}`);
+    const txt = html('div', null, '<b></b><span>Peixe do dia · vale o dobro</span>');
+    txt.firstChild.textContent = dia.nome;
+    $('#doDia').replaceChildren(figura(dia, 150, { silhueta: !estado.album[dia.id] }), txt);
+    $('#doDia').onclick = () => { som.toque(); ficha(dia); };
+
+    $('#modos').replaceChildren(...Object.entries(MODOS).map(([id, m]) => {
+      const b = html('button', estado.modo === id ? 'sel' : '', `${icone(m.icone, 16)}${m.nome}`);
       b.onclick = () => {
-        som.toque();
-        if (id !== 'minhoca' && !estado.iscas[id]) return abrirLoja();
-        estado.isca = id; acoes.mudou(); livre();
+        if (estado.modo === id) return;
+        som.toque(); estado.modo = id; acoes.mudou(); livre(m.texto);
       };
       return b;
     }));
-    falar(msg || (estado.total ? '' : 'Toque na água para arremessar'));
+    $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i]) => {
+      const qtd = id === 'minhoca' ? null : estado.iscas[id];
+      const b = html('button', estado.isca === id ? 'sel' : '', icone(id) + (qtd === null ? '' : `<em>${qtd}</em>`));
+      b.setAttribute('aria-label', i.nome);
+      b.onclick = () => {
+        som.toque();
+        if (qtd === 0) return abrirLoja();
+        estado.isca = id; acoes.mudou(); livre(`${i.nome}: ${i.texto}`);
+      };
+      return b;
+    }));
+    falar(msg || (estado.total ? '' : 'Toque na água para lançar'));
   }
 
   // ----- janelas -----
   function abrir(titulo, ...corpo) {
-    const cab = el('header'); const x = el('button', 'fechar', '✕');
+    clearTimeout(fechando); janela.classList.remove('saindo');
+    const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 18));
+    x.setAttribute('aria-label', 'Fechar');
     x.onclick = () => { som.toque(); fechar(); };
     cab.append(el('h2', null, titulo), x);
-    folha.replaceChildren(cab, ...corpo); janela.hidden = false; folha.scrollTop = 0;
+    const area = el('div', 'corpo'); area.append(...corpo);
+    const antes = folha.querySelector('.corpo'), manter = !janela.hidden && folha.querySelector('h2')?.textContent === titulo ? antes?.scrollTop : 0;
+    folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0;
   }
-  function fechar() { janela.hidden = true; livre(); }
+  function fechar() {
+    janela.classList.add('saindo');
+    fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 220);
+    livre();
+  }
+  janela.addEventListener('click', (e) => { if (e.target === janela) fechar(); });
+
+  function item({ icone: ic, titulo, texto, rotulo, ativo, fn, barra }) {
+    const l = el('div', 'item'), t = el('div', 'meio');
+    if (ic) l.append(html('div', 'selo', icone(ic)));
+    t.append(el('b', null, titulo), el('span', null, texto));
+    if (barra != null) t.append(html('div', 'trilho', `<i style="width:${Math.round(barra * 100)}%"></i>`));
+    l.append(t);
+    if (rotulo != null) {
+      const b = html('button', 'menor', rotulo);
+      b.disabled = !ativo; b.onclick = () => { som.toque(); fn(); };
+      l.append(b);
+    }
+    return l;
+  }
+  function abas(lista, atual, fn) {
+    const a = el('div', 'abas');
+    for (const [id, nome] of lista) { const b = el('button', id === atual ? 'sel' : '', nome); b.onclick = () => { som.toque(); fn(id); }; a.append(b); }
+    return a;
+  }
 
   function abrirMapa() {
     abrir('Regiões', ...REGIOES.map((r) => {
       const lista = PEIXES.filter((p) => p.regiao === r.id), n = lista.filter((p) => estado.album[p.id]).length;
       const aberta = estado.nivel >= r.nivel, aqui = estado.regiao === r.id;
-      return item(r.nome, aberta ? `${n}/${lista.length} peixes · completar vale ${r.premio} moedas` : `Abre no nível ${r.nivel}`,
-        aqui ? 'Aqui' : aberta ? 'Ir' : '🔒', aberta && !aqui, () => { janela.hidden = true; acoes.viajar(r.id); });
+      return item({
+        icone: aberta ? 'mapa' : 'cadeado', titulo: r.nome,
+        texto: aberta ? `${n} de ${lista.length} espécies · completar vale ${r.premio}` : `Abre no nível ${r.nivel}`,
+        barra: aberta ? n / lista.length : estado.nivel / r.nivel,
+        rotulo: aqui ? 'Aqui' : aberta ? 'Viajar' : `Nível ${r.nivel}`, ativo: aberta && !aqui,
+        fn: () => { janela.hidden = true; acoes.viajar(r.id); },
+      });
     }));
   }
   function ficha(p) {
     const reg = estado.album[p.id];
-    const b = el('button', 'menor', 'Voltar'); b.onclick = () => { som.toque(); abrirAlbum(p.regiao); };
-    const c = el('div', 'captura');
-    const s = el('i', null, RARIDADE[p.raridade]); s.style.background = COR_RARIDADE[p.raridade];
+    const c = el('div', 'centro');
+    const selo = el('span', 'etiqueta', RARIDADE[p.raridade]); selo.style.background = COR_RARIDADE[p.raridade];
     const luta = { calmo: 'Briga calma', arisco: 'Arisco: vários puxões curtos', pesado: 'Pesado: puxões longos', saltador: 'Salta fora da água' }[p.estilo];
-    c.append(s, figura(p, 640, { silhueta: !reg, dourado: reg?.dourado }), el('h2', null, reg ? p.nome : '???'),
+    const voltar = html('button', 'menor', `${icone('voltar', 16)}Álbum`); voltar.style.margin = '14px auto 0';
+    voltar.onclick = () => { som.toque(); abrirAlbum(p.regiao); };
+    c.append(selo, figura(p, 640, { silhueta: !reg, dourado: reg?.dourado }), el('h2', null, reg ? p.nome : '???'),
       el('p', null, reg ? p.dica : 'Pesque para descobrir a história deste peixe.'),
-      el('p', 'detalhe', `${p.zona === 'fundo' ? 'Água funda' : p.zona === 'raso' ? 'Água rasa' : 'Qualquer água'}${p.noturno ? ' · mais comum à noite' : ''} · ${luta}`),
-      el('p', 'detalhe', reg ? `Recorde ${kg(reg.recorde)} · pescado ${reg.qtd}x` : p.nivel > estado.nivel ? `Aparece no nível ${p.nivel}` : 'Já pode aparecer'), b);
+      el('p', 'detalhe', `${onde(p)}${p.noturno ? ' · mais comum à noite' : ''} · ${luta}`),
+      el('p', 'detalhe', reg ? `Recorde ${kg(reg.recorde)} · pescado ${reg.qtd}x` : p.nivel > estado.nivel ? `Aparece no nível ${p.nivel}` : 'Já pode aparecer'));
+    if (p.raridade === 4) c.append(el('p', 'detalhe', 'Lendário: só aparece no modo Desafio'));
+    c.append(voltar);
     abrir('Ficha', c);
   }
   function abrirAlbum(regiao = estado.regiao) {
-    const abas = el('div', 'linha abas');
-    for (const r of REGIOES) {
-      const b = el('button', r.id === regiao ? 'sel' : '', r.nome.replace(' da Fazenda', ''));
-      b.onclick = () => { som.toque(); abrirAlbum(r.id); };
-      abas.append(b);
-    }
     const grade = el('div', 'grade');
-    for (const p of PEIXES.filter((x) => x.regiao === regiao)) {
+    PEIXES.filter((x) => x.regiao === regiao).forEach((p, i) => {
       const reg = estado.album[p.id];
       const c = el('button', 'carta' + (reg ? '' : ' falta') + (reg?.dourado ? ' ouro' : ''));
-      c.append(figura(p, 300, { silhueta: !reg, dourado: reg?.dourado }),
-        el('b', null, reg ? p.nome : '???'),
-        el('small', null, reg ? `Recorde ${kg(reg.recorde)} · ${reg.qtd}x` : p.nivel > estado.nivel ? `🔒 nível ${p.nivel}` : p.zona === 'fundo' ? 'Água funda' : p.zona === 'raso' ? 'Água rasa' : 'Qualquer água'));
-      const r = el('i', null, RARIDADE[p.raridade]); r.style.color = COR_RARIDADE[p.raridade]; c.append(r);
+      c.style.setProperty('--raro', COR_RARIDADE[p.raridade]);
+      c.style.animationDelay = `${i * 25}ms`;
+      c.append(figura(p, 300, { silhueta: !reg, dourado: reg?.dourado }), el('b', null, reg ? p.nome : '???'),
+        el('small', null, reg ? `${kg(reg.recorde)} · ${reg.qtd}x` : p.nivel > estado.nivel ? `Nível ${p.nivel}` : onde(p)));
       c.onclick = () => { som.toque(); ficha(p); };
       grade.append(c);
-    }
-    abrir(`Álbum ${Object.keys(estado.album).length}/${PEIXES.length}`, abas, grade);
-  }
-  function item(titulo, texto, rotulo, ativo, fn) {
-    const l = el('div', 'item'), t = el('div'), b = el('button', 'menor', rotulo);
-    t.append(el('b', null, titulo), el('span', null, texto));
-    b.disabled = !ativo; b.onclick = () => { som.toque(); fn(); };
-    l.append(t, b); return l;
+    });
+    abrir(`Álbum ${Object.keys(estado.album).length}/${PEIXES.length}`,
+      abas(REGIOES.map((r) => [r.id, r.nome.replace(' da Fazenda', '')]), regiao, abrirAlbum), grade);
   }
   function abrirLoja() {
-    const linhas = [el('p', 'saldo', `Você tem ${estado.moedas} moedas`), el('h3', null, 'Varas')];
-    VARAS.forEach((v, i) => {
+    const saldo = html('p', 'saldo', moedaTxt(estado.moedas));
+    const linhas = [saldo, el('h3', null, 'Varas')];
+    VARAS.map((v, i) => [v, i]).sort((a, b) => a[0].preco - b[0].preco).forEach(([v, i]) => {
       const tem = estado.varas.includes(i), usando = estado.vara === i;
-      linhas.push(item(v.nome, v.texto, usando ? 'Em uso' : tem ? 'Usar' : `${v.preco} 🪙`, !usando && (tem || estado.moedas >= v.preco), () => {
-        if (!tem) { estado.moedas -= v.preco; estado.varas.push(i); }
-        estado.vara = i; acoes.mudou(); abrirLoja(); topo();
-      }));
+      const linha = item({
+        icone: 'anzol', titulo: v.nome, texto: v.texto,
+        rotulo: usando ? 'Em uso' : tem ? 'Usar' : moedaTxt(v.preco), ativo: !usando && (tem || estado.moedas >= v.preco),
+        fn: () => {
+          if (!tem) { estado.moedas -= v.preco; estado.varas.push(i); }
+          estado.vara = i; acoes.mudou(); abrirLoja(); topo();
+        },
+      });
+      linha.querySelector('.meio').append(html('div', 'barras', ['Força', 'Velocidade', 'Sensibilidade'].map((n, k) =>
+        `<div>${n}<p>${[1, 2, 3, 4, 5].map((q) => `<i class="${q <= v.barras[k] ? 'on' : ''}"></i>`).join('')}</p></div>`).join('')));
+      linhas.push(linha);
     });
     linhas.push(el('h3', null, 'Iscas'));
     for (const id of ['massa', 'especial']) {
       const i = ISCAS[id];
-      linhas.push(item(`${i.nome} (${i.pacote})`, `${i.texto} Você tem ${estado.iscas[id]}.`, `${i.preco} 🪙`, estado.moedas >= i.preco, () => {
-        estado.moedas -= i.preco; estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); abrirLoja(); topo();
+      linhas.push(item({
+        icone: id, titulo: `${i.nome} (${i.pacote})`, texto: `${i.texto} Você tem ${estado.iscas[id]}.`,
+        rotulo: moedaTxt(i.preco), ativo: estado.moedas >= i.preco,
+        fn: () => { estado.moedas -= i.preco; estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); abrirLoja(); topo(); },
       }));
     }
     abrir('Loja', ...linhas);
   }
   function abrirMissoes() {
-    abrir('Missões de hoje', ...estado.missoes.lista.map((m) => item(m.texto, `${m.feito}/${m.total} · prêmio ${m.premio} moedas`,
-      m.pago ? 'Recebido' : 'Receber', m.feito >= m.total && !m.pago, () => {
-        m.pago = true; estado.moedas += m.premio; acoes.mudou(); abrirMissoes(); topo(); som.pegou();
-      })));
+    abrir('Missões de hoje', ...estado.missoes.lista.map((m) => item({
+      icone: m.pago ? 'certo' : 'missoes', titulo: m.texto, texto: `${m.feito} de ${m.total} · prêmio ${m.premio}`, barra: m.feito / m.total,
+      rotulo: m.pago ? 'Recebido' : 'Receber', ativo: m.feito >= m.total && !m.pago,
+      fn: () => { m.pago = true; estado.moedas += m.premio; acoes.mudou(); abrirMissoes(); topo(); som.pegou(); },
+    })));
+  }
+  function abrirAjustes(confirmar = false) {
+    const chave = (ic, titulo, campo) => {
+      const l = item({ icone: ic, titulo, texto: estado[campo] ? 'Ligado' : 'Desligado' });
+      const b = el('button', 'chave' + (estado[campo] ? ' ligada' : ''));
+      b.setAttribute('aria-label', titulo);
+      b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('leve'); abrirAjustes(); };
+      l.append(b); return l;
+    };
+    abrir('Ajustes', chave('som', 'Sons', 'som'), chave('vibrar', 'Vibração', 'vibracao'),
+      el('h3', null, 'Como jogar'),
+      item({ icone: 'anzol', titulo: '1. Lance', texto: 'Toque na água. Onde a água é escura, o peixe é maior.' }),
+      item({ icone: 'peixe', titulo: '2. Fisgue', texto: 'Quando a boia afundar de vez, toque na tela.' }),
+      item({ icone: 'molinete', titulo: '3. Recolha', texto: 'Segure o molinete e solte quando o peixe puxar. Sinta a vibração: quanto mais rápida, mais esticada a linha.' }),
+      item({ icone: 'folha', titulo: MODOS.tranquilo.nome, texto: MODOS.tranquilo.texto }),
+      item({ icone: 'raio', titulo: MODOS.desafio.nome, texto: MODOS.desafio.texto }),
+      el('h3', null, 'Progresso'),
+      item({
+        icone: 'lixo', titulo: confirmar ? 'Apagar mesmo?' : 'Começar do zero', texto: confirmar ? 'Não há como desfazer.' : 'Apaga álbum, moedas e nível.',
+        rotulo: confirmar ? 'Apagar' : 'Apagar…', ativo: true,
+        fn: () => (confirmar ? (janela.hidden = true, acoes.zerar()) : abrirAjustes(true)),
+      }),
+      el('p', 'detalhe centro', `Fisguei ${VERSAO}`));
   }
 
+  // ----- menu fixo -----
+  const MENU = [['album', 'Álbum', () => abrirAlbum()], ['loja', 'Loja', abrirLoja], ['missoes', 'Missões', abrirMissoes], ['mapa', 'Regiões', abrirMapa]];
+  $('#menu').replaceChildren(...MENU.map(([id, nome, fn]) => {
+    const b = html('button', null, `${icone(id, 26)}${nome}`); b.dataset.menu = id;
+    b.onclick = () => { som.toque(); fn(); };
+    return b;
+  }));
   $('#btRegiao').onclick = () => { som.toque(); abrirMapa(); };
-  $('#btAlbum').onclick = () => { som.toque(); abrirAlbum(); };
-  $('#btLoja').onclick = () => { som.toque(); abrirLoja(); };
-  $('#btMissoes').onclick = () => { som.toque(); abrirMissoes(); };
-  const btSom = $('#btSom');
-  const pintarSom = () => { btSom.textContent = estado.som ? '🔊' : '🔇'; };
-  btSom.onclick = () => { estado.som = !estado.som; acoes.mudou(); pintarSom(); };
-  pintarSom();
+  $('#btAjustes').innerHTML = icone('ajustes');
+  $('#btAjustes').onclick = () => { som.toque(); abrirAjustes(); };
   $('#btJogar').onclick = () => acoes.jogar();
   const rec = $('#btRecolher');
-  rec.addEventListener('pointerdown', (e) => { e.preventDefault(); acoes.segurar(true); });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) rec.addEventListener(ev, () => acoes.segurar(false));
+  rec.innerHTML = icone('molinete', 54);
+  $('#peixinho').innerHTML = icone('peixe', 18); $('#destino').innerHTML = icone('anzol', 16);
+  const segurar = (v) => { rec.classList.toggle('segurando', v); acoes.segurar(v); };
+  rec.addEventListener('pointerdown', (e) => { e.preventDefault(); segurar(true); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) rec.addEventListener(ev, () => segurar(false));
+
+  $('#escolha').replaceChildren(...Object.entries(MODOS).map(([id, m]) => {
+    const b = html('button', 'modo' + (estado.modo === id ? ' ultimo' : ''), `${icone(m.icone, 30)}<b>${m.nome}</b><span>${m.texto}</span>`);
+    b.onclick = () => comecar(id);
+    return b;
+  }));
+  function comecar(modo) {
+    estado.modo = modo;
+    const a = $('#abertura');
+    a.classList.add('saindo'); document.body.classList.remove('abrindo');
+    setTimeout(() => { a.hidden = true; }, 420);
+    acoes.comecar(); acoes.mudou(); som.toque(); livre();
+  }
+  document.body.classList.add('abrindo');
 
   return {
     livre,
     pescando(msg) { mostrar(null); falar(msg); },
-    fisgada() { falar('FISGOU! Toque agora!', true); },
-    briga() { mostrar('#pBriga'); falar(''); },
+    fisgada() { falar('FISGOU!', true); },
+    briga() { mostrar('#pBriga'); falar(''); rec.classList.remove('segurando'); },
     medidores(t, p, puxando) {
-      const bt = $('#tensao');
+      const bt = $('#tensao'), q = Math.max(0, Math.min(100, p * 100));
       bt.style.width = `${Math.min(100, t * 100)}%`;
-      bt.style.background = t > 0.75 ? '#e5533d' : t > 0.5 ? '#f0a82e' : '#5fae52';
-      $('#progresso').style.width = `${Math.max(0, Math.min(100, p * 100))}%`;
-      $('#dica').textContent = puxando ? 'Ele puxou! Solte um pouco' : t > 0.75 ? 'Linha esticada!' : 'Segure para recolher';
+      bt.style.background = t > 0.75 ? '#e5533d' : t > 0.5 ? '#f0a82e' : '#57ad63';
+      $('#progresso').style.width = `${q}%`; $('#peixinho').style.left = `${q}%`;
+      $('#dica').textContent = puxando ? 'Ele puxou! Solte' : t > 0.75 ? 'Linha esticada!' : 'Segure para recolher';
       $('#dica').classList.toggle('perigo', puxando || t > 0.75);
+    },
+    viagem(nome, trocar) {
+      const c = $('#cortina');
+      c.firstElementChild.textContent = nome; c.classList.remove('saindo'); c.hidden = false;
+      setTimeout(() => {
+        trocar();
+        setTimeout(() => { c.classList.add('saindo'); setTimeout(() => { c.hidden = true; }, 460); }, 350);
+      }, 320);
     },
     captura(r) {
       mostrar(null); falar(''); topo();
-      const c = el('div', 'captura' + (r.dourado ? ' ouro' : ''));
-      const selo = r.dourado ? '✨ DOURADO ✨' : r.novo ? 'Novo no álbum!' : r.recorde ? 'Novo recorde!' : RARIDADE[r.peixe.raridade];
-      const s = el('i', null, selo); s.style.background = r.dourado ? '#d99a0b' : COR_RARIDADE[r.peixe.raridade];
-      c.append(s, figura(r.peixe, 640, { dourado: r.dourado }), el('h2', null, r.peixe.nome), el('p', 'peso', kg(r.peso)),
-        el('p', null, `+${r.moedas} moedas${r.doDia ? ' (peixe do dia)' : ''} · +${r.xp} XP`));
+      const titulo = r.dourado ? 'Exemplar dourado!' : r.novo ? 'Novo no álbum!' : r.recorde ? 'Novo recorde!' : 'Peguei!';
+      const selo = el('span', 'etiqueta', RARIDADE[r.peixe.raridade]); selo.style.background = COR_RARIDADE[r.peixe.raridade];
+      const cab = el('div'); cab.append(el('p', null, titulo), selo);
+      const ganhos = html('div', 'ganhos', `<div>${icone('moeda', 20)}+${r.moedas}</div><div>${icone('estrela', 20)}+${r.xp} XP</div>`);
+      premio.className = r.dourado ? 'ouro' : '';
+      premio.replaceChildren(el('div', 'raios'), cab, figura(r.peixe, 640, { dourado: r.dourado }), el('h2', null, r.peixe.nome), el('div', 'peso', kg(r.peso)), ganhos);
+      const marco = (t) => premio.append(el('div', 'marco', t));
+      if (r.doDia) marco('Peixe do dia: moedas em dobro');
       if (r.subiu) {
         const novos = PEIXES.filter((p) => p.nivel === r.subiu && !r.novaRegiao).map((p) => p.nome);
-        c.append(el('p', 'subiu', `Nível ${r.subiu}!${novos.length ? ` Liberado: ${novos.join(', ')}` : ''}`));
+        marco(`Nível ${r.subiu}!${novos.length ? ` Liberado: ${novos.join(', ')}` : ''}`);
       }
-      if (r.novaRegiao) c.append(el('p', 'subiu', `Nova região aberta: ${r.novaRegiao.nome}`));
-      if (r.regiaoCompleta) c.append(el('p', 'subiu', `${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`));
-      const b = el('button', 'grande', 'Continuar');
-      b.onclick = () => { som.toque(); janela.hidden = true; acoes.continuar(); };
-      c.append(b);
-      folha.replaceChildren(c); janela.hidden = false;
+      if (r.novaRegiao) marco(`Nova região aberta: ${r.novaRegiao.nome}`);
+      if (r.regiaoCompleta) marco(`${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`);
+      const b = el('button', 'principal', 'Continuar');
+      b.onclick = () => { som.toque(); premio.hidden = true; acoes.continuar(); };
+      premio.append(b); premio.hidden = false;
     },
   };
 }

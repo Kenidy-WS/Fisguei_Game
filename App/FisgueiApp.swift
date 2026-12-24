@@ -31,7 +31,7 @@ struct JogoView: UIViewRepresentable {
 
         let web = WKWebView(frame: .zero, configuration: config)
         web.isOpaque = false
-        web.backgroundColor = UIColor(red: 0.60, green: 0.78, blue: 0.34, alpha: 1)
+        web.backgroundColor = UIColor(red: 0.11, green: 0.37, blue: 0.42, alpha: 1)
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
@@ -49,17 +49,19 @@ struct JogoView: UIViewRepresentable {
 final class Ponte: NSObject, WKScriptMessageHandler {
     static let chave = "progresso"
 
+    private let geradores: [String: UIImpactFeedbackGenerator] = [
+        "suave": .init(style: .soft), "leve": .init(style: .light), "media": .init(style: .medium),
+        "forte": .init(style: .heavy), "rigida": .init(style: .rigid),
+    ]
+
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let corpo = message.body as? [String: Any], let tipo = corpo["tipo"] as? String else { return }
         switch tipo {
         case "vibrar":
-            let estilo: UIImpactFeedbackGenerator.FeedbackStyle
-            switch corpo["forca"] as? String {
-            case "forte": estilo = .heavy
-            case "media": estilo = .medium
-            default: estilo = .light
-            }
-            UIImpactFeedbackGenerator(style: estilo).impactOccurred()
+            let nome = corpo["forca"] as? String ?? "leve"
+            let gerador = geradores[nome] ?? geradores["leve"]!
+            gerador.impactOccurred(intensity: CGFloat(corpo["intensidade"] as? Double ?? 1))
+            gerador.prepare()
         case "salvar":
             if let dados = corpo["dados"] as? String {
                 UserDefaults.standard.set(dados, forKey: Ponte.chave)
