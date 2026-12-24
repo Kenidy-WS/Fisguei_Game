@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Fisguei</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#9fd4e8;font-family:-apple-system,system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{display:block;touch-action:none}
+  #titulo,#aviso{position:fixed;left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none}
+  #titulo{top:calc(env(safe-area-inset-top) + 18px);font-size:28px;font-weight:800}
+  #titulo small{display:block;font-size:14px;font-weight:500;letter-spacing:.08em}
+  #aviso{bottom:calc(env(safe-area-inset-bottom) + 28px);font-size:17px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="titulo">Fisguei<small>Pesca e Coleção</small></div>
+<div id="aviso">Toque na água para arremessar</div>
+<script src="jogo.js"></script>
+</body>
+</html>

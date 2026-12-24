@@ -13,7 +13,7 @@
 - `ASC_KEY_P8`: conteúdo do arquivo `.p8`
 
 ## Envio
-Somente manual, pelo workflow "Enviar ao TestFlight" (a criar). Cada envio consome um número de build.
+Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
 ## Pendências antes da loja
 - Conferir nome e marca (lojas e INPI).
