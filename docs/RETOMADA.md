@@ -16,7 +16,7 @@ Atualizado em 25/12/2026.
 |---|---|---|
 | Jogo | `main` | 0.15.0: mira pronta, telas de entrada em construção (`telas-conta.js`) |
 | Nuvem | `nuvem` | 11A com código pronto; próxima é a 11A2 (conta obrigatória, base e junção) |
-| Visual | `visual` | prova de luz, água com reflexo e peixe molhado (estudo) |
+| Visual | `visual` | onda 1 pronta: luz, água e cenário mais leve; falta medir no iPhone (`VISUAL.md`) |
 
 ## Próximo passo
 1. Chat Jogo: telas de login e conta, seguindo o protótipo aprovado aos poucos por ele e o contrato da seção 4 de `NUVEM.md`.
