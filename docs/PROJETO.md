@@ -49,6 +49,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Festas** (`FESTAS` em `regras.js`, decoração em `festas.js`): Natal 01 a 27/12, Virada 28/12 a 08/01, Carnaval (11 dias antes da terça até a Quarta de Cinzas), Páscoa (16 dias antes até a segunda seguinte), Semana da Água 18 a 26/03, Arraial 01/06 a 05/07, Ipê setembro, Criançada 03 a 13/10, Noite das Bruxas 17/10 a 02/11. Data do aparelho; Carnaval e Páscoa são calculados. Se duas coincidirem, vale a primeira da lista. Cada uma tem peça exclusiva.
 - **Óculos polarizado** (650, nível 3): sombras nítidas e mostradas no mapa. **Cadeirinha** (380, nível 2): senta ao lançar, 10% a mais de XP. Ligam e desligam em `estado.equip`.
 - **Mapa** (`mapinha.js`): desenhado uma vez e só deslizado; arrasta, amplia, e o do canto volta sozinho ao pescador.
+- **Arremesso:** a vara arma atrás do ombro, chicoteia e a ponta, uma mola, verga e treme até parar (`vergar` em `main.js`).
 - **Andar:** 4,2 a 7,8 por segundo (antes 2,9 a 5).
 - **Fotos das telas** saem de um desenhista próprio, sempre em 3x.
 - **Avisos no celular** (`avisos.js`, marcados pelo `Avisos` em `FisgueiApp.swift`): locais, sem servidor. No máximo um por dia, entre 9h e 20h, nenhum no dia em que já jogou; ausência é lembrada no 1º, 3º, 6º e 10º dia e depois só nas festas. Convite dentro do jogo antes da pergunta do iPhone.

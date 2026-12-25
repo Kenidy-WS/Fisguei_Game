@@ -76,6 +76,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Notificações no celular, poucas e úteis (brinde, peixe na hora, eventos), com ajuste por tipo e desligar tudo | 0.14.0 |
 | 25/12 | Foto da captura em pé, tela cheia, boa para redes sociais | 0.14.0 |
 | 25/12 | Telas de carregamento sem imersão nem conexão com o jogo | 0.14.0 |
+| 25/12 | Vara com movimento de arremesso e envergadura ao lançar | 0.14.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
