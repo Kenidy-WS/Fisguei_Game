@@ -4,6 +4,7 @@ import { telasDoAlbum } from './telas-album.js';
 import { telasDaLoja } from './telas-loja.js';
 import { telasDoDiario } from './telas-diario.js';
 import { telaDaCaptura } from './telas-captura.js';
+import { telasDaConta } from './telas-conta.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
 import { icone, placa, tampo } from './icones.js';
@@ -15,7 +16,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.14.0';
+export const VERSAO = '0.15.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -204,7 +205,7 @@ export function criarUI(estado, acoes) {
     b.onclick = () => { som.toque(); fn(); }; return b;
   }
   function abrirAjustes() {
-    abrir('Ajustes',
+    abrir('Ajustes', ...telas.atalhoConta(),
       grupo('Pescaria',
         chave('folha', 'Pesca assistida', 'assistida'), el('p', 'linha nota', 'Linha mais forte e mais tempo para reagir. Nenhum peixe fica de fora.'),
         escolha('Luz do dia', [['auto', 'Do relógio'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); abrirAjustes(); }), chave('mapa', 'Mapinha no canto', 'minimapa')),
@@ -260,11 +261,11 @@ export function criarUI(estado, acoes) {
     abrir('Relatório', b, el('pre', 'registro', tudo), voltarAjustes());
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO,
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, voltarAjustes, comecar: () => comecar(),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
-  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
+  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit)); telas.regioes = abrirRegioes; telas.convite = convite;
 
   // ----- menu fixo -----
   const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 50], ['camisa', 'Visual', () => telas.visual(), 'visual', 50], ['loja', 'Loja', () => telas.loja(), 'loja', 50], ['album', 'Álbum', () => telas.album(), 'album', 62], ['mapa', 'Mapa', abrirRegioes, 'mapa', 62]];
@@ -331,12 +332,12 @@ export function criarUI(estado, acoes) {
     if (novo) partes.push(el('p', null, 'Um rio, uma vara de bambu e 60 peixes para encontrar.'));
     else {
       const r = REGIOES.find((x) => x.id === estado.regiao), ev = acoes.evento(), T = estado.torneio, q = acoes.diario.pendentes(), card = el('div', 'cartaoCapa'), quem = el('div', 'quem');
-      quem.append(telas.quadroDele(), html('div', '', `<b></b><span>${r.nome}</span><div class="trilho"><i style="width:${(100 * estado.xp) / xpNecessario(estado.nivel)}%"></i></div>`)); quem.querySelector('b').textContent = estado.nome || telas.titulo();
+      quem.append(telas.quadroDele(), html('div', '', `<b></b><span>${r.nome}</span><div class="trilho"><i style="width:${(100 * estado.xp) / xpNecessario(estado.nivel)}%"></i></div>`)); quem.querySelector('b').textContent = estado.nome || telas.titulo(); const s_ = telas.selo(); if (s_) quem.lastElementChild.append(s_);
       const nova = (ic, t) => `<div>${icone(ic, 22)}<b>${t}</b></div>`;
       card.append(quem, html('div', 'novas', nova('album', `${Object.keys(estado.album).length} de ${PEIXES.length} peixes`) + (acoes.diario.temBrinde() ? nova('carimbo', 'Brinde esperando') : q.hoje + q.conquistas ? nova('moeda', `${q.hoje + q.conquistas} prêmios a receber`) : nova('trofeu', T.lugar ? `${T.lugar}º no torneio` : 'Torneio aberto')) + nova('estrela', ev.nome)));
       partes.push(card);
     }
-    c.replaceChildren(...partes, jogar);
+    if (!telas.entrada()) c.replaceChildren(...partes, jogar);
     const s = html('button', 'somCapa' + (estado.som ? '' : ' mudo'), icone('som', 22)); s.setAttribute('aria-label', 'Som'); s.onclick = () => { estado.som = !estado.som; acoes.mudou(); s.classList.toggle('mudo', !estado.som); som.toque(); };
     $('#abertura').append(s, el('span', 'versao', VERSAO));
   }
@@ -408,7 +409,7 @@ export function criarUI(estado, acoes) {
       botao.classList.toggle('correndo', como === 'correndo');
       botao.querySelector('b').textContent = solte ? 'Solte' : como === 'soltando' ? 'Puxe!' : como === 'correndo' ? 'Espere' : 'Segure';
     },
-    convite,
+    convite, contaMudou: telas.contaMudou,
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() { $('#abertura').classList.remove('carregando'); },
     /** A água sobe e cobre a tela, o barco leva até a região enquanto ela é montada, e a água segue subindo. */

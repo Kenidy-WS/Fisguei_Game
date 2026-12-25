@@ -125,7 +125,10 @@ const ESTILOS = { calmo: { dura: 0.8, pausa: 1.3, recolhe: 1.05 }, arisco: { dur
 const origem = new THREE.Vector3(), alvo = new THREE.Vector3(), pos = new THREE.Vector3();
 vestirRegiao();
 
+// a conta entra aqui quando o ramo nuvem for juntado; no navegador, uma conta de mentira (teste/conta-falsa.js) mostra as telas
+const nuvem = (!window.webkit?.messageHandlers?.fisguei && window.fisgueiContaTeste?.(estado, () => ui.contaMudou())) || null;
 const ui = criarUI(estado, {
+  nuvem,
   /** Uma janela fechou: a tela volta para o que está acontecendo de verdade no jogo. */
   retomar: () => telaDaFase(),
   inclinar: (v) => { inclina = v; },
