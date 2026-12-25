@@ -22,7 +22,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|
- tipos saem sem erro e ele não sente. Conferir ajustes do iPhone (Acessibilidade > Toque > Vibração) e se vibra em outro app | 4 |
+| 25/12 | Peixes 3D com o mesmo detalhe do pescador | 6 |
 | 24/12 | Beta externo no TestFlight para um amigo | 4 |
 | 24/12 | Mais ações na pescaria | a definir |
 | 24/12 | Progresso no iCloud, sem conta | antes de publicar |

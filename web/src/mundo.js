@@ -105,9 +105,9 @@ function montar(id) {
   };
 
   // ----- terreno e água -----
-  const larg = 44, comp = 56, nx = 176, nz = 224;
+  const larg = 44, comp = 66, nx = 176, nz = 264;
   const terreno = new THREE.PlaneGeometry(larg, comp, nx, nz);
-  terreno.rotateX(-Math.PI / 2); terreno.translate(0, 0, -4);
+  terreno.rotateX(-Math.PI / 2); terreno.translate(0, 0, 1);
   const p = terreno.attributes.position, dist = new Float32Array(p.count);
   const paleta = solo.grama.map((h) => new THREE.Color(h)), areia = new THREE.Color(solo.areia), leito = new THREE.Color(solo.leito);
   const molhada = areia.clone().multiplyScalar(0.82);
@@ -124,7 +124,7 @@ function montar(id) {
   grupo.add(chao);
 
   const laminaGeo = new THREE.PlaneGeometry(larg, comp, nx, nz);
-  laminaGeo.rotateX(-Math.PI / 2); laminaGeo.translate(0, NIVEL_AGUA, -4);
+  laminaGeo.rotateX(-Math.PI / 2); laminaGeo.translate(0, NIVEL_AGUA, 1);
   laminaGeo.setAttribute('d', new THREE.BufferAttribute(dist, 1));
   const agua = new THREE.Mesh(laminaGeo, materialAgua(mapa));
   grupo.add(agua);
@@ -458,7 +458,7 @@ function montar(id) {
   const cogumelos = (x, z) => { for (let i = 0; i < 3; i++) { const a = x + rnd(-0.25, 0.25), b = z + rnd(-0.25, 0.25), h = rnd(0.12, 0.24); add(cil(0.035, 0.05, h, 7), '#f4ead6', V(a, h / 2, b)); add(new THREE.SphereGeometry(0.11, 10, 6, 0, 6.283, 0, 1.57), '#d9503f', V(a, h, b)); } };
   // só fora da área central, que já é cheia
   const longe_ = (fn) => (x, z) => { if (Math.abs(x) > 8.5 || z < -13 || z > 10) fn(x, z); };
-  const TUDO = { x0: -21, x1: 21, z0: -31, z1: 23 };
+  const TUDO = { x0: -21, x1: 21, z0: -31, z1: 33 };
   const plano_ = {
     lago: () => {
       cabana(-13, -3, 0.4, '#f1dfbd', '#a8543c'); cabana(12.5, 5, -0.35, '#dfe6dc', '#4f7480'); acampamento(-13, 14.5, '#e0813c'); acampamento(13, -18, '#3f8a99');
@@ -512,7 +512,7 @@ function montar(id) {
   for (const t of trilhas) for (let k = 0; k < t.length - 1; k++) {
     const [ax, az] = t[k], [bx, bz] = t[k + 1], dx = bx - ax, dz = bz - az, q = dx * dx + dz * dz || 1;
     const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - 1.5 + larg / 2) / 0.25)), i1 = Math.min(nx, Math.ceil((Math.max(ax, bx) + 1.5 + larg / 2) / 0.25));
-    const j0 = Math.max(0, Math.floor((Math.min(az, bz) - 1.5 + 4 + comp / 2) / 0.25)), j1 = Math.min(nz, Math.ceil((Math.max(az, bz) + 1.5 + 4 + comp / 2) / 0.25));
+    const j0 = Math.max(0, Math.floor((Math.min(az, bz) - 1.5 - 1 + comp / 2) / 0.25)), j1 = Math.min(nz, Math.ceil((Math.max(az, bz) + 1.5 - 1 + comp / 2) / 0.25));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = j * (nx + 1) + i, x = p.getX(c), z = p.getZ(c), u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / q)); terra[c] = Math.min(terra[c], Math.hypot(x - ax - dx * u, z - az - dz * u)); }
   }
   terreno.setAttribute('trilha', new THREE.BufferAttribute(terra, 1));

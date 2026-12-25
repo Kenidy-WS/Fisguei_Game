@@ -18,7 +18,7 @@ const oval = (x, z, cx, cz, rx, rz) => (1 - Math.hypot((x - cx) / rx, (z - cz) /
 export const MAPAS = {
   lago: {
     // córrego que desce a fazenda e se abre num poço
-    d: (x, z) => Math.max(trecho(x, z, [[9, -26, 2], [4, -13, 2], [-3, -8, 2.3], [0, -2, 4.2], [0, 1, 4.4], [-4, 7, 2.6], [-6, 16, 2.4], [-5, 26, 2.4]]), oval(x, z, 1.2, -0.8, 4.6, 5)) + onda(x, z),
+    d: (x, z) => Math.max(trecho(x, z, [[9, -26, 2], [4, -13, 2], [-3, -8, 2.3], [0, -2, 4.2], [0, 1, 4.4], [-4, 7, 2.6], [-6, 16, 2.4], [-5, 26, 2.4], [-3, 40, 2.4]]), oval(x, z, 1.2, -0.8, 4.6, 5)) + onda(x, z),
     doca: [1.6, 1.6], dirDoca: [0.28, 1], fundo: 2.3,
     pontes: [[-5.2, 12, 0], [5, -14.5, 0.15]], decks: [[-6.8, -5.5, 0.15], [-8.6, 18.5, -0.1]],
   },

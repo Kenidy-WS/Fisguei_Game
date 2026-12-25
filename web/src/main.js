@@ -562,7 +562,7 @@ tela.addEventListener('pointerup', (e) => soltarDedo(e, true));
 tela.addEventListener('pointercancel', (e) => soltarDedo(e, false));
 addEventListener('pointerup', () => { segurando = false; });
 
-const CHAO = { x: 21, z0: -31, z1: 23 }, visao = {};
+const CHAO = { x: 21, z0: -31, z1: 33 }, visao = {};
 let zoomMax = 1.15;
 function ajustar() {
   renderer.setSize(innerWidth, innerHeight);
