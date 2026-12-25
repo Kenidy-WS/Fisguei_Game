@@ -89,7 +89,7 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Revisar regras de anúncio para menores antes de ligar anúncios.
 
 ## Progresso entre aparelhos (proposta)
-Primeiro iCloud (chave e valor), sem cadastro. Conta e banco de dados só se entrar compra ou ranking.
+Conta obrigatória (Apple, Google ou e-mail) com progresso no Supabase, e jogo funcionando sem internet depois da primeira entrada (decisão do Kenidy em 25/12). Detalhes em `NUVEM.md`.
 
 ## Nome
 "Fisguei: Pesca e Coleção", provisório. Marca e lojas ainda sem verificação formal.

@@ -11,7 +11,7 @@ Plano aprovado pelo Kenidy em 25/12. Detalhe em `ANALISE.md`. Uma onda só fecha
 | 9 Vila e personagem (0.13.0, validar) | Armazém no mapa, Lago maior, mapinha, criador de personagem, retrato com moldura, conjuntos de roupa, telas refeitas | O boneco parece seu |
 | 10 Mundo vivo (0.13.0, validar) | Chuva, neblina, lua cheia, eventos semanais e festas, viveiro, lendas, trilha por região | Dois dias seguidos são diferentes |
 | Ajustes do teste (0.14.0, validar) | Fluidez, mapinha, captura, personagem, peixes, festas, polarizado, cadeirinha, telas condensadas, textos, marcas e ícones | Ele aprovar no iPhone |
-| 11 Conta e lançamento (telas em protótipo, servidor no ramo `nuvem`) | Visitante e login, nuvem, hora do servidor, monetização, ícone, loja da Apple | Aprovado pela Apple |
+| 11 Conta e lançamento (telas em protótipo, servidor no ramo `nuvem`) | Login obrigatório, nuvem, jogo sem internet, hora do servidor, monetização, ícone, loja da Apple | Aprovado pela Apple |
 | Depois | Amigos, álbum dos amigos, **pescar em dupla**, outros jogadores no mapa | A definir |
 
 ## O que cada onda já deixa preparado
