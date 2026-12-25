@@ -8,31 +8,18 @@
 </head>
 <body>
 <div id="hud">
-  <div id="topo">
-    <div id="nivelAnel" class="vidro"><svg viewBox="0 0 44 44"><circle class="fundoAnel" cx="22" cy="22" r="19"/><circle id="xpAnel" cx="22" cy="22" r="19"/></svg><b id="nivel">1</b></div>
-    <button id="btRegiao" class="vidro"></button>
-    <div id="pMoedas" class="vidro"></div>
-    <button id="btAjustes" class="vidro redondo" aria-label="Ajustes"></button>
+  <div id="topo" class="fora">
+    <div id="nivelAnel"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21"/><circle id="xpFundo" cx="22" cy="22" r="17"/><circle id="xpAnel" cx="22" cy="22" r="17"/></svg><b id="nivel">1</b></div>
+    <button id="btRegiao"></button>
+    <div id="pMoedas"></div>
+    <button id="btAjustes" aria-label="Ajustes"></button>
   </div>
   <div id="aviso" class="fora"></div>
   <div id="alerta" hidden>!</div>
-  <div id="acao"><button id="btRecolhe" class="vidro" hidden>Recolher a linha</button><button id="btAcao"><svg viewBox="0 0 100 100"><circle id="prazo" cx="50" cy="50" r="46"/></svg><span></span></button></div>
-  <div id="pLivre">
-    <div id="opcoes">
-      <div id="modos" class="vidro"></div>
-      <div id="iscas"></div>
-    </div>
-    <div id="forca" class="vidro" hidden><span></span><i></i></div>
-    <nav id="menu"></nav>
-  </div>
-  <div id="pBriga" class="fora">
-    <div class="vidro medidas">
-      <div id="dica"></div>
-      <div id="trajeto"><div class="trilho"><i id="progresso"></i></div><span id="peixinho"></span><span id="destino"></span></div>
-      <div class="rotulo">Tensão da linha</div>
-      <div class="trilho tensao"><i id="tensao"></i></div>
-    </div>
-  </div>
+  <nav id="menu" class="fora"></nav>
+  <div id="iscas" class="fora"></div>
+  <div id="luta" class="fora"><b id="metros"></b><span id="dica"></span></div>
+  <div id="acao" class="fora"><button id="btRecolhe" hidden>Recolher a linha</button><button id="btAcao"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle id="prazo" cx="50" cy="50" r="46"/></svg><span></span></button></div>
 </div>
 <div id="perigo"></div>
 <div id="janela" hidden><div id="folha"></div></div>

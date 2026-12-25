@@ -1,10 +1,16 @@
 {
   "name": "fisguei-web",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "scripts": {
-    "build": "rm -rf dist && esbuild src/main.js --bundle --minify --format=iife --target=safari16 --outfile=dist/jogo.js && cp index.html dist/"
+    "build": "rm -rf dist && esbuild src/main.js --bundle --minify --format=iife --target=safari16 --loader:.woff2=dataurl --loader:.jpg=dataurl --outfile=dist/jogo.js && cp index.html dist/"
   },
-  "dependencies": { "three": "0.188.0" },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "dependencies": {
+    "@fontsource/baloo-2": "5.3.1",
+    "@fontsource/lilita-one": "5.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

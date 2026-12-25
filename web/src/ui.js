@@ -2,11 +2,17 @@ import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, desenharPeixe, naHora, textoHo
 import { VARAS, ISCAS, MODOS, xpNecessario, peixeDoDia } from './regras.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
-import { icone } from './icones.js';
+import { icone, placa } from './icones.js';
 import { VARA, ISCA, ACESSORIO, chapeu } from './desenhos.js';
 import { CATEGORIAS, chaveItem } from './roupas.js';
+import lago from './img/lago.jpg';
+import jauru from './img/jauru.jpg';
+import pantanal from './img/pantanal.jpg';
+import amazonia from './img/amazonia.jpg';
+import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.8.0';
+export const VERSAO = '0.9.0';
+const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 /** Elemento com marcação fixa do próprio jogo (ícones e textos internos). */
@@ -35,16 +41,16 @@ export function criarUI(estado, acoes) {
   }
   function topo() {
     $('#nivel').textContent = estado.nivel;
-    $('#xpAnel').style.strokeDashoffset = 119.4 * (1 - estado.xp / xpNecessario(estado.nivel));
+    $('#xpAnel').style.strokeDashoffset = 106.8 * (1 - estado.xp / xpNecessario(estado.nivel));
     contar(estado.moedas);
     const r = REGIOES.find((x) => x.id === estado.regiao);
     const lista = PEIXES.filter((p) => p.regiao === r.id);
-    $('#btRegiao').innerHTML = `<b>${r.nome}</b><span>${lista.filter((p) => estado.album[p.id]).length} de ${lista.length} espécies</span>`;
+    $('#btRegiao').innerHTML = `<b>${r.nome}</b><span>${lista.filter((p) => estado.album[p.id]).length} de ${lista.length} peixes</span>`;
     const prontas = estado.missoes?.lista.some((m) => m.feito >= m.total && !m.pago);
     $('[data-menu=missoes]').classList.toggle('alerta', !!prontas);
   }
-  /** Um só botão, no mesmo lugar, para lançar, esperar, fisgar e recolher. */
-  const botao = $('#btAcao'), ROTULO = { lancar: ['anzol', 'Lançar'], esperar: ['anzol', 'Dar toque'], fisgar: ['raio', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
+  /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
+  const botao = $('#btAcao'), ROTULO = { esperar: ['anzol', 'Dar toque'], fisgar: ['raio', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
   let modoBotao = '';
   function acao(m) {
     if (m === modoBotao) return;
@@ -58,9 +64,10 @@ export function criarUI(estado, acoes) {
   const ver = (id, sim) => $(id).classList.toggle('fora', !sim);
   const mostrar = (id, semTopo) => {
     $('#alerta').hidden = true;
-    acao(id === '#pLivre' ? 'lancar' : id === '#pBriga' ? 'recolher' : '');
-    for (const n of ['#pLivre', '#pBriga']) ver(n, n === id);
-    ver('#topo', id !== '#pBriga' && !semTopo);
+    acao(id === '#luta' ? 'recolher' : '');
+    fecharIscas();
+    for (const n of ['#menu', '#luta']) ver(n, n === id);
+    ver('#topo', id !== '#luta' && !semTopo);
   };
   const falar = (txt, forte, some) => {
     clearTimeout(sumir);
@@ -77,35 +84,34 @@ export function criarUI(estado, acoes) {
   }
 
   function livre(msg) {
-    topo(); mostrar('#pLivre');
-    $('#modos').replaceChildren(...Object.entries(MODOS).map(([id, m]) => {
-      const b = html('button', estado.modo === id ? 'sel' : '', `${icone(m.icone, 16)}${m.nome}`);
-      b.onclick = () => {
-        if (estado.modo === id) return;
-        som.toque(); estado.modo = id; acoes.mudou(); livre(m.texto);
-      };
-      return b;
-    }));
-    $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i]) => {
-      const qtd = id === 'minhoca' ? null : estado.iscas[id];
-      const b = html('button', estado.isca === id ? 'sel' : '', icone(id) + (qtd === null ? '' : `<em>${qtd}</em>`));
-      b.setAttribute('aria-label', i.nome);
-      b.onclick = () => {
+    topo(); mostrar('#menu'); isca();
+    falar(msg || (estado.total ? '' : 'Toque na água para lançar'), false, !!msg);
+  }
+
+  // ----- iscas: um botão; tocar abre as três -----
+  function fecharIscas() { $('#iscas').classList.add('fora'); }
+  function isca() {
+    const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estado.iscas[id]}</em>`);
+    const b = $('[data-menu=isca]');
+    b.innerHTML = `${placa(estado.isca, 74, 1)}${qtd(estado.isca)}<span>${ISCAS[estado.isca].nome}</span>`;
+    $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i], n) => {
+      const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 58, n)}${qtd(id)}<span>${i.nome}</span>`);
+      o.onclick = () => {
         som.toque();
-        if (qtd === 0) return abrirLoja();
-        estado.isca = id; acoes.mudou(); livre(`${i.nome}: ${i.texto}`);
+        if (estado.iscas[id] === 0) return abrirLoja('iscas');
+        estado.isca = id; acoes.mudou(); livre(i.texto);
       };
-      return b;
+      return o;
     }));
-    falar(msg || (estado.total ? '' : 'Toque na água para mirar. Segure Lançar'), false, !!msg);
   }
 
   // ----- janelas -----
   function abrir(titulo, ...corpo) {
     clearTimeout(fechando); janela.classList.remove('saindo');
-    $('#acao').classList.add('escondido');
+    fecharIscas(); ver('#menu', false); ver('#topo', false); falar('');
+    folha.className = titulo === 'Mapa' ? 'mapa' : '';
     if (janela.classList.contains('baixa') && titulo !== 'Visual') { janela.classList.remove('baixa'); acoes.provador(false); }
-    const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 18));
+    const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 20));
     x.setAttribute('aria-label', 'Fechar');
     x.onclick = () => { som.toque(); fechar(); };
     cab.append(el('h2', null, titulo), x);
@@ -116,7 +122,7 @@ export function criarUI(estado, acoes) {
   }
   function fechar() {
     if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 220); }
-    janela.classList.add('saindo'); $('#acao').classList.remove('escondido');
+    janela.classList.add('saindo');
     fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 220);
     livre();
   }
@@ -125,7 +131,7 @@ export function criarUI(estado, acoes) {
   function item({ desenho, icone: ic, titulo, texto, rotulo, ativo, fn, barra }) {
     const l = el('div', 'item'), t = el('div', 'meio');
     if (desenho) l.append(html('div', 'selo desenho', desenho));
-    else if (ic) l.append(html('div', 'selo', icone(ic)));
+    else if (ic) l.append(html('div', 'selo', icone(ic, 28)));
     t.append(el('b', null, titulo), el('span', null, texto));
     if (barra != null) t.append(html('div', 'trilho', `<i style="width:${Math.round(barra * 100)}%"></i>`));
     l.append(t);
@@ -143,17 +149,21 @@ export function criarUI(estado, acoes) {
   }
 
   function abrirMapa() {
-    abrir('Regiões', ...REGIOES.map((r) => {
+    const rio = html('div', 'trilha', REGIOES.map((r) => {
       const lista = PEIXES.filter((p) => p.regiao === r.id), n = lista.filter((p) => estado.album[p.id]).length;
       const aberta = estado.nivel >= r.nivel, aqui = estado.regiao === r.id;
-      return item({
-        icone: aberta ? 'mapa' : 'cadeado', titulo: r.nome,
-        texto: aberta ? `${n} de ${lista.length} espécies · completar vale ${r.premio}` : `Abre no nível ${r.nivel}`,
-        barra: aberta ? n / lista.length : estado.nivel / r.nivel,
-        rotulo: aqui ? 'Aqui' : aberta ? 'Viajar' : `Nível ${r.nivel}`, ativo: aberta && !aqui,
-        fn: () => { janela.hidden = true; acoes.viajar(r.id); },
-      });
-    }));
+      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} peixes` : `Abre no nível ${r.nivel}`}</span></button>`;
+    }).join(''));
+    rio.querySelectorAll('button').forEach((b) => {
+      const r = REGIOES.find((q) => q.id === b.dataset.r);
+      b.onclick = () => {
+        som.toque();
+        if (estado.nivel < r.nivel) { b.classList.remove('treme'); void b.offsetWidth; b.classList.add('treme'); return; }
+        if (estado.regiao === r.id) return fechar();
+        janela.hidden = true; acoes.viajar(r.id);
+      };
+    });
+    abrir('Mapa', rio);
   }
   const LUTA = { calmo: 'Calma', arisco: 'Arisca: puxões curtos', pesado: 'Pesada: puxões longos', saltador: 'Salta fora da água' };
   function ficha(p) {
@@ -215,33 +225,38 @@ export function criarUI(estado, acoes) {
     const prox = REGIOES[REGIOES.findIndex((r) => r.id === regiaoAlbum) + (dx < 0 ? 1 : -1)];
     if (prox) { som.toque(); abrirAlbum(prox.id); }
   });
-  function abrirLoja() {
-    const saldo = html('p', 'saldo', moedaTxt(estado.moedas));
-    const linhas = [saldo, el('h3', null, 'Varas')];
-    VARAS.map((v, i) => [v, i]).sort((a, b) => a[0].preco - b[0].preco).forEach(([v, i]) => {
+  /** Vitrine: desenho grande, nome e preço. */
+  function oferta({ desenho, titulo, texto, extra = '', rotulo, ativo, usando, fn }) {
+    const c = html('div', 'oferta' + (usando ? ' sel' : ''), `<div class="vitrine">${desenho}</div><b>${titulo}</b><span>${texto}</span>${extra}`);
+    const b = html('button', 'menor', rotulo);
+    b.disabled = !ativo; b.onclick = () => { som.toque(); fn(); };
+    c.append(b); return c;
+  }
+  function abrirLoja(aba = 'varas') {
+    const cab = el('div', 'balcao');
+    cab.append(abas([['varas', 'Varas'], ['iscas', 'Iscas']], aba, abrirLoja), html('p', 'saldo', moedaTxt(estado.moedas)));
+    const grade = el('div', 'ofertas');
+    if (aba === 'varas') VARAS.map((v, i) => [v, i]).sort((a, b) => a[0].preco - b[0].preco).forEach(([v, i]) => {
       const tem = estado.varas.includes(i), usando = estado.vara === i;
-      const linha = item({
-        desenho: VARA[i], titulo: v.nome, texto: v.texto,
+      grade.append(oferta({
+        desenho: VARA[i], titulo: v.nome, texto: v.texto, usando,
+        extra: `<div class="barras">${['Força', 'Rapidez', 'Reflexo'].map((n, k) => `<div>${n}<p>${[1, 2, 3, 4, 5].map((q) => `<i class="${q <= v.barras[k] ? 'on' : ''}"></i>`).join('')}</p></div>`).join('')}</div>`,
         rotulo: usando ? 'Em uso' : tem ? 'Usar' : moedaTxt(v.preco), ativo: !usando && (tem || estado.moedas >= v.preco),
         fn: () => {
-          if (!tem) { estado.moedas -= v.preco; estado.varas.push(i); }
-          estado.vara = i; acoes.mudou(); abrirLoja(); topo();
+          if (!tem) { estado.moedas -= v.preco; estado.varas.push(i); som.pegou(); }
+          estado.vara = i; acoes.mudou(); abrirLoja('varas'); topo();
         },
-      });
-      linha.querySelector('.meio').append(html('div', 'barras', ['Força', 'Velocidade', 'Sensibilidade'].map((n, k) =>
-        `<div>${n}<p>${[1, 2, 3, 4, 5].map((q) => `<i class="${q <= v.barras[k] ? 'on' : ''}"></i>`).join('')}</p></div>`).join('')));
-      linhas.push(linha);
+      }));
     });
-    linhas.push(el('h3', null, 'Iscas'));
-    for (const id of ['massa', 'especial']) {
+    else for (const id of ['massa', 'especial']) {
       const i = ISCAS[id];
-      linhas.push(item({
+      grade.append(oferta({
         desenho: ISCA[id], titulo: `${i.nome} (${i.pacote})`, texto: `${i.texto} Você tem ${estado.iscas[id]}.`,
         rotulo: moedaTxt(i.preco), ativo: estado.moedas >= i.preco,
-        fn: () => { estado.moedas -= i.preco; estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); abrirLoja(); topo(); },
+        fn: () => { estado.moedas -= i.preco; estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); som.pegou(); abrirLoja('iscas'); topo(); },
       }));
     }
-    abrir('Loja', ...linhas);
+    abrir('Loja', cab, grade);
   }
   function abrirMissoes() {
     const dia = peixeDoDia(estado.nivel, estado.regiao);
@@ -279,17 +294,24 @@ export function criarUI(estado, acoes) {
       b.onclick = () => { estado.luz = id; acoes.mudou(); som.toque(); abrirAjustes(); };
       cenario.querySelector('.abas').append(b);
     }
-    abrir('Ajustes', cenario, chave('som', 'Sons', 'som'), volume('Volume dos efeitos', 'volEfeitos'), volume('Volume do ambiente e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao'), teste,
+    const modo = html('div', 'item volume', `<div class="meio"><b>Modo de pesca</b><div class="abas"></div><span>${MODOS[estado.modo].texto}</span></div>`);
+    for (const [id, m] of Object.entries(MODOS)) {
+      const b = html('button', estado.modo === id ? 'sel' : '', `${icone(m.icone, 16)}${m.nome}`);
+      b.onclick = () => { estado.modo = id; acoes.mudou(); som.toque(); abrirAjustes(); };
+      modo.querySelector('.abas').append(b);
+    }
+    abrir('Ajustes', modo, cenario, chave('som', 'Sons', 'som'), volume('Volume dos efeitos', 'volEfeitos'), volume('Volume do ambiente e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao'), teste,
       el('h3', null, 'Como jogar'),
-      item({ icone: 'anzol', titulo: '1. Lance', texto: 'Toque na água para mirar e segure Lançar para escolher a força. Água escura tem peixe maior.' }),
+      item({ icone: 'anzol', titulo: '1. Lance', texto: 'Toque na água e a linha cai ali. Água escura tem peixe maior.' }),
       item({ icone: 'peixe', titulo: '2. Fisgue', texto: 'Beliscada é só aviso. Quando aparecer o ! e a boia sumir, aperte FISGAR antes do anel acabar.' }),
-      item({ icone: 'molinete', titulo: '3. Recolha', texto: 'Segure o molinete e solte quando o peixe puxar. Sinta a vibração: quanto mais rápida, mais esticada a linha.' }),
+      item({ icone: 'molinete', titulo: '3. Recolha', texto: 'Segure o molinete para puxar. Quando o botão ficar vermelho, solte. O anel em volta mostra a linha esticando.' }),
       item({ icone: 'folha', titulo: MODOS.tranquilo.nome, texto: MODOS.tranquilo.texto }),
       item({ icone: 'raio', titulo: MODOS.desafio.nome, texto: MODOS.desafio.texto }),
       item({ icone: 'ajuda', titulo: 'Horários', texto: 'Cada peixe morde mais em certas horas do seu relógio. A ficha mostra quando.' }),
-      item({ icone: 'anzol', titulo: 'Mirar', texto: 'Toque ou arraste na água, ou deslize o dedo enquanto segura Lançar.' }),
+      item({ icone: 'anzol', titulo: 'Lançamento perfeito', texto: 'Mantenha o dedo na água e solte quando os círculos se encontrarem: peixe raro aparece mais. Dá para arrastar e ajustar o ponto.' }),
       item({ icone: 'peixe', titulo: 'Chamar o peixe', texto: 'Na espera, toque em Dar toque para mexer a isca. Rápido demais assusta.' }),
-      item({ icone: 'mapa', titulo: 'Explorar', texto: 'Arraste na terra para passear, use dois dedos para aproximar e toque no pescador.' }),
+      item({ icone: 'raio', titulo: 'Cansar o peixe', texto: 'Na briga, arraste o dedo no botão para o lado contrário ao que o peixe corre. Ele cansa mais rápido.' }),
+      item({ icone: 'mapa', titulo: 'Explorar', texto: 'Arraste para passear, use dois dedos para aproximar e toque no pescador.' }),
       el('h3', null, 'Progresso'),
       item({
         icone: 'lixo', titulo: confirmar ? 'Apagar mesmo?' : 'Começar do zero', texto: confirmar ? 'Não há como desfazer.' : 'Apaga álbum, moedas e nível.',
@@ -344,33 +366,33 @@ export function criarUI(estado, acoes) {
   }
 
   // ----- menu fixo -----
-  const MENU = [['album', 'Álbum', () => abrirAlbum()], ['loja', 'Loja', abrirLoja], ['camisa', 'Visual', () => abrirVisual()], ['missoes', 'Missões', abrirMissoes], ['mapa', 'Regiões', abrirMapa]];
-  $('#menu').replaceChildren(...MENU.map(([id, nome, fn]) => {
-    const b = html('button', null, `${icone(id, 26)}${nome}`); b.dataset.menu = id;
+  const MENU = [['missoes', 'Missões', abrirMissoes, 'missoes', 58], ['camisa', 'Visual', () => abrirVisual(), 'visual', 58], ['loja', 'Loja', () => abrirLoja(), 'loja', 58], ['album', 'Álbum', () => abrirAlbum(), 'album', 74], ['mapa', 'Mapa', abrirMapa, 'mapa', 74]];
+  $('#menu').prepend(...MENU.map(([ic, nome, fn, id, tam], n) => {
+    const b = html('button', null, `${placa(ic, tam, n)}<span>${nome}</span>`); b.dataset.menu = id;
     b.onclick = () => { som.toque(); fn(); };
     return b;
   }));
+  const btIsca = el('button'); btIsca.dataset.menu = 'isca';
+  btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
+  $('#menu').append(btIsca);
   $('#btRecolhe').onclick = () => { som.toque(); acoes.desistir(); };
   $('#btRegiao').onclick = () => { som.toque(); abrirMapa(); };
-  $('#btAjustes').innerHTML = icone('ajustes');
+  $('#btAjustes').innerHTML = placa('ajustes', 44, 2);
   $('#btAjustes').onclick = () => { som.toque(); abrirAjustes(); };
-  $('#peixinho').innerHTML = icone('peixe', 18); $('#destino').innerHTML = icone('anzol', 16);
   let x0 = 0;
   const segurar = (v) => { botao.classList.toggle('segurando', v); acoes.segurar(v); if (!v) acoes.inclinar(0); };
   botao.addEventListener('pointerdown', (e) => {
     e.preventDefault(); x0 = e.clientX;
     try { botao.setPointerCapture(e.pointerId); } catch {}
-    if (modoBotao === 'lancar') acoes.mirar();
-    else if (modoBotao === 'esperar') acoes.toquinho();
+    if (modoBotao === 'esperar') acoes.toquinho();
     else if (modoBotao === 'fisgar') { acoes.fisgar(); if (modoBotao === 'recolher') segurar(true); }
     else if (modoBotao === 'recolher') segurar(true);
   });
   botao.addEventListener('pointermove', (e) => {
-    if (modoBotao === 'lancar') { if (botao.hasPointerCapture?.(e.pointerId)) { acoes.girar(e.clientX - x0); x0 = e.clientX; } return; }
     if (modoBotao !== 'recolher') return;
     const dx = e.clientX - x0; acoes.inclinar(Math.abs(dx) > 28 ? Math.sign(dx) : 0);
   });
-  for (const ev of ['pointerup', 'pointercancel']) botao.addEventListener(ev, () => { if (modoBotao === 'lancar') acoes.lancar(); else segurar(false); });
+  for (const ev of ['pointerup', 'pointercancel']) botao.addEventListener(ev, () => segurar(false));
 
   // arrastar para baixo fecha o cartão, como no iPhone
   let puxa = null;
@@ -400,7 +422,7 @@ export function criarUI(estado, acoes) {
   folha.addEventListener('touchcancel', soltarCartao);
 
   $('#escolha').replaceChildren(...Object.entries(MODOS).map(([id, m]) => {
-    const b = html('button', 'modo' + (estado.modo === id ? ' ultimo' : ''), `${icone(m.icone, 30)}<b>${m.nome}</b><span>${m.texto}</span>`);
+    const b = html('button', 'modo' + (estado.modo === id ? ' ultimo' : ''), `${placa(m.icone, 64, 1)}<b>${m.nome}</b><span>${m.texto}</span>`);
     b.onclick = () => comecar(id);
     return b;
   }));
@@ -412,9 +434,14 @@ export function criarUI(estado, acoes) {
     acoes.comecar(); acoes.mudou(); som.toque(); livre();
   }
   document.body.classList.add('abrindo');
+  let lutaAntes = '';
+  const anel = (k, cor) => { const p = $('#prazo').style; p.strokeDashoffset = 289 * (1 - k); p.stroke = cor; };
 
   return {
     livre,
+    fecharIscas,
+    /** Só a água e o alvo na tela. */
+    mirando() { mostrar(null); falar(''); },
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
     fisgada() { acao('fisgar'); falar('FISGOU!', true); $('#alerta').hidden = false; },
     esperando() { acao('esperar'); this.dica('espera', 'Espere o sinal de !', 3); },
@@ -428,21 +455,22 @@ export function criarUI(estado, acoes) {
     /** Posição do sinal sobre a boia e tempo que resta para fisgar (1 a 0). */
     sinal(x, y, resta) {
       $('#alerta').style.transform = `translate(${x}px, ${y}px)`;
-      $('#prazo').style.strokeDashoffset = 289 * (1 - resta);
+      anel(resta, '#f2b441');
     },
-    briga() { mostrar('#pBriga'); falar(''); botao.classList.remove('segurando'); },
-    forca(f) {
-      $('#forca').hidden = f === null;
-      if (f !== null) $('#forca i').style.width = `${f * 100}%`;
-    },
-    tomouLinha() { $('#dica').textContent = 'Ele tomou linha!'; $('#dica').classList.add('perigo'); },
-    medidores(t, p, puxando, lado = 0, cansado = false) {
-      const bt = $('#tensao'), q = Math.max(0, Math.min(100, p * 100));
-      bt.style.width = `${Math.min(100, t * 100)}%`;
-      bt.style.background = t > 0.75 ? '#e5533d' : t > 0.5 ? '#f0a82e' : '#57ad63';
-      $('#progresso').style.width = `${q}%`; $('#peixinho').style.left = `${q}%`;
-      $('#dica').textContent = puxando ? (lado ? `Arraste para a ${lado > 0 ? 'esquerda' : 'direita'}` : 'Ele puxou! Solte') : t > 0.75 ? 'Linha esticada!' : cansado ? 'Ele cansou. Recolha!' : 'Segure para recolher';
-      $('#dica').classList.toggle('perigo', puxando || t > 0.75);
+    briga() { mostrar('#luta'); falar(''); botao.classList.remove('segurando', 'solte', 'correndo'); lutaAntes = ''; },
+    /** Um só medidor: o anel do botão é a linha esticando. O número é a distância do peixe. */
+    luta(t, metros, como) {
+      anel(Math.min(1, t), t > 0.78 ? '#e5402d' : t > 0.5 ? '#f2a52e' : '#6cc04a');
+      const m = `${metros} m`;
+      if ($('#metros').textContent !== m) $('#metros').textContent = m;
+      if (como === lutaAntes) return;
+      lutaAntes = como;
+      const solte = como === 'puxando' || como === 'esticada';
+      $('#dica').textContent = { calma: 'Segure para puxar', aviso: 'Ele vai puxar...', puxando: 'Solte!', correndo: 'Deixe ele correr...', esticada: 'Linha no limite, solte!', cansado: 'Ele cansou, puxe!', tomou: 'Ele tomou linha!' }[como];
+      $('#luta').classList.toggle('perigo', solte);
+      botao.classList.toggle('solte', solte);
+      botao.classList.toggle('correndo', como === 'correndo');
+      botao.querySelector('b').textContent = solte ? 'Solte' : como === 'correndo' ? 'Espere' : 'Segure';
     },
     viagem(nome, trocar) {
       const c = $('#cortina');

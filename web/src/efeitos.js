@@ -26,6 +26,11 @@ export function criarSombras(cena, inicial) {
     atrair(alvo) {
       atraido = lista.reduce((a, b) => (a.m.position.distanceTo(alvo) < b.m.position.distanceTo(alvo) ? a : b));
       atraido.alvo = alvo.clone();
+      // arremesso longe: um peixe daquele lado se interessa
+      if (atraido.m.position.distanceTo(alvo) > 4.5) for (let i = 0; i < 60; i++) {
+        const a = Math.random() * 6.283, x = alvo.x + Math.cos(a) * 3.2, z = alvo.z + Math.sin(a) * 3.2;
+        if (mapa.d(x, z) > 0.4) { atraido.m.position.set(x, NIVEL_AGUA + 0.012, z); break; }
+      }
     },
     mudarMapa(novo) {
       mapa = novo; atraido = null;

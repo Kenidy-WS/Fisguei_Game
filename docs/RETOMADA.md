@@ -12,14 +12,17 @@ Atualizado em 24/12/2026.
   - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
-## Onda atual: 3, sensação
-**Estado:** 0.8.0 no TestFlight (ritmo, fisgada, captura, câmera, bordas, som ao minimizar, sobreposição). Testada no navegador; falta validar no iPhone.
+## Onda atual: 4, cara de jogo
+**Estado:** 0.9.0 (telas novas, tocar e lançar, alcance, briga refeita). Testada no navegador; falta validar no iPhone.
 
-**Pronto quando:** o Kenidy validar no iPhone.
+**Pronto quando:** o Kenidy jogar uma pescaria inteira no iPhone sem nada confuso na tela.
+
+**Voltar atrás:** a versão estável anterior está no ramo `estavel-0.8.0`.
 
 ## Próximo passo
-1. Ouvir o teste da 0.8.0.
-2. Combinar os pedidos novos de `docs/ANALISE.md` (interface de jogo, tocar e lançar, alcance, andar, personagem e cenário) antes de implementar.
+1. Ouvir o teste da 0.9.0.
+2. Onda 5: modelar o pescador, mantendo o estilo, e mostrar o antes e depois antes de trocar no jogo.
+3. Onda 6: andar pelo mapa e pescar em pontos diferentes.
 
 ## Ainda não confirmado
 Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem retorno específico.
