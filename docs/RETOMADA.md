@@ -11,6 +11,8 @@ Atualizado em 25/12/2026.
 
 **0.15.0:** arrastar na água mira, em vez de mover o mapa, e as telas de login e conta (`telas-conta.js`), que ficam escondidas até o ramo `nuvem` entrar. Testado no navegador: mira nas cinco regiões e o fluxo inteiro com a conta de teste (`web/teste/conta-falsa.js`). Falta no iPhone: a mira com o dedo, o teclado sobre as folhas de e-mail, código e nome.
 
+**0.19.0:** briga legível, início, Ajustes, textos, transições e fluidez, a partir do teste dele na 0.18.0 (login com a Apple provado no iPhone dele). O relatório agora registra "quadros lentos" e em que fase. Volta: `estavel-0.18.0`.
+
 **0.18.0:** conta obrigatória com a Apple, progresso na nuvem e jogo sem internet (`nuvem.js`, `App/Conta.swift`). Testada com servidor simulado e banco de verdade; falta entrar com a Apple num iPhone. A volta é o ramo `estavel-0.17.0`.
 
 **0.17.0:** briga com personalidade (`briga.js`). Testada no navegador por um robô que responde aos truques e outro que os ignora, em 23 espécies e nas cinco regiões. Falta no iPhone: tempo de reação, vibração e o arrasto no botão.
@@ -25,8 +27,8 @@ Atualizado em 25/12/2026.
 | Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
-1. **Kenidy, no iPhone:** login e envio do progresso já funcionaram. Falta pescar em modo avião e ver subir ao voltar, e apagar e reinstalar o jogo.
-2. Kenidy testar a briga, a mira e a fluidez, e mandar o Relatório de problemas (Ajustes).
+1. **Kenidy testar a 0.19.0 no iPhone:** abertura, briga (anel e barra) e fluidez; mandar o relatório de Ajustes > Relatar um problema.
+2. Pescar em modo avião e ver o selo voltar para "Salvo".
 3. Chat Jogo: som gravado e trilha por região (aprovado por ele em 25/12).
 4. Chat Nuvem: 11B, entrar com e-mail e Google.
 5. Chat Visual: ajustar o que ele apontar (`VISUAL.md`).

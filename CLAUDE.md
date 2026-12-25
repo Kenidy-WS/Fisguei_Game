@@ -13,6 +13,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - Responder em português, tratando por "você", de forma direta (leitura no celular).
 - Trabalhar em ondas: um objetivo, 2 a 4 passos, "pronto quando" claro. Mostrar só a onda atual e o progresso.
 - Exigências da Apple que não travam o desenvolvimento: avisar em uma linha e seguir (pedido dele em 25/12).
+- Textos do jogo: tom profissional, claros e curtos, sem gíria nem frase de efeito (pedido dele em 25/12).
 - Verificar antes de afirmar. Dizer o que não foi testado.
 - Enviar ao TestFlight a última versão pronta, sem pedir confirmação (pedido do Kenidy em 24/12). Não precisa enviar cada versão intermediária.
 - Qualidade gráfica e fluidez são prioridade; testar com capturas de tela antes de enviar.

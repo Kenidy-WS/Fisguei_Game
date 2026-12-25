@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 25/12/2026, versão 0.18.0. Análise que deu origem às ondas: `ANALISE.md`.
+Atualizado em 25/12/2026, versão 0.19.0. Análise que deu origem às ondas: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -64,6 +64,17 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Lendários** têm briga própria em três etapas (`LENDARIOS`), com nome de cada etapa e três bolinhas na tela.
 - Soltar durante a corrida nunca mais acaba com a briga sozinho: antes, Xaréu e Mero eram impossíveis mesmo jogando certo.
 - Na Pesca assistida, os truques dão mais tempo e o erro custa a metade. No tutorial não há truques.
+
+### Entrou na 0.19.0 (vale sobre o que a 0.17.0 dizia da briga)
+- **Uma regra só na briga:** o anel do botão é o quanto do peixe já é seu, e ele só sai da água com o anel cheio; a barra "Linha" é a tensão, e se encher arrebenta. Antes o anel mostrava a tensão, e parecia que o peixe era pego antes da hora.
+- Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
+- **Peixe comum não tem truque.** Os outros têm no máximo dois: salta, trava no fundo ou enrosca. As cabeçadas saíram. Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
+- O começo de cada arrancada (0,45 s) puxa menos a linha: tempo de uma pessoa reagir.
+- **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não voltar a criar objetos 3D com o jogo rodando.
+- **Início:** carregamento com barra real, capa só com jogador e "Pescar". Nada de frase de efeito.
+- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta. Submenu tem seta de voltar no alto (`comVolta`).
+- **Transições:** janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas, botões do menu surgem em sequência.
+- **Tom dos textos: profissional, claro e curto** (pedido dele em 25/12). Dizer o que fazer ou o que acontece. Sem gíria, piada ou causo na interface; as lendas dos peixes lendários continuam.
 
 ## Preferências do Kenidy
 - Telas condensadas: mais informação em menos espaço, sem figura maior que o necessário (25/12).
