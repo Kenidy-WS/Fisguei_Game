@@ -28,6 +28,7 @@ const D = {
   lupa: `<circle cx="27" cy="27" r="17" ${t} stroke-width="7"/><path d="M41 41l15 15" ${t} stroke-width="10"/><path d="M18 26c1-5 4-8 9-8" ${t} stroke-width="3.600"/>`,
   oculos: `<path d="M5 22h54v6c0 14-5 20-13 20-7 0-11-5-12-14h-4c-1 9-5 14-12 14C10 48 5 42 5 28z" ${f}/><path d="M12 29l7 11M41 29l7 11" ${r} stroke-width="4"/>`,
   cadeira: `<path d="M14 6l10 30h28M14 40l34 18M48 36L18 58" ${t} stroke-width="6"/><path d="M12 7l10 28 6-2L18 5zM24 32h26v8H24z" ${f}/>`,
+  sino: `<path d="M32 6c12 0 18 9 18 20 0 12 4 16 8 20H6c4-4 8-8 8-20C14 15 20 6 32 6z" ${f}/><path d="M25 51c1 8 13 8 14 0" ${t} stroke-width="5"/>`,
   boia: `<path d="M32 3v14" ${t} stroke-width="5"/><path d="M12 36a20 20 0 0 1 40 0z" ${f}/><path d="M12 40h40a20 20 0 0 1-40 0z" ${f} opacity=".62"/><path d="M19 30c2-5 5-8 9-9" ${r} stroke-width="3.500"/><path d="M3 55c5-4 9-4 14 0s9 4 14 0 9-4 14 0 9 4 14 0" ${t} stroke-width="4.500"/>`,
   fisgar: `<g transform="translate(-1 1)">${gancho()}</g><path d="M53 25l8-4M55 36.500h8M52 48l7 5" ${t} stroke-width="5"/>`,
   anzol: gancho(),

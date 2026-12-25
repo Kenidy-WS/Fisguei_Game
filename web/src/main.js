@@ -6,9 +6,10 @@ import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina } from './efeitos.js';
 import { criarProgresso } from './progresso.js';
 import { criarMapinha } from './mapinha.js';
+import { marcar as marcarAvisos } from './avisos.js';
 import { criarFlutuantes } from './festas.js';
 import { iniciarRelogio, horaCerta } from './relogio.js';
-import { PEIXES, REGIOES, naHora } from './peixes.js';
+import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora } from './peixes.js';
 import './estilo.css';
 import { carregar, salvar, novoEstado, vibrar, vibracaoLigada, som, iniciarSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
@@ -148,7 +149,7 @@ const ui = criarUI(estado, {
   viajar: (id) => ui.viagem(id, () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(clima === 'limpo' ? '' : clima === 'chuva' ? 'Está chovendo: eles mordem mais rápido.' : 'Neblina: hora de peixe grande.', 5); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
+  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
   zerar: () => ui.viagem('lago', () => {
     const { som: s, vibracao } = estado;
     Object.assign(estado, novoEstado(), { som: s, vibracao, roupa: { ...ROUPA_PADRAO } });
@@ -320,7 +321,7 @@ function conferirTela() {
   const fora = document.hidden || coberto;
   if (fora === parado) return;
   parado = fora; pausarSom(fora);
-  anotar(fora ? 'saiu do app' : 'voltou ao app');
+  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado);
   segurando = false;
   if (!fora) { // volta com um respiro, para não perder o peixe na chegada
     if (fase === 'espera') { espera = Math.max(espera, tf + 2); beliscoes = []; }
@@ -581,21 +582,25 @@ function adiantarPeixes() {
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
 // ---------- depois da captura: girar o peixe e tirar foto ----------
 let destaque = 0, giro360 = 0, giroV = 0, giroParado = 0, zoomPeixe = 1;
-const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="560" height="194" '))}`;
+const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="860" height="518" '))}`;
 /** Foto 4:5 da cena, do ângulo em que está, com nome, medidas e a marca do jogo. */
 function fotografar() {
-  const W = 1080, H = 1350, a = camera.aspect, f = camera.fov;
+  const W = 1080, H = 1920, a = camera.aspect, f = camera.fov;
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  camera.clearViewOffset(); camera.aspect = W / H; camera.fov = 27; camera.updateProjectionMatrix();
-  const olho = camera.position.clone(), c = pos.clone().lerp(pescador.raiz.position, 0.2); c.y = pos.y - 0.35 - tamanhoNaCena(peso) * 0.42; camera.lookAt(c); camera.updateMatrixWorld();
+  camera.clearViewOffset(); camera.aspect = W / H; camera.fov = 30; camera.updateProjectionMatrix();
+  const olho = camera.position.clone(), comp = tamanhoNaCena(peso), c = pos.clone().lerp(pescador.raiz.position, 0.16); c.y = pos.y - 0.62 - comp * 0.44; camera.lookAt(c); camera.updateMatrixWorld();
   renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
   const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0);
   camera.aspect = a; camera.fov = f; camera.position.copy(olho); camera.lookAt(olhar); renderer.setPixelRatio(NITIDEZ[nivelN]); ajustar(); renderer.render(cena, camera);
-  const g = x.createLinearGradient(0, H * 0.66, 0, H); g.addColorStop(0, 'rgba(8,38,46,0)'); g.addColorStop(1, 'rgba(8,38,46,.86)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#fffaf0'; x.textAlign = 'left'; x.font = '92px Lilita'; let tam = 92; while (x.measureText(peixe.nome).width > W - 130) x.font = `${--tam}px Lilita`; x.fillText(peixe.nome, 64, H - 158);
-  x.fillStyle = '#ffd34d'; x.font = '58px Lilita'; x.fillText(`${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`} · ${centimetros(peixe, peso)} cm`, 64, H - 84);
-  x.fillStyle = 'rgba(255,250,240,.85)'; x.font = '600 32px Baloo'; x.fillText(`${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}${estado.nome ? ` · ${estado.nome}` : ''}`, 64, H - 36);
-  if (marcaImg.complete && marcaImg.naturalWidth) x.drawImage(marcaImg, 48, 44, 330, 114);
+  // feita para stories: nada importante nas faixas de cima e de baixo, onde os aplicativos põem botões
+  const cima = x.createLinearGradient(0, 0, 0, H * 0.2); cima.addColorStop(0, 'rgba(8,38,46,.5)'); cima.addColorStop(1, 'rgba(8,38,46,0)'); x.fillStyle = cima; x.fillRect(0, 0, W, H * 0.2);
+  const g = x.createLinearGradient(0, H * 0.64, 0, H); g.addColorStop(0, 'rgba(8,38,46,0)'); g.addColorStop(0.6, 'rgba(8,38,46,.82)'); g.addColorStop(1, 'rgba(8,38,46,.94)'); x.fillStyle = g; x.fillRect(0, H * 0.64, W, H * 0.36);
+  const y = H - 400, reg = estado.album[peixe.id], selo = [RARIDADE[peixe.raridade], ...(porteDe(peixe, peso) === 2 ? ['Troféu'] : []), ...(reg && reg.recorde <= peso && reg.qtd > 1 ? ['Recorde'] : [])]; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  let bx = 64; x.font = '34px Lilita'; selo.forEach((q, i) => { const w = x.measureText(q).width + 48; x.fillStyle = i === 0 ? COR_RARIDADE[peixe.raridade] : i === 1 && q === 'Troféu' ? '#7d4fb8' : '#2b7f9c'; x.beginPath(); x.roundRect(bx, y - 66, w, 60, 30); x.fill(); x.fillStyle = '#fffaf0'; x.fillText(q, bx + 24, y - 24); bx += w + 14; });
+  let tam = 112; x.font = `${tam}px Lilita`; while (x.measureText(peixe.nome).width > W - 128) x.font = `${--tam}px Lilita`; x.fillStyle = '#fffaf0'; x.fillText(peixe.nome, 64, y + 98);
+  x.fillStyle = '#ffd34d'; x.font = '70px Lilita'; x.fillText(`${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`}  ·  ${centimetros(peixe, peso)} cm`, 64, y + 186);
+  x.fillStyle = 'rgba(255,250,240,.88)'; x.font = '600 38px Baloo'; x.fillText(`${estado.nome ? `${estado.nome} · ` : ''}${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}`, 64, y + 246);
+  if (marcaImg.complete && marcaImg.naturalWidth) { const w = 430; x.drawImage(marcaImg, (W - w) / 2, 118, w, (w * marcaImg.naturalHeight) / marcaImg.naturalWidth); }
   return t.toDataURL('image/jpeg', 0.9);
 }
 function mostrarPeixe() {

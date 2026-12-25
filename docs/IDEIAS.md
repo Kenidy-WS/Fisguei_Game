@@ -56,6 +56,26 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Travadinhas ao deslizar e ao arremessar | 0.13.0 |
 | 25/12 | Linha passava por baixo de barranco e ponte | 0.13.0 |
 | 25/12 | Tela de carregamento fraca e tela inicial vazia demais | 0.13.0 |
+| 25/12 | Marcas A e C trabalhadas melhor, mantendo a referência | 0.14.0 (escolher) |
+| 25/12 | Ícones do app ruins: sem 3D exagerado, mais detalhe e identidade; boia, vara ou algo característico | 0.14.0 (escolher) |
+| 25/12 | Mais festas tradicionais (Halloween, Páscoa etc.), com bastante decoração, chegando sozinhas na data | 0.14.0 |
+| 25/12 | Personagem feio: mais detalhe e simpatia, sem ser infantil | 0.14.0 |
+| 25/12 | Mapinha: poder deslizar, sem travar e sem mostrar as bordas | 0.14.0 |
+| 25/12 | Captura: menos pescador e mais peixe | 0.14.0 |
+| 25/12 | Peixes, animais, árvores, flores e objetos com cor, listra, escama e profundidade | 0.14.0 |
+| 25/12 | Neblina atrapalhava enxergar | 0.14.0 |
+| 25/12 | Óculos polarizado e cadeirinha para pescar sentado | 0.14.0 |
+| 25/12 | Queda para 35 a 46 quadros por segundo no iPhone (registro dele) | 0.14.0 (confirmar) |
+| 25/12 | Revisar os textos: formal quando couber, amigável e de pescador quando couber; ele gostou das gírias | 0.14.0 |
+| 25/12 | Botão de voltar ao pescador: lupa pequena no estilo do jogo | 0.14.0 |
+| 25/12 | Fotos da loja borradas | 0.14.0 |
+| 25/12 | Perfil carregado e extenso demais | 0.14.0 |
+| 25/12 | Árvores translúcidas ficavam estranhas | 0.14.0 |
+| 25/12 | Proporção: telas mais condensadas, com mais informação em menos espaço | 0.14.0 |
+| 25/12 | Caminhada lenta | 0.14.0 |
+| 25/12 | Notificações no celular, poucas e úteis (brinde, peixe na hora, eventos), com ajuste por tipo e desligar tudo | 0.14.0 |
+| 25/12 | Foto da captura em pé, tela cheia, boa para redes sociais | 0.14.0 |
+| 25/12 | Telas de carregamento sem imersão nem conexão com o jogo | 0.14.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
@@ -65,7 +85,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
-| 25/12 | Identidade visual: 4 opções prontas em `arte/marca/`; a A (Salto) está no app até ele escolher | escolher |
+| 25/12 | Escolher marca (A Salto ou C Pescador) e ícone (boia, fisgado, vara ou boia de chapéu); no app estão A e boia | escolher |
 | 25/12 | Tela de login (planejar já) | 11 |
 | 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |

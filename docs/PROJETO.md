@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 25/12/2026, versão 0.13.0. Análise que deu origem às ondas: `ANALISE.md`.
+Atualizado em 25/12/2026, versão 0.14.0. Análise que deu origem às ondas: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -9,7 +9,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Implementado (0.13.0, ajustável após teste)
+## Implementado (0.14.0, ajustável após teste)
 - Tocar na água lança ali. Manter o dedo mostra o alvo: soltar com os círculos juntos é lançamento perfeito. Arrastar rápido passeia pelo mapa.
 - Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
 - Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
@@ -30,7 +30,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Progresso salvo no aparelho (UserDefaults).
 
 - Varas: cada modelo tem forma própria (cabo, passadores, molinete). A pintura troca só as cores, vale para qualquer vara e não muda o desempenho.
-- O que tapa o pescador fica translúcido por inteiro (nunca pontilhado). À noite, a luz dele vem da lanterna no cinto.
+- Árvore e telhado são sempre sólidos; quando tapam o pescador, aparece a silhueta clara dele (`coberto` em `pescador.js`). Só na câmera de perto (captura, provador) o que passa na frente some. Nada alto nasce na frente do armazém e do trapiche. À noite, a luz dele vem da lanterna no cinto.
 - Troca de região sempre pela viagem (água sobe, cartão-postal, barco); a montagem acontece coberta.
 
 ### Entrou na 0.13.0
@@ -45,7 +45,20 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Armazém:** prédio em todas as regiões. No balcão há oferta do dia e isca da região; o botão Loja continua.
 - **Viveiro:** peixes do álbum num aquário, com moedas por dia.
 
+### Entrou na 0.14.0
+- **Festas** (`FESTAS` em `regras.js`, decoração em `festas.js`): Natal 01 a 27/12, Virada 28/12 a 08/01, Carnaval (11 dias antes da terça até a Quarta de Cinzas), Páscoa (16 dias antes até a segunda seguinte), Semana da Água 18 a 26/03, Arraial 01/06 a 05/07, Ipê setembro, Criançada 03 a 13/10, Noite das Bruxas 17/10 a 02/11. Data do aparelho; Carnaval e Páscoa são calculados. Se duas coincidirem, vale a primeira da lista. Cada uma tem peça exclusiva.
+- **Óculos polarizado** (650, nível 3): sombras nítidas e mostradas no mapa. **Cadeirinha** (380, nível 2): senta ao lançar, 10% a mais de XP. Ligam e desligam em `estado.equip`.
+- **Mapa** (`mapinha.js`): desenhado uma vez e só deslizado; arrasta, amplia, e o do canto volta sozinho ao pescador.
+- **Andar:** 4,2 a 7,8 por segundo (antes 2,9 a 5).
+- **Fotos das telas** saem de um desenhista próprio, sempre em 3x.
+- **Avisos no celular** (`avisos.js`, marcados pelo `Avisos` em `FisgueiApp.swift`): locais, sem servidor. No máximo um por dia, entre 9h e 20h, nenhum no dia em que já jogou; ausência é lembrada no 1º, 3º, 6º e 10º dia e depois só nas festas. Convite dentro do jogo antes da pergunta do iPhone.
+- **Foto** em pé, 1080x1920, com margem para os botões dos stories.
+- **Carregar:** debaixo d'água, no rio e na hora do jogador, com o nome dele; pronto, a câmera sobe e a superfície revela o jogo. Só `transform` e opacidade.
+- **Perfil** cabe numa tela; Achados e Números são páginas à parte.
+
 ## Preferências do Kenidy
+- Telas condensadas: mais informação em menos espaço, sem figura maior que o necessário (25/12).
+- Textos: formais em ajustes e avisos sérios; de pescador, com gíria leve, no resto (25/12).
 - Visual profissional, sem cara de IA nem excesso de ícones.
 - Tela limpa e jogável, com cara de jogo e não de aplicativo (24/12).
 - Som só com o jogo na tela (24/12).

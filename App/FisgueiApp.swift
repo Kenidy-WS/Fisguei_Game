@@ -2,6 +2,7 @@ import AVFoundation
 import CoreHaptics
 import SwiftUI
 import UIKit
+import UserNotifications
 import WebKit
 
 @main
@@ -131,6 +132,14 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             } else {
                 compartilhar(imagem, em: message.webView)
             }
+        case "avisosPedir":
+            Avisos.pedir { [weak web = message.webView] in Avisos.responder(web) }
+        case "avisosEstado":
+            Avisos.responder(message.webView)
+        case "avisosAbrir":
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+        case "avisos":
+            Avisos.marcar(corpo["lista"] as? [[String: Any]] ?? [])
         case "copiar":
             UIPasteboard.general.string = corpo["dados"] as? String
         case "salvar":
@@ -139,6 +148,44 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             }
         default:
             break
+        }
+    }
+}
+
+/// Notificações locais, sem servidor. O jogo decide quais e quando (`web/src/avisos.js`); aqui só se marca.
+enum Avisos {
+    private static let central = UNUserNotificationCenter.current()
+
+    /// Mostra a pergunta do iOS, só depois de o jogador aceitar dentro do jogo.
+    static func pedir(_ depois: @escaping () -> Void) {
+        central.requestAuthorization(options: [.alert, .sound]) { _, _ in DispatchQueue.main.async(execute: depois) }
+    }
+
+    static func responder(_ web: WKWebView?) {
+        central.getNotificationSettings { ajuste in
+            let resposta: String
+            switch ajuste.authorizationStatus {
+            case .authorized, .provisional, .ephemeral: resposta = "sim"
+            case .denied: resposta = "nao"
+            default: resposta = "indefinido"
+            }
+            DispatchQueue.main.async { web?.evaluateJavaScript("window.fisgueiAvisos && window.fisgueiAvisos('\(resposta)')", completionHandler: nil) }
+        }
+    }
+
+    /// Troca tudo o que estava marcado pela lista nova. Lista vazia desliga.
+    static func marcar(_ lista: [[String: Any]]) {
+        central.removeAllPendingNotificationRequests()
+        for (i, aviso) in lista.enumerated() {
+            guard let quando = aviso["quando"] as? Double, let titulo = aviso["titulo"] as? String, let texto = aviso["texto"] as? String else { continue }
+            let dia = Date(timeIntervalSince1970: quando / 1000)
+            guard dia > Date() else { continue }
+            let conteudo = UNMutableNotificationContent()
+            conteudo.title = titulo
+            conteudo.body = texto
+            conteudo.sound = .default
+            let partes = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: dia)
+            central.add(UNNotificationRequest(identifier: "aviso\(i)", content: conteudo, trigger: UNCalendarNotificationTrigger(dateMatching: partes, repeats: false)))
         }
     }
 }

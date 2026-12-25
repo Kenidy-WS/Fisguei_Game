@@ -56,7 +56,7 @@ export function telasDoDiario(kit, telas) {
   function brindes() {
     const d = D.diaDoBrinde(), pegos = estado.brinde.pegos, g = el('div', 'brindes');
     BRINDES.forEach((b, i) => g.append(html('div', `${i === 6 ? 'largo ' : ''}${pegos.includes(i) ? 'pego' : i < d ? 'perdido' : i === d ? 'hoje' : ''}${b.raro ? ' raro' : ''}`, `<span>Dia ${i + 1}</span>${icone(b.icone, 40)}<b>${b.texto}</b>${pegos.includes(i) ? `<em>${icone('certo', 34)}</em>` : i < d ? '<small>O rio levou</small>' : ''}`)));
-    const b = el('button', 'principal', D.temBrinde() ? 'Receber' : 'Volte amanhã'); b.disabled = !D.temBrinde(); b.onclick = () => { D.receber.brinde(); acoes.mudou(); som.pegou(); vibrar('forte'); topo(); brindes(); };
+    const b = el('button', 'principal', D.temBrinde() ? 'Receber' : 'Volte amanhã'); b.disabled = !D.temBrinde(); b.onclick = () => { D.receber.brinde(); acoes.mudou(); som.pegou(); vibrar('forte'); topo(); brindes(); if (!estado.avisos.convidado) setTimeout(() => telas.convite(), 1500); };
     abrir('Brindes', el('p', 'detalhe centro', 'Um brinde por dia, nos sete primeiros dias. Dia sem abrir o jogo é brinde que o rio levou.'), g, b);
   }
   return { diario, brindes };

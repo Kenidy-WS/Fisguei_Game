@@ -105,8 +105,9 @@ export const FESTAS = [
   { id: 'criancas', nome: 'Semana da Criançada', de: 1003, ate: 1013, brinde: ['chapeu', 'helice', 'Boné de hélice'], texto: 'Pipa no céu e cata-vento na beira. Os miúdos valem o dobro.', vale: (p) => p.max < 3 },
   { id: 'halloween', nome: 'Noite das Bruxas', de: 1017, ate: 1102, brinde: ['chapeu', 'bruxa', 'Chapéu de bruxa'], texto: 'Abóbora acesa, morcego e fantasma tímido. Bagres e peixes da noite valem o dobro.', vale: (p) => p.arte.bigode || p.noturno },
 ];
+export const diaDaFesta = (v, ano) => (typeof v === 'function' ? v(ano) : v);
 export function eventoDeHoje() {
-  const [ano, m, d] = hoje().split('-').map(Number), n = m * 100 + d, dia = (v) => (typeof v === 'function' ? v(ano) : v);
+  const [ano, m, d] = hoje().split('-').map(Number), n = m * 100 + d, dia = (v) => diaDaFesta(v, ano);
   for (const f of FESTAS) { const de = dia(f.de), ate = dia(f.ate), vira = de > ate; if (vira ? n >= de || n <= ate : n >= de && n <= ate) return { ...f, de, ate, festa: true, chave: `${f.id}-${vira && n <= ate ? ano - 1 : ano}` }; }
   const ids = Object.keys(FAMILIA), id = ids[numeroDaSemana() % ids.length], [nome, texto, vale] = FAMILIA[id];
   return { id, nome, texto: `${texto} valem 50% a mais.`, vale, chave: `${id}-${numeroDaSemana()}` };
