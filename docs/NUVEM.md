@@ -18,7 +18,7 @@ Protótipo navegável: página "Fisguei: protótipo do login"; telas lado a lado
 - Primeira tela: Apple, Google e e-mail (código de 6 números, sem senha). A mesma entrada serve a conta nova e a quem volta: o servidor reconhece.
 - Conta nova: escreve o nome ou apelido (só o campo, sem sugestões, pedido dele em 25/12) e pesca. Conta com progresso: vai direto ao jogo.
 - Conta: formas de entrar (ao menos uma ligada), sair, apagar.
-- Risco: a regra 5.1.1(v) da Apple pede acesso sem login se o app não depende de conta. Explicar na nota da revisão que o progresso é da conta e sincroniza; amigos e dupla reforçam.
+- Revisão da Apple (regra 5.1.1v, login obrigatório): deixar para a etapa de publicação, pedido dele em 25/12.
 
 ## Jogar sem internet (proposta)
 - Só a primeira entrada (e entrar de novo depois de sair) precisa de internet. A sessão fica no aparelho; sessão vencida sem rede **não** tira ninguém do jogo.
