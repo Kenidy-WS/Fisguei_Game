@@ -52,5 +52,6 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Peixe fisgado escapa se o jogador não fizer nada | 6 |
 | 25/12 | Nem todo arremesso dá peixe, sem ficar chato nem lento | 6 |
 | 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) | 6 a 10 |
+| 25/12 | Girar o peixe em 360 com o dedo na tela de captura (e na ficha do álbum), para ver os detalhes | 7 |
 
 Onda indicada = proposta de `ANALISE.md`, ainda sem confirmação dele. É tempestade de ideias: selecionar junto antes de fazer.
