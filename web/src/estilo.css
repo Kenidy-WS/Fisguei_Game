@@ -398,3 +398,5 @@ body.aprendendo #btRecolhe{display:none}body.aprendendo #aviso{font-size:25px;ma
 #folha.firme{height:82%}#janela.baixa #folha,#janela.palco #folha{max-height:none;min-height:0}
 .convite .selo{width:74px;height:74px;margin:6px auto 12px;border-radius:50%;background:#ddab6b;border:5px solid #7d5230;color:#4b2a15;display:grid;place-items:center}.convite h2{margin-bottom:6px}.convite p{margin:0 8px 16px;color:var(--suave);font-size:15px}#foto img{max-height:70vh}
 #viagem .nada{top:auto;bottom:9%;--s:1.05;animation:passa 3.300s .5s linear both}#viagem .bolha{bottom:6%}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 75% at 22% 0,rgba(255,226,150,.12),rgba(255,226,150,0) 55%),radial-gradient(95% 80% at 50% 46%,rgba(6,22,34,0) 62%,rgba(6,22,34,.36))}

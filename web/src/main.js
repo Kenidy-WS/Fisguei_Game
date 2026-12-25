@@ -38,6 +38,7 @@ vibracaoLigada(estado.vibracao);
 // ---------- cena ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // a sombra é refeita a cada 2 ou 3 quadros: menos trabalho, sem diferença visível
@@ -46,6 +47,7 @@ document.body.prepend(renderer.domElement);
 
 const cena = new THREE.Scene();
 cena.background = new THREE.Color('#98c656');
+window.__env = (() => { const pm = new THREE.PMREMGenerator(renderer), e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 v; void main(){ float h = v.y; vec3 c = mix(vec3(.16,.22,.12), vec3(.75,.9,.95), smoothstep(-.1,.15,h)); c = mix(c, vec3(.28,.55,.9), smoothstep(.2,1.,h)); c += vec3(9.,7.6,5.)*pow(max(dot(normalize(v), normalize(vec3(-.6,.7,.55))),0.),60.); c += vec3(1.4,1.5,1.6)*smoothstep(.35,.5,h)*smoothstep(.65,.5,h)*step(0.,sin(v.x*7.)); gl_FragColor = vec4(c,1.); }' }))); const r = pm.fromScene(e, 0.02).texture; pm.dispose(); return r; })();
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 200);
 
 const hemi = new THREE.HemisphereLight('#f4fbff', '#7c8f4a', 2.0);
@@ -88,9 +90,9 @@ function aplicarLuz() {
   if (p === periodo && c === clima) return;
   periodo = p; clima = c;
   const L = {
-    dia: ['#f4fbff', '#7c8f4a', 2.0, '#fff2d6', 1.7, [-9, 18, 7], '#ffffff', '#98c656'],
-    tarde: ['#ffe3c2', '#7c8f4a', 2.0, '#ffb469', 2.1, [-14, 11, 5], '#ffe2cc', '#98c656'],
-    noite: ['#b4c8f4', '#3c4a68', 1.9, '#c4d6ff', 1.1, [-9, 18, 7], '#a9b8e6', '#4a7058'],
+    dia: ['#cfe4ff', '#8d8048', 1.75, '#ffe2ae', 2.75, [-11, 13, 5], '#ffffff', '#98c656'],
+    tarde: ['#c9c6ea', '#8a6a48', 1.5, '#ff9440', 4.0, [-15, 8, 3], '#ffe2cc', '#98c656'],
+    noite: ['#6f8fd8', '#2a3350', 1.25, '#9fbcff', 1.3, [9, 14, -5], '#7f95d6', '#4a7058'],
   }[p];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2];
   sol.color.set(L[3]); sol.intensity = L[4]; luzDe.set(...L[5]);

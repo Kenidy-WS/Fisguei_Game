@@ -637,7 +637,7 @@ function materialChao(paleta, areia, molhada, leito, margem) {
       vec3 praia = areia * (0.94 + 0.09*grao + 0.05*n);
       vec3 cor = mix(grama, praia, smoothstep(-margem - 0.28, -margem + 0.12, vd + borda*0.5));
       cor = mix(cor, molhada, smoothstep(-0.34, -0.14, vd + borda*0.12)); cor = mix(cor, leito, smoothstep(0.02, 0.4, vd));
-      diffuseColor.rgb = cor;`);
+      diffuseColor.rgb = cor * mix(vec3(0.80,0.84,0.90), vec3(0.93,0.90,0.86), smoothstep(0.25, 0.75, nuvem(vxz*0.16 + 5.0)));`);
   };
   return m;
 }
@@ -658,10 +658,13 @@ function abrirVista(material, some = true) {
         perto = max(perto, furo.w * (1.0 - smoothstep(0.7, 0.76, cz / pz))); // de perto, nada passa na frente da câmera
         vCheio = 1.0 - frente * perto * furo.w; // só some com a câmera de perto; no mapa tudo é sólido
       }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio; varying vec3 vOnde;' + RUIDO)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio; varying vec3 vOnde;\n' + RUIDO)
       // folha e capim têm dois lados iguais: sem isto, metade ficava preta
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
-      .replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 q = vOnde.xz + vOnde.y*vec2(0.7, 1.3); diffuseColor.rgb *= 0.93 + 0.1*ruido(q*4.0) + 0.05*ruido(q*vec2(17.0, 9.0)); } ${some ? 'diffuseColor.a = vCheio; if (vCheio < 0.02) discard;' : ''}`);
+      .replace('#include <opaque_fragment>', `{ vec3 vv = normalize(vViewPosition); float bo = pow(1.0 - clamp(dot(normal, vv), 0.0, 1.0), 3.0); outgoingLight += diffuseColor.rgb * vec3(1.0,0.93,0.72) * bo * 0.22; }\n#include <opaque_fragment>`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 q = vOnde.xz + vOnde.y*vec2(0.7, 1.3); diffuseColor.rgb *= 0.90 + 0.14*ruido(q*4.0) + 0.09*ruido(q*vec2(17.0, 9.0));
+        float pe_ = 1.0 - smoothstep(-0.1, 1.1, vOnde.y); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.66, 0.78), pe_*0.75);
+        diffuseColor.rgb *= mix(vec3(0.80,0.86,0.98), vec3(0.98,0.93,0.86), smoothstep(-0.6, 0.9, normalize(vNormal).y)); } ${some ? 'diffuseColor.a = vCheio; if (vCheio < 0.02) discard;' : ''}`);
   };
 }
 
@@ -675,6 +678,7 @@ function criarHorizonte(cena) {
       void main(){ float h = max(0.0, v.y); vec3 c = mix(baixo, alto, smoothstep(0.0, 0.42, h));
         vec2 q = v.xz / (h + 0.12); float n = nuvem(q*1.1 + t*0.012); c = mix(c, mix(baixo, vec3(1.0), 0.55), smoothstep(0.56, 0.7, n)*0.75*smoothstep(0.02, 0.12, h));
         gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   }));
@@ -687,7 +691,7 @@ function criarHorizonte(cena) {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); g.add(m); return m;
   });
   g.visible = false; cena.add(g);
-  const LUZ = { dia: ['#3f9fd8', '#d9f0ee', 1], tarde: ['#5b78b8', '#ffd2a0', 0.86], noite: ['#0d1c3c', '#36527c', 0.3] };
+  const LUZ = { dia: ['#2f8fd6', '#dff3f4', 1], tarde: ['#5b78b8', '#ffd2a0', 0.86], noite: ['#0d1c3c', '#36527c', 0.3] };
   const VERDE = { lago: '#8fbf5a', jauru: '#a3b558', pantanal: '#a2b45c', amazonia: '#4f8a49', litoral: '#0d4a88' };
   return {
     grupo: g, ceu,
@@ -709,36 +713,40 @@ function materialAgua(mapa) {
   const id = Object.keys(MAPAS).find((k) => MAPAS[k] === mapa);
   return new THREE.ShaderMaterial({
     transparent: true,
-    uniforms: {
+    uniforms: { ceu: { value: new THREE.Color('#bfe3f2') }, solDir: { value: new THREE.Vector3(-0.45, 0.62, -0.64).normalize() }, mata: { value: new THREE.Color(id === 'litoral' ? '#0b4a78' : '#1c3a22') },
       t: { value: 0 }, tom: { value: new THREE.Color('#ffffff') }, prof: { value: mapa.fundo }, mar: { value: mapa.mar ? 1 : 0 },
       fundo: { value: new THREE.Color(CORES[id][0]) }, meio: { value: new THREE.Color(CORES[id][1]) }, raso: { value: new THREE.Color(CORES[id][2]) },
     },
-    vertexShader: 'attribute float d; varying float vd; varying vec2 p; void main(){ vd=d; p=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    vertexShader: 'attribute float d; varying float vd; varying vec3 w; void main(){ vd=d; w=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: `
       precision highp float;
-      uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso; varying float vd; varying vec2 p;
-      float rede(vec2 q){
-        q += vec2(sin(q.y*1.3+t*.7), cos(q.x*1.1-t*.6))*.55;
-        float a = abs(sin(q.x*1.6+t*.5)+sin(q.y*1.9-t*.4)+sin((q.x+q.y)*1.1+t*.3));
-        return 1.0-smoothstep(0.0,0.2,a);
-      }
+      uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso, ceu, solDir, mata; varying float vd; varying vec3 w; ${RUIDO}
+      float alt(vec2 q){ return ruido(q*vec2(.55,.95) + vec2(t*.10, t*.07))*.72 + ruido(q*vec2(1.5,2.3) - vec2(t*.13, -t*.09))*.28; }
+      float rede(vec2 q){ q += vec2(ruido(q*.9 + t*.16), ruido(q*.9 + 9.0 - t*.14))*1.7; float a = abs(ruido(q*1.7 + t*.12) - .5) + abs(ruido(q*1.7 + 31.0 - t*.1) - .5); return pow(1.0 - smoothstep(0.0, .30, a), 2.0); }
       void main(){
         if (vd < -0.12) discard;
-        float k = clamp(vd/(prof*1.15), 0.0, 1.0);
-        vec3 c = mix(raso, meio, smoothstep(0.05,0.45,k));
-        c = mix(c, fundo, smoothstep(0.45,0.95,k));
-        c += rede(p*1.3)*(0.09-0.07*k) + rede(p*0.55+4.0)*0.025;
-        float espuma = 1.0-smoothstep(0.03,0.17, vd + sin(t*1.6+p.x*3.0+p.y*2.0)*0.05);
-        c = mix(c, vec3(0.93,0.98,0.95), espuma*0.8);
-        if (mar > 0.5) {
-          float ondas = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3);
-          c = mix(c, vec3(1.0), smoothstep(0.86,1.0,ondas)*(1.0-smoothstep(0.3,3.2,vd))*0.75);
-        }
-        vec2 g = p*1.15 + vec2(t*0.05, sin(p.x*0.7 + t*0.4)*0.12), cel = floor(g); // faíscas de sol, espalhadas sem grade aparente
-        float a = fract(sin(dot(cel, vec2(127.1, 311.7)))*43758.5453), b = fract(a*57.31), pisca = pow(max(0.0, sin(t*(0.7 + b) + a*40.0)), 9.0);
-        vec2 q = (fract(g) - vec2(0.2 + 0.6*a, 0.2 + 0.6*b))*vec2(1.0, 1.9);
-        c += (1.0 - smoothstep(0.0, 0.055, length(q)))*pisca*step(0.45, b)*0.6;
-        gl_FragColor = vec4(c*tom, mix(0.78, 1.0, smoothstep(0.0,0.6,vd)));
+        vec2 p = w.xz; float k = clamp(vd/(prof*1.15), 0.0, 1.0), e = .09, h = alt(p);
+        vec3 n = normalize(vec3((h - alt(p + vec2(e, 0.)))/e*.13, 1.0, (h - alt(p + vec2(0., e)))/e*.13));
+        vec3 v = normalize(cameraPosition - w); vec2 dz = n.xz*.9;
+        float kk = clamp(k + (nuvem(p*.55 + dz) - .5)*.30*smoothstep(0.0,.3,k), 0.0, 1.0);
+        vec3 c = mix(raso, meio, smoothstep(0.03, 0.40, kk)); c = mix(c, fundo, smoothstep(0.35, 1.0, kk));
+        c *= 1.0 + (nuvem(p*.22 + 3.0) - .5)*.35;
+        c += rede(p*1.25 + dz)*vec3(.95, 1.0, .82)*mix(.20, .015, smoothstep(0.0, .5, k));
+        float fr = .03 + .97*pow(1.0 - max(dot(n, v), 0.0), 4.0);
+        vec3 r = reflect(-v, n); float sobe = clamp(r.y, 0.0, 1.0);
+        float orla = 1.0 - smoothstep(0.15, 1.9 + (nuvem(p*1.3 + dz*3.0) - .5)*1.6, vd); // a mata espelhada junto da margem
+        vec3 reflexo = mix(ceu*1.05, mix(ceu, vec3(.40,.68,.76), .7), sobe); reflexo = mix(reflexo, mata, orla*.72*(1.0 - mar));
+        c = mix(c, reflexo, clamp(fr*1.5 + .02, 0.0, .7)*smoothstep(0.0, .25, vd));
+        vec3 hh = normalize(v + solDir); float lar = pow(max(dot(n, hh), 0.0), 60.0); c += vec3(1.0,.95,.82)*lar*.16;
+        vec2 g = p*vec2(2.1,3.4) + n.xz*4.0, cel = floor(g); float a0 = acaso(cel), b0 = acaso(cel+17.0); vec2 qf = (fract(g) - vec2(.25+.5*a0,.25+.5*b0))*vec2(1.0,2.4); // faíscas só no caminho do sol
+        c += vec3(1.0,.98,.9)*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95;
+        float onda = vd + (nuvem(p*2.1 + vec2(t*.10, 0.)) - .5)*.34 + sin(t*1.1 + p.x*.8)*.035;
+        c = mix(c, c*vec3(.72,.76,.74), (1.0 - smoothstep(.0, .5, vd))*.35);
+        float espuma = (1.0 - smoothstep(0.02, 0.10, onda))*.75 + (1.0 - smoothstep(0.0, .035, abs(onda - .27)))*.28*step(.42, ruido(p*3.0));
+        c = mix(c, vec3(0.95, 0.99, 0.95), clamp(espuma, 0.0, 1.0));
+        if (mar > 0.5) { float o = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3 + nuvem(p)*1.5); c = mix(c, vec3(1.0), smoothstep(0.80,1.0,o)*(1.0-smoothstep(0.3,3.2,vd))*0.7*smoothstep(.3,.6,ruido(p*2.4))); }
+        gl_FragColor = vec4(c*tom*mix(vec3(1.0), tom, .5), mix(0.55, 1.0, smoothstep(0.0, 0.7, vd)));
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
