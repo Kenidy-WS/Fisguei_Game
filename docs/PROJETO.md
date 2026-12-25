@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 24/12/2026, versão 0.9.0. Pedidos em análise: `ANALISE.md`.
+Atualizado em 24/12/2026, versão 0.9.1. Pedidos em análise: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -9,9 +9,9 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Implementado (0.9.0, ajustável após teste)
+## Implementado (0.9.1, ajustável após teste)
 - Tocar na água lança ali. Manter o dedo mostra o alvo: soltar com os círculos juntos é lançamento perfeito. Arrastar rápido passeia pelo mapa.
-- Na espera, "Dar toque" mexe a isca e adianta a mordida; rápido demais assusta.
+- Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
 - Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
 - O peixe aparece em 3D: salta, chega à flor d'água e sai pendurado na linha.
 - Dois modos: Relaxante (linha não arrebenta) e Desafio (mais difícil, 1,5x moedas e XP).

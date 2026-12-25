@@ -22,6 +22,15 @@
 | Personagem e cenário com mais detalhe | Onda 5. Blender (`pip install bpy`) disponível no ambiente do Claude; modelagem ainda não testada |
 | Andar e pescar em outros pontos | Onda 6; depende do personagem novo com animação de andar |
 
+## Teste da 0.9.0 (24/12, 23h): "melhorou bastante a jogabilidade"
+| Ponto | Causa | 0.9.1 |
+|---|---|---|
+| Toque em sequência não funciona | "Dar toque" rápido atrasava a mordida (22 s no registro); tocar na água durante a espera não fazia nada | Cada toque vale; tocar em outro ponto lança de novo, mesmo em voo |
+| Arremesso pouco fluido | Movimento em linha reta | Curvas para vara e boia |
+| Arrastar o mapa rápido demais | Chão andava 1,6x o dedo | Acompanha o dedo |
+| Vibração não funciona | Não confirmada. Suspeita: motor preso à sessão de áudio, que o iOS interrompe | Motor próprio, três tipos nos Ajustes e resultado no registro |
+| Peixe perdido ao voltar ao app | Mordida logo na volta | 2 s de respiro |
+
 ## Equilíbrio da briga (simulação, reação de 0,3 s, vara de bambu)
 | Raridade | Relaxante | Desafio |
 |---|---|---|

@@ -13,16 +13,16 @@ Atualizado em 24/12/2026.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
 ## Onda atual: 4, cara de jogo
-**Estado:** 0.9.0 (telas novas, tocar e lançar, alcance, briga refeita). Testada no navegador; falta validar no iPhone.
+**Estado:** 0.9.1, com ajustes do teste da 0.9.0 (telas novas, tocar e lançar, alcance, briga refeita). Testada no navegador; falta validar no iPhone.
 
 **Pronto quando:** o Kenidy jogar uma pescaria inteira no iPhone sem nada confuso na tela.
 
 **Voltar atrás:** a versão estável anterior está no ramo `estavel-0.8.0`.
 
 ## Próximo passo
-1. Ouvir o teste da 0.9.0.
-2. Onda 5: modelar o pescador, mantendo o estilo, e mostrar o antes e depois antes de trocar no jogo.
-3. Onda 6: andar pelo mapa e pescar em pontos diferentes.
+1. Ouvir o teste da 0.9.1 (vibração: qual tipo ele sentiu e o que o registro diz). Beta externo com um amigo em preparação.
+2. Onda 5: mapa mais completo e pescar em qualquer ponto dele, com o boneco atual andando.
+3. Onda 6: modelar o pescador e o cenário, mantendo o estilo, com antes e depois.
 
 ## Ainda não confirmado
 Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem retorno específico.

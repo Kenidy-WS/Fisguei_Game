@@ -1,3 +1,4 @@
+import AudioToolbox
 import AVFoundation
 import CoreHaptics
 import SwiftUI
@@ -70,6 +71,10 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     /// Avisa o jogo quando ele sai da tela ou volta.
     func observarTela(_ web: WKWebView) {
+        vibrador.relatar = { [weak web] texto in
+            guard let json = try? JSONEncoder().encode(texto), let seguro = String(data: json, encoding: .utf8) else { return }
+            DispatchQueue.main.async { web?.evaluateJavaScript("window.fisgueiNota && window.fisgueiNota(\(seguro))", completionHandler: nil) }
+        }
         observador = NotificationCenter.default.addObserver(forName: .jogoNaTela, object: nil, queue: .main) { [weak web] aviso in
             let naTela = aviso.object as? Bool ?? true
             web?.evaluateJavaScript("window.fisgueiPausa && window.fisgueiPausa(\(naTela ? "false" : "true"))", completionHandler: nil)
@@ -93,6 +98,8 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     /// Se o iOS encerrar o processo da página, recarrega com o progresso mais novo.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         Ponte.entregarProgresso(webView.configuration.userContentController)
+        webView.configuration.userContentController.addUserScript(
+            WKUserScript(source: "window.fisgueiRecarregado = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView.reload()
     }
 
@@ -100,7 +107,10 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         guard let corpo = message.body as? [String: Any], let tipo = corpo["tipo"] as? String else { return }
         switch tipo {
         case "vibrar":
-            vibrador.tocar(corpo["forca"] as? String ?? "leve", corpo["intensidade"] as? Double ?? 1)
+            vibrador.tocar(
+                corpo["forca"] as? String ?? "leve",
+                corpo["intensidade"] as? Double ?? 1,
+                metodo: corpo["metodo"] as? Int ?? 1)
         case "copiar":
             UIPasteboard.general.string = corpo["dados"] as? String
         case "salvar":
@@ -113,29 +123,73 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 }
 
-/// Vibração com Core Haptics, com o toque simples do sistema como reserva.
+/// Três caminhos de vibração, porque cada um depende de ajustes diferentes do iPhone.
+/// 1: Core Haptics (padrões). 2: toque do sistema. 3: vibração clássica, a mesma de uma chamada.
 final class Vibrador {
+    var relatar: ((String) -> Void)?
     private var motor: CHHapticEngine?
-    private let reserva = UIImpactFeedbackGenerator(style: .heavy)
+    private let forte = UIImpactFeedbackGenerator(style: .heavy)
+    private var ultimoRelato = ""
 
-    init() {
+    init() { preparar() }
+
+    /// Motor próprio, sem dividir a sessão de áudio com o jogo: o som é interrompido e retomado
+    /// o tempo todo pelo iOS, e isso não pode derrubar a vibração.
+    private func preparar() {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
-        motor = try? CHHapticEngine(audioSession: AVAudioSession.sharedInstance())
-        motor?.playsHapticsOnly = true
-        motor?.resetHandler = { [weak self] in try? self?.motor?.start() }
-        try? motor?.start()
+        do {
+            let novo = try CHHapticEngine()
+            novo.playsHapticsOnly = true
+            novo.isAutoShutdownEnabled = false
+            novo.stoppedHandler = { [weak self] motivo in self?.anotar("motor de vibração parou, motivo \(motivo.rawValue)") }
+            novo.resetHandler = { [weak self] in try? self?.motor?.start() }
+            try novo.start()
+            motor = novo
+        } catch {
+            motor = nil
+            anotar("motor de vibração não abriu: \(error.localizedDescription)")
+        }
     }
 
-    func tocar(_ nome: String, _ intensidade: Double) {
+    /// Só anota quando algo muda, para não encher o registro.
+    private func anotar(_ texto: String) {
+        DispatchQueue.main.async {
+            guard texto != self.ultimoRelato else { return }
+            self.ultimoRelato = texto
+            let economia = ProcessInfo.processInfo.isLowPowerModeEnabled ? ", modo pouca energia ligado" : ""
+            self.relatar?(texto + economia)
+        }
+    }
+
+    func tocar(_ nome: String, _ intensidade: Double, metodo: Int) {
+        switch metodo {
+        case 2:
+            forte.prepare()
+            forte.impactOccurred(intensity: CGFloat(max(0.6, intensidade)))
+            if nome == "fisgada" || nome == "puxao" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { self.forte.impactOccurred(intensity: 1) }
+            }
+            anotar("vibração tipo 2 (toque do sistema) enviada")
+        case 3:
+            // é longa: só nos momentos fortes
+            guard ["fisgada", "puxao", "forte", "media"].contains(nome) else { return }
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+            anotar("vibração tipo 3 (clássica) enviada")
+        default:
+            tocarPadrao(nome, intensidade)
+        }
+    }
+
+    private func tocarPadrao(_ nome: String, _ intensidade: Double) {
         let pulsos: [(Double, Double, Double, Double)] // início, duração, força, nitidez
         switch nome {
         case "fisgada": pulsos = [(0, 0.12, 1, 0.8), (0.18, 0.12, 1, 0.8), (0.36, 0.25, 1, 0.5)]
         case "puxao": pulsos = [(0, 0.28, 1, 0.3)]
         case "forte": pulsos = [(0, 0.1, 1, 0.6)]
         case "rigida": pulsos = [(0, 0, 1, 1)]
-        case "media": pulsos = [(0, 0, 0.85, 0.6)]
-        case "suave": pulsos = [(0, 0, 0.6, 0.2)]
-        default: pulsos = [(0, 0, 0.7, 0.5)]
+        case "media": pulsos = [(0, 0, 0.9, 0.6)]
+        case "suave": pulsos = [(0, 0, 0.7, 0.3)]
+        default: pulsos = [(0, 0, 0.8, 0.5)]
         }
         let eventos = pulsos.map { inicio, duracao, forca, nitidez in
             CHHapticEvent(
@@ -147,11 +201,15 @@ final class Vibrador {
                 relativeTime: inicio, duration: duracao)
         }
         do {
+            if motor == nil { preparar() }
             guard let motor else { throw CocoaError(.featureUnsupported) }
             try motor.start()
             try motor.makePlayer(with: CHHapticPattern(events: eventos, parameters: [])).start(atTime: 0)
+            anotar("vibração tipo 1 (padrões) enviada sem erro")
         } catch {
-            reserva.impactOccurred(intensity: CGFloat(intensidade))
+            anotar("vibração tipo 1 falhou: \(error.localizedDescription)")
+            motor = nil
+            forte.impactOccurred(intensity: CGFloat(intensidade))
         }
     }
 }

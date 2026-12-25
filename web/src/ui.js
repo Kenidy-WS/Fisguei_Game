@@ -11,7 +11,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.9.0';
+export const VERSAO = '0.9.1';
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -287,7 +287,12 @@ export function criarUI(estado, acoes) {
       r.onchange = () => (campo === 'volEfeitos' ? som.agua() : som.beliscou());
       return l;
     };
-    const teste = item({ icone: 'vibrar', titulo: 'Testar vibração', texto: 'Se não sentir, veja Ajustes do iPhone > Sons e Tato.', rotulo: 'Testar', ativo: estado.vibracao, fn: () => vibrar('fisgada') });
+    const teste = html('div', 'item volume', '<div class="meio"><b>Tipo de vibração</b><div class="abas"></div><span>Toque nos três e deixe no que você sentir melhor.</span></div>');
+    for (const n of [1, 2, 3]) {
+      const b = html('button', (estado.tipoVibracao || 1) === n ? 'sel' : '', `Tipo ${n}`);
+      b.onclick = () => { estado.tipoVibracao = n; estado.vibracao = true; acoes.mudou(); anotar('testou vibração tipo', n); vibrar('fisgada'); abrirAjustes(); };
+      teste.querySelector('.abas').append(b);
+    }
     const cenario = html('div', 'item volume', '<div class="meio"><b>Cenário</b><div class="abas"></div></div>');
     for (const [id, nome] of [['auto', 'Automático'], ['dia', 'Sempre dia'], ['noite', 'Sempre noite']]) {
       const b = el('button', estado.luz === id ? 'sel' : '', nome);
@@ -309,7 +314,7 @@ export function criarUI(estado, acoes) {
       item({ icone: 'raio', titulo: MODOS.desafio.nome, texto: MODOS.desafio.texto }),
       item({ icone: 'ajuda', titulo: 'Horários', texto: 'Cada peixe morde mais em certas horas do seu relógio. A ficha mostra quando.' }),
       item({ icone: 'anzol', titulo: 'Lançamento perfeito', texto: 'Mantenha o dedo na água e solte quando os círculos se encontrarem: peixe raro aparece mais. Dá para arrastar e ajustar o ponto.' }),
-      item({ icone: 'peixe', titulo: 'Chamar o peixe', texto: 'Na espera, toque em Dar toque para mexer a isca. Rápido demais assusta.' }),
+      item({ icone: 'peixe', titulo: 'Chamar o peixe', texto: 'Na espera, toque em Dar toque para mexer a isca, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.' }),
       item({ icone: 'raio', titulo: 'Cansar o peixe', texto: 'Na briga, arraste o dedo no botão para o lado contrário ao que o peixe corre. Ele cansa mais rápido.' }),
       item({ icone: 'mapa', titulo: 'Explorar', texto: 'Arraste para passear, use dois dedos para aproximar e toque no pescador.' }),
       el('h3', null, 'Progresso'),

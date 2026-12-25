@@ -8,12 +8,12 @@ export function copiar(dados) {
   else navigator.clipboard?.writeText(dados);
 }
 
-let comVibracao = true;
-export function vibracaoLigada(v) { comVibracao = v; }
-export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
+let comVibracao = true, tipo_ = 1;
+export function vibracaoLigada(v, tipo = 1) { comVibracao = v; tipo_ = tipo; }
+export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade, metodo: tipo_ }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, modo: 'tranquilo', vibracao: true, fugas: 0, roupa: {}, guardaRoupa: [] };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, modo: 'tranquilo', vibracao: true, tipoVibracao: 1, fugas: 0, roupa: {}, guardaRoupa: [] };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
