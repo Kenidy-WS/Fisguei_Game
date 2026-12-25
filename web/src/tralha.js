@@ -26,7 +26,9 @@ export function criarBoia() {
   boia.add(corpo);
   const chicote = new THREE.Group(), fio = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.26, 4), lam('#f8fbff')); fio.position.y = -0.36;
   const anzol = criarAnzol(0.26); anzol.position.y = -0.48; chicote.add(fio, anzol); boia.add(chicote);
-  const iscas = { minhoca: new THREE.Group(), massa: new THREE.Group(), especial: new THREE.Group() };
+  const iscas = { minhoca: new THREE.Group(), massa: new THREE.Group(), especial: new THREE.Group(), fruta: new THREE.Group(), artificial: new THREE.Group() };
+  for (const [x, y, r, c] of [[0.04, -0.16, 0.085, '#c9352f'], [-0.06, -0.12, 0.06, '#e2574a']]) { const f = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshPhongMaterial({ color: c, shininess: 80 })); f.position.set(x, y, 0); iscas.fruta.add(f); } { const f = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 4), lam('#4f9a3d')); f.scale.z = 0.3; f.rotation.z = 0.9; f.position.set(-0.02, -0.05, 0); iscas.fruta.add(f); }
+  for (const [y, r, c] of [[0, 0.07, '#2f8fb0'], [-0.1, 0.075, '#e9eef0'], [-0.2, 0.055, '#e9453a']]) { const f = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshPhongMaterial({ color: c, shininess: 90 })); f.scale.set(0.75, 1.1, 0.6); f.position.y = y; iscas.artificial.add(f); }
   const verme = new THREE.CatmullRomCurve3([V(-0.1, -0.13), V(-0.03, -0.2), V(0.02, -0.11), V(0.07, -0.21, 0.02), V(0.12, -0.14, 0.02), V(0.16, -0.2, 0)]);
   iscas.minhoca.add(new THREE.Mesh(new THREE.TubeGeometry(verme, 26, 0.024, 8), lam('#e58a78')));
   const bolinha = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), lam('#e8c67a')); bolinha.position.set(0.05, -0.2, 0); iscas.massa.add(bolinha);

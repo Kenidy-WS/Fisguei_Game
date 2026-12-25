@@ -1,19 +1,47 @@
 import { PEIXES, REGIOES } from './peixes.js';
+import { hoje, numeroDoDia, numeroDaSemana, horaCerta, sorte } from './relogio.js';
+export { hoje };
 
 // A ordem é a gravada no progresso: varas novas entram no fim.
 // barras: força, velocidade, sensibilidade (1 a 5).
 export const VARAS = [
-  { nome: 'Vara de bambu', preco: 0, cor: '#a8823c', resistencia: 1, recolhe: 1, janela: 1, amortece: 1, pesado: 1, barras: [2, 2, 3], texto: 'Equilibrada. A companheira de sempre.' },
-  { nome: 'Vara de fibra', preco: 300, cor: '#8a3b24', resistencia: 1.25, recolhe: 1.08, janela: 1.1, amortece: 0.6, pesado: 1, barras: [3, 3, 3], texto: 'Enverga e amortece os puxões. A mais fácil.' },
-  { nome: 'Vara de carbono', preco: 1200, cor: '#243746', resistencia: 1.75, recolhe: 1.2, janela: 0.85, amortece: 1, pesado: 1, barras: [5, 3, 2], texto: 'Força para os gigantes. Exige fisgar rápido.' },
-  { nome: 'Vara de mão', preco: 150, cor: '#d9b45a', resistencia: 0.85, recolhe: 1.25, janela: 1.4, amortece: 1, pesado: 0.6, barras: [1, 3, 5], texto: 'Leve: fácil de fisgar, sofre com peixe grande.' },
-  { nome: 'Vara com carretilha', preco: 700, cor: '#2f7d8c', resistencia: 0.95, recolhe: 1.55, janela: 1, amortece: 1.15, pesado: 1, barras: [3, 5, 3], texto: 'Recolhe num piscar, arrebenta se bobear.' },
+  { nome: 'Vara de bambu', preco: 0, nivel: 1, cor: '#a8823c', resistencia: 1, recolhe: 1, janela: 1, amortece: 1, pesado: 1, barras: [2, 2, 3], texto: 'Equilibrada. A companheira de sempre.' },
+  { nome: 'Vara de fibra', preco: 600, nivel: 4, cor: '#8a3b24', resistencia: 1.25, recolhe: 1.08, janela: 1.1, amortece: 0.6, pesado: 1, barras: [3, 3, 3], texto: 'Enverga e amortece os puxões. A mais fácil.' },
+  { nome: 'Vara de carbono', preco: 3200, nivel: 9, cor: '#243746', resistencia: 1.75, recolhe: 1.2, janela: 0.85, amortece: 1, pesado: 1, barras: [5, 3, 2], texto: 'Força para os gigantes. Exige fisgar rápido.' },
+  { nome: 'Vara de mão', preco: 200, nivel: 2, cor: '#d9b45a', resistencia: 0.85, recolhe: 1.25, janela: 1.4, amortece: 1, pesado: 0.6, barras: [1, 3, 5], texto: 'Leve: fácil de fisgar, sofre com peixe grande.' },
+  { nome: 'Vara com carretilha', preco: 1600, nivel: 6, cor: '#2f7d8c', resistencia: 0.95, recolhe: 1.55, janela: 1, amortece: 1.15, pesado: 1, barras: [3, 5, 3], texto: 'Recolhe num piscar, arrebenta se bobear.' },
 ];
+
+// ---------- tralha: cinco peças, cada uma melhora uma coisa só ----------
+/** Preço e nível de jogador para chegar a cada grau (1 a 5). O grau 0 é o que todos têm. */
+export const GRAUS = { preco: [0, 90, 300, 900, 2200, 4800], nivel: [1, 2, 4, 6, 9, 12] };
+export const TRALHA = [
+  { id: 'linha', nome: 'Linha', icone: 'linha', faz: 'Aguenta mais força', por: 8, sinal: '+', nomes: ['Barbante', 'Náilon fino', 'Náilon grosso', 'Fluorcarbono', 'Multifilamento', 'Trançada de aço'] },
+  { id: 'molinete', nome: 'Molinete', icone: 'molinete', faz: 'Recolhe mais rápido', por: 7, sinal: '+', nomes: ['Carretel de lata', 'Molinete simples', 'Com rolamento', 'Freio macio', 'De alumínio', 'De competição'] },
+  { id: 'anzol', nome: 'Anzol', icone: 'anzol', faz: 'Mais tempo para fisgar e segura melhor', por: 9, sinal: '+', nomes: ['Arame dobrado', 'Anzol comum', 'Com farpa', 'Aço temperado', 'Afiado a laser', 'Garra de onça'] },
+  { id: 'boia', nome: 'Boia', icone: 'boia', faz: 'O peixe chega mais cedo', por: 6, sinal: '-', nomes: ['Rolha', 'Boia de isopor', 'Boia de pena', 'Boia cevadeira', 'Boia com guizo', 'Boia de mestre'] },
+  { id: 'caixa', nome: 'Caixa de iscas', icone: 'caixa', faz: 'Chance de a isca não gastar', por: 9, sinal: '+', nomes: ['Lata de minhoca', 'Pote de barro', 'Bolsa de lona', 'Caixa de madeira', 'Maleta', 'Maleta de mestre'] },
+];
+/** Quanto a peça ajuda no grau dado, de 0 a 0,45. */
+export const efeito = (estado, id) => ((estado.tralha?.[id] || 0) * TRALHA.find((t) => t.id === id).por) / 100;
+/** Peixe de região adiantada puxa mais: é aí que a tralha faz falta. */
+export const DUREZA = { lago: 0.95, jauru: 1.05, pantanal: 1.25, amazonia: 1.5, litoral: 1.75 };
+
 export const ISCAS = {
-  minhoca: { nome: 'Minhoca', preco: 0, pacote: 0, texto: 'Nunca acaba.' },
-  massa: { nome: 'Massa', preco: 40, pacote: 5, texto: 'Atrai peixes pacíficos, comuns e incomuns.' },
-  especial: { nome: 'Isca especial', preco: 120, pacote: 5, texto: 'Chama peixes raros.' },
+  minhoca: { nome: 'Minhoca', preco: 0, pacote: 0, nivel: 1, texto: 'Nunca acaba. Boa para bagres e peixinhos.' },
+  massa: { nome: 'Massa', preco: 40, pacote: 5, nivel: 1, texto: 'Os pacíficos adoram: tilápia, carpa, piau.' },
+  fruta: { nome: 'Frutinha', preco: 60, pacote: 5, nivel: 3, texto: 'Para pacu, tambaqui e quem come na beira do mato.' },
+  artificial: { nome: 'Isca artificial', preco: 90, pacote: 5, nivel: 4, texto: 'Provoca os caçadores: dourado, tucunaré, robalo.' },
+  especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Chama peixes raros.' },
 };
+const GOSTA = {
+  massa: 'tilapia cara carpa koi curimbata tambacu carazao sairu jaraqui tainha carapeba pacupeva piau',
+  fruta: 'pacu tambaqui piavucu piraputanga matrinxa pacuborracha piapara saua lambari',
+  artificial: 'blackbass traira dourado tucunare robalo anchova xareu bicuda cachorra saicanga aruana piranha pirarucu garoupa jeju',
+};
+/** A isca que cada peixe prefere. */
+export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').includes(p.id)) || 'minhoca';
+
 /** Risco da pescaria. Um modo só: quem manda é a água e o peixe. A Pesca assistida só alivia, não tira conteúdo. */
 export const RISCO = {
   mordida: 0.75, achado: 0.10, // o resto é arremesso vazio (nunca dois seguidos)
@@ -22,10 +50,11 @@ export const RISCO = {
   fundo: 1.25, // prêmio da água funda
   frouxa: [0, 3.4, 3, 2.6, 2.2], solta: 2.2, // segundos de linha frouxa, por raridade, até avisar; e do aviso até escapar
 };
-export const xpNecessario = (nivel) => 40 + (nivel - 1) * 30;
-
-export const hoje = () => new Date().toLocaleDateString('sv');
-const numeroDoDia = () => Math.floor(Date.parse(hoje()) / 864e5);
+export const xpNecessario = (nivel) => 120 + 420 * (nivel - 1);
+/** Moedas de um peixe, antes dos bônus do momento. */
+export const valorDe = (p, kg) => Math.round((4 + p.raridade ** 2 * 4.5) * (1 + (kg - p.min) / (p.max - p.min)));
+export const porteDe = (p, kg) => { const k = (kg - p.min) / (p.max - p.min); return k >= 0.72 ? 2 : k >= 0.32 ? 1 : 0; };
+export const PORTE = ['Pequeno', 'Bom', 'Troféu'];
 
 export const regiaoAberta = (nivel, id) => REGIOES.find((r) => r.id === id).nivel <= nivel;
 export function peixeDoDia(nivel, regiao) {
@@ -33,15 +62,147 @@ export function peixeDoDia(nivel, regiao) {
   const ok = PEIXES.filter((p) => p.regiao === regiao && p.raridade < 4 && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));
   return ok[numeroDoDia() % ok.length];
 }
-export function missoesDoDia(nivel) {
-  const aberta = REGIOES.filter((r) => r.nivel <= nivel).at(-1);
-  const alvo = peixeDoDia(nivel, aberta.id);
-  return {
-    dia: hoje(),
-    lista: [
-      { tipo: 'qualquer', texto: 'Pesque 5 peixes', total: 5, feito: 0, premio: 40, pago: false },
-      { tipo: 'fundo', texto: 'Pegue 2 peixes na água funda', total: 2, feito: 0, premio: 60, pago: false },
-      { tipo: 'especie', alvo: alvo.id, texto: `Pesque ${alvo.nome} (${aberta.nome})`, total: 1, feito: 0, premio: 50, pago: false },
-    ],
-  };
+
+// ---------- clima e eventos ----------
+export const CLIMA = {
+  limpo: { nome: 'Tempo bom', icone: 'sol', texto: 'Pescaria normal.' },
+  chuva: { nome: 'Chuva', icone: 'chuva', texto: 'Mordem mais rápido, e os peixes de couro saem da toca.' },
+  neblina: { nome: 'Neblina', icone: 'neblina', texto: 'Peixe grande fica sem medo: mais troféus.' },
+};
+/** Muda a cada 3 horas, em cada região. Neblina só de manhã cedo ou à noite. */
+export function climaDe(regiao, h = horaCerta()) {
+  const r = sorte(`clima ${hoje()} ${Math.floor(h / 3)} ${regiao}`);
+  if ((h < 9 || h >= 21) && r > 0.74) return 'neblina';
+  return r < { lago: 0.16, jauru: 0.18, pantanal: 0.2, amazonia: 0.34, litoral: 0.16 }[regiao] ? 'chuva' : 'limpo';
+}
+/** Lua cheia de verdade (margem de um dia e meio). */
+export const luaCheia = () => { const c = (((Date.now() / 864e5 - 10962.76) % 29.530588) + 29.530588) % 29.530588; return Math.abs(c - 14.765) < 1.6; };
+
+const FAMILIA = {
+  couro: ['Semana do Couro', 'Bagres, pintados e companhia', (p) => p.arte.bigode && !['carpa', 'koi'].includes(p.id)],
+  saltador: ['Semana dos Saltadores', 'Os que pulam fora da água', (p) => p.estilo === 'saltador'],
+  gigantes: ['Semana dos Gigantes', 'Espécies que passam de 10 kg', (p) => p.max >= 10],
+  beira: ['Semana da Beira', 'Os que moram na água rasa', (p) => p.zona === 'raso'],
+  noite: ['Semana da Coruja', 'Peixes da noite', (p) => p.noturno || p.horas[0] >= 17],
+};
+/** Festas com data certa: enfeitam o mapa e dão uma peça que só existe nelas. */
+const FESTAS = [
+  { id: 'natal', nome: 'Natal na Beira do Rio', de: 1215, ate: 106, brinde: ['chapeu', 'natal', 'Gorro de Natal'], texto: 'Pisca-pisca no trapiche e prêmio dobrado nos peixes vermelhos e dourados.', vale: (p) => ['dourado', 'piraputanga', 'piranha', 'saua', 'tambacu', 'tilapia', 'koi', 'pirarara', 'matrinxa', 'tucunare', 'garoupa', 'pacupeva', 'carazao'].includes(p.id) },
+  { id: 'aguas', nome: 'Semana da Água', de: 318, ate: 326, brinde: ['boia', '#7fe3ff', 'Boia gota-d’água'], texto: 'Cada achado tirado do rio vale o triplo.', vale: () => false },
+  { id: 'junina', nome: 'Arraial do Pescador', de: 601, ate: 630, brinde: ['chapeu', 'junina', 'Chapéu de arraial'], texto: 'Bandeirinhas no trapiche. Peixe pego com massa vale o dobro.', vale: (p, isca) => isca === 'massa' },
+  { id: 'ipe', nome: 'Festa do Ipê', de: 901, ate: 930, brinde: ['corChapeu', '#f7d01e', 'Ipê-amarelo'], texto: 'Tempo seco, água clara: peixes de escama valem o dobro.', vale: (p) => !p.arte.bigode },
+];
+export function eventoDeHoje() {
+  const [, m, d] = hoje().split('-').map(Number), n = m * 100 + d, f = FESTAS.find((q) => (q.de <= q.ate ? n >= q.de && n <= q.ate : n >= q.de || n <= q.ate));
+  if (f) return { ...f, festa: true, chave: `${f.id}-${n <= f.ate && f.de > f.ate ? +hoje().slice(0, 4) - 1 : hoje().slice(0, 4)}` };
+  const ids = Object.keys(FAMILIA), id = ids[numeroDaSemana() % ids.length], [nome, texto, vale] = FAMILIA[id];
+  return { id, nome, texto: `${texto} valem 50% a mais.`, vale, chave: `${id}-${numeroDaSemana()}` };
+}
+
+// ---------- missões ----------
+/* n: quantidade; conta(e): este acontecimento vale? pode(ctx): dá para cumprir com o que o jogador tem? */
+const P = (f = () => true) => (e) => e.tipo === 'peixe' && f(e);
+export const MISSOES = {
+  qualquer: { n: 6, grau: 1, texto: 'Pesque 6 peixes', conta: P() },
+  raso: { n: 4, grau: 1, texto: 'Pegue 4 peixes na água rasa', conta: P((e) => e.zona === 'raso') },
+  massa: { n: 3, grau: 1, texto: 'Pesque 3 peixes usando massa', conta: P((e) => e.isca === 'massa') },
+  minhoca: { n: 5, grau: 1, texto: 'Pesque 5 peixes só com minhoca', conta: P((e) => e.isca === 'minhoca') },
+  especies: { n: 3, grau: 1, texto: 'Pesque 3 espécies diferentes', conta: P(), unico: (e) => e.p.id },
+  bons: { n: 3, grau: 1, texto: 'Pesque 3 peixes de porte bom ou troféu', conta: P((e) => e.porte >= 1) },
+  andar: { n: 2, grau: 1, texto: 'Pesque em 2 lugares longe do trapiche', conta: P((e) => e.longe), unico: (e) => e.lugar },
+  fundo: { n: 3, grau: 2, texto: 'Pegue 3 peixes na água funda', conta: P((e) => e.zona === 'fundo') },
+  especie: { n: 1, grau: 2, alvo: true, conta: (e, m) => e.tipo === 'peixe' && e.p.id === m.alvo },
+  perfeitos: { n: 3, grau: 2, texto: 'Faça 3 lançamentos perfeitos', conta: (e) => e.tipo === 'perfeito', pode: (c) => c.nivel >= 2 },
+  cardume: { n: 2, grau: 2, texto: 'Pesque 2 peixes no cardume', conta: P((e) => e.cardume) },
+  achado: { n: 1, grau: 2, texto: 'Tire um achado da água', conta: (e) => e.tipo === 'achado' },
+  incomuns: { n: 3, grau: 2, texto: 'Pesque 3 peixes incomuns ou melhores', conta: P((e) => e.p.raridade >= 2) },
+  seguidos: { n: 4, grau: 2, texto: 'Pegue 4 peixes seguidos sem perder nenhum', conta: P(), zera: (e) => e.tipo === 'fugiu' },
+  hora: { n: 2, grau: 2, texto: 'Pesque 2 peixes no horário deles', conta: P((e) => e.naHora) },
+  iscacerta: { n: 3, grau: 2, texto: 'Pesque 3 peixes com a isca preferida', conta: P((e) => e.iscaCerta) },
+  sombrona: { n: 2, grau: 2, texto: 'Pesque 2 peixes mirando em sombra grande', conta: P((e) => e.sombra === 2) },
+  trofeu: { n: 1, grau: 3, texto: 'Pesque um troféu', conta: P((e) => e.porte === 2) },
+  raro: { n: 1, grau: 3, texto: 'Pesque um peixe raro ou lendário', conta: P((e) => e.p.raridade >= 3), pode: (c) => c.nivel >= 4 },
+  quilos: { n: 20, grau: 3, texto: 'Some 20 kg em peixes', conta: P(), quanto: (e) => e.kg, pode: (c) => c.nivel >= 3 },
+  viagem: { n: 2, grau: 3, texto: 'Pesque em 2 regiões', conta: P(), unico: (e) => e.regiao, pode: (c) => c.nivel >= 2 },
+  recorde: { n: 1, grau: 3, texto: 'Bata um recorde seu', conta: P((e) => e.recorde), pode: (c) => c.especies >= 4 },
+  evento: { n: 4, grau: 3, texto: 'Pesque 4 peixes do evento', conta: P((e) => e.doEvento), pode: (c) => c.evento },
+};
+const PREMIO = [0, 30, 50, 90];
+export const SEMANAIS = {
+  s40: { n: 40, texto: 'Pesque 40 peixes', conta: P() }, sfundo: { n: 18, texto: 'Pegue 18 peixes na água funda', conta: P((e) => e.zona === 'fundo') },
+  sespecies: { n: 14, texto: 'Pesque 14 espécies diferentes', conta: P(), unico: (e) => e.p.id }, strofeu: { n: 6, texto: 'Pesque 6 troféus', conta: P((e) => e.porte === 2) },
+  sincomum: { n: 20, texto: 'Pesque 20 peixes incomuns ou melhores', conta: P((e) => e.p.raridade >= 2) }, sperfeito: { n: 15, texto: 'Faça 15 lançamentos perfeitos', conta: (e) => e.tipo === 'perfeito' },
+};
+export const PREMIO_SEMANAL = { moedas: 350, isca: 'especial', qtd: 5 };
+/** Três por dia, uma de cada grau, sempre possíveis com o que o jogador já abriu. */
+export function missoesDoDia(nivel, estado = {}) {
+  const aberta = REGIOES.filter((r) => r.nivel <= nivel).at(-1), alvo = peixeDoDia(nivel, aberta.id), ev = eventoDeHoje();
+  const abertos = PEIXES.filter((p) => p.nivel <= nivel), ctx = { nivel, especies: Object.keys(estado.album || {}).length, evento: abertos.filter((p) => p.raridade < 3 && ev.vale(p, 'massa')).length >= 2 };
+  const ontem = (estado.missoes?.lista || []).map((m) => m.tipo);
+  const lista = [1, 2, 3].map((g) => {
+    const ok = Object.keys(MISSOES).filter((k) => MISSOES[k].grau === g && !ontem.includes(k) && (!MISSOES[k].pode || MISSOES[k].pode(ctx)));
+    const tipo = ok[Math.floor(sorte(`missao ${hoje()} ${g}`) * ok.length)] || 'qualquer', m = MISSOES[tipo];
+    return { tipo, ...(m.alvo ? { alvo: alvo.id, texto: `Pesque ${alvo.nome} (${aberta.nome})` } : { texto: m.texto }), total: m.n, feito: 0, premio: PREMIO[g] + Math.min(60, nivel * 4), pago: false };
+  });
+  return { dia: hoje(), lista };
+}
+export function missaoDaSemana() {
+  const k = Object.keys(SEMANAIS), tipo = k[Math.floor(sorte(`semana ${numeroDaSemana()}`) * k.length)];
+  return { semana: numeroDaSemana(), tipo, texto: SEMANAIS[tipo].texto, total: SEMANAIS[tipo].n, feito: 0, pago: false };
+}
+
+// ---------- brindes dos 7 primeiros dias e carimbo da semana ----------
+export const BRINDES = [
+  { moedas: 50, texto: '50 moedas', icone: 'moeda' }, { isca: 'massa', qtd: 3, texto: '3 massas', icone: 'massa' }, { moedas: 100, texto: '100 moedas', icone: 'moeda' },
+  { item: ['boia', '#d8ff5a'], texto: 'Boia vaga-lume', icone: 'boia', raro: true }, { isca: 'especial', qtd: 2, texto: '2 iscas especiais', icone: 'especial' }, { moedas: 150, texto: '150 moedas', icone: 'moeda' },
+  { item: ['chapeu', 'folha'], texto: 'Chapéu de folha', icone: 'folha', raro: true },
+];
+export const CARIMBO = { dias: 5, moedas: 200, isca: 'especial', qtd: 3 };
+
+// ---------- conquistas ----------
+/* conta(e, album): número atual; metas: bronze, prata e ouro. Tudo sai do progresso já gravado. */
+const A = (est) => Object.entries(est.album), PX = Object.fromEntries(PEIXES.map((p) => [p.id, p]));
+export const CONQUISTAS = [
+  { g: 'Coleção', id: 'especies', nome: 'Caderno cheio', texto: 'Espécies no álbum', metas: [10, 30, 60], conta: (e) => A(e).length },
+  { g: 'Coleção', id: 'regioes', nome: 'Beira completa', texto: 'Regiões completas', metas: [1, 3, 5], conta: (e) => e.premios.length },
+  { g: 'Coleção', id: 'raros', nome: 'Olho de garimpo', texto: 'Espécies raras ou lendárias', metas: [2, 8, 17], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade >= 3).length },
+  { g: 'Coleção', id: 'lendas', nome: 'Conversa de pescador', texto: 'Espécies lendárias', metas: [1, 3, 6], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade === 4).length },
+  { g: 'Coleção', id: 'dourados', nome: 'Febre do ouro', texto: 'Exemplares dourados', metas: [1, 6, 20], conta: (e) => A(e).filter(([, r]) => r.dourado).length },
+  { g: 'Coleção', id: 'trofeus', nome: 'Parede de troféus', texto: 'Espécies com troféu', metas: [3, 15, 40], conta: (e) => A(e).filter(([, r]) => r.trofeu).length },
+  { g: 'Habilidade', id: 'perfeitos', nome: 'Pontaria', texto: 'Lançamentos perfeitos', metas: [10, 60, 250], conta: (e) => e.conta.perfeitos },
+  { g: 'Habilidade', id: 'seguidos', nome: 'Mão firme', texto: 'Peixes seguidos sem perder', metas: [8, 20, 50], conta: (e) => e.conta.melhorSerie || 0 },
+  { g: 'Habilidade', id: 'fundo', nome: 'Água funda', texto: 'Peixes pegos no fundo', metas: [15, 80, 300], conta: (e) => e.conta.fundo || 0 },
+  { g: 'Habilidade', id: 'maior', nome: 'Peso pesado', texto: 'Maior peixe, em kg', metas: [10, 40, 120], conta: (e) => Math.floor(Math.max(0, ...A(e).map(([, r]) => r.recorde))) },
+  { g: 'Habilidade', id: 'isca', nome: 'Isca certa', texto: 'Peixes com a isca preferida', metas: [15, 80, 300], conta: (e) => e.conta.iscaCerta || 0 },
+  { g: 'Habilidade', id: 'torneio', nome: 'Pódio', texto: 'Pódios no torneio semanal', metas: [1, 4, 12], conta: (e) => e.conta.podios || 0 },
+  { g: 'Exploração', id: 'abertas', nome: 'Pé na estrada', texto: 'Regiões abertas', metas: [2, 4, 5], conta: (e) => REGIOES.filter((r) => r.nivel <= e.nivel).length },
+  { g: 'Exploração', id: 'passos', nome: 'Sola gasta', texto: 'Metros andados', metas: [500, 4000, 20000], conta: (e) => Math.floor(e.conta.metros || 0) },
+  { g: 'Exploração', id: 'achados', nome: 'Rio limpo', texto: 'Coisas tiradas da água', metas: [5, 40, 150], conta: (e) => Object.values(e.achados).reduce((a, b) => a + b, 0) },
+  { g: 'Exploração', id: 'chuva', nome: 'Debaixo de chuva', texto: 'Peixes pegos na chuva', metas: [5, 40, 150], conta: (e) => e.conta.chuva || 0 },
+  { g: 'Exploração', id: 'noite', nome: 'Coruja', texto: 'Peixes pegos à noite', metas: [10, 60, 250], conta: (e) => e.conta.noite || 0 },
+  { g: 'Dedicação', id: 'total', nome: 'Mão na linha', texto: 'Peixes pegos', metas: [25, 250, 1500], conta: (e) => e.total },
+  { g: 'Dedicação', id: 'dias', nome: 'Todo santo dia', texto: 'Dias de pescaria', metas: [3, 15, 60], conta: (e) => e.conta.dias },
+  { g: 'Dedicação', id: 'missoes', nome: 'Palavra cumprida', texto: 'Missões cumpridas', metas: [5, 40, 200], conta: (e) => e.conta.missoes || 0 },
+  { g: 'Dedicação', id: 'nivel', nome: 'Mestre do anzol', texto: 'Nível de pescador', metas: [5, 12, 25], conta: (e) => e.nivel },
+  { g: 'Dedicação', id: 'tralha', nome: 'Tralha de respeito', texto: 'Melhorias na tralha', metas: [3, 12, 25], conta: (e) => Object.values(e.tralha || {}).reduce((a, b) => a + b, 0) },
+];
+export const MEDALHA = ['Bronze', 'Prata', 'Ouro'], PREMIO_MEDALHA = [60, 200, 600];
+export const grauDe = (c, estado) => c.metas.filter((m) => c.conta(estado) >= m).length;
+/** Molduras do retrato, liberadas pelo total de medalhas (ou por um feito). */
+export const MOLDURAS = [
+  { id: 'madeira', nome: 'Madeira', cor: ['#9a6238', '#5b3820'], pede: 0 }, { id: 'corda', nome: 'Corda', cor: ['#e3c58a', '#a57d42'], pede: 5 }, { id: 'agua', nome: 'Rio', cor: ['#4cc0c6', '#1a6a7c'], pede: 12 },
+  { id: 'mata', nome: 'Mata', cor: ['#8cc653', '#3f6e25'], pede: 20 }, { id: 'prata', nome: 'Prata', cor: ['#eef3f4', '#8fa0a8'], pede: 32 }, { id: 'ouro', nome: 'Ouro', cor: ['#ffd95c', '#b4780f'], pede: 48 },
+];
+
+// ---------- torneio da semana: contra pescadores do jogo ----------
+const RIVAIS = ['Tião da Balsa', 'Dona Neide', 'Zé Pintado', 'Seu Osvaldo', 'Bia Remanso', 'Chico Tarrafa', 'Lurdes do Cais', 'Nando Isca', 'Vó Tereza', 'Beto Caiçara', 'Rosa Piraputanga', 'Mestre Dito'];
+export const PREMIO_TORNEIO = [500, 300, 180, 80, 80, 80, 40, 40, 40, 40];
+/** Maior peixe da semana, numa região só. O teto dos rivais cabe no que o jogador já alcança. */
+export function torneio(estado) {
+  const s = numeroDaSemana(), abertas = REGIOES.filter((r) => r.nivel <= Math.max(1, estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel));
+  const r = abertas[Math.floor(sorte(`torneio ${s}`) * abertas.length)], niv = estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel;
+  const teto = Math.max(...PEIXES.filter((p) => p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max)), dia = ((numeroDoDia() + 3) % 7) + 1;
+  const nomes = [...RIVAIS].sort((a, b) => sorte(a + s) - sorte(b + s)).slice(0, 9);
+  const lista = nomes.map((nome, i) => ({ nome, kg: +(teto * (0.12 + 0.76 * sorte(nome + s + 'kg') ** 1.3) * Math.min(1, 0.45 + 0.08 * dia + 0.1 * sorte(nome + dia))).toFixed(2), i }));
+  return { semana: s, regiao: r, lista, nivel: niv };
 }

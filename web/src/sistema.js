@@ -2,6 +2,11 @@
 import { anotar } from './registro.js';
 
 const nativo = () => window.webkit?.messageHandlers?.fisguei;
+/** Guarda uma imagem nas Fotos, ou abre a folha de compartilhar do iPhone. */
+export function foto(dados, como) {
+  if (nativo()) nativo().postMessage({ tipo: 'foto', dados, como });
+  else { const a = document.createElement('a'); a.href = dados; a.download = 'fisguei.jpg'; a.click(); }
+}
 /** Copia um texto pela área de transferência do iPhone (ou do navegador). */
 export function copiar(dados) {
   if (nativo()) nativo().postMessage({ tipo: 'copiar', dados });
@@ -13,13 +18,13 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [] };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', minimapa: true, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0 };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
   let bruto = window.fisgueiSalvo;
   if (!bruto) try { bruto = localStorage.getItem(CHAVE); } catch {}
-  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; return { ...p, ...lido, conta: { ...p.conta, ...lido.conta } }; } catch { return structuredClone(PADRAO); }
+  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
 }
 export function salvar(estado) {
   const dados = JSON.stringify(estado);
@@ -80,7 +85,7 @@ export function ambiente(novo) { cena = { ...cena, ...novo }; ajustarAgua(); }
 function ajustarAgua() {
   if (!filtro) return;
   const [freq, vol] = { lago: [620, 0.05], jauru: [560, 0.06], pantanal: [380, 0.035], amazonia: [500, 0.05], litoral: [460, 0.09] }[cena.regiao];
-  filtro.frequency.value = freq; volume.gain.value = vol;
+  filtro.frequency.setTargetAtTime(cena.chuva ? 2600 : freq, ctx.currentTime, 0.8); volume.gain.setTargetAtTime(cena.chuva ? vol + 0.03 : vol, ctx.currentTime, 0.8); // na chuva, o chiado abre
 }
 function iniciarAmbiente() {
   const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
@@ -102,13 +107,19 @@ function iniciarAmbiente() {
     }
     setTimeout(bichos, 2500 + Math.random() * (cena.regiao === 'amazonia' ? 3000 : 6500));
   };
-  const ACORDES = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]];
+  // cada região tem os seus acordes e uma melodia dedilhada, sorteada sobre eles, que nunca se repete igual
+  const TEMA = { lago: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], jauru: [[196, 247, 294], [165, 196, 247], [262, 330, 392], [147, 185, 220]], pantanal: [[220, 277, 330], [147, 185, 220], [165, 208, 247], [220, 277, 330]], amazonia: [[165, 196, 247], [131, 165, 196], [147, 185, 220], [165, 196, 247]], litoral: [[175, 220, 262], [233, 294, 349], [131, 165, 196], [196, 233, 294]] };
   let passo = 0;
   const musica = () => {
-    if (ctx?.state === 'running' && ligado) ACORDES[passo++ % 4].forEach((f, i) => nota(f, i * 0.45, 4.5, 0.028));
+    if (ctx?.state === 'running' && ligado) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
     setTimeout(musica, 5200);
   };
   setTimeout(bichos, 1500); setTimeout(musica, 800);
+}
+/** Corda dedilhada: ataque seco, que some logo. */
+function dedilha(freq, atraso, vol) {
+  const t = ctx.currentTime + atraso, g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3); g.connect(saidaAmbiente);
+  for (const [m, v] of [[1, 1], [2, 0.3], [3, 0.12]]) { const o = ctx.createOscillator(), q = ctx.createGain(); o.frequency.value = freq * m; q.gain.value = v; o.connect(q).connect(g); o.start(t); o.stop(t + 1.35); }
 }
 function nota(freq, atraso, dur, vol) {
   const t = ctx.currentTime + atraso, o = ctx.createOscillator(), g = ctx.createGain();
@@ -145,6 +156,8 @@ export const som = {
   puxao: () => { tom(170, 0.28, 'sine', 0.2, 0, -70); sopro(0.4, 600, 220, 0.06, 0.12); },
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
   pegou: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.34, 'triangle', 0.18, i * 0.1)),
+  foto: () => { sopro(0.09, 2600, 1400, 0.12, 0.004, 0, 'bandpass'); sopro(0.12, 1800, 900, 0.1, 0.004, 0.1, 'bandpass'); },
+  moeda: () => { tom(988, 0.1, 'triangle', 0.13); tom(1319, 0.24, 'triangle', 0.13, 0.08); },
   perdeu: () => { tom(330, 0.22, 'triangle', 0.16, 0, -90); tom(220, 0.34, 'triangle', 0.14, 0.18, -70); },
   passo: (madeira) => (madeira ? tom(150, 0.06, 'sine', 0.05, 0, -50) : sopro(0.09, 900, 300, 0.028, 0.01)),
   toque: () => tom(700, 0.06, 'sine', 0.08),

@@ -71,31 +71,47 @@ export function criarSombras(cena, inicial, perto) {
   };
 }
 
-/** Respingos, ondas circulares e brilhos. */
+/** Respingos, ondas circulares e brilhos. Peças reaproveitadas: criar e jogar fora a cada gota fazia o jogo engasgar. */
 export function criarParticulas(cena) {
-  const vivas = [];
-  const anel = new THREE.RingGeometry(0.86, 1, 36); anel.rotateX(-Math.PI / 2);
-  const gota = new THREE.SphereGeometry(0.042, 8, 6);
-  const novo = (geo, cor, pos, dados) => {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cor, transparent: true, depthWrite: false }));
-    m.position.copy(pos); cena.add(m); vivas.push({ m, idade: 0, ...dados });
-  };
+  const N = 90, gotas = [], aneis = [], m4 = new THREE.Matrix4(), some = new THREE.Matrix4().makeScale(0, 0, 0), cor = new THREE.Color();
+  const nuvem = new THREE.InstancedMesh(new THREE.SphereGeometry(0.042, 7, 5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false }), N);
+  nuvem.frustumCulled = false; for (let i = 0; i < N; i++) { nuvem.setMatrixAt(i, some); nuvem.setColorAt(i, cor.set('#e8fbff')); gotas.push({ vida: 0, idade: 1, p: new THREE.Vector3(), v: new THREE.Vector3() }); } cena.add(nuvem);
+  const forma = new THREE.RingGeometry(0.86, 1, 36).rotateX(-Math.PI / 2);
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(forma, new THREE.MeshBasicMaterial({ color: '#eafffb', transparent: true, depthWrite: false })); m.visible = false; cena.add(m); aneis.push({ m, idade: 1, vida: 0, tam: 1 }); }
+  let ig = 0, ia = 0, vivas = 0;
   return {
-    onda(p, tam = 0.9, vida = 1.1) { novo(anel, '#eafffb', p.clone().setY(NIVEL_AGUA + 0.02), { vida, tipo: 'anel', tam }); },
-    respingo(p, n = 14, forca = 1, cor = '#e8fbff') {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * 6.283, r = Math.random() * 1.3 * forca;
-        novo(gota, cor, p, { vida: 0.7, tipo: 'gota', v: new THREE.Vector3(Math.cos(a) * r, 1.5 + Math.random() * 2.4 * forca, Math.sin(a) * r) });
-      }
+    onda(p, tam = 0.9, vida = 1.1) { const o = aneis[ia++ % aneis.length]; o.m.position.set(p.x, NIVEL_AGUA + 0.02, p.z); o.idade = 0; o.vida = vida; o.tam = tam; },
+    respingo(p, n = 14, forca = 1, hex = '#e8fbff') {
+      for (let i = 0; i < n; i++) { const k = ig++ % N, o = gotas[k], a = Math.random() * 6.283, r = Math.random() * 1.3 * forca; o.p.copy(p); o.v.set(Math.cos(a) * r, 1.5 + Math.random() * 2.4 * forca, Math.sin(a) * r); o.idade = 0; o.vida = 0.7; nuvem.setColorAt(k, cor.set(hex)); }
+      nuvem.instanceColor.needsUpdate = true; vivas = 1;
     },
     animar(dt) {
-      for (let i = vivas.length - 1; i >= 0; i--) {
-        const o = vivas[i]; o.idade += dt;
-        const k = o.idade / o.vida;
-        if (k >= 1) { cena.remove(o.m); o.m.material.dispose(); vivas.splice(i, 1); continue; }
-        if (o.tipo === 'anel') { o.m.scale.setScalar(0.12 + k * o.tam); o.m.material.opacity = (1 - k) * 0.75; }
-        else { o.v.y -= 9 * dt; o.m.position.addScaledVector(o.v, dt); o.m.scale.setScalar(1 - k * 0.6); o.m.material.opacity = 0.9 * (1 - k * k); }
+      if (vivas) {
+        vivas = 0;
+        gotas.forEach((o, i) => {
+          if (o.idade >= o.vida) return; o.idade += dt; if (o.idade >= o.vida) { nuvem.setMatrixAt(i, some); return; }
+          vivas++; o.v.y -= 9 * dt; o.p.addScaledVector(o.v, dt); const k = o.idade / o.vida, e = (1 - k * 0.6) * (1 - k ** 6); nuvem.setMatrixAt(i, m4.makeScale(e, e, e).setPosition(o.p));
+        });
+        nuvem.instanceMatrix.needsUpdate = true;
       }
+      for (const o of aneis) { if (o.idade < o.vida) o.idade += dt; const k = o.idade / (o.vida || 1); if (!(o.m.visible = k < 1)) continue; o.m.scale.setScalar(0.12 + k * o.tam); o.m.material.opacity = (1 - k) * 0.75; }
     },
   };
+}
+
+/** Chuva: traços que caem em volta do ponto olhado, todos na placa de vídeo. */
+export function criarChuva(cena) {
+  const N = 420, pos = new Float32Array(N * 6), fim = new Float32Array(N * 2);
+  for (let i = 0; i < N; i++) { const x = Math.random(), y = Math.random(), z = Math.random(); pos.set([x, y, z, x, y, z], i * 6); fim.set([0, 1], i * 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('fim', new THREE.BufferAttribute(fim, 1));
+  const u = { t: { value: 0 }, em: { value: new THREE.Vector3() }, forca: { value: 0 } };
+  const m = new THREE.LineSegments(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: u,
+    vertexShader: `attribute float fim; uniform float t; uniform vec3 em; varying float a;
+      void main(){ vec3 q = vec3(position.x*26.0, 0.0, position.z*30.0); q.xz = mod(q.xz - em.xz, vec2(26.0, 30.0)) + em.xz - vec2(13.0, 17.0);
+        q.y = (1.0 - fract(position.y + t*(1.3 + position.x*0.35)))*11.0 - 0.2 + fim*0.55; q.x += q.y*0.09; a = 0.5 - fim*0.42; gl_Position = projectionMatrix*viewMatrix*vec4(q, 1.0); }`,
+    fragmentShader: 'uniform float forca; varying float a; void main(){ gl_FragColor = vec4(0.88, 0.96, 1.0, a*forca); }',
+  }));
+  m.frustumCulled = false; m.visible = false; cena.add(m);
+  return { animar(t, em, quer, dt) { const f = u.forca; f.value += (quer - f.value) * (1 - Math.exp(-dt * 1.5)); m.visible = f.value > 0.02; u.t.value = t; u.em.value.copy(em); } };
 }

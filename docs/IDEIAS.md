@@ -38,34 +38,38 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Rever modos Relaxante e Desafio, talvez um só | 0.12.0 |
 | 25/12 | Peixe fisgado escapa se o jogador não fizer nada | 0.12.0 |
 | 25/12 | Nem todo arremesso dá peixe, sem ficar chato nem lento | 0.12.0 |
+| 24/12 | Mais ações na pescaria (girar e fotografar, iscas certas, clima, armazém) | 0.13.0 |
+| 25/12 | Loja e outros estabelecimentos no mapa, com o boneco indo até eles; achar no mapa (armazém; outros prédios ficam para depois) | 0.13.0 |
+| 25/12 | Peixes mais bem desenhados e em 3D nas telas | 0.13.0 |
+| 25/12 | Refazer a tela depois da captura, no tom do jogo | 0.13.0 |
+| 25/12 | Loja, álbum e demais telas com aspecto profissional | 0.13.0 |
+| 25/12 | Conquistas, missões e horários coerentes, sem brechas | 0.13.0 |
+| 25/12 | Brindes de check-in nos 7 primeiros dias, com progressão; dia perdido perde o brinde | 0.13.0 |
+| 25/12 | Avatar personalizável, acompanhando a skin do boneco | 0.13.0 |
+| 25/12 | Mais roupas e loja de roupas caprichada | 0.13.0 |
+| 25/12 | Girar o peixe em 360 com o dedo na tela de captura (e na ficha do álbum), para ver os detalhes | 0.13.0 |
+| 25/12 | Foto da captura: girar até o melhor ângulo, salvar e compartilhar | 0.13.0 |
+| 25/12 | Ranking dos peixes por peso e tamanho: seus maiores de cada espécie, já que cada captura é diferente (hoje só o recorde é guardado) (aba Maiores do álbum) | 0.13.0 |
+| 25/12 | Evolução da tralha e do personagem: começar com o básico (vara de bambu) e ir melhorando; equipamentos além da vara que ajudam na pesca, cada um com seu atributo | 0.13.0 |
+| 25/12 | Um mapa principal maior, que sirva de base; depois expandir os outros (Lago; expandir os outros depois) | 0.13.0 |
+| 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) (faltam as que dependem de servidor) | 0.13.0 |
+| 25/12 | Travadinhas ao deslizar e ao arremessar | 0.13.0 |
+| 25/12 | Linha passava por baixo de barranco e ponte | 0.13.0 |
+| 25/12 | Tela de carregamento fraca e tela inicial vazia demais | 0.13.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|
 | 24/12 | Beta externo no TestFlight para um amigo | 4 |
-| 24/12 | Mais ações na pescaria | a definir |
 | 24/12 | Progresso no iCloud, sem conta | antes de publicar |
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
-| 25/12 | Loja e outros estabelecimentos no mapa, com o boneco indo até eles; achar no mapa | 9 |
-| 25/12 | Peixes mais bem desenhados e em 3D nas telas | 7 |
-| 25/12 | Refazer a tela depois da captura, no tom do jogo | 7 |
-| 25/12 | Loja, álbum e demais telas com aspecto profissional | 7 e 9 |
-| 25/12 | Conquistas, missões e horários coerentes, sem brechas | 8 |
-| 25/12 | Brindes de check-in nos 7 primeiros dias, com progressão; dia perdido perde o brinde | 8 |
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
-| 25/12 | Avatar personalizável, acompanhando a skin do boneco | 9 |
-| 25/12 | Mais roupas e loja de roupas caprichada | 9 |
+| 25/12 | Identidade visual: 4 opções prontas em `arte/marca/`; a A (Salto) está no app até ele escolher | escolher |
 | 25/12 | Tela de login (planejar já) | 11 |
-| 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) | 6 a 10 |
-| 25/12 | Girar o peixe em 360 com o dedo na tela de captura (e na ficha do álbum), para ver os detalhes | 7 |
-| 25/12 | Foto da captura: girar até o melhor ângulo, salvar e compartilhar | 7 |
 | 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
-| 25/12 | Ranking dos peixes por peso e tamanho: seus maiores de cada espécie, já que cada captura é diferente (hoje só o recorde é guardado) | depois da 7, sem pressa |
-| 25/12 | Evolução da tralha e do personagem: começar com o básico (vara de bambu) e ir melhorando; equipamentos além da vara que ajudam na pesca, cada um com seu atributo | 8 (junto da economia) |
-| 25/12 | Um mapa principal maior, que sirva de base; depois expandir os outros | 9 (junto da vila) |
 | 25/12 | Pescar em dupla com um amigo | depois do lançamento (exige servidor) |
 
 Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MAPAS, doca, naDoca, passarelas } from './mapas.js';
+import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
+import { erguerArmazem, enfeitar } from './vila.js';
 import { criarCaminho } from './caminho.js';
 
 export const NIVEL_AGUA = -0.16;
@@ -13,6 +14,7 @@ export const G = {
   bolinha: new THREE.SphereGeometry(1, 8, 6),
   pedra: new THREE.IcosahedronGeometry(1, 1),
   capsula: new THREE.CapsuleGeometry(1, 2, 3, 8),
+  cone: THREE.ConeGeometry, estrela: class { constructor() { return new THREE.OctahedronGeometry(1); } },
 };
 /** Copa de árvore: bola com tufos de folha, clara em cima e escura embaixo. "tom" é a luz pintada em cada ponto. */
 function copa(semente, det = 4) {
@@ -53,7 +55,7 @@ const SOLO = {
 };
 
 /** Monta o cenário de uma região. Devolve animação e descarte. */
-function montar(id) {
+function montar(id, festa) {
   const mapa = MAPAS[id], solo = SOLO[id];
   const grupo = new THREE.Group();
   let semente = { lago: 7, jauru: 613, pantanal: 99, amazonia: 431, litoral: 2024 }[id];
@@ -116,9 +118,9 @@ function montar(id) {
 
   // ----- terreno e água -----
   // miolo jogável com malha fina; em volta, uma faixa de mata com malha larga, para a câmera nunca bater na borda
-  const larg = 44, comp = 66, nx = 176, nz = 264, FAIXA = 15;
+  const X = extensao(mapa), larg = X.x * 2 + 2, comp = X.z1 - X.z0 + 12, meioZ = (X.z0 + X.z1) / 2 + 5, nx = larg * 4, nz = comp * 4, FAIXA = 15;
   const eixo = (ini, n) => [...Array.from({ length: FAIXA }, (_, i) => ini - FAIXA + i), ...Array.from({ length: n + 1 }, (_, i) => ini + i * 0.25), ...Array.from({ length: FAIXA }, (_, i) => ini + n * 0.25 + 1 + i)];
-  const xs = eixo(-larg / 2, nx), zs = eixo(1 - comp / 2, nz), LX = xs.length;
+  const xs = eixo(-larg / 2, nx), zs = eixo(meioZ - comp / 2, nz), LX = xs.length;
   const grade_ = (y) => {
     const g = new THREE.BufferGeometry(), pos = new Float32Array(LX * zs.length * 3), idx = new Uint32Array((LX - 1) * (zs.length - 1) * 6);
     zs.forEach((z, j) => xs.forEach((x, i) => pos.set([x, y, z], (j * LX + i) * 3)));
@@ -148,7 +150,8 @@ function montar(id) {
   grupo.add(agua);
 
   // ----- utilidades de plantio -----
-  const livre = (x, z, folga = 0.8) => mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8);
+  const A = armazem(mapa);
+  const livre = (x, z, folga = 0.8) => mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8) && Math.hypot(x - A.x, z - A.z) > 2.6 + Math.min(1.2, folga) && Math.hypot(x - A.porta.x, z - A.porta.z) > 1.5;
   /** Espalha n objetos em terra, numa caixa. */
   const espalhar = (n, fn, { x0 = -11, x1 = 11, z0 = -20, z1 = 14, folga = 0.9, max = 99, espaco = 0 } = {}) => {
     const usados = [];
@@ -293,6 +296,9 @@ function montar(id) {
   const vidro = new THREE.Mesh(cil(0.15, 0.13, 0.26, 8), new THREE.MeshBasicMaterial({ color: '#fff0b0' }));
   vidro.position.copy(poste).add(V(0, 1.43, 0));
   grupo.add(vidro); inteiro = null;
+
+  const vila = { add, solto, em, V, E, caixa, cil, bate, haste, G, giram, inteiro(v) { inteiro = v; }, passarelas: passarelas(mapa), grupo };
+  erguerArmazem(vila, A, id); inteiro = [0, 0, 0, 0]; enfeitar(vila, mapa, festa); inteiro = null;
 
   // ----- paisagem de cada região -----
   if (id === 'lago') {
@@ -480,11 +486,11 @@ function montar(id) {
   const cogumelos = (x, z) => { for (let i = 0; i < 3; i++) { const a = x + rnd(-0.25, 0.25), b = z + rnd(-0.25, 0.25), h = rnd(0.12, 0.24); add(cil(0.035, 0.05, h, 7), '#f4ead6', V(a, h / 2, b)); add(new THREE.SphereGeometry(0.11, 10, 6, 0, 6.283, 0, 1.57), '#d9503f', V(a, h, b)); } };
   // só fora da área central, que já é cheia
   const longe_ = (fn) => (x, z) => { if (Math.abs(x) > 8.5 || z < -13 || z > 10) fn(x, z); };
-  const TUDO = { x0: -21, x1: 21, z0: -31, z1: 33 };
+  const TUDO = { x0: -X.x, x1: X.x, z0: X.z0, z1: X.z1 + 10 }, vezes = (larg * comp) / 2904; // mapa maior, mais mata
   const plano_ = {
     lago: () => {
-      cabana(-13, -3, 0.4, '#f1dfbd', '#a8543c'); cabana(12.5, 5, -0.35, '#dfe6dc', '#4f7480'); acampamento(-13, 14.5, '#e0813c'); acampamento(13, -18, '#3f8a99');
-      espalhar(95, longe_((x, z) => (rnd() < 0.4 ? pinha(x, z, rnd(0.8, 1.2)) : redonda(x, z, rnd(0.75, 1.15), ['#4c9342', '#5ea64a', '#3f8439']))), { ...TUDO, espaco: 2.4, folga: 2.4 });
+      cabana(-13, -3, 0.4, '#f1dfbd', '#a8543c'); cabana(15.5, 5.5, -0.35, '#dfe6dc', '#4f7480'); cabana(20, 1.5, -0.6, '#f0d6b0', '#8a5a3a'); cabana(21.5, 12, -0.5, '#e6ddc6', '#5f7f4a'); cabana(-26, 1, 0.5, '#e9d3b4', '#a8543c'); acampamento(-13, 23, '#e0813c'); acampamento(11.5, -32, '#3f8a99'); acampamento(26, 24, '#c9a24c');
+      espalhar(Math.round(95 * vezes), longe_((x, z) => (rnd() < 0.4 ? pinha(x, z, rnd(0.8, 1.2)) : redonda(x, z, rnd(0.75, 1.15), ['#4c9342', '#5ea64a', '#3f8439']))), { ...TUDO, espaco: 2.4, folga: 2 });
       espalhar(45, longe_((x, z) => moitaFlor(x, z, rnd(0.55, 0.9), ['#4f9a3d', '#5cab45'], ['#ff8fa3', '#ffd24d', '#ffffff'])), { ...TUDO, espaco: 2, folga: 1.3 });
     },
     jauru: () => {
@@ -523,18 +529,18 @@ function montar(id) {
   plano_[id]();
   espalhar(14, longe_(caido), { ...TUDO, espaco: 4, folga: 1.2 });
   if (id !== 'litoral') espalhar(14, longe_(cogumelos), { ...TUDO, folga: 1.2 });
-  espalhar(420, longe_((x, z) => tufo(x, z, rnd(0.7, 1.2), { lago: '#6c9f3c', jauru: '#a9a94a', pantanal: '#9aab48', amazonia: '#3f7a3c', litoral: '#a9b463' }[id])), { ...TUDO, folga: id === 'litoral' ? 3 : 0.9 });
-  if (!mapa.mar) for (let i = 0, c = 0; i < 4000 && c < 46; i++) { const x = rnd(-21, 21), z = rnd(-31, 23), d = mapa.d(x, z); if (d > -0.45 && d < 0.1 && !naDoca(mapa, x, z, 0.5)) longe_((a, b) => { (rnd() < 0.7 ? juncos : (e, g) => pedra(e, g, rnd(0.12, 0.35)))(a, b); c++; })(x, z); }
+  espalhar(Math.round(420 * vezes), longe_((x, z) => tufo(x, z, rnd(0.7, 1.2), { lago: '#6c9f3c', jauru: '#a9a94a', pantanal: '#9aab48', amazonia: '#3f7a3c', litoral: '#a9b463' }[id])), { ...TUDO, folga: id === 'litoral' ? 3 : 0.9 });
+  if (!mapa.mar) for (let i = 0, c = 0; i < 6000 && c < 46 * vezes; i++) { const x = rnd(-X.x, X.x), z = rnd(X.z0, X.z1), d = mapa.d(x, z); if (d > -0.45 && d < 0.1 && !naDoca(mapa, x, z, 0.5)) longe_((a, b) => { (rnd() < 0.7 ? juncos : (e, g) => pedra(e, g, rnd(0.12, 0.35)))(a, b); c++; })(x, z); }
 
   // ----- trilhas de terra: ligam o trapiche às pontes, decks e cabanas -----
   const caminho = criarCaminho(mapa, solidos), trilhas = [], sai = passarelas(mapa)[0];
-  const alvos = [...passarelas(mapa).slice(1).flatMap((t) => (t.tipo === 'ponte' ? [[t.ax, t.az], [t.bx, t.bz]] : [[t.ax, t.az]])), ...portas];
+  const alvos = [...passarelas(mapa).slice(1).flatMap((t) => (t.tipo === 'ponte' ? [[t.ax, t.az], [t.bx, t.bz]] : [[t.ax, t.az]])), ...portas, [A.porta.x, A.porta.z]];
   for (const [x, z] of alvos) { const r = caminho.rota({ x: sai.bx, z: sai.bz }, { x, z }); if (r) trilhas.push([[sai.bx, sai.bz], ...r]); }
   const terra = new Float32Array(p.count).fill(9);
   for (const t of trilhas) for (let k = 0; k < t.length - 1; k++) {
     const [ax, az] = t[k], [bx, bz] = t[k + 1], dx = bx - ax, dz = bz - az, q = dx * dx + dz * dz || 1;
     const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - 1.5 + larg / 2) / 0.25)), i1 = Math.min(nx, Math.ceil((Math.max(ax, bx) + 1.5 + larg / 2) / 0.25));
-    const j0 = Math.max(0, Math.floor((Math.min(az, bz) - 1.5 - 1 + comp / 2) / 0.25)), j1 = Math.min(nz, Math.ceil((Math.max(az, bz) + 1.5 - 1 + comp / 2) / 0.25));
+    const j0 = Math.max(0, Math.floor((Math.min(az, bz) - 1.5 - meioZ + comp / 2) / 0.25)), j1 = Math.min(nz, Math.ceil((Math.max(az, bz) + 1.5 - meioZ + comp / 2) / 0.25));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = (j + FAIXA) * LX + i + FAIXA, x = p.getX(c), z = p.getZ(c), u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / q)); terra[c] = Math.min(terra[c], Math.hypot(x - ax - dx * u, z - az - dz * u)); }
   }
   terreno.setAttribute('trilha', new THREE.BufferAttribute(terra, 1));
@@ -542,9 +548,9 @@ function montar(id) {
   // mata em volta do mapa: árvores leves, só de cenário
   const MATO = { lago: ['#4c9342', '#5ea64a', '#3f8439', '#d9a53a'], jauru: ['#5f8f3a', '#739f42', '#4f7d34', '#f7c531'], pantanal: ['#7c9c3e', '#6b8c38', '#8fae48', '#e678a8'], amazonia: ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'], litoral: ['#4f9a3d', '#3f8a45', '#5aa548', '#3f8a45'] }[id];
   const cerca_ = id === 'amazonia' ? 2.1 : 2.7;
-  for (let x = -35; x < 36; x += cerca_) for (let z = -45; z < 48; z += cerca_) {
+  for (let x = -X.x - 14; x < X.x + 15; x += cerca_) for (let z = X.z0 - 14; z < X.z1 + 25; z += cerca_) {
     const a = x + rnd(-0.8, 0.8), b = z + rnd(-0.8, 0.8), s = rnd(0.85, 1.35), d = mapa.d(a, b);
-    if ((Math.abs(a) < 21.5 && b > -31.5 && b < 23.5) || d > (id === 'litoral' ? -7 : -1.9)) continue;
+    if ((Math.abs(a) < X.x + 0.5 && b > X.z0 - 0.5 && b < X.z1 + 0.5) || d > (id === 'litoral' ? -7 : -1.9)) continue;
     const c = rnd() < 0.08 ? MATO[3] : MATO[Math.floor(rnd(0, 2.99))];
     inteiro = [a, 2 * s, b, 1.5 * s]; add(cil(0.13 * s, 0.2 * s, 1.5 * s, 5), '#7d5232', V(a, 0.7 * s, b));
     for (const [i, j, k, r_] of [[0, 2.2, 0, 1.15], [-0.62, 1.85, 0.3, 0.8], [0.6, 1.95, -0.1, 0.78]]) add(um(G.longe), c, V(a + i * s, j * s, b + k * s), E(0, rnd(0, 6), 0), V(r_ * s, r_ * s * 0.88, r_ * s));
@@ -554,7 +560,7 @@ function montar(id) {
   emBlocos(fixas);
 
   return {
-    grupo, vidro, poste, caminho,
+    grupo, vidro, poste, caminho, trilhas,
     /** Só o que está perto do pescador pode ficar translúcido; o resto usa o material firme, mais leve. */
     vista(x, z, tudo) { for (const b of partes) b.m.material = tudo || Math.hypot(b.x - x, b.z - z) < 15 ? material : firme; },
     animar(t, perto) {
@@ -688,8 +694,10 @@ function materialAgua(mapa) {
           float ondas = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3);
           c = mix(c, vec3(1.0), smoothstep(0.86,1.0,ondas)*(1.0-smoothstep(0.3,3.2,vd))*0.75);
         }
-        float brilho = pow(max(0.0, sin(p.x*7.0+t*1.7)*sin(p.y*5.0-t*1.3)*sin((p.x-p.y)*3.0+t)),14.0);
-        c += brilho*0.5;
+        vec2 g = p*1.15 + vec2(t*0.05, sin(p.x*0.7 + t*0.4)*0.12), cel = floor(g); // faíscas de sol, espalhadas sem grade aparente
+        float a = fract(sin(dot(cel, vec2(127.1, 311.7)))*43758.5453), b = fract(a*57.31), pisca = pow(max(0.0, sin(t*(0.7 + b) + a*40.0)), 9.0);
+        vec2 q = (fract(g) - vec2(0.2 + 0.6*a, 0.2 + 0.6*b))*vec2(1.0, 1.9);
+        c += (1.0 - smoothstep(0.0, 0.055, length(q)))*pisca*step(0.45, b)*0.6;
         gl_FragColor = vec4(c*tom, mix(0.78, 1.0, smoothstep(0.0,0.6,vd)));
         #include <colorspace_fragment>
       }`,
@@ -702,9 +710,10 @@ export function criarMundo(cena) {
   return {
     get lampiao() { return atual.vidro.position; },
     get caminho() { return atual.caminho; },
-    regiao(id) {
+    get trilhas() { return atual.trilhas; },
+    regiao(id, festa) {
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }
-      atual = montar(id); qual = id; horizonte.pintar(id, periodo);
+      atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo);
       atual.tom(tom);
       cena.add(atual.grupo);
     },

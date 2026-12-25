@@ -1,11 +1,12 @@
-import { naDoca } from './mapas.js';
+import { naDoca, extensao } from './mapas.js';
 
 // Caminhada: grade de meio metro sobre a terra e as passarelas, desviando do que é sólido.
-const P = 0.5, X0 = -20.5, Z0 = -30.5, NX = 83, NZ = 107;
+const P = 0.5;
 
 export function criarCaminho(mapa, solidos) {
+  const E = extensao(mapa), X0 = 0.5 - E.x, Z0 = E.z0 + 0.5, NX = (E.x - 0.5) * 4 + 1, NZ = (E.z1 - E.z0 - 1) * 2 + 1;
   const livreEm = (x, z) => {
-    if (x < X0 || x > -X0 || z < Z0 || z > 22.5) return false;
+    if (x < X0 || x > -X0 || z < Z0 || z > E.z1 - 0.5) return false;
     if (naDoca(mapa, x, z, -0.3)) return true;
     return mapa.d(x, z) < -0.4 && !solidos.some(([a, b, r]) => (a - x) ** 2 + (b - z) ** 2 < (r + 0.25) ** 2);
   };

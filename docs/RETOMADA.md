@@ -2,41 +2,34 @@
 
 Atualizado em 25/12/2026.
 
-## Feito
-- Onda 1: conexão com a Apple e app no TestFlight.
-- 0.2.0 a 0.4.0: cenários próprios, 48 peixes, álbum, níveis, loja, visual, modos Relaxante e Desafio.
-- 0.7.0 (feedback dos testes da 0.4.0):
-  - Peixe 3D: salta na fisgada e na briga e sai da água pendurado na linha.
-  - Mira (toque ou arraste na água, ou deslize segurando Lançar), "Dar toque" na espera.
-  - Rio Jauru (região nova, 60 peixes no total), horário em que cada peixe morde mais.
-  - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
-  - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
+## Onde paramos
+**0.13.0:** ondas 7 a 10 numa entrega só, a pedido do Kenidy, mais a correção das travadinhas e da linha por baixo dos objetos, carregamento e início refeitos e marca nova. Regras em `PROJETO.md`; o que cada onda trouxe, em `ROADMAP.md`.
 
-## Onda atual: 6, pesca com risco
-**Estado:** 0.12.0 enviada em 25/12. Modo único com Pesca assistida, peixe escapa com linha frouxa, 75% de mordida fora das sombras, achados, sombras com tamanho, tutorial. Junto: câmera e caminho corrigidos (Amazônia), terreno com mata em volta, rosto novo, abertura limpa, tela do mapa em 3D (`arte/mapa/`), captura na direção da pesca. Testada no navegador; falta o iPhone.
+**Testado no navegador:** cinco regiões de dia e de noite, todas as telas, capturas, tutorial, robô de pesca e simulação da economia. **Falta no iPhone:** fluidez, salvar e compartilhar foto, vibração, som novo, e o Litoral, que ele nunca abriu.
 
-**Pronto quando:** o Kenidy achar que perder um peixe dá vontade de tentar de novo, e a navegação da Amazônia estiver boa.
-
-**Voltar atrás:** ramos `estavel-0.8.0`, `estavel-0.9.3`, `estavel-0.10.0`, `estavel-0.11.0`.
+**Voltar atrás:** ramos `estavel-0.8.0`, `estavel-0.9.3`, `estavel-0.10.0`, `estavel-0.11.0`, `estavel-0.12.0`.
 
 ## Próximo passo
-1. Ouvir o teste da 0.12.0. Se houver engasgo, pedir o registro do jogo (mostra os quadros por segundo).
-2. Onda 7, O peixe é a estrela (`ROADMAP.md` e `ANALISE.md`): formatos de corpo, tela de captura com giro 360 e foto, álbum 3D.
+1. Ouvir o teste da 0.13.0. Se houver engasgo, pedir o registro do jogo (mostra os quadros por segundo).
+2. Ele escolher a marca: A Salto (no app), B Boia, C Pescador, D Madeira. `python3 arte/marca/gerar.py b` troca o ícone; o logo do jogo sai de `arte/logo.py`.
+3. Onda 11: login, nuvem e hora do servidor. Depende de ele decidir o serviço e criar as contas.
 
-## Modelos
-O pescador é gerado por `python3 arte/pescador.py`, que grava `web/src/modelos/pescador.bin`. O logo é gerado por `python3 arte/logo.py`. O cenário é montado em `mundo.js`; as varas, em `varas3d.js` (`MODELOS` e `PINTURAS`; vara nova também entra em `regras.js`, pintura nova em `roupas.js`).
+## Modelos e artes
+- Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
+- Peixes: `peixe3d.js`. Cada espécie aponta para um formato (`FORMAS`, `DE`).
+- Varas: `varas3d.js`. Cenário: `mundo.js`; armazém e enfeites de festa: `vila.js`.
+- Marca e ícone: `arte/marca/`. Logo: `arte/logo.py`. Tela do mapa: `arte/mapa/`.
 
-## Ainda não confirmado
-Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem retorno específico.
-
-## Fila depois da onda 3
-- Mais ações na pescaria (pedido de 24/12; mira e "Dar toque" foram o primeiro passo).
-- Progresso no iCloud (sem conta), antes de publicar.
-- Monetização (proposta em `docs/PROJETO.md`, nada implementado).
-
-## Mapa do código
-`web/src/`: `main.js` (partida, câmera, gestos), `mundo.js` e `mapas.js` (cenários), `pescador.js`, `peixes.js` (espécies, horários, desenho 2D), `peixe3d.js`, `varas3d.js`, `tralha.js` (boia, anzol, iscas), `achados.js`, `regras.js`, `ui.js`, `sistema.js` (ponte, salvar, som), `efeitos.js`, `icones.js`, `desenhos.js`, `roupas.js`, `registro.js`.
+## Mapa do código (`web/src/`)
+| Parte | Arquivos |
+|---|---|
+| Partida, câmera, gestos | `main.js` |
+| Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
+| Cena | `mundo.js`, `vila.js`, `mapas.js`, `caminho.js`, `efeitos.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `achados.js`, `vitrine.js` |
+| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `icones.js`, `desenhos.js`, `estilo.css` |
+| iPhone, som, registro | `sistema.js`, `registro.js` |
 
 ## Comandos
 - Testar no navegador: `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
-- Enviar ao TestFlight: `git push -f origin main:testflight`.
+- Economia: ver o topo de `ferramentas/economia.js`.
+- Enviar ao TestFlight: `git push -f origin main:testflight`. Se faltar máquina `macos-15` no GitHub, usar `macos-15-intel` só no ramo de envio.

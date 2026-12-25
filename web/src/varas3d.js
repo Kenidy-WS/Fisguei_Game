@@ -157,8 +157,11 @@ function maquina(m, t) {
 }
 
 /** Uma vara pronta: `posar` a coloca na mão e enverga; devolve a ponta. */
-export function criarVara(indice, pintura = 'original') {
-  const m = { ...MODELOS[indice], ...(PINTURAS[pintura] || {}) }, grupo = new THREE.Group(), L = m.comp / GOMOS;
+/** O molinete muda de cara conforme a tralha melhora. */
+const METAL = [null, '#b9c2c6', '#8fb0bd', '#5f8fa8', '#d7dfe2', '#f0c04a'];
+export function criarVara(indice, pintura = 'original', grau = 0) {
+  const m = { ...MODELOS[indice], ...(PINTURAS[pintura] || {}) }; if (grau && m.maquina) { m.metal = METAL[grau]; if (grau > 1 && m.maquina === 'roda') m.maquina = 'molinete'; }
+  const grupo = new THREE.Group(), L = m.comp / GOMOS;
   const t = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: m.brilho, specular: '#6a6a6a' });
   const gomos = Array.from({ length: GOMOS }, (_, i) => gomo(m, t, i, L)); grupo.add(...gomos);
   const maq = m.maquina && maquina(m, t); if (maq) grupo.add(maq.grupo);
@@ -190,7 +193,7 @@ export function criarVara(indice, pintura = 'original') {
 const fotos = {};
 let estudio = null;
 /** Monta, fotografa e desmonta. "meia" é a meia altura enquadrada, em unidades da cena. */
-export function retrato(renderer, chave, montar, W, H, meia) {
+export function retrato(renderer, chave, montar, W, H, meia, fundo = null, manter = false) {
   if (fotos[chave]) return fotos[chave];
   if (!estudio) {
     const cena = new THREE.Scene(); cena.background = new THREE.Color('#d3e8df');
@@ -198,15 +201,16 @@ export function retrato(renderer, chave, montar, W, H, meia) {
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20); cam.position.set(0, 0, 6);
     estudio = { cena, cam };
   }
-  const { cena, cam } = estudio, obj = montar();
+  const { cena, cam } = estudio, obj = montar(), sombraAntes = renderer.shadowMap.needsUpdate;
+  cena.background.set(fundo || '#d3e8df'); renderer.shadowMap.needsUpdate = false;
   cam.top = meia; cam.bottom = -meia; cam.right = (meia * W) / H; cam.left = -cam.right; cam.updateProjectionMatrix();
   cena.add(obj);
   renderer.setViewport(0, 0, W, H); renderer.setScissor(0, 0, W, H); renderer.setScissorTest(true);
   renderer.render(cena, cam);
   const k = renderer.getPixelRatio(), c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
   c.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - c.height, c.width, c.height, 0, 0, c.width, c.height);
-  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
-  cena.remove(obj); obj.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.shadowMap.needsUpdate = sombraAntes;
+  cena.remove(obj); if (!manter) obj.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
   return (fotos[chave] = c.toDataURL('image/jpeg', 0.92));
 }
 export const fotoVara = (renderer, indice, pintura = 'original') => retrato(renderer, `vara:${indice}:${pintura}`, () => {

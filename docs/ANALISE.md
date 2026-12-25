@@ -1,5 +1,7 @@
 # Análises
 
+> Histórico: análise de 25/12 (versão 0.11.0) que deu origem às ondas 6 a 11. O estado atual está em `PROJETO.md` e `ROADMAP.md`.
+
 # Análise geral para nível de estúdio (25/12, sobre a 0.11.0). APROVADA em 25/12
 
 **Decisões do Kenidy (25/12):** tudo aprovado, inclusive modo único com Pesca assistida, ritmo mais lento, giro 360 do peixe e foto da captura. Exceções: **soltar ou vender o peixe não entra** (definir outra hora). "Encontrar no mapa" era achar os estabelecimentos; ver outros jogadores e ter amigos fica para depois do lançamento.

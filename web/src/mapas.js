@@ -18,36 +18,44 @@ const oval = (x, z, cx, cz, rx, rz) => (1 - Math.hypot((x - cx) / rx, (z - cz) /
 export const MAPAS = {
   lago: {
     // córrego que desce a fazenda e se abre num poço
-    d: (x, z) => Math.max(trecho(x, z, [[13, -60, 2], [9, -26, 2], [4, -13, 2], [-3, -8, 2.3], [0, -2, 4.2], [0, 1, 4.4], [-4, 7, 2.6], [-6, 16, 2.4], [-5, 26, 2.4], [-3, 40, 2.4], [-4, 70, 2.4]]), oval(x, z, 1.2, -0.8, 4.6, 5)) + onda(x, z),
+    d: (x, z) => Math.max(trecho(x, z, [[13, -60, 2], [9, -26, 2], [4, -13, 2], [-3, -8, 2.3], [0, -2, 4.2], [0, 1, 4.4], [-4, 7, 2.6], [-6, 16, 2.4], [-5, 26, 2.4], [-3, 40, 2.4], [-4, 70, 2.4]]), oval(x, z, 1.2, -0.8, 4.6, 5),
+      // açude dos fundos, ligado ao córrego por um rego; e a represa grande, atrás da mata
+      oval(x, z, -21, 9, 6.6, 5.4), trecho(x, z, [[-6, 16, 1.5], [-12, 15, 1.35], [-17, 11.5, 1.6]]), oval(x, z, 22, -20, 7.6, 8.6), oval(x, z, 17, -26, 4.8, 4.6), trecho(x, z, [[9, -26, 1.7], [15, -26, 1.9]]), trecho(x, z, [[26, -14, 1.8], [24.5, -5, 1.6], [32, 3, 1.7], [60, 8, 1.9]])) + onda(x, z),
+    ext: { x: 31, z0: -41, z1: 33 }, // o mapa principal é maior que os outros
     doca: [1.6, 1.6], dirDoca: [0.28, 1], fundo: 2.3,
-    pontes: [[-5.2, 12, 0], [5, -14.5, 0.15]], decks: [[-6.8, -5.5, 0.15], [-8.6, 18.5, -0.1]],
+    pontes: [[-5.2, 12, 0], [5, -14.5, 0.15], [-11.4, 15, 1.4], [24.8, -7, 0.1]], decks: [[-6.8, -5.5, 0.15], [-8.6, 18.5, -0.1], [-21, 17.5, -1.55], [12.5, -19, 0]], loja: [8.4, 1.6, -0.5],
   },
   jauru: {
     // rio de curvas largas com bancos de areia
     d: (x, z) => Math.max(trecho(x, z, [[-9, -60, 2.6], [-3, -28, 2.4], [6, -17, 2.6], [3, -9, 3], [-4, -5, 3.6], [-1, 1, 4.3], [6, 6, 3], [14, 8, 2.8], [50, 12, 3]]), oval(x, z, -1.4, -1.6, 4.4, 4.6)) - Math.max(0, oval(x, z, -3.6, -7.2, 1.9, 1.3)) * 2 + onda(x, z),
     doca: [1.3, 1.9], dirDoca: [0.38, 1], fundo: 2.4,
-    pontes: [[5.6, -17.5, 0.2], [9.5, 6.8, 1.45]], decks: [[-8.5, -4.5, 0.1], [0.5, -24.5, 0.5]],
+    loja: [-2.8, 9.4, 0.3], pontes: [[5.6, -17.5, 0.2], [9.5, 6.8, 1.45]], decks: [[-8.5, -4.5, 0.1], [0.5, -24.5, 0.5]],
   },
   pantanal: {
     // baía larga ligada a um rio
     d: (x, z) => Math.max(oval(x, z, -1.6, -3.6, 6.4, 6.6), oval(x, z, 2.4, 0.6, 3.6, 3.8), trecho(x, z, [[-4, -6, 2], [3, -12, 1.8], [-1, -19, 1.8], [2, -28, 1.8], [5, -60, 1.9]]), trecho(x, z, [[3, 1, 1.8], [10, 3, 1.6], [18, 1, 1.6], [50, -2, 1.8]])) + onda(x, z) * 1.6,
     doca: [0.4, 1.9], dirDoca: [-0.15, 1], fundo: 2.6,
-    pontes: [[1.2, -15.5, 0.1], [9.5, 2.9, 1.5]], decks: [[-9.4, -3.5, 0], [15.5, -1.6, 1.6]],
+    loja: [5.6, 7.8, -0.35], pontes: [[1.2, -15.5, 0.1], [9.5, 2.9, 1.5]], decks: [[-9.4, -3.5, 0], [15.5, -1.6, 1.6]],
   },
   amazonia: {
     // rio escuro em curvas, com um furo lateral
     d: (x, z) => Math.max(trecho(x, z, [[-12, -60, 3], [-9, -26, 3], [-2, -16, 3], [-4.5, -8, 3.2], [2, -2, 3.9], [1, 3, 3.4], [-6, 8, 3.2], [-14, 10, 3], [-50, 14, 3]]), trecho(x, z, [[2, -3, 1.4], [8, -8, 1.3], [15, -9, 1.3], [50, -13, 1.5]])) + onda(x, z),
     doca: [1.2, 1.8], dirDoca: [0.55, 1], fundo: 2.0,
-    pontes: [[-3.2, -13.2, -0.1], [9.5, -8.2, 1.5], [-7, 8.4, 1.35]], decks: [[-8.8, -7.5, 0.1], [-16.5, 13.8, -1.4]],
+    loja: [7.4, 4.4, -0.45], pontes: [[-3.2, -13.2, -0.1], [9.5, -8.2, 1.5], [-7, 8.4, 1.35]], decks: [[-8.8, -7.5, 0.1], [-16.5, 13.8, -1.4]],
   },
   litoral: {
     // mar em cima, areia embaixo
     d: (x, z) => 2.9 + 1.1 * Math.sin(x * 0.42 + 1.4) + 0.7 * Math.sin(x * 0.17) - z + onda(x, z) * 0.6,
     doca: [0.7, -0.1], dirDoca: [0.08, 1], fundo: 5.5, mar: true,
-    pontes: [], decks: [[-13.5, 4.5, -1.5], [13.5, 5.5, -1.65]],
+    loja: [4.6, 8.4, -0.3], pontes: [], decks: [[-13.5, 4.5, -1.5], [13.5, 5.5, -1.65]],
   },
 };
 
+/** Até onde se anda em cada mapa. */
+const EXT = { x: 21, z0: -31, z1: 23 };
+export const extensao = (m) => m.ext || EXT;
+/** O armazém: onde fica, para que lado olha e a frente do balcão. */
+export const armazem = (m) => { const [x, z, a] = m.loja; return { x, z, a, porta: { x: x + Math.sin(a) * 2.5, z: z + Math.cos(a) * 2.5 } }; };
 export const doca = (m) => ({ ponta: new THREE.Vector3(m.doca[0], 0.3, m.doca[1]), dir: new THREE.Vector3(m.dirDoca[0], 0, m.dirDoca[1]).normalize() });
 /** Comprimento do trapiche: vai da ponta até passar da margem. */
 export function comprimentoDoca(m) {
@@ -83,6 +91,14 @@ export function naDoca(m, x, z, folga = 0.25) {
     const dx = t.bx - t.ax, dz = t.bz - t.az, k = Math.max(0, Math.min(1, ((x - t.ax) * dx + (z - t.az) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(x - t.ax - dx * k, z - t.az - dz * k) < 0.85 + folga;
   });
+}
+/** Altura do que há embaixo de um ponto: água, barranco, chão ou tábua. A linha nunca passa abaixo disto. */
+export function alturaDe(m, x, z, agua) {
+  for (const t of passarelas(m)) { // tábua no meio, corrimão e postes na beira
+    const dx = t.bx - t.ax, dz = t.bz - t.az, L = Math.hypot(dx, dz), k = ((x - t.ax) * dx + (z - t.az) * dz) / L, s = Math.abs((x - t.ax) * dz - (z - t.az) * dx) / L;
+    if (k > -0.1 && k < L + 0.1 && s < 1.02) return s > 0.72 ? (t.tipo === 'ponte' ? 0.98 : 0.72) : 0.34;
+  }
+  const d = m.d(x, z); return d > 0 ? agua : d > -0.4 ? agua * (1 + d / 0.4) + 0.03 : 0.05;
 }
 /** Ponto sorteado dentro da área jogável. */
 export function pontoNaAgua(m, minimo = 0.6, perto = null) {

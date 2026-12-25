@@ -107,11 +107,30 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         webView.reload()
     }
 
+    /// Folha de compartilhar do iPhone, com a foto da captura.
+    private func compartilhar(_ imagem: UIImage, em web: WKWebView?) {
+        guard var tela = web?.window?.rootViewController else { return }
+        while let acima = tela.presentedViewController { tela = acima }
+        let folha = UIActivityViewController(activityItems: [imagem], applicationActivities: nil)
+        folha.popoverPresentationController?.sourceView = web
+        tela.present(folha, animated: true)
+    }
+
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let corpo = message.body as? [String: Any], let tipo = corpo["tipo"] as? String else { return }
         switch tipo {
         case "vibrar":
             vibrador.tocar(corpo["forca"] as? String ?? "leve", corpo["intensidade"] as? Double ?? 1)
+        case "foto":
+            guard let texto = corpo["dados"] as? String, let virgula = texto.firstIndex(of: ","),
+                  let dados = Data(base64Encoded: String(texto[texto.index(after: virgula)...])),
+                  let imagem = UIImage(data: dados) else { return }
+            if corpo["como"] as? String == "salvar" {
+                // só pede permissão para acrescentar; o app nunca lê as fotos
+                UIImageWriteToSavedPhotosAlbum(imagem, nil, nil, nil)
+            } else {
+                compartilhar(imagem, em: message.webView)
+            }
         case "copiar":
             UIPasteboard.general.string = corpo["dados"] as? String
         case "salvar":

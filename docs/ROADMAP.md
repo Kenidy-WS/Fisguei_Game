@@ -6,16 +6,16 @@ Plano aprovado pelo Kenidy em 25/12. Detalhe em `ANALISE.md`. Uma onda só fecha
 |---|---|---|
 | 1 a 5 ✅ | Base, jogo jogável, sensação, cara de jogo, mapa vivo, remodelagem (0.11.0; validar no iPhone) | Validado no iPhone |
 | 6 Pesca com risco (0.12.0, validar) | Modo único e Pesca assistida, peixe que escapa, arremesso vazio e achados, sombras com tamanho, tutorial | Perder um peixe dá vontade de tentar de novo |
-| 7 O peixe é a estrela | Cerca de 10 formatos de corpo, tela de captura com giro 360 e foto, álbum 3D, tamanhos | Dá orgulho mostrar a captura |
-| 8 Voltar amanhã | Economia mais lenta, **evolução da tralha** (equipamentos além da vara), trava do relógio, missões, conquistas, brindes de 7 dias | Algo novo em cada um dos 7 primeiros dias |
-| 9 Vila e personagem | Loja no mapa, **um mapa principal maior**, minimapa, criador de personagem, avatar, roupas, telas refeitas | O boneco parece seu |
-| 10 Mundo vivo | Clima, eventos, viveiro, melhoria de vara, trilha sonora | Dois dias seguidos são diferentes |
+| 7 O peixe é a estrela (0.13.0, validar) | 16 formatos de corpo, captura na cena com giro 360, pinça e foto, álbum e ficha em 3D, porte e maiores de cada espécie | Dá orgulho mostrar a captura |
+| 8 Voltar amanhã (0.13.0, validar) | Economia refeita, 5 peças de tralha com 5 graus, relógio que não volta, 23 missões, semanal, torneio, 22 conquistas, brindes de 7 dias | Algo novo em cada um dos 7 primeiros dias |
+| 9 Vila e personagem (0.13.0, validar) | Armazém no mapa, Lago maior, mapinha, criador de personagem, retrato com moldura, conjuntos de roupa, telas refeitas | O boneco parece seu |
+| 10 Mundo vivo (0.13.0, validar) | Chuva, neblina, lua cheia, eventos semanais e festas, viveiro, lendas, trilha por região | Dois dias seguidos são diferentes |
 | 11 Conta e lançamento | Visitante e login, nuvem, hora do servidor, monetização, ícone, loja da Apple | Aprovado pela Apple |
 | Depois | Amigos, álbum dos amigos, **pescar em dupla**, outros jogadores no mapa | A definir |
 
 ## O que cada onda já deixa preparado
 Pedido do Kenidy (25/12): o que for produzido deve servir para as ideias seguintes.
-- **Evolução da tralha:** atributos ficam em tabela (`regras.js`), nunca espalhados na briga. Proposta de peças: vara, molinete, linha, anzol, boia, caixa de iscas, chapéu ou colete. Cada peça mexe em um atributo só: resistência, recolhimento, tempo de fisgada, alcance, iscas que carrega, chance de raro. Começo: bambu e tralha básica.
-- **Mapa principal maior:** o tamanho andável hoje é fixo (`CHAO`, `ANDAVEL` em `main.js`; `P, X0, Z0, NX, NZ` em `caminho.js`; `larg, comp` em `mundo.js`). Ao criar o mapa grande, passar isso para dentro de cada mapa em `mapas.js`.
-- **Dupla e amigos:** pescador, vara, linha e peixe já são objetos criados por função (`criarPescador`, `criarVara`, `criarPeixe3D`), então dá para ter dois na cena. Ao mexer na partida, evitar novas variáveis globais do jogador e guardar o progresso num formato que possa ir para a nuvem.
-- **Ranking por peso:** ao refazer o álbum (onda 7), guardar os maiores de cada espécie com data e lugar, não só o recorde.
+- **Conta e nuvem:** todo o progresso é um objeto só (`estado`, em `sistema.js`), pronto para subir inteiro. A hora vem só de `relogio.js`: trocar pela do servidor é mexer num arquivo.
+- **Dupla e amigos:** pescador, vara, linha e peixe são criados por função, então cabem dois na cena. O torneio já separa placar e rivais (`torneio` em `regras.js`): rival de verdade entra no lugar dos do jogo.
+- **Mapas maiores:** o tamanho é de cada mapa (`ext` em `mapas.js`). Para crescer outro, mudar `ext`, o desenho da água, pontes e decks.
+- **Outros prédios:** `vila.js` ergue o armazém a partir de uma posição; oficina e roupeiro podem seguir o mesmo caminho.
