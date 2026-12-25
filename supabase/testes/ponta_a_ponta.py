@@ -79,13 +79,18 @@ class Aparelho:
     def fechar(self): self.u = self.ud(); self.p.goto('about:blank')
     def pronto(self): self.p.wait_for_selector('.jogar, .forma', timeout=60000); self.p.wait_for_function("!document.querySelector('#abertura').classList.contains('carregando')", timeout=60000)
     def ud(self): return self.u if self.p.url == 'about:blank' else json.loads(self.p.evaluate('localStorage.ud || "{}"'))
-    def nuv(self): return json.loads(self.p.evaluate('localStorage.nuv || "null"') or 'null')
+    def nuv(self):
+        for _ in range(20): # a página pode estar reabrindo bem nesta hora
+            try: return json.loads(self.p.evaluate('localStorage.nuv || "null"') or 'null')
+            except Exception as e:
+                if 'context was destroyed' not in str(e): raise
+                self.p.wait_for_timeout(200)
     def mexe(self, fn):
         """Joga com o app fechado: muda o progresso guardado, reabre depois."""
         d = self.ud(); fn(d); Aparelho.vez += 1; k = f'm{Aparelho.vez}'; self.p.goto('about:blank'); self.u = d
         self.c.add_init_script(f"if (location.protocol === 'file:' && !localStorage.{k}) {{ localStorage.{k} = 1; localStorage.ud = {json.dumps(json.dumps(d))}; window.fisgueiSalvo = localStorage.ud; }}")
     def entrar(self, quem='ana'): self.p.evaluate(f"localStorage.quem='{quem}'"); self.p.locator('.forma.apple').click()
-    def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.linha('Conta')
+    def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.linha('Sua conta')
     def linha(self, t): self.p.evaluate("(t) => [...document.querySelectorAll('button.linha')].find((e) => e.textContent.trim().startsWith(t)).click()", t)
     def foto(self, n):
         if FOTOS: self.p.wait_for_timeout(500); self.p.screenshot(path=f'{FOTOS}/{n}.png')
