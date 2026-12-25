@@ -4,6 +4,7 @@ import { telasDoAlbum } from './telas-album.js';
 import { telasDaLoja } from './telas-loja.js';
 import { telasDoDiario } from './telas-diario.js';
 import { telaDaCaptura } from './telas-captura.js';
+import { telasDaConta } from './nuvem-telas.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
 import { icone, placa, tampo } from './icones.js';
@@ -204,7 +205,7 @@ export function criarUI(estado, acoes) {
     b.onclick = () => { som.toque(); fn(); }; return b;
   }
   function abrirAjustes() {
-    abrir('Ajustes',
+    abrir('Ajustes', ...telas.atalhoConta(),
       grupo('Pescaria',
         chave('folha', 'Pesca assistida', 'assistida'), el('p', 'linha nota', 'Linha mais forte e mais tempo para reagir. Nenhum peixe fica de fora.'),
         escolha('Luz do dia', [['auto', 'Do relógio'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); abrirAjustes(); }), chave('mapa', 'Mapinha no canto', 'minimapa')),
@@ -240,7 +241,7 @@ export function criarUI(estado, acoes) {
   function confirmarZero() {
     const b = el('button', 'principal', 'Apagar tudo'), n = el('button', 'secundario', 'Manter meu progresso');
     b.onclick = () => { som.toque(); acoes.zerar(); }; n.onclick = () => { som.toque(); abrirAjustes(); };
-    const c = el('div', 'centro'); c.append(el('h2', null, 'Apagar todo o progresso?'), el('p', null, `Você perderá o nível ${estado.nivel}, ${Object.keys(estado.album).length} espécies do álbum e ${estado.moedas} moedas. Esta ação não pode ser desfeita.`), b, n);
+    const c = el('div', 'centro'); c.append(el('h2', null, 'Apagar todo o progresso?'), el('p', null, `Você perderá o nível ${estado.nivel}, ${Object.keys(estado.album).length} espécies do álbum e ${estado.moedas} moedas. ${acoes.nuvem.conectado() ? 'O que está salvo na nuvem também recomeça. ' : ''}Esta ação não pode ser desfeita.`), b, n);
     abrir('Começar do zero', c);
   }
   const GUIA = {
@@ -254,17 +255,17 @@ export function criarUI(estado, acoes) {
   }
 
   function abrirRegistro() {
-    const tudo = `Fisguei ${VERSAO} | ${navigator.userAgent}\ntela ${innerWidth}x${innerHeight} @${devicePixelRatio}\nprogresso ${JSON.stringify({ ...estado, album: Object.keys(estado.album).length })}\n\n${textoRegistro()}`;
+    const tudo = `Fisguei ${VERSAO} | ${navigator.userAgent}\ntela ${innerWidth}x${innerHeight} @${devicePixelRatio}\nprogresso ${JSON.stringify({ ...estado, album: Object.keys(estado.album).length, nuvem: estado.nuvem ? `${acoes.nuvem.situacao()} v${estado.nuvem.versao}` : 'sem conta' })}\n\n${textoRegistro()}`;
     const b = el('button', 'principal', 'Copiar relatório');
     b.onclick = () => { copiar(tudo); som.toque(); b.textContent = 'Copiado! Agora cole na conversa'; };
     abrir('Relatório', b, el('pre', 'registro', tudo), voltarAjustes());
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO,
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes, voltarAjustes, comecar: () => comecar(),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
-  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
+  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
 
   // ----- menu fixo -----
   const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 50], ['camisa', 'Visual', () => telas.visual(), 'visual', 50], ['loja', 'Loja', () => telas.loja(), 'loja', 50], ['album', 'Álbum', () => telas.album(), 'album', 62], ['mapa', 'Mapa', abrirRegioes, 'mapa', 62]];
@@ -336,7 +337,7 @@ export function criarUI(estado, acoes) {
       card.append(quem, html('div', 'novas', nova('album', `${Object.keys(estado.album).length} de ${PEIXES.length} peixes`) + (acoes.diario.temBrinde() ? nova('carimbo', 'Brinde esperando') : q.hoje + q.conquistas ? nova('moeda', `${q.hoje + q.conquistas} prêmios a receber`) : nova('trofeu', T.lugar ? `${T.lugar}º no torneio` : 'Torneio aberto')) + nova('estrela', ev.nome)));
       partes.push(card);
     }
-    c.replaceChildren(...partes, jogar);
+    c.replaceChildren(...partes, jogar, ...(novo ? telas.jaTenhoConta() : []));
     const s = html('button', 'somCapa' + (estado.som ? '' : ' mudo'), icone('som', 22)); s.setAttribute('aria-label', 'Som'); s.onclick = () => { estado.som = !estado.som; acoes.mudou(); s.classList.toggle('mudo', !estado.som); som.toque(); };
     $('#abertura').append(s, el('span', 'versao', VERSAO));
   }
@@ -425,6 +426,7 @@ export function criarUI(estado, acoes) {
         setTimeout(() => { v.classList.add('saindo'); som.arremesso(); setTimeout(() => { v.hidden = true; }, 720); }, Math.max(500, 2300 - (performance.now() - inicio)));
       }, 760);
     },
+    escolherProgresso: telas.escolherProgresso, contaMudou: telas.contaMudou, conviteNuvem: telas.conviteNuvem, naConta: telas.naConta,
     captura: telas.captura, brindes: telas.brindes, loja: (balcao) => telas.loja('tralha', balcao),
     /** Recados curtos no alto: missão cumprida, conquista. Um de cada vez. */
     faixa(lista) { for (const p of lista) recados.push(p); if (recados.length === lista.length) proximaFaixa(); },

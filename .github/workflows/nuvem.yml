@@ -1,0 +1,37 @@
+name: Pulso da nuvem
+
+# Consulta o banco algumas vezes por dia: mantém o projeto grátis do Supabase ativo (ele pausa após uma
+# semana parado) e confere se a nuvem responde. Se falhar, o GitHub avisa por e-mail.
+# O GitHub desliga tarefas agendadas em repositório público sem envio de código por 60 dias: basta religar em Actions.
+on:
+  schedule:
+    - cron: "17 3,9,15,21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/nuvem.yml"]
+
+permissions: {}
+
+jobs:
+  pulso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      URL: https://iqjdnyvpzhzsglmohegr.supabase.co
+      # chave publicável: feita para ir dentro do app, só faz o que o banco permite a visitantes
+      CHAVE: sb_publishable_SlOogbfQv5Ui1QXOMbp6OQ_GkCJcCqA
+    steps:
+      - name: Perguntar a hora ao banco
+        run: |
+          for i in 1 2 3; do
+            hora=$(curl -sS --fail --retry 4 --retry-all-errors --retry-delay 20 --max-time 30 -X POST -H "apikey: $CHAVE" "$URL/rest/v1/rpc/hora_do_servidor")
+            echo "Hora do servidor: $hora"
+            [[ "$hora" =~ ^[0-9]{13}$ ]] || { echo "::error::A nuvem não respondeu como esperado"; exit 1; }
+            sleep 5
+          done
+      - name: Conferir que visitante não lê o progresso de ninguém
+        run: |
+          codigo=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --max-time 30 -H "apikey: $CHAVE" "$URL/rest/v1/progresso?select=versao")
+          echo "Resposta: $codigo"
+          [[ "$codigo" == 401 || "$codigo" == 403 ]] || { echo "::error::A tabela de progresso deveria estar fechada para visitantes"; exit 1; }

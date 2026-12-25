@@ -86,6 +86,14 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee archive.log
 
+      # O arquivo sai sem assinatura e perderia as permissões do app (Entrar com a Apple).
+      # A assinatura provisória só carimba essas permissões; a exportação assina de verdade e as mantém.
+      - name: Carimbar as permissões do app
+        run: |
+          APP="$RUNNER_TEMP/Fisguei.xcarchive/Products/Applications/Fisguei.app"
+          codesign --force --sign - --entitlements App/Fisguei.entitlements "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q applesignin || { echo "::error::Faltou a permissão de Entrar com a Apple"; exit 1; }
+
       - name: Assinar (distribuição), exportar e enviar ao TestFlight
         run: |
           set -o pipefail

@@ -72,6 +72,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let chave = "progresso"
 
     private let vibrador = Vibrador()
+    private let conta = Conta()
     private var observador: NSObjectProtocol?
 
     /// Avisa o jogo quando ele sai da tela ou volta.
@@ -146,6 +147,13 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             if let dados = corpo["dados"] as? String {
                 UserDefaults.standard.set(dados, forKey: Ponte.chave)
             }
+        case "reabrir":
+            // progresso trocado pelo da nuvem: a página recomeça já com ele
+            guard let web = message.webView else { return }
+            Ponte.entregarProgresso(web.configuration.userContentController)
+            web.reload()
+        case "contaLer", "contaApple", "contaGuardar":
+            conta.atender(tipo, corpo, message.webView)
         default:
             break
         }

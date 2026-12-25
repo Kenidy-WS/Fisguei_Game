@@ -13,6 +13,7 @@ import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora } from './peixes.js';
 import './estilo.css';
 import { carregar, salvar, novoEstado, vibrar, vibracaoLigada, som, iniciarSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
+import { criarNuvem } from './nuvem.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros } from './peixe3d.js';
 import { criarVitrine } from './vitrine.js';
 import logoSvg from './logo.svg';
@@ -30,6 +31,7 @@ somLigado(estado.som);
 ajustarVolumes(estado.volEfeitos, estado.volAmbiente);
 estado.roupa = { ...ROUPA_PADRAO, ...estado.roupa };
 estado.equip = estado.equip || {}; // óculos polarizado e cadeirinha: ausente = não tem; true ou false = usando ou guardado
+const nuvem = criarNuvem(estado, { livre: () => !naCapa && fase === 'livre' && !provando && !parado && (!ui.aberta() || ui.naConta()), reabrir: () => naCapa || (fase === 'livre' && !provando && !parado && (!ui.aberta() || ui.naConta())), escolher: (r) => ui.escolherProgresso(r), mudou: () => ui.contaMudou() });
 iniciarRelogio(estado);
 const diario = criarProgresso(estado, () => salvar(estado));
 let evento = eventoDeHoje(), clima = 'limpo';
@@ -142,17 +144,17 @@ const ui = criarUI(estado, {
   fotoAchado: (id) => fotoAchado(renderer, id),
   fotoVara: (i, pintura) => fotoVara(renderer, i, pintura),
   segurar: (v) => { segurando = v; },
-  diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
+  nuvem, diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(r || '', 5); ensinar(); },
   viajar: (id) => ui.viagem(id, () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(clima === 'limpo' ? '' : clima === 'chuva' ? 'Está chovendo: eles mordem mais rápido.' : 'Neblina: hora de peixe grande.', 5); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
+  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (nuvem.disponivel() && !nuvem.conectado() && !estado.conviteNuvem && estado.total >= 10 && !ui.aberta() && fase === 'livre') ui.conviteNuvem(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
   zerar: () => ui.viagem('lago', () => {
-    const { som: s, vibracao } = estado;
-    Object.assign(estado, novoEstado(), { som: s, vibracao, roupa: { ...ROUPA_PADRAO } });
+    const { som: s, vibracao, nuvem: n, conviteNuvem } = estado;
+    Object.assign(estado, novoEstado(), { som: s, vibracao, nuvem: nuvem.conectado() ? n : null, conviteNuvem, roupa: { ...ROUPA_PADRAO } });
     vestirPescador(estado.roupa);
     iniciarRelogio(estado); diario.virar(); vestirRegiao(); chegando = true; ui.livre();
   }),
@@ -321,7 +323,7 @@ function conferirTela() {
   const fora = document.hidden || coberto;
   if (fora === parado) return;
   parado = fora; pausarSom(fora);
-  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado);
+  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado); nuvem.tela(fora);
   segurando = false;
   if (!fora) { // volta com um respiro, para não perder o peixe na chegada
     if (fase === 'espera') { espera = Math.max(espera, tf + 2); beliscoes = []; }
@@ -354,6 +356,7 @@ function mudar(f) {
   fase = f; tf = 0;
 }
 anotar('--- jogo aberto ---', `${innerWidth}x${innerHeight}`, window.fisgueiRecarregado ? 'recarregado pelo iPhone (memória)' : '');
+setTimeout(() => nuvem.iniciar(), 300); // depois do primeiro quadro, para não pesar na abertura
 window.fisgueiNota = (t) => anotar('iPhone:', t);
 let escorregou = 0, tremor = 0, forca = 0, perfeito = false, inclina = 0, lado = 1, energia = 1, boiaY = 0, boiaV = 0, provando = false;
 // alvo na água: círculo fixo e um aro que fecha e abre em volta dele
