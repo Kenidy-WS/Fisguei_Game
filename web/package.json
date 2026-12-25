@@ -1,7 +1,7 @@
 {
   "name": "fisguei-web",
   "private": true,
-  "version": "0.16.0",
+  "version": "0.17.0",
   "scripts": {
     "build": "rm -rf dist && esbuild src/main.js --bundle --minify --format=iife --target=safari16 --loader:.woff2=dataurl --loader:.jpg=dataurl --loader:.svg=text --loader:.bin=binary --outfile=dist/jogo.js && cp src/img/*.webp dist/ && node -e \"const f=require('fs');f.writeFileSync('dist/index.html',f.readFileSync('index.html','utf8').replace('<!--logo-->',()=>f.readFileSync('src/logo.svg','utf8')))\""
   },

@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 25/12/2026, versão 0.16.0. Análise que deu origem às ondas: `ANALISE.md`.
+Atualizado em 25/12/2026, versão 0.17.0. Análise que deu origem às ondas: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -56,6 +56,14 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Foto** em pé, 1080x1920, com margem para os botões dos stories.
 - **Carregar:** debaixo d'água, no rio e na hora do jogador, com o nome dele; pronto, a câmera sobe e a superfície revela o jogo. Só `transform` e opacidade.
 - **Perfil** cabe numa tela; Achados e Números são páginas à parte.
+
+### Entrou na 0.17.0
+- **Briga com personalidade** (`briga.js`). O botão é um só e cada truque pede uma resposta: saltou, solte; cabeçadas, segure firme; travou no fundo, dê toques; correu para a galhada, arraste para o lado contrário; corrida, solte. Nunca vêm dois truques iguais seguidos.
+- Acertar cansa o peixe e alivia a linha; errar devolve fôlego e aperta a linha, mas o truque sozinho nunca arrebenta.
+- Nove jeitos de brigar para os 54 peixes que não são lendários (`JEITOS` e `DE`), mostrados na ficha do álbum depois de pescar. O campo `estilo` de `peixes.js` ficou só para eventos.
+- **Lendários** têm briga própria em três etapas (`LENDARIOS`), com nome de cada etapa e três bolinhas na tela.
+- Soltar durante a corrida nunca mais acaba com a briga sozinho: antes, Xaréu e Mero eram impossíveis mesmo jogando certo.
+- Na Pesca assistida, os truques dão mais tempo e o erro custa a metade. No tutorial não há truques.
 
 ## Preferências do Kenidy
 - Telas condensadas: mais informação em menos espaço, sem figura maior que o necessário (25/12).

@@ -80,6 +80,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Marca: escolhida a Pescador original (0.13.0), só com ajuste fino (`fina.py`); não gostou da Anzol nem da Boia-peixe | 0.14.0 |
 | 25/12 | Revisão dos gráficos: acha que travaram num ponto e não ficam mais bonitos. Prova de luz, água e peixe no ramo `visual` (só estudo, falta medir no iPhone) | decidir as ondas |
 | 25/12 | Ícone minimalista que identifique o jogo, sem nada infantil (sem olho de desenho nem mascote; F-anzol, Boia-peixe e Dourado rejeitados). Gostou da Boia e sombra, pediu aperfeiçoamento; refinada em `icone_final.py`: escolhido o 1A (sombra), em `arte/marca/final/` | 0.14.0 |
+| 25/12 | Cada peixe com o seu jeito de brigar e lendários em etapas (sugestão do Chat Jogo, feita enquanto ele viajava) | 0.17.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
@@ -107,3 +108,5 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Usar plataforma 3D externa grátis (Tripo ou outra) para o pescador e peças essenciais | não foi preciso na 0.16.0 |
 
 Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.
+
+Sugestões do Chat Jogo, esperando ele escolher: sons gravados e trilha por região (só material grátis com licença para vender); mais varas e roupas para depois da Amazônia.

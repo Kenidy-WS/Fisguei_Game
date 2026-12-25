@@ -11,17 +11,19 @@ Atualizado em 25/12/2026.
 
 **0.15.0:** arrastar na água mira, em vez de mover o mapa, e as telas de login e conta (`telas-conta.js`), que ficam escondidas até o ramo `nuvem` entrar. Testado no navegador: mira nas cinco regiões e o fluxo inteiro com a conta de teste (`web/teste/conta-falsa.js`). Falta no iPhone: a mira com o dedo, o teclado sobre as folhas de e-mail, código e nome.
 
+**0.17.0:** briga com personalidade (`briga.js`). Testada no navegador por um robô que responde aos truques e outro que os ignora, em 23 espécies e nas cinco regiões. Falta no iPhone: tempo de reação, vibração e o arrasto no botão.
+
 **0.16.0:** só visual (`VISUAL.md`): luz, água, peixes, vegetação, noite, pescador novo e telas de entrada e conta redesenhadas. A mira da 0.15.0 vai junto. Falta no iPhone: quadros por segundo e a aprovação dele. **Se ele não gostar:** voltar ao ramo `estavel-0.15.0`.
 
 ## Três chats ao mesmo tempo
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.15.0: mira e telas de entrada prontas; espera a nuvem e o teste dele |
+| Jogo | `main` | 0.17.0: briga com personalidade; espera o teste dele e o "pronto para juntar" da nuvem |
 | Nuvem | `nuvem` | 11A2 pronta e testada no simulador; falta aplicar a migração `0003` no Supabase e então juntar. Depois: 11B (e-mail e Google) |
 | Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
-1. Kenidy testar a 0.16.0: visual, fluidez (Relatório de problemas) e a mira.
+1. Kenidy testar a 0.17.0: briga, visual, fluidez (Relatório de problemas) e a mira.
 2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.
 4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
