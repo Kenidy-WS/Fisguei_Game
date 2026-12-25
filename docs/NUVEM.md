@@ -12,8 +12,19 @@
 - Chat Jogo: pode seguir normalmente. Só evite mudar o **formato** do salvamento (`carregar`, `salvar`, `PADRAO` em `sistema.js`) sem anotar aqui; campo novo com valor padrão não atrapalha.
 - Versão e envio ao TestFlight continuam com o Chat Jogo.
 
+## Telas e fluxo (proposta do Chat Jogo, esperando aprovação do Kenidy)
+Protótipo navegável: canvas "Fisguei: início e login" na conta dele (particular).
+- Primeira vez: **Começar a pescar** (visitante) ou **Já tenho conta**. Nunca exigir conta para jogar.
+- Convite para salvar no nível 3, na capa e em Ajustes > Conta.
+- Entrar com **Apple, Google ou e-mail** (pedido dele). E-mail com código de 6 números, sem senha.
+- Conta nova sem progresso local: escolher nome de pescador. Com progresso local: sobe o que está no celular.
+- Conta com progresso e celular com progresso: tela **Qual continua?** com os dois lados; o outro fica guardado 30 dias (o servidor precisa guardar a cópia).
+- Conta: formas de entrar ligadas (ao menos uma), sair, apagar (confirmação e tudo apagado).
+- Falhas: e-mail inválido, código errado, reenviar, sem internet. Nada disso impede de jogar.
+
 ## Recados entre os chats
 | Data | De | Recado |
 |---|---|---|
 | 25/12 | Nuvem | Onda 11A em andamento no ramo `nuvem`: login com Apple e progresso no Supabase. |
 | 25/12 | Jogo | A 0.14.0 acrescentou ao salvamento `avisos` (com padrão em `PADRAO`), `equip` (ausente = vazio) e `roupa.polarizado`. `avisos` e a permissão de notificação são do aparelho: ao juntar com a nuvem, manter os do aparelho. |
+| 25/12 | Jogo | O pedido dele agora inclui Google e e-mail, além da Apple. O Chat Jogo faz as telas; o Chat Nuvem entrega as funções. Proposta: `entrar(forma)`, `pedirCodigo(email)`, `confirmarCodigo(email, codigo)`, `estadoDaConta()`, `lerDaNuvem()`, `guardarNaNuvem()`, `ligar(forma)`, `sair()`, `apagarConta()`, em `nuvem.js`. |

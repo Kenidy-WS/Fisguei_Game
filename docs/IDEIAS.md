@@ -89,7 +89,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
 | 25/12 | Avaliar outros nomes e slogans. Já existem fisguei.com.br (marketplace de pesca), o app Fisgou e a loja Beliscou (Sinop); falta busca no INPI | escolher |
-| 25/12 | Tela de login (planejar já) | 11 |
+| 25/12 | Telas iniciais e fluxo de login: Apple, Google e e-mail; protótipo navegável feito em 25/12, esperando a avaliação dele | 11 |
 | 25/12 | Nuvem e login práticos e seguros, com Supabase grátis no começo (`NUVEM.md`) | 11A, ramo `nuvem` |
 | 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
