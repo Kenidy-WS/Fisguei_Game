@@ -88,7 +88,10 @@ Guardar no aparelho, além do progresso, a **base**: a cópia exata da última s
 2. Só o servidor mudou: baixa.
 3. Os dois mudaram: junta pelas regras abaixo, grava no servidor com a versão que acabou de ler e atualiza a base. Se o servidor mudou no meio, lê e junta de novo.
 
-`diferença = aparelho - base` soma ao servidor. Repetir não conta em dobro, porque a base só avança quando o servidor confirma. Isto substitui a ideia anterior de uma fila de eventos, sem precisar de campo novo em `estado`.
+`diferença = aparelho - base` soma ao servidor, e a base só avança quando o servidor confirma.
+
+**Resposta perdida (não contar em dobro):** o servidor pode ter gravado sem o aparelho saber. Por isso cada envio leva um número sorteado, e o progresso no servidor guarda, em `dados.recebidos`, o último número de cada aparelho. Antes de enviar, o aparelho guarda a cópia que está mandando e o número. Ao ler o servidor, se o número pendente dele estiver em `recebidos`, essa cópia vira a base e só o que veio depois conta. Funciona mesmo que outro aparelho tenha gravado por cima no meio, caso que a marca `tentou` atual não cobre. `recebidos` não entra no jogo nem na comparação.
+ Isto substitui a ideia anterior de uma fila de eventos, sem precisar de campo novo em `estado`.
 
 Progresso feito antes de existir conta (testadores): usar como base um progresso novo (`novoEstado()`).
 Baixar troca o progresso e reabre o jogo: fazer só com a linha fora da água e sem janela aberta. Na abertura, fazer antes da capa.
@@ -175,7 +178,7 @@ Enquanto `disponivel()` for falso, as telas de conta não aparecem e o jogo abre
 3. No mesmo lugar, desligar **Email** até a 11B, para ninguém criar conta por fora do app.
 
 ### Testes que valem para fechar
-Modo avião antes de abrir; cair no meio do envio; dois aparelhos offline e depois online nas duas ordens; sessão vencida sem rede; sair com capturas por subir; apagar e entrar de novo; testador antigo com progresso local entrando pela primeira vez.
+Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro aparelho gravando em seguida; dois aparelhos offline e depois online nas duas ordens; sessão vencida sem rede; sair com capturas por subir; apagar e entrar de novo; testador antigo com progresso local entrando pela primeira vez.
 **Já testado pelo Chat Nuvem:** permissões num Postgres real e o jogo em dois aparelhos simulados (`supabase/testes/`), com as regras antigas. **Falta no iPhone:** entrar com a Apple, Chaves, envio ao sair do app, assinatura do TestFlight.
 
 ## 9. Recados entre os chats
