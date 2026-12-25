@@ -20,12 +20,12 @@ Atualizado em 25/12/2026.
 ## Três chats ao mesmo tempo
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.17.0: briga com personalidade; espera o teste dele e o "pronto para juntar" da nuvem |
-| Nuvem | `nuvem` | 11A2 **pronta para juntar**, banco no ar. Depois do teste no iPhone: 11B (e-mail e Google) |
+| Jogo | `main` | 0.18.0 no TestFlight, com conta e nuvem |
+| Nuvem | `nuvem` | 11A2 no ar; login e envio provados no iPhone. Falta modo avião e reinstalar. Depois: 11B |
 | Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
-1. **Kenidy, no iPhone:** entrar com a Apple (o progresso dele sobe nessa hora), conferir álbum e moedas, pescar em modo avião e ver subir ao voltar a internet.
+1. **Kenidy, no iPhone:** login e envio do progresso já funcionaram. Falta pescar em modo avião e ver subir ao voltar, e apagar e reinstalar o jogo.
 2. Kenidy testar a briga, a mira e a fluidez, e mandar o Relatório de problemas (Ajustes).
 3. Chat Jogo: som gravado e trilha por região (aprovado por ele em 25/12).
 4. Chat Nuvem: 11B, entrar com e-mail e Google.
