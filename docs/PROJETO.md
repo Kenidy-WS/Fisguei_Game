@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 25/12/2026, versão 0.14.0 (0.15.0 em andamento). Análise que deu origem às ondas: `ANALISE.md`.
+Atualizado em 25/12/2026, versão 0.15.0. Análise que deu origem às ondas: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.

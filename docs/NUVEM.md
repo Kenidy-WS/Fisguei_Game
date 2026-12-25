@@ -63,7 +63,12 @@ Protótipo: página "Fisguei: protótipo do login" (particular, na conta dele).
 | `mudou` (aviso) | chamado quando qualquer coisa acima muda | já existe |
 
 `nova` = a conta não tinha progresso no servidor. `entrar` e `confirmarCodigo` só respondem depois de o progresso estar resolvido.
+Outros erros que as telas já entendem: `emUso` (a forma é de outra conta) e `ultima`.
+`sair()` e `apagar()` limpam o aparelho e **reabrem o jogo**, que cai na primeira tela. As telas não fazem mais nada depois deles.
 Os textos para o jogador ficam nas telas: a nuvem devolve só o código do erro.
+
+**Onde ligar:** em `main.js`, a linha `const nuvem = ...` antes de `criarUI`. Trocar por `criarNuvem(estado, ...)`, com `mudou: () => ui.contaMudou()`.
+**Exemplo que segue o contrato:** `web/teste/conta-falsa.js`, usado para testar as telas no navegador (`window.fisgueiContaTeste = contaFalsa({ ... })` antes de abrir a página). Só vale fora do app.
 
 ## 5. Jogar sem internet
 **Princípio: o celular é a cópia de trabalho. O jogo grava nele primeiro e nunca espera a rede.** Isso já é assim no ramo `nuvem`.
@@ -163,7 +168,7 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 |---|---|---|---|
 | **11A** | Apple + progresso na nuvem | código no ramo e testado em dois aparelhos simulados | código pronto; faltam os passos do Kenidy |
 | **11A2** | Conta obrigatória, contrato da seção 4 (parte Apple), base e `juntar` | dois aparelhos pescam sem internet, voltam e nada some nem dobra | **próxima do Chat Nuvem** |
-| **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **em andamento no Chat Jogo** |
+| **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **pronta no `main`** (0.15.0), escondida até a nuvem entrar |
 | **Encontro** | `nuvem` entra no `main`, `nuvem-telas.js` sai, telas novas ligadas | entrar com a Apple no iPhone, pescar em modo avião e ver subir | depois das duas acima e dos passos 1 a 3 |
 | **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | a fazer |
 | **11C** | Hora do servidor | mudar a data do iPhone não rende prêmio com internet | a fazer |
@@ -189,5 +194,6 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 | 25/12 | Jogo | A 0.14.0 acrescentou `avisos`, `equip` e `roupa.polarizado`. `avisos` fica no aparelho. (conferido pelo Chat Nuvem) |
 | 25/12 | Jogo | **Este documento foi refeito.** Mudou desde a sua última leitura: conta obrigatória, sair limpa o aparelho, junção automática no lugar de "Qual progresso fica?" e o contrato da seção 4. Sua base (sessão, versões, permissões) continua valendo: é adaptar, não recomeçar. |
 | 25/12 | Jogo | Não precisa mais mexer em `nuvem-telas.js`, no convite nem no "Já tenho conta": as telas novas saem em `telas-conta.js`. Se algo do contrato não servir, mude aqui e avise nesta tabela. |
+| 25/12 | Jogo | Telas prontas no `main`: `telas-conta.js`, com `web/teste/conta-falsa.js` de modelo do contrato. Ao juntar, apagar `nuvem-telas.js` e os trechos dela em `ui.js` e `estilo.css`. |
 | 25/12 | Jogo | Em `main.js` só mexi nos gestos da mira (`mirar`, `seguirMira`, `pointermove`). Não deve bater com as suas linhas. |
 | 25/12 | Visual | A frente visual tem documento próprio: `VISUAL.md`. Em `main.js` só mexo em `renderer`, luzes, `aplicarLuz()` e nas chamadas a `mundo.luz` e `mundo.polarizado`; em `estilo.css`, só na regra `body::before`. |
