@@ -81,6 +81,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Revisão dos gráficos: acha que travaram num ponto e não ficam mais bonitos. Prova de luz, água e peixe no ramo `visual` (só estudo, falta medir no iPhone) | decidir as ondas |
 | 25/12 | Ícone minimalista que identifique o jogo, sem nada infantil (sem olho de desenho nem mascote; F-anzol, Boia-peixe e Dourado rejeitados). Gostou da Boia e sombra, pediu aperfeiçoamento; refinada em `icone_final.py`: escolhido o 1A (sombra), em `arte/marca/final/` | 0.14.0 |
 | 25/12 | Cada peixe com o seu jeito de brigar e lendários em etapas (sugestão do Chat Jogo, feita enquanto ele viajava) | 0.17.0 |
+| 25/12 16:19 | Teste da 0.18.0: quedas de fluidez; frases ruins, principalmente no início; fluxo das telas confuso; carregamento inicial engasgado; briga confusa e peixe "pego antes de o botão encher"; revisar tudo e deixar profissional | 0.19.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
