@@ -9,9 +9,9 @@
 | Nuvem | `nuvem` | servidor e login (`NUVEM.md`) |
 | Visual | `visual` | luz, água, materiais, cenário, peixes, pescador e marca |
 
-**Arquivos do Chat Visual:** `mundo.js`, `peixe3d.js`, `pescador.js`, `animais.js`, `vila.js`, `efeitos.js`, `varas3d.js`, `arte/` e este arquivo. Nos arquivos divididos, só estes trechos:
+**Arquivos do Chat Visual:** `mundo.js`, `peixe3d.js`, `pescador.js`, `animais.js`, `vila.js`, `efeitos.js`, `varas3d.js`, **`visual.css`** (luz sobre a cena e desenho das telas de entrada e conta), `arte/` e este arquivo. Nos arquivos divididos, só estes trechos:
 - `main.js`: criação do `renderer`, luzes, `aplicarLuz()` e as chamadas a `mundo.luz` e `mundo.polarizado`.
-- `estilo.css`: a regra `body::before` no fim (luz e bordas escuras sobre a cena).
+- `telas-conta.js`: a aparência. O fluxo e o contrato com a nuvem são do Chat Jogo.
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. **Combinado com o Kenidy (25/12):** a 0.15.0 é a versão estável de volta (`estavel-0.15.0`). O Chat Visual faz as ondas 1 a 5 no ramo `visual`, junta ao `main` ele mesmo e envia tudo **numa versão só, a 0.16.0**. Quem precisar lançar antes usa 0.15.x.
 
@@ -23,11 +23,14 @@
 ## Ondas
 | Onda | Entrega | Situação |
 |---|---|---|
-| 1 | Luz, água e cenário mais leve | aprovada por imagem; falta medir no iPhone |
-| 2 | Peixe e captura: brilho molhado, cena de troféu | a fazer |
-| 3 | Vegetação, chão e fundo | a fazer |
-| 4 | Noite, clima e vida | a fazer |
-| 5 | Pescador refeito no Blender | a fazer, com amostra antes |
+| 1 | Luz, água e cenário mais leve | na 0.16.0 |
+| 2 | Peixe e captura: brilho molhado, água pingando | na 0.16.0 |
+| 3 | Vegetação, chão e fundo | na 0.16.0 |
+| 4 | Noite, clima e vida | na 0.16.0 |
+| 5 | Pescador refeito | na 0.16.0 |
+| 6 | Telas de entrada e conta | na 0.16.0, escondidas até a nuvem entrar |
+
+Falta em todas: ele aprovar no iPhone e medir os quadros por segundo.
 
 ## O que mudou
 ### Onda 1 (25/12, ramo `visual`)
@@ -40,5 +43,21 @@
 - **Correção:** o mapa era montado duas vezes ao abrir o jogo; `mundo.regiao` agora não refaz o que já está montado.
 - **Testado no navegador:** cinco regiões, dia, tarde e noite, troca de região, captura e telas. **Falta:** festas e quadros por segundo no iPhone.
 
+### Ondas 2 a 5 (25/12, 0.16.0)
+- **Peixe** (`peixe3d.js`): escamas mais suaves, olhos maiores, borda molhada com leve furta-cor; pinga ao sair da água (`fx.pinga`).
+- **Cenário** (`mundo.js`): folhas em pinceladas que balançam (`vento`), tufos de capim, três camadas de morros, céu com nuvens, lua e estrelas desenhadas, `bruma` que clareia o que está longe.
+- **Noite e vida** (`efeitos.js`): lampião aceso com reflexo na água, vaga-lumes à noite e pólen de dia (`criarAr`).
+- **Pescador** (`arte/pescador.py`, `pescador.js`): cabeça e olhos maiores, sorriso, cabelo em mechas, contraluz na borda. Feito com o processo de escultura que já existia; Blender e Tripo não foram usados.
+- **Custo:** com menos triângulos, mas cada ponto da tela faz mais conta. No desenhista por software, a 0.16.0 saiu uns 20% mais pesada por quadro que a 0.15.0. Se o iPhone passar de 21 ms por quadro, a nitidez baixa sozinha (`NITIDEZ`). Se não bastar, cortar primeiro as pinceladas de `folha` e as do chão.
+
+### Onda 6: telas de entrada e conta (25/12, 0.16.0)
+- **Entrada:** cartão de papel igual ao da capa, sem escurecer o rio; o botão tocado vira "Entrando..." com a boia.
+- **E-mail, código e nome:** folha solta logo abaixo da marca, para caber acima do teclado; seis casas para o código (um campo só por baixo, para o iPhone preencher sozinho); retrato ao lado do nome.
+- **Conta:** retrato, nível, peixes e selo; símbolos da Apple, do Google e do e-mail; botões Ligar e Ligada. Sair e Apagar com desenho e o que se perde.
+- **Testado** com `conta-falsa.js` em 393x852 e 375x667. **Falta:** teclado de verdade no iPhone.
+
+### Testado na 0.16.0 (navegador)
+Cinco regiões, dia, tarde, noite e chuva, quatro festas, lançar, fisgar e brigar, captura, foto, loja, brindes e as telas de conta, sem erros. **Não testado:** iPhone, as outras cinco festas, todas as roupas.
+
 ## Recados
-- **Para os Chats Jogo e Nuvem (25/12):** onda 1 aprovada por ele. **Não juntem o ramo `visual`:** eu junto quando as cinco ondas estiverem prontas, trazendo o `main` da hora. O número 0.16.0 está reservado para o visual.
+- **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo. Nuvem: ao entrar, usem estas telas.
