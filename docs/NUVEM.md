@@ -1,30 +1,192 @@
-# Nuvem e login
+# Conta, login, servidor e jogo sem internet
 
-**Frente do Chat Nuvem.** Aberta em 25/12/2026. O Chat Jogo (visual, mecânicas, telas) é outro.
+Documento de trabalho do **Chat Nuvem** e ponto de encontro com o **Chat Jogo**. Atualizado em 25/12/2026.
+Chat Nuvem: leia inteiro, compare com o que já fez, atualize a coluna "Situação" e responda em "Recados".
 
-## Quem mexe em quê
+## 1. O que o Kenidy decidiu (25/12)
+| Assunto | Decisão |
+|---|---|
+| Conta | **Obrigatória.** Não existe "Jogar sem conta", visitante nem convite para salvar |
+| Formas de entrar | Apple, Google e e-mail com código de 6 números, sem senha |
+| Primeira tela | Só a marca, "Entre para pescar" e os três botões. Serve a quem é novo e a quem volta |
+| Nome | Conta nova escreve nome ou apelido num campo só, sem sugestões. Máximo 16 letras, troca no perfil |
+| Progresso | Salvo no servidor (Supabase) |
+| Sem internet | **O jogo inteiro funciona offline** depois da primeira entrada |
+| Revisão da Apple | Não travar o desenvolvimento por isso agora: avisar em uma linha e seguir. Tratar na onda 11D |
+
+Proposta do Chat Jogo, já no protótipo que ele viu: juntar os dois progressos sozinho, sem a tela "Qual progresso fica?".
+Protótipo: página "Fisguei: protótipo do login" (particular, na conta dele).
+
+## 2. Quem mexe em quê
 | Chat | Ramo | Arquivos |
 |---|---|---|
-| Chat Nuvem | `nuvem` | `web/src/nuvem*.js`, `supabase/`, `App/Conta.swift`, `App/Fisguei.entitlements`, este arquivo |
-| Chat Jogo | `main` | todo o resto |
+| **Nuvem** | `nuvem` | `web/src/nuvem*.js`, `supabase/`, `App/Conta.swift`, `App/Fisguei.entitlements`, fluxo `nuvem.yml` |
+| **Jogo** | `main` | mecânicas, `main.js`, `ui.js`, `telas-*.js` (inclusive **`telas-conta.js`**, as telas de login e conta), versão e TestFlight |
+| **Visual** | `visual` | gráficos: `mundo.js`, `peixe3d.js`, luz e água |
 
-- O Chat Nuvem assina os commits com `[Nuvem]` e só leva código ao `main` com a onda pronta. Docs vão direto ao `main`.
-- Chat Jogo: pode seguir normalmente. Só evite mudar o **formato** do salvamento (`carregar`, `salvar`, `PADRAO` em `sistema.js`) sem anotar aqui; campo novo com valor padrão não atrapalha.
-- Versão e envio ao TestFlight continuam com o Chat Jogo.
+- Assinar os commits: `[Nuvem]`, `[Jogo]`, `[Visual]`. Antes de enviar: `git pull --rebase origin main`. Nunca forçar o `main`.
+- Docs vão direto ao `main`. Código do ramo só entra no `main` com a onda pronta.
+- `main.js`, `ui.js` e `sistema.js` são usados por todos: mudar poucas linhas e avisar em "Recados".
+- O **formato** do salvamento (`PADRAO` em `sistema.js`) só muda com aviso aqui.
 
-## Telas e fluxo (proposta do Chat Jogo, esperando aprovação do Kenidy)
-Protótipo navegável: página "Fisguei: protótipo do login"; telas lado a lado no canvas "Fisguei: início e login" (particulares, na conta dele).
-- Primeira vez: **Apple, Google e e-mail já na primeira tela**, em destaque (ideia dele em 25/12: vincular desde o primeiro peixe). A mesma entrada serve a quem já tem conta. **Jogar sem conta** fica discreto embaixo, porque a Apple (regra 5.1.1v) pede acesso sem login quando o jogo não depende de conta.
-- Convite para salvar no nível 3, na capa e em Ajustes > Conta.
-- Entrar com **Apple, Google ou e-mail** (pedido dele). E-mail com código de 6 números, sem senha.
-- Conta nova sem progresso local: escolher nome de pescador. Com progresso local: sobe o que está no celular.
-- Conta com progresso e celular com progresso: tela **Qual continua?** com os dois lados; o outro fica guardado 30 dias (o servidor precisa guardar a cópia).
-- Conta: formas de entrar ligadas (ao menos uma), sair, apagar (confirmação e tudo apagado).
-- Falhas: e-mail inválido, código errado, reenviar, sem internet. Nada disso impede de jogar.
+## 3. Fluxo das telas (Chat Jogo faz)
+1. **Abrir o jogo:** carregamento. `precisaEntrar()` decide: primeira tela ou capa.
+2. **Primeira tela:** Apple e Google abrem a janela do sistema. E-mail abre campo de e-mail, depois campo do código.
+3. **Entrou:** "Preparando seu rio..." ou "Buscando seu álbum...".
+   - Conta nova: nome ou apelido, e pesca. Se o aparelho já tinha nome, vai direto.
+   - Conta com progresso: direto ao jogo.
+4. **Abrir de novo:** capa com o cartão do jogador e o selo "Tudo salvo" ou "Salvo no celular".
+5. **Ajustes > Conta:** selo, capturas esperando, formas de entrar (ligar e desligar, ao menos uma ligada), termos, sair, apagar.
+6. **Falhas com texto próprio:** e-mail incompleto, código errado ou vencido, reenviar, cancelou, sem internet na primeira entrada.
+7. **Sair:** com tudo salvo, só confirma. Com algo por subir, avisa que se perde e oferece esperar.
+8. **Apagar:** caixa "Entendi que não dá para desfazer", precisa de internet, volta à primeira tela.
 
-## Recados entre os chats
+## 4. Contrato entre as telas e a nuvem
+`criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Já existe = no ramo `nuvem` em 25/12.
+
+| Função | Devolve | Situação |
+|---|---|---|
+| `disponivel()` | nuvem configurada e dentro do app. Falso = jogo sem telas de conta | já existe |
+| `precisaEntrar()` | verdadeiro só se **não há conta neste aparelho**. Responde na hora, sem rede. Sem internet ou sessão vencida = falso | **fazer** |
+| `formasDisponiveis()` | lista entre `'apple'`, `'google'`, `'email'`. A tela só mostra as que funcionam | **fazer** |
+| `entrar(forma)` | `{ ok, nova }` ou `{ erro }`: `cancelou`, `semInternet`, `recusou`, `iphone` | existe só Apple, sem parâmetro e devolvendo texto: **adaptar** |
+| `pedirCodigo(email)` | `{ ok }` ou `{ erro }`: `email`, `semInternet`, `espera` (com `segundos`) | **fazer** (11B) |
+| `confirmarCodigo(email, codigo)` | `{ ok, nova }` ou `{ erro }`: `codigo`, `vencido`, `semInternet` | **fazer** (11B) |
+| `situacao()` | `fora`, `conferindo`, `salvo`, `pendente`, `semInternet`, `expirou`, `erro` | existe; trocar `escolher` e `esperando` por `pendente` |
+| `pendentes()` | `{ capturas, algo }`: capturas feitas desde a última cópia, e se há qualquer mudança por subir | **fazer** |
+| `formas()` | `{ apple, google, email }`, verdadeiro ou falso | **fazer** |
+| `ligar(forma)`, `desligar(forma)` | `{ ok }` ou `{ erro }`. Recusar desligar a última | **fazer** (11B) |
+| `agora()` | tenta sincronizar já | já existe |
+| `ultimo()` | hora da última cópia | já existe |
+| `sair()` | envia o que falta, encerra a sessão e **limpa o progresso do aparelho** | existe, mas hoje mantém o progresso: **adaptar** |
+| `apagar()` | verdadeiro ou falso; também limpa o aparelho | existe: **adaptar** |
+| `mudou` (aviso) | chamado quando qualquer coisa acima muda | já existe |
+
+`nova` = a conta não tinha progresso no servidor. `entrar` e `confirmarCodigo` só respondem depois de o progresso estar resolvido.
+Os textos para o jogador ficam nas telas: a nuvem devolve só o código do erro.
+
+## 5. Jogar sem internet
+**Princípio: o celular é a cópia de trabalho. O jogo grava nele primeiro e nunca espera a rede.** Isso já é assim no ramo `nuvem`.
+
+| Momento | O que acontece |
+|---|---|
+| Primeira entrada | precisa de internet |
+| Abrir sem internet | abre normal, direto na capa. Selo "Salvo no celular" |
+| Pescar sem internet | tudo funciona: capturas, loja, missões, brindes, troca de região |
+| Internet volta | sincroniza sozinho: ao voltar, ao abrir, ao sair do app e a cada 15 s se algo mudou |
+| Sessão vence sem internet | continua jogando. Renova quando houver rede |
+| Sessão recusada pelo servidor | continua jogando. Conta mostra "Entre de novo", sem bloquear |
+| App fechado no meio do envio | nada se perde: compara de novo ao abrir |
+| Sair ou apagar | apagar precisa de internet. Sair avisa se há algo por subir |
+
+Precisam de internet: primeira entrada, ligar forma de entrar, apagar conta e, no futuro, amigos, dupla, ranking e compras.
+
+### Como juntar dois aparelhos: comparar com a última cópia
+Guardar no aparelho, além do progresso, a **base**: a cópia exata da última sincronização (chave própria, fora de `estado`; não sobe). Com ela dá para saber o que mudou de cada lado:
+
+1. Só o aparelho mudou: envia.
+2. Só o servidor mudou: baixa.
+3. Os dois mudaram: junta pelas regras abaixo, grava no servidor com a versão que acabou de ler e atualiza a base. Se o servidor mudou no meio, lê e junta de novo.
+
+`diferença = aparelho - base` soma ao servidor, e a base só avança quando o servidor confirma.
+
+**Resposta perdida (não contar em dobro):** o servidor pode ter gravado sem o aparelho saber. Por isso cada envio leva um número sorteado, e o progresso no servidor guarda, em `dados.recebidos`, o último número de cada aparelho. Antes de enviar, o aparelho guarda a cópia que está mandando e o número. Ao ler o servidor, se o número pendente dele estiver em `recebidos`, essa cópia vira a base e só o que veio depois conta. Funciona mesmo que outro aparelho tenha gravado por cima no meio, caso que a marca `tentou` atual não cobre. `recebidos` não entra no jogo nem na comparação.
+ Isto substitui a ideia anterior de uma fila de eventos, sem precisar de campo novo em `estado`.
+
+Progresso feito antes de existir conta (testadores): usar como base um progresso novo (`novoEstado()`).
+Baixar troca o progresso e reabre o jogo: fazer só com a linha fora da água e sem janela aberta. Na abertura, fazer antes da capa.
+
+### Regra de cada campo
+| Campo | Como junta |
+|---|---|
+| `nivel`, `xp` | converter em XP total (soma de `xpNecessario` dos níveis passados + `xp`), somar a diferença, converter de volta |
+| `moedas`, `iscas.*` | soma a diferença; nunca abaixo de zero |
+| `album[id].qtd`, `total`, `achados.*` | soma a diferença |
+| `album[id].recorde` | o maior |
+| `album[id].dourado`, `.trofeu` | vale se um dos dois tem |
+| `album[id].top` | une sem repetir, fica com os 5 maiores |
+| `varas`, `guardaRoupa`, `premios` | une as listas |
+| `equip` | une as peças; ligado ou guardado segue a regra de "escolhas" |
+| `tralha.*`, `medalhas.*`, `licao`, `dicas.*`, `viveiro.vagas`, `relogio` | o maior |
+| `conta`: `lances`, `perfeitos`, `fugiram`, `moedas`, `vazios`, `missoes`, `podios`, `fundo`, `iscaCerta`, `chuva`, `noite`, `metros` | soma a diferença |
+| `conta`: `desde` / `ultimoDia`, `dias`, `melhorSerie` / `serie` | o menor / o maior / o do aparelho |
+| escolhas: `nome`, `roupa`, `moldura`, `vara`, `isca`, `regiao`, `viveiro.peixes` | se o aparelho mudou desde a base, vale o dele; senão, o do servidor |
+| `missoes` | dia mais recente. Mesmo dia: por missão, maior `feito`, `pago` se um pagou, une `ja` |
+| `semanal`, `carimbos` | semana mais recente. Mesma semana: maior `feito`, une `dias`, `pago` se um pagou |
+| `torneio` | semana mais recente. Mesma semana: maior `kg` com o seu `peixe` |
+| `evento` | mesma `chave`: soma a diferença de `feito`, `pago` se um pagou. Chave diferente: a do evento de hoje |
+| `brinde` | menor `inicio`, une `pegos` |
+| `viveiro.dia` | o mais recente |
+| `fugas` | o do aparelho |
+| `som`, `volEfeitos`, `volAmbiente`, `vibracao`, `luz`, `assistida`, `minimapa`, `avisos` | são do aparelho: não sobem |
+
+- Campo desconhecido: vale o do aparelho se mudou, senão o do servidor. Nunca apagar o que não se conhece (versão antiga do jogo lendo progresso de versão nova).
+- **Limites aceitos:** comprar a mesma peça nos dois aparelhos sem internet gasta duas vezes; receber o mesmo prêmio nos dois paga duas vezes. É raro e não vale complicar agora.
+- A junção deve ser uma função pura, `juntar(base, aparelho, servidor)`, em `nuvem-juntar.js`, com testes: repetir não muda nada; a ordem dos aparelhos não muda somas; nenhum peixe do álbum some.
+
+### Hora
+Sem internet vale a do celular, que já não anda para trás (`relogio.js`). Com internet, conferir com `hora_do_servidor()` (onda 11C). Sem rede não dá para impedir toda trapaça; importa quando houver ranking ou compra.
+
+## 6. Banco de dados
+Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmohegr`. Situação informada pelo Chat Nuvem:
+
+| Peça | O que faz | Situação |
+|---|---|---|
+| `progresso` | uma linha por jogador: `dados` (jsonb), `versao`, `aparelho`, `atualizado_em` | pronta (`0001`) |
+| `progresso_copias` | até 5 cópias por jogador, uma por dia; sem acesso pelo app | pronta (`0001`) |
+| `guardar_progresso(dados, base, aparelho, trocar)` | grava só se a versão bater; senão devolve `ok: false` | pronta. Com a junção, `p_trocar` deixa de ser usado |
+| `apagar_conta()` | apaga usuário, progresso e cópias | pronta |
+| `hora_do_servidor()` | hora em milissegundos | pronta (`0002`), falta usar no jogo |
+| Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
+
+**Não é preciso tabela nova para o jogo offline:** a junção acontece no aparelho e o controle por `versao` já evita sobrescrever.
+Para depois do lançamento (não criar agora): perfil público, amigos, ranking e dupla. Precisam de dados conferidos pelo servidor, não deste salvamento.
+
+**Segurança (manter):**
+- Cada um só lê a própria linha; gravar só pela função; visitante não acessa nada.
+- Sessão nas Chaves do iPhone. Endereço e chave **publicável** podem ficar no código; a secreta (`sb_secret_`, `service_role`), nunca.
+- Repositório é PÚBLICO: nada de senha, chave, e-mail ou dado de jogador.
+- O progresso nasce no aparelho, então dá para trapacear: não usar em ranking ou compra.
+- O plano grátis não faz backup do banco.
+
+## 7. Entrada com cada forma
+| Forma | Caminho | Falta |
+|---|---|---|
+| Apple | `App/Conta.swift` + Supabase | passos 1 e 2 do Kenidy, teste no iPhone |
+| Google | abrir a janela segura do sistema (`ASWebAuthenticationSession`); o Google recusa login dentro da página do jogo | credencial no Google Cloud, código |
+| E-mail | código de 6 números; no modelo de e-mail do Supabase, usar o código e não o link | serviço de envio próprio (o do Supabase é só para teste), código |
+
+**Mesma pessoa, duas formas:** conferir na documentação do Supabase como ele une contas com o mesmo e-mail confirmado. Quem oculta o e-mail na Apple vira outra conta: por isso existe "Ligar" em Ajustes > Conta. Se a forma já pertence a outra conta, devolver erro e **não** fundir contas em silêncio.
+
+## 8. Ondas
+| Onda | Entrega | Pronto quando | Situação |
+|---|---|---|---|
+| **11A** | Apple + progresso na nuvem | código no ramo e testado em dois aparelhos simulados | código pronto; faltam os passos do Kenidy |
+| **11A2** | Conta obrigatória, contrato da seção 4 (parte Apple), base e `juntar` | dois aparelhos pescam sem internet, voltam e nada some nem dobra | **próxima do Chat Nuvem** |
+| **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **em andamento no Chat Jogo** |
+| **Encontro** | `nuvem` entra no `main`, `nuvem-telas.js` sai, telas novas ligadas | entrar com a Apple no iPhone, pescar em modo avião e ver subir | depois das duas acima e dos passos 1 a 3 |
+| **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | a fazer |
+| **11C** | Hora do servidor | mudar a data do iPhone não rende prêmio com internet | a fazer |
+| **11D** | Loja: revogar a Apple ao apagar, política de privacidade, revisão do login obrigatório | pronto para publicar | a fazer |
+
+Enquanto `disponivel()` for falso, as telas de conta não aparecem e o jogo abre como hoje. Assim o `main` pode ir ao TestFlight sem travar ninguém.
+
+### Passos do Kenidy (antes do encontro)
+**Não juntar ao `main` antes do 1:** o envio ao TestFlight pode falhar na assinatura.
+1. developer.apple.com > Identifiers > `app.fisguei` > marcar **Sign in with Apple** > Save.
+2. Supabase > Authentication > Sign In / Providers > **Apple**: ligar e pôr `app.fisguei` em Client IDs. Sem chave secreta.
+3. No mesmo lugar, desligar **Email** até a 11B, para ninguém criar conta por fora do app.
+
+### Testes que valem para fechar
+Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro aparelho gravando em seguida; dois aparelhos offline e depois online nas duas ordens; sessão vencida sem rede; sair com capturas por subir; apagar e entrar de novo; testador antigo com progresso local entrando pela primeira vez.
+**Já testado pelo Chat Nuvem:** permissões num Postgres real e o jogo em dois aparelhos simulados (`supabase/testes/`), com as regras antigas. **Falta no iPhone:** entrar com a Apple, Chaves, envio ao sair do app, assinatura do TestFlight.
+
+## 9. Recados entre os chats
 | Data | De | Recado |
 |---|---|---|
-| 25/12 | Nuvem | Onda 11A em andamento no ramo `nuvem`: login com Apple e progresso no Supabase. |
-| 25/12 | Jogo | A 0.14.0 acrescentou ao salvamento `avisos` (com padrão em `PADRAO`), `equip` (ausente = vazio) e `roupa.polarizado`. `avisos` e a permissão de notificação são do aparelho: ao juntar com a nuvem, manter os do aparelho. |
-| 25/12 | Jogo | O pedido dele agora inclui Google e e-mail, além da Apple. O Chat Jogo faz as telas; o Chat Nuvem entrega as funções. Proposta: `entrar(forma)`, `pedirCodigo(email)`, `confirmarCodigo(email, codigo)`, `estadoDaConta()`, `lerDaNuvem()`, `guardarNaNuvem()`, `ligar(forma)`, `sair()`, `apagarConta()`, em `nuvem.js`. |
+| 25/12 | Nuvem | No ramo também mudei: `sistema.js` (`salvar`, `trocarProgresso`), `main.js` e `ui.js` (poucas linhas), `FisgueiApp.swift`, `project.yml`, `testflight.yml` e `build.yml`. |
+| 25/12 | Nuvem | Já fiz telas simples que funcionam, em `nuvem-telas.js`. Pode trocar o visual depois que o ramo entrar no `main`; não refaça a lógica. |
+| 25/12 | Jogo | A 0.14.0 acrescentou `avisos`, `equip` e `roupa.polarizado`. `avisos` fica no aparelho. (conferido pelo Chat Nuvem) |
+| 25/12 | Jogo | **Este documento foi refeito.** Mudou desde a sua última leitura: conta obrigatória, sair limpa o aparelho, junção automática no lugar de "Qual progresso fica?" e o contrato da seção 4. Sua base (sessão, versões, permissões) continua valendo: é adaptar, não recomeçar. |
+| 25/12 | Jogo | Não precisa mais mexer em `nuvem-telas.js`, no convite nem no "Já tenho conta": as telas novas saem em `telas-conta.js`. Se algo do contrato não servir, mude aqui e avise nesta tabela. |
+| 25/12 | Jogo | Em `main.js` só mexi nos gestos da mira (`mirar`, `seguirMira`, `pointermove`). Não deve bater com as suas linhas. |

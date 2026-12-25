@@ -9,10 +9,21 @@ Atualizado em 25/12/2026.
 
 **Voltar atrás:** ramos `estavel-0.8.0`, `0.9.3`, `0.10.0`, `0.11.0`, `0.12.0` e `0.13.0` (prefixo `estavel-`).
 
+**No `main`, ainda sem envio (0.15.0):** arrastar na água mira, em vez de mover o mapa. Testado no navegador nas cinco regiões; falta o dedo no iPhone.
+
+## Três chats ao mesmo tempo
+| Chat | Ramo | Agora |
+|---|---|---|
+| Jogo | `main` | 0.15.0: mira pronta, telas de entrada em construção (`telas-conta.js`) |
+| Nuvem | `nuvem` | 11A com código pronto; próxima é a 11A2 (conta obrigatória, base e junção) |
+| Visual | `visual` | prova de luz, água com reflexo e peixe molhado (estudo) |
+
 ## Próximo passo
-1. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
-2. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
-3. Onda 11: o servidor (Supabase) está em outro chat, ramo `nuvem`. Aqui ficam as **telas**: protótipo pronto, esperar a avaliação dele e então montar no jogo. Fluxo e divisão em `NUVEM.md`.
+1. Chat Jogo: telas de login e conta, seguindo o protótipo aprovado aos poucos por ele e o contrato da seção 4 de `NUVEM.md`.
+2. Kenidy: três passos no site da Apple e no Supabase (seção 8 de `NUVEM.md`).
+3. Juntar o ramo `nuvem` e enviar ao TestFlight.
+4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
+5. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
@@ -26,7 +37,8 @@ Atualizado em 25/12/2026.
 | Partida, câmera, gestos | `main.js` |
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
 | Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `achados.js`, `vitrine.js` |
-| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `icones.js`, `desenhos.js`, `estilo.css` |
+| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `telas-conta.js` (em construção), `icones.js`, `desenhos.js`, `estilo.css` |
+| Conta e nuvem (ramo `nuvem`) | `nuvem.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, registro | `sistema.js`, `registro.js` |
 
 ## Comandos
