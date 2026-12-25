@@ -45,27 +45,3 @@ export function erguerArmazem({ add, V, E, caixa, cil, bate, haste, G, inteiro, 
   for (const l of [-0.62, 0.62]) add(cil(0.05, 0.05, 1.05), '#6f4c30', em(l, 2.95, 0.56), rot);
 }
 function claroDe(hex) { const n = parseInt(hex.slice(1), 16), f = (v) => Math.min(255, Math.round(v * 1.1 + 6)); return `#${[n >> 16, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('')}`; }
-
-/** Enfeite do trapiche nas festas: luzes de Natal, bandeirinhas de junho, flores do ipê, gotas da Semana da Água. */
-export function enfeitar({ V, em, solto, giram, G, cil, caixa, E, add, inteiro }, mapa, festa) {
-  if (!festa) return;
-  const pontos = []; for (const s of [-0.86, 0.86]) for (let d = 0.6; d < 5.2; d += 1.6) pontos.push([d, s]);
-  const CORES = { natal: ['#ff4b3a', '#ffd34d', '#53d06a', '#4fb4ff', '#ff7fc0'], junina: ['#e9453a', '#f2b441', '#3fa35a', '#3c8fd0', '#e86fae'], ipe: ['#ffd21e', '#ffe15c'], aguas: ['#7fe3ff', '#c9f4ff'] }[festa];
-  for (const [d, s] of pontos) add(cil(0.035, 0.045, 1.5), '#6f4c30', em(d, s, 1.35));
-  for (const s of [-0.86, 0.86]) for (let k = 0; k < 2; k++) {
-    const d0 = 0.6 + k * 1.6;
-    solto((ad) => { for (let i = 0; i <= 10; i++) { const u = i / 10, y = 2.05 - Math.sin(u * Math.PI) * 0.34, q = em(d0 + u * 1.6, s, y); ad(cil(0.012, 0.012, 0.17, 4), '#4a3a30', q, E(Math.PI / 2, 0, 0)); if (festa !== 'natal' && i % 2) ad(festa === 'junina' ? caixa(0.2, 0.24, 0.02, 0.01) : G.bolinha, CORES[(i + k) % CORES.length], q.clone().add(V(0, -0.14, 0)), E(0, 1.57, 0), festa === 'junina' ? null : V(0.09, 0.09, 0.09)); } });
-  }
-  if (festa === 'natal') {
-    // pisca-pisca: três grupos de lâmpadas que acendem em roda
-    for (let g = 0; g < 3; g++) {
-      const m = solto((ad) => { let n = 0; for (const s of [-0.86, 0.86]) for (let k = 0; k < 2; k++) for (let i = 1; i < 10; i += 1.5) { if (n++ % 3 !== g) continue; const u = i / 10; ad(G.bolinha, CORES[n % 5], em(0.6 + k * 1.6 + u * 1.6, s, 2.0 - Math.sin(u * Math.PI) * 0.34 - 0.06), null, V(0.075, 0.095, 0.075)); } });
-      m.material = m.material.clone(); m.material.onBeforeCompile = () => {}; m.material.customProgramCacheKey = () => 'luzinha'; m.material.alphaToCoverage = false; m.material.emissive.set('#ffffff'); m.castShadow = false; m.material.vertexColors = true;
-      m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb;'); };
-      giram.push((t) => { m.material.emissiveIntensity = 0.25 + 1.5 * Math.max(0, Math.sin(t * 2.2 - g * 2.1)); });
-    }
-    // árvore enfeitada na ponta da praia do trapiche
-    { const q = acharTerra(mapa, em); if (q) { inteiro([q.x, 1.4, q.z, 1.7]); add(cil(0.14, 0.18, 0.5), '#6d4a30', q.clone().setY(0.25)); for (let i = 0; i < 4; i++) add(G.saia, ['#2f6b45', '#377a4f', '#418a5a', '#4d9a66'][i], q.clone().setY(0.75 + i * 0.5), E(0, i, 0), V(1.05 - i * 0.22, 1, 1.05 - i * 0.22)); for (let i = 0; i < 26; i++) { const h = i / 26, w = 0.95 - h * 0.78, r = i * 2.4; add(G.bolinha, CORES[i % 5], q.clone().add(V(Math.cos(r) * w, 0.5 + h * 1.85, Math.sin(r) * w)), null, V(0.085, 0.085, 0.085)); } add(new G.estrela(), '#ffd34d', q.clone().add(V(0, 2.75, 0)), null, V(0.24, 0.24, 0.24)); inteiro([0, 0, 0, 0]); } }
-  }
-}
-function acharTerra(mapa, em) { for (const d of [4.2, 5, 5.8, 6.6]) for (const s of [-2.3, 2.3, -2.9, 2.9]) { const q = em(d, s, 0); if (mapa.d(q.x, q.z) < -1) return q; } return null; }

@@ -33,7 +33,7 @@ export function telaDaCaptura(kit, telas) {
       for (const m of r.missoes) marco(m.titulo === 'Conquista' ? 'medalha' : 'certo', m.texto);
       if (r.doDia) marco('peixe', 'Peixe do dia: moedas em dobro');
       if (r.doEvento) marco('estrela', `${r.doEvento}: prêmio maior`);
-      if (r.isca) marco('iscas', 'Com a isca preferida dele');
+      if (r.isca) marco('iscas', 'Isca certa: era a preferida dele');
       const botoes = el('div', 'botoes'), f = html('button', 'camera', icone('foto', 28)); f.setAttribute('aria-label', 'Tirar foto'); f.onclick = () => { vibrar('leve'); abrirFoto(); };
       const b = el('button', 'principal', 'Continuar'); b.onclick = () => { som.toque(); guardar(); acoes.continuar(); };
       // um toque apressado não pula a comemoração

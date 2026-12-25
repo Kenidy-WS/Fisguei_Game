@@ -23,6 +23,7 @@ function ler(bytes) {
 }
 
 /** Pescador olhando para +X local. */
+const QUENTE = new THREE.Color(0.8, 0.68, 0.64);
 export function criarPescador(cena) {
   const raiz = new THREE.Group(), tronco = new THREE.Group();
   const camisa = lam('#2f7d8c'), jeans = lam('#b9a27a'), jeans2 = lam('#d9672f'), pele = lam({ color: '#ffcfa8', emissive: '#4d2c1a' }),
@@ -58,11 +59,32 @@ export function criarPescador(cena) {
   const DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
   for (const [grupo, mat, geo] of ler(escultura)) { const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); }
 
-  const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' }), olhos = [];
+  const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' }), branquinho = lam({ color: '#fffdf8', emissive: '#6b665e' }), iris = lam({ color: '#7a4522', emissive: '#2a1408' }), palpebra = lam({ color: '#ffcfa8', emissive: '#4d2c1a' }), pupila = new THREE.MeshBasicMaterial({ color: '#170d08' }), olhos = [];
   for (const s of [-1, 1]) {
     // olho amendoado, inclinado com a curva do rosto
-    const olho = new THREE.Group(); olho.position.set(0.41, 0.005, s * 0.158); olho.rotation.y = -s * 0.36; cabeca.add(olho); olhos.push(olho);
-    m(olho, bola, preto, V(0, 0, 0), V(0.034, 0.09, 0.062)); m(olho, bola, brilho, V(0.028, 0.034, 0.016), V(0.009, 0.026, 0.021)); m(olho, bola, brilho, V(0.028, -0.036, -0.018), V(0.006, 0.012, 0.01));
+    // branco, íris castanha, pupila, dois brilhos e a pálpebra por cima
+    const olho = new THREE.Group(); olho.position.set(0.372, 0.022, s * 0.148); olho.rotation.y = -s * 0.3; cabeca.add(olho); olhos.push(olho);
+    m(olho, bola, branquinho, V(0, 0, 0), V(0.05, 0.083, 0.078)).castShadow = false;
+    m(olho, bola, iris, V(0.027, -0.002, -s * 0.007), V(0.028, 0.062, 0.056)).castShadow = false; m(olho, bola, pupila, V(0.041, -0.002, -s * 0.007), V(0.018, 0.038, 0.034)).castShadow = false;
+    m(olho, bola, brilho, V(0.056, 0.02, 0.012), V(0.006, 0.0135, 0.012)); m(olho, bola, brilho, V(0.054, -0.021, -0.018), V(0.004, 0.0065, 0.006));
+    m(olho, bola, palpebra, V(-0.006, 0.066, 0), V(0.052, 0.036, 0.082), [0, 0, -0.18]).castShadow = false; m(olho, new THREE.TorusGeometry(0.077, 0.0085, 6, 20, Math.PI * 0.8), preto, V(0.012, 0.004, 0), V(1, 0.88, 1), [0, Math.PI / 2, 0.314]).castShadow = false;
+  }
+  // costas do colete com o peixe bordado, bandoleira, relógio e puçá na cintura
+  { const pano = lam('#fbf3e2'), G_ = new THREE.Group(); tronco.add(G_);
+    m(G_, bola, pano, V(-0.336, 0.45, 0.02), V(0.012, 0.062, 0.115)); m(G_, new THREE.ConeGeometry(0.07, 0.09, 3), pano, V(-0.332, 0.45, -0.125), V(0.16, 1, 1), [Math.PI / 2, 0, 0]); m(G_, bola, jeans2, V(-0.347, 0.462, 0.085), V(0.006, 0.013, 0.013));
+    m(G_, new THREE.TorusGeometry(0.09, 0.012, 6, 20), ouro, V(-0.16, -0.12, -0.36), null, [Math.PI / 2, 0, 0]); const rede = m(G_, new THREE.ConeGeometry(0.085, 0.2, 10, 4, true), new THREE.MeshBasicMaterial({ color: '#efe6cf', wireframe: true }), V(-0.16, -0.23, -0.36), null, [Math.PI, 0, 0]); rede.castShadow = false; m(G_, cap(0.013, 0.12), cinto, V(-0.16, 0.03, -0.36)); }
+  // cadeirinha de praia: baixa, de lona listrada e braço de madeira
+  const cadeira = new THREE.Group(); let sentado = 0, cobertoV = false; cadeira.visible = false; raiz.add(cadeira);
+  { const ma = lam('#c08a55'), cil_ = (a, b, r = 0.026) => { const d = b.clone().sub(a), o = m(cadeira, new THREE.CylinderGeometry(r, r, d.length(), 8), ma, a.clone().addScaledVector(d, 0.5)); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
+    for (const s of [-0.42, 0.42]) { cil_(V(0.42, 0, s), V(-0.36, 0.44, s)); cil_(V(-0.4, 0, s), V(0.4, 0.42, s)); cil_(V(-0.3, 0.38, s), V(-0.62, 1.2, s)); cil_(V(-0.44, 0.72, s), V(0.3, 0.7, s), 0.036); cil_(V(0.26, 0.38, s), V(0.28, 0.7, s)); }
+    cil_(V(0.4, 0.42, -0.44), V(0.4, 0.42, 0.44)); cil_(V(-0.62, 1.2, -0.44), V(-0.62, 1.2, 0.44));
+    for (let i = 0; i < 7; i++) { const c_ = lam(i % 2 ? '#fbf3e2' : '#2f8fa0'), z = -0.35 + i * 0.116; m(cadeira, new THREE.BoxGeometry(0.76, 0.02, 0.116), c_, V(0.03, 0.39, z), null, [0, 0, 0.05]); m(cadeira, new THREE.BoxGeometry(0.02, 0.86, 0.116), c_, V(-0.46, 0.8, z), null, [0, 0, 0.37]); } }
+  // silhueta: desenhada antes dele e só onde algo o esconde
+  const vulto = new THREE.MeshBasicMaterial({ color: '#fff0c4', depthFunc: THREE.GreaterDepth, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, opacity: 0.55, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), vultos = [];
+  function fazerVultos() {
+    for (const o of vultos) o.parent?.remove(o); vultos.length = 0; const alvo = [];
+    raiz.traverse((o) => { if (o.isMesh) { o.renderOrder = 2; if (!olhos.includes(o.parent) && !o.material.wireframe) alvo.push(o); } });
+    for (const o of alvo) { const v = new THREE.Mesh(o.geometry, vulto); v.renderOrder = 1; v.visible = cobertoV; v.castShadow = false; v.raycast = () => {}; o.add(v); vultos.push(v); }
   }
   const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
   cabeca.add(chapeu, naCara); tronco.add(noCorpo);
@@ -105,6 +127,11 @@ export function criarPescador(cena) {
     natal() { m(chapeu, new THREE.ConeGeometry(0.46, 0.75, 26), lam('#d0312d'), V(-0.1, 0.55, 0), null, [0, 0, 0.35]); m(chapeu, new THREE.TorusGeometry(0.45, 0.095, 10, 30), branco, V(-0.03, 0.21, 0), null, [Math.PI / 2, 0.16, 0]); m(chapeu, bola, branco, V(-0.27, 0.93, 0.02), V(0.13, 0.13, 0.13)); },
     junina() { CHAPEUS.palha(); for (const [x, z, c] of [[0.42, 0.3, '#e9453a'], [0.5, -0.12, '#3c8fd0'], [-0.2, 0.62, '#3fa35a'], [-0.5, -0.4, '#e86fae']]) m(chapeu, caixinha(0.18, 0.02, 0.16), lam(c), V(x, 0.32 + x * 0.14, z), null, [0, x * 3, 0.16]); },
     folha() { for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; m(chapeu, bola, lam(['#4f9a3d', '#6bb24a', '#3f8439'][i % 3]), V(Math.cos(a) * 0.45 - 0.03, 0.27 + Math.cos(a) * 0.05, Math.sin(a) * 0.45), V(0.4, 0.03, 0.17), [0, -a, -0.16]); } m(chapeu, meia, lam('#5ca545'), V(-0.04, 0.24, 0), V(0.42, 0.34, 0.42)); m(chapeu, cil(0.02, 0.035, 0.2), lam('#7a5a34'), V(-0.05, 0.64, 0), null, [0, 0, 0.3]); },
+    festa() { m(chapeu, new THREE.ConeGeometry(0.3, 0.7, 26), lam('#e9b93c'), V(-0.04, 0.72, 0), null, [0, 0, 0.12]); for (let i = 0; i < 9; i++) { const h = i / 9, a = i * 2.2; m(chapeu, bola, lam(['#fffaf0', '#2f7d8c', '#d43a5a'][i % 3]), V(-0.04 + Math.cos(a) * (0.29 - h * 0.26), 0.43 + h * 0.56, Math.sin(a) * (0.29 - h * 0.26)), V(0.035, 0.035, 0.035)); } for (let i = 0; i < 7; i++) m(chapeu, bola, lam(i % 2 ? '#fffaf0' : '#d43a5a'), V(-0.09 + Math.cos(i) * 0.05, 1.08 + (i % 3) * 0.03, Math.sin(i) * 0.06), V(0.06, 0.03, 0.03), [i, i, 0]); },
+    carnaval() { m(chapeu, cil(0.5, 0.5, 0.05), lam('#6b2f9e'), V(-0.03, 0.3, 0), null, [0, 0, 0.1]); for (let i = 0; i < 4; i++) m(chapeu, cil(0.36 + i * 0.012, 0.35 + i * 0.012, 0.13), lam(['#6b2f9e', '#f2b92e', '#1f9a6a', '#e8436f'][i]), V(-0.045 - i * 0.012, 0.38 + i * 0.125, 0), null, [0, 0, 0.1]); for (let i = 0; i < 5; i++) m(chapeu, bola, lam(['#f2b92e', '#e8436f', '#2fb8c4', '#1f9a6a', '#f2742c'][i]), V(-0.28 - i * 0.02, 0.85 + Math.sin(i * 0.8) * 0.2, -0.18 + i * 0.09), V(0.05, 0.27, 0.035), [(i - 2) * 0.22, 0, 0.35]); },
+    coelho() { const b_ = lam('#fbf6ee'), r_ = lam('#f5a8b8'); m(chapeu, new THREE.TorusGeometry(0.47, 0.035, 8, 30, Math.PI), b_, V(-0.03, 0.05, 0), null, [0, Math.PI / 2, 0]); for (const s of [-1, 1]) { m(chapeu, bola, b_, V(-0.05, 0.84, s * 0.2), V(0.07, 0.36, 0.12), [s * 0.2, 0, 0.1]); m(chapeu, bola, r_, V(0.005, 0.83, s * 0.2), V(0.035, 0.28, 0.075), [s * 0.2, 0, 0.1]); } },
+    bruxa() { const p_ = lam('#3a2750'); m(chapeu, cil(0.8, 0.82, 0.04), p_, V(-0.03, 0.28, 0), null, [0, 0, 0.12]); m(chapeu, cil(0.27, 0.44, 0.42), p_, V(-0.08, 0.48, 0), null, [0, 0, 0.14]); m(chapeu, new THREE.ConeGeometry(0.27, 0.6, 24), p_, V(-0.22, 0.92, 0.03), null, [0.1, 0, 0.42]); m(chapeu, cil(0.435, 0.455, 0.1), lam('#ef7d22'), V(-0.045, 0.35, 0), null, [0, 0, 0.12]); m(chapeu, new THREE.TorusGeometry(0.06, 0.018, 6, 4), ouro, V(0.41, 0.4, 0), null, [0, Math.PI / 2, 0]); },
+    helice() { for (let i = 0; i < 6; i++) m(chapeu, new THREE.SphereGeometry(1, 8, 12, i * 1.0472, 1.0472, 0, 1.57), lam(['#e9453a', '#f2b92e', '#3c8fd0', '#3fa35a', '#f2742c', '#8a5fd0'][i]), V(-0.03, 0.14, 0), V(0.5, 0.42, 0.5), [0, 0, 0.12]); m(chapeu, bola, lam('#e9453a'), V(0.44, 0.17, 0), V(0.3, 0.03, 0.35), [0, 0, -0.06]); m(chapeu, cil(0.015, 0.015, 0.16), escuro, V(-0.08, 0.62, 0)); const h = m(chapeu, bola, lam('#f2b92e'), V(-0.08, 0.7, 0), V(0.34, 0.012, 0.06)); h.userData.gira = true; },
     flores() { for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283, c = ['#ff8fa3', '#ffd24d', '#ffffff', '#c98be0'][i % 4]; m(chapeu, bola, lam(c), V(Math.cos(a) * 0.46 - 0.03, 0.22 + Math.cos(a) * 0.06, Math.sin(a) * 0.46), V(0.1, 0.09, 0.1)); m(chapeu, bola, ouro, V(Math.cos(a) * 0.53 - 0.03, 0.23 + Math.cos(a) * 0.06, Math.sin(a) * 0.53), V(0.04, 0.04, 0.04)); m(chapeu, bola, lam('#4f9a3d'), V(Math.cos(a + 0.28) * 0.47 - 0.03, 0.18 + Math.cos(a) * 0.06, Math.sin(a + 0.28) * 0.47), V(0.08, 0.03, 0.08), [0, -a, 0]); } },
   };
   const caixinha = (x, y, z) => new RoundedBoxGeometry(x, y, z, 2, 0.008);
@@ -150,6 +177,7 @@ export function criarPescador(cena) {
     },
     colar() { for (let i = 0; i < 13; i++) { const a = -1.5 + (i / 12) * 3; m(noCorpo, bola, i === 6 ? branco : lam(i % 2 ? '#c9543a' : '#e9c26a'), V(0.1 + Math.cos(a) * 0.24, 0.72 - Math.cos(a) * 0.12, Math.sin(a) * 0.24), i === 6 ? V(0.035, 0.08, 0.035) : V(0.036, 0.036, 0.036)); } },
     remo() { m(noCorpo, cil(0.035, 0.035, 1.6), bege, V(-0.42, 0.4, 0), null, [0.5, 0, 0]); m(noCorpo, bola, lam('#c98f52'), V(-0.42, 1.18, 0.43), V(0.04, 0.28, 0.15), [0.5, 0, 0]); },
+    polarizado() { ACESSORIOS.oculos(); for (const o of naCara.children) if (o.material === escuro) o.material = lam({ color: '#c9742c', emissive: '#4a2408' }); },
     lenco() {
       m(noCorpo, new THREE.TorusGeometry(0.17, 0.055, 8, 24), lam('#c23b3b'), V(0.01, 0.8, 0), null, [Math.PI / 2, 0, 0]);
       m(noCorpo, new THREE.ConeGeometry(0.15, 0.3, 4), lam('#c23b3b'), V(0.3, 0.66, 0), V(0.4, 1, 1), [Math.PI, 0, 0]);
@@ -157,13 +185,13 @@ export function criarPescador(cena) {
   };
   function vestir(r) {
     const [base_, tipo_, cor2_] = r.camisa.split('|'); camisa.color.set(base_); camisaEsc.color.set(base_).multiplyScalar(0.8); estampa.tipo.value = { listra: 1, xadrez: 2, flor: 3 }[tipo_] || 0; estampa.cor2.value.set(cor2_ || '#ffffff');
-    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu);
+    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu);
     for (const g of [chapeu, naCara, noCorpo, pelo]) g.clear();
     topete.visible = false; CABELOS[r.cabelo](['nenhum', 'viseira', 'flores'].includes(r.chapeu));
     const ela = r.corpo === 'ela'; for (const c of cilios) c.visible = ela; if (ela) brincos(ouro);
     for (const o of tronco.children) if (o.isMesh) o.scale.set(ela ? 0.93 : 1, 1, ela ? 0.88 : 1); aceno.position.z = ela ? -0.35 : -0.4; pernas.forEach((q) => { q.scale.z = ela ? 0.92 : 1; });
     for (const [c, de] of pintadas) c.color.copy(de.color);
-    CHAPEUS[r.chapeu](); ACESSORIOS[r.acessorio]();
+    CHAPEUS[r.chapeu](); ACESSORIOS[r.acessorio](); if (r.polarizado && r.acessorio !== 'oculos') ACESSORIOS.polarizado(); fazerVultos();
   }
   cena.add(raiz);
 
@@ -178,6 +206,10 @@ export function criarPescador(cena) {
 
   return {
     raiz, ponta, vestir,
+    /** Atrás de árvore ou telhado, aparece só a silhueta dele por cima. */
+    coberto(v) { if (v === cobertoV) return; cobertoV = v; for (const o of vultos) o.visible = v; },
+    /** Senta na cadeirinha (0 em pé, 1 sentado). */
+    sentar(v) { sentado = v; cadeira.visible = v > 0.02; cadeira.scale.setScalar(Math.max(0.01, Math.min(1, v * 1.6))); },
     acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
     aprumar() { aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
@@ -199,12 +231,12 @@ export function criarPescador(cena) {
       const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
       aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7);
       const balanca = Math.sin(passada) * 0.66 * andando;
-      pernas[0].rotation.z = balanca; pernas[1].rotation.z = -balanca;
-      raiz.position.y = altura + Math.abs(Math.cos(passada)) * 0.055 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
+      pernas[0].rotation.z = balanca + sentado * 1.38; pernas[1].rotation.z = -balanca + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); }); cadeira.position.y = sentado * 0.5;
+      raiz.position.y = altura - sentado * 0.5 + Math.abs(Math.cos(passada)) * 0.055 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando;
-      tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + Math.sin(t * 1.8) * 0.012;
+      tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + sentado * 0.14 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
-      cabeca.rotation.z = Math.sin(t * 0.9) * 0.03;
+      cabeca.rotation.z = Math.sin(t * 0.9) * 0.03; for (const o of chapeu.children) if (o.userData.gira) o.rotation.y = t * 7;
       const pisca = t % 3.7; for (const o of olhos) o.scale.y = pisca < 0.14 ? 0.12 + Math.abs(pisca - 0.07) * 12 : 1; // pisca
       raiz.updateMatrixWorld(true);
       const base = tronco.localToWorld(V(0.55, 0.3, 0.22));

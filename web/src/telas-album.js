@@ -79,7 +79,7 @@ export function telasDoAlbum(kit, telas) {
       vagas.append(b);
     }
     const b = html('button', 'principal', pronto ? `Receber ${rende} moedas dos visitantes` : rende ? 'Visitantes de hoje já pagaram' : 'Escolha peixes para o viveiro'); b.disabled = !pronto; b.onclick = () => { acoes.diario.receber.viveiro(); som.moeda(); vibrar('leve'); topo(); viveiro(); };
-    palco(() => acoes.viveiro(ps.map((p) => ({ p, dourado: estado.album[p.id]?.dourado, tam: 0.33 * tamanhoNaCena(estado.album[p.id]?.recorde || 1) }))), 'Álbum', abas(PARTES, 'viveiro', trocar), b, el('p', 'detalhe centro', `Quanto mais raro o peixe, mais visitante. Rende ${rende} moedas por dia. Toque num peixe para tirar.`), vagas);
+    palco(() => acoes.viveiro(ps.map((p) => ({ p, dourado: estado.album[p.id]?.dourado, tam: 0.33 * tamanhoNaCena(estado.album[p.id]?.recorde || 1) }))), 'Álbum', abas(PARTES, 'viveiro', trocar), b, el('p', 'detalhe centro', `Quanto mais raro o peixe, mais visitante. Rende ${rende} moedas por dia. Toque num peixe para devolvê-lo ao rio.`), vagas);
   }
   function escolher() {
     const g = el('div', 'grade'), ps = PEIXES.filter((p) => estado.album[p.id] && !estado.viveiro.peixes.includes(p.id)).sort((a, b) => b.raridade - a.raridade);
@@ -101,20 +101,26 @@ export function telasDoAlbum(kit, telas) {
   function perfil(trocando = false) {
     const c = estado.conta, pegos = Object.entries(estado.album).map(([id, r]) => ({ p: PEIXES.find((q) => q.id === id), ...r })).filter((r) => r.p);
     const maior = (campo) => pegos.reduce((a, b) => (!a || b[campo] > a[campo] ? b : a), null), total = pegos.reduce((n, r) => n + r.qtd, 0), falta = xpNecessario(estado.nivel), med = totalMedalhas(estado);
-    const alto = el('div', 'ficha'), meio = html('div', 'meio', `<input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false"><b>${TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1]}</b><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP para o nível ${estado.nivel + 1}</span>`);
+    const alto = el('div', 'ficha'), meio = html('div', 'meio', `<input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false"><b>${TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1]}</b><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP</span>`);
     const r_ = el('button', 'semfundo'); r_.append(quadroDele(), el('small', null, 'Moldura')); r_.onclick = () => { som.toque(); perfil(!trocando); }; alto.append(r_, meio);
     const nome = meio.querySelector('input'); nome.value = estado.nome || ''; nome.onchange = () => { estado.nome = nome.value.trim(); acoes.mudou(); }; nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
     const partes = [alto];
     if (trocando) { const g = el('div', 'molduras'); for (const m of MOLDURAS) { const b = el('button', estado.moldura === m.id ? 'sel' : ''); b.append(quadroDele(m.id), el('b', null, m.nome), el('span', null, med >= m.pede ? '' : `${m.pede} medalhas`)); b.disabled = med < m.pede; b.onclick = () => { som.toque(); estado.moldura = m.id; acoes.mudou(); perfil(true); }; g.append(b); } partes.push(g); }
-    const atalhos = el('div', 'atalhos'); for (const [ic, t, s, fn] of [['camisas', 'Aparência', 'Pessoa e roupas', () => telas.visual('corpo')], ['medalha', 'Conquistas', `${med} medalhas`, () => telas.diario('conquistas')], ['viveiro', 'Viveiro', `${estado.viveiro.peixes.length} de ${estado.viveiro.vagas}`, viveiro]]) { const b = html('button', '', `${icone(ic, 28)}<b>${t}</b><span>${s}</span>`); b.onclick = () => { som.toque(); fn(); }; atalhos.append(b); }
-    const quadro = (titulo, r, texto) => { const q = el('button', 'destaque'); q.append(el('span', null, titulo)); if (!r) q.append(el('b', null, 'Ainda nenhum')); else { q.append(peixe(r.p, { dourado: r.dourado }), el('b', null, r.p.nome), el('small', null, texto(r))); q.onclick = () => { som.toque(); ficha(r.p, () => perfil()); }; } return q; };
-    const par = el('div', 'destaques'); par.append(quadro('Mais pescado', maior('qtd'), (r) => `${r.qtd} ${r.qtd === 1 ? 'vez' : 'vezes'}`), quadro('Maior peixe', maior('recorde'), (r) => kg(r.recorde)));
-    const num = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-    const numeros = html('div', 'numeros', num(total, 'peixes pegos') + num(`${pegos.length}/${PEIXES.length}`, 'espécies') + num(pegos.filter((r) => r.dourado).length, 'dourados') + num(c.lances, 'lançamentos') + num(c.perfeitos, 'perfeitos') + num(c.fugiram, 'fugiram')
-      + num(c.melhorSerie || 0, 'seguidos sem perder') + num(c.metros >= 1000 ? `${(c.metros / 1000).toFixed(1).replace('.', ',')} km` : `${Math.floor(c.metros || 0)} m`, 'andados') + num(c.dias, c.dias === 1 ? 'dia de pesca' : 'dias de pesca'));
-    const tem = ACHADOS.filter((a) => estado.achados[a.id]).length, achados = el('div', 'achados');
-    for (const a of ACHADOS) { const n = estado.achados[a.id], d = el('div', n ? '' : 'falta'); d.append(n ? figura(() => acoes.fotoAchado(a.id)) : el('i', null, '?'), el('b', null, n ? a.nome : '???'), el('span', null, n ? `${n}x` : '')); achados.append(d); }
-    abrir('Perfil', ...partes, atalhos, par, numeros, el('h3', null, `Achados na água: ${tem} de ${ACHADOS.length}`), achados);
+    const num = (v, x) => `<div><b>${v}</b><span>${x}</span></div>`, tem = ACHADOS.filter((a) => estado.achados[a.id]).length;
+    partes.push(html('div', 'numeros quatro', num(total, 'peixes') + num(pegos.length, 'espécies') + num(pegos.filter((r) => r.dourado).length, 'dourados') + num(med, 'medalhas')));
+    const quadro = (titulo, r, texto) => { const q = el('button', 'destaque'), d = el('div'); d.append(el('span', null, titulo), el('b', null, r ? r.p.nome : 'Ainda nenhum')); if (r) { q.append(peixe(r.p, { dourado: r.dourado })); d.append(el('small', null, texto(r))); q.onclick = () => { som.toque(); ficha(r.p, () => perfil()); }; } q.append(d); return q; };
+    const par = el('div', 'destaques'); par.append(quadro('Maior peixe', maior('recorde'), (r) => kg(r.recorde)), quadro('Mais pescado', maior('qtd'), (r) => `${r.qtd} ${r.qtd === 1 ? 'vez' : 'vezes'}`));
+    const lista = el('div', 'cartela'); for (const [ic, t, s, fn] of [['camisas', 'Aparência', 'Pessoa, roupa e tralha', () => telas.visual('corpo')], ['medalha', 'Conquistas', `${med} medalhas`, () => telas.diario('conquistas')], ['viveiro', 'Viveiro', `${estado.viveiro.peixes.length} de ${estado.viveiro.vagas} vagas ocupadas`, viveiro], ['caixa', 'Achados na água', `${tem} de ${ACHADOS.length}`, achados], ['missoes', 'Números da pescaria', 'Lançamentos, fugas, caminhadas', numeros]]) { const b = html('button', 'linha', `${icone(ic, 22)}<b>${t}</b><span>${s}</span><i class="seta"></i>`); b.onclick = () => { som.toque(); fn(); }; lista.append(b); }
+    abrir('Perfil', ...partes, par, lista);
+  }
+  const voltarPerfil = () => { const b = html('button', 'menor', `${icone('voltar', 16)}Perfil`); b.style.margin = '16px auto 0'; b.onclick = () => { som.toque(); perfil(); }; return b; };
+  function numeros() {
+    const c = estado.conta, l = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
+    abrir('Números', html('div', 'dados', l('Lançamentos', c.lances) + l('Lançamentos perfeitos', c.perfeitos) + l('Peixes que escaparam', c.fugiram) + l('Maior sequência sem perder', c.melhorSerie || 0) + l('Peixes da água funda', c.fundo || 0) + l('Distância percorrida', c.metros >= 1000 ? `${(c.metros / 1000).toFixed(1).replace('.', ',')} km` : `${Math.floor(c.metros || 0)} m`) + l('Dias de pescaria', c.dias)), voltarPerfil());
+  }
+  function achados() {
+    const g = el('div', 'achados'); for (const a of ACHADOS) { const n = estado.achados[a.id], d = el('div', n ? '' : 'falta'); d.append(n ? figura(() => acoes.fotoAchado(a.id)) : el('i', null, '?'), el('b', null, n ? a.nome : '???'), el('span', null, n ? `${n}x` : '')); g.append(d); }
+    abrir('Achados', el('p', 'detalhe centro', 'O que veio no anzol no lugar do peixe. Cada um deixa o rio mais limpo.'), g, voltarPerfil());
   }
   return { album, ficha, recordes, viveiro, perfil, quadroDele, titulo: () => TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1] };
 }

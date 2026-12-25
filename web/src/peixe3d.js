@@ -48,32 +48,47 @@ function perfil(pts, col, u) {
 }
 
 // ---------- pintura: u ao longo do corpo, v do dorso (0) à barriga (1); vale para os dois lados ----------
-const TW = 512, TH = 256;
+const TW = 1024, TH = 512;
 const mistura = (a, b, k) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
+/* Cores que só um peixe vivo tem: dorso, reflexo do flanco, bochecha, íris, ponta das nadadeiras. */
+const VIVO = Object.fromEntries(`lambari 3f6f78 7fd6d0 f2c04a e8a22c d8432c|tilapia 4a5f58 8fc0a8 d98a7a d9a02c e8503c|piau 7a6a34 e3c860 e8a84a e0b030 b85a24|cara 33502f 86c878 e0b24a e2542c 3aa6a0|carpa 6e4214 f0a63c f0c05a c98a2c a8401c|traira 32281a a88a4a c8a05a d8b03c 3c2a18|bagre 27333c 7f98a4 b8a890 d8c070 20282e|curimbata 46565a b0c8c0 d8b898 e0c060 e07a3c|blackbass 2c4a1e a4c850 d8d878 d8542c 3f5420|pacu 363f48 8fa8b4 f0a03c d8a03c e8642c|tambacu 1f2c28 78907c e8a848 d8a83c 141c18|koi e8542a ffd0a0 ffb08a 3a2a1c f0562a|saua 4a6a78 a0d8e0 f0c0a0 e8482c b8281c|piranha 38424c 8fa0b0 f06a34 e8382c 2a2220|piavucu 565228 c8c070 e8b050 e0b43c c86a20|armau 2a2418 8a7c50 a08a60 d0a040 241c10|curvina 5a6a78 c8d4dc e8c8a0 d8b050 a88828|barbado 46525c b0c0c8 d8b8a8 d8c078 3c464e|piraputanga 8a7418 ffd848 f09a3c e8a02c a81c14|palmito 38301f a09468 c8a878 d8b860 4a3c24|jurupensem 2a3828 98b078 d8c888 d8c050 3c4c28|pintado 4c5a62 b8c8cc d8c0a8 d8c070 38444a|dourado 9a5a08 ffd23c ffb03c f0b428 c8281c|jau 2a2014 8a7448 a8844c d0a048 241a0e|jaraqui 4f6a72 b0dcd8 f0c878 e8a830 e0641c|pacuborracha 5a6e7a b8d4dc f0b878 e8a030 b83c1c|matrinxa 32505f 9cc8d8 e8b89c e8a43c a82a1c|aruana 4a7a62 a8f0c0 f0a890 e0b03c d85a4a|acari 241c14 7a6844 98784c d8a040 1c140c|tucunare 5a5c0c e8d828 f0a828 e8402c b82a14|tambaqui 141c14 5a6c44 c89838 d8a83c 0c120c|bicuda 4a6858 b0d4b8 d8c890 e0b838 b07c18|surubim 343e38 a0b0a0 c8b898 d8c070 262e28|pirarara 1a1410 e8c878 e86a34 d8b050 b8200e|piraiba 303c48 98acb8 c0b0a8 d0b870 2a343e|pirarucu 1f3a34 7ab098 c86a50 e0a040 7a140c|sardinha 1c5a8a 7ad0f0 d0e0e8 f0d060 4a90b0|tainha 3a5668 a8c8d8 d8c8b0 e8c860 4a606c|baiacu 5a4818 e8d060 f0d090 38a8a0 a87818|carapeba 607c8a d0e8f0 f0d8a0 e8c040 c89018|robalo 3f5230 b8c890 d8c8a0 e8b438 7c7418|anchova 123f60 6ac8e0 b8d0d8 e8d058 285868|linguado 4c3a20 b89c60 c0a068 58a878 3c2c14|pampo 3f6a80 a8e0f0 f8d868 e8b438 d07c14|corvinamar 6c5a28 e8d088 f0c088 e0b040 a87414|xareu 173a48 78b8c0 f0d878 e8b83c a88410|garoupa 3c2418 b87850 d88a5c e87838 2c1810|mero 2c2a10 98904c b8a058 e0a038 201c08|saicanga 4a6c5c a8e0c0 e8c888 e8a838 b8781c|sairu 4f6474 b8d0e0 d8d0c0 d8b858 5c7080|mandi 6a5414 e8c840 e8b858 d8a838 5c4814|ximbure 6a5c30 d8c478 e8a850 e0a838 8a5418|pacupeva 566a74 c0dce4 f0b878 e88030 b8501c|jeju 2c2010 9c8044 c09050 d8a038 2a1e10|carazao 1a2414 f07830 e86028 e83c1c 2a3818|tuvira 342a22 8c7868 a88c78 c8a060 2c221c|piapara 6c6428 e0d060 f0b848 e8b038 b8741c|cachorra 3c5468 a8d0e8 d8d0d0 f0c040 46586a|jurupoca 28281c e0c038 c8b058 e0b840 201e14|cachara 38424a b8c4c8 c89880 d8b868 4c2c20`.split('|').map((l) => { const [id, ...c] = l.split(' '); return [id, c.map((q) => `#${q}`)]; }));
+const vivoDe = (p, ouro) => (ouro ? ['#a85f06', '#fff0a0', '#ffcf4a', '#e2432f', '#e2701a'] : VIVO[p.id]);
 function pintar(p, dourado) {
   const c = document.createElement('canvas'); c.width = TW; c.height = TH;
-  const x = c.getContext('2d'), a = p.arte, f = FORMA_DE[p.id], cor = dourado ? '#eeb31f' : a.c, bar = dourado ? '#fff1b0' : a.b, m = dourado ? '#a8690a' : a.m;
+  const x = c.getContext('2d'), a = p.arte, f = FORMA_DE[p.id], cor = dourado ? '#eeb31f' : a.c, bar = dourado ? '#fff1b0' : a.b, m = dourado ? '#a8690a' : a.m, [dorso, flanco, bochecha] = vivoDe(p, dourado);
   let s = 7; for (const q of p.id) s = (s * 31 + q.charCodeAt(0)) % 2147483647;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const g = x.createLinearGradient(0, 0, 0, TH), couro = ['bagre', 'bicopato', 'cascudo', 'enguia'].includes(f);
-  g.addColorStop(0, mistura(cor, '#101c1c', 0.34)); g.addColorStop(0.2, mistura(cor, '#101c1c', 0.1)); g.addColorStop(0.42, cor); g.addColorStop(0.66, mistura(cor, bar, 0.55)); g.addColorStop(0.82, bar); g.addColorStop(1, mistura(bar, '#ffffff', 0.25));
+  g.addColorStop(0, mistura(dorso, '#0c1414', 0.22)); g.addColorStop(0.13, dorso); g.addColorStop(0.3, mistura(dorso, cor, 0.72)); g.addColorStop(0.43, mistura(cor, flanco, 0.45)); g.addColorStop(0.58, mistura(cor, flanco, 0.25)); g.addColorStop(0.75, mistura(cor, bar, 0.62)); g.addColorStop(0.88, bar); g.addColorStop(1, mistura(bar, '#ffffff', 0.2));
   x.fillStyle = g; x.fillRect(0, 0, TW, TH);
-  // escamas em meia-lua, ou couro mosqueado
-  const [e0, e1] = [a.pad === 'escamas' || f === 'carpa' || f === 'pirarucu' ? 17 : 10, 0.24];
-  if (!couro) {
-    for (let j = 0, y = 4; y < TH * 0.86; j++, y += e0 * 0.62) for (let i = 0; i < TW / e0 + 1; i++) {
-      const px = i * e0 + (j % 2 ? e0 / 2 : 0); if (px < TW * e1) continue;
-      x.strokeStyle = `rgba(20,28,24,${a.pad === 'escamas' ? 0.34 : 0.15})`; x.lineWidth = 1.2; x.beginPath(); x.arc(px, y, e0 * 0.52, -1.25, 1.25); x.stroke();
-      x.strokeStyle = 'rgba(255,255,255,.17)'; x.beginPath(); x.arc(px - 1.8, y, e0 * 0.5, -0.9, 0.9); x.stroke();
-      if (f === 'pirarucu' && px > TW * 0.55 && !dourado) { x.fillStyle = `rgba(200,52,40,${Math.min(0.6, (px / TW - 0.55) * 1.6)})`; x.beginPath(); x.arc(px, y, e0 * 0.34, 0, 7); x.fill(); }
+  // reflexo do flanco: manchas compridas de cor viva, como na luz da água
+  for (let i = 0; i < 34; i++) { const u = 0.2 + rnd() * 0.8, v = 0.28 + rnd() * 0.36, r = x.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, flanco); r.addColorStop(1, `${flanco}00`); x.save(); x.translate(u * TW, v * TH); x.scale(70 + rnd() * 90, 14 + rnd() * 20); x.globalAlpha = 0.2 + rnd() * 0.22; x.fillStyle = r; x.fillRect(-1, -1, 2, 2); x.restore(); }
+  // dorso marmoreado, que desce em dentes
+  x.fillStyle = dorso; for (let i = 0; i < 46; i++) { const u = 0.16 + (i / 46) * 0.84, h = 0.1 + rnd() * 0.17; x.globalAlpha = 0.16 + rnd() * 0.16; x.beginPath(); x.ellipse(u * TW, 0, 9 + rnd() * 20, h * TH, (rnd() - 0.5) * 0.4, 0, 7); x.fill(); } x.globalAlpha = 1;
+  const grande = a.pad === 'escamas' || f === 'carpa' || f === 'pirarucu', e0 = grande ? 36 : ['toco', 'predador', 'cara'].includes(f) ? 21 : 19, e1 = 0.24;
+  if (!couro) { // cada escama tem fundo, sombra na raiz, borda clara e um tom só seu
+    const L = e0 * 0.6;
+    for (let j = 0, y = 6; y < TH * 0.9; j++, y += L) {
+      const forte = 1 - Math.max(0, y / TH - 0.6) * 2.1;
+      for (let i = Math.floor((TW * e1) / e0); i < TW / e0 + 1; i++) {
+        const px = i * e0 + (j % 2 ? e0 / 2 : 0), t = rnd(), R = e0 * 0.56;
+        x.beginPath(); x.arc(px, y, R, -1.3, 1.3); x.fillStyle = t < 0.5 ? `rgba(10,18,16,${(0.16 - t * 0.2) * forte})` : `rgba(255,255,246,${(t - 0.5) * 0.34 * forte})`; x.fill();
+        x.strokeStyle = `rgba(14,22,20,${(grande ? 0.42 : 0.3) * forte})`; x.lineWidth = grande ? 2.6 : 1.7; x.stroke();
+        x.beginPath(); x.arc(px - (grande ? 3.6 : 2.3), y, R, -0.95, 0.75); x.strokeStyle = `rgba(255,255,250,${(grande ? 0.42 : 0.3) * forte})`; x.lineWidth = grande ? 2 : 1.3; x.stroke();
+        if (f === 'pirarucu' && px > TW * 0.42 && !dourado) { x.fillStyle = `rgba(208,44,34,${Math.min(0.85, (px / TW - 0.42) * 2)})`; x.beginPath(); x.arc(px + 2, y, e0 * 0.36, -1.4, 1.4); x.fill(); }
+      }
     }
-  } else for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${rnd() < 0.5 ? '15,18,16' : '255,255,240'},.07)`; x.beginPath(); x.ellipse(rnd() * TW, rnd() * TH * 0.7, 3 + rnd() * 9, 2 + rnd() * 5, 0, 0, 7); x.fill(); }
+  } else { // couro: poros, veios e brilho molhado
+    for (let i = 0; i < 520; i++) { x.fillStyle = `rgba(${rnd() < 0.55 ? '10,14,12' : '255,250,226'},${0.05 + rnd() * 0.09})`; x.beginPath(); x.ellipse(rnd() * TW, rnd() * TH * 0.76, 4 + rnd() * 17, 3 + rnd() * 9, rnd() * 3, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(12,16,14,.16)'; x.lineWidth = 1.5; for (let i = 0; i < 44; i++) { const u = 0.26 + rnd() * 0.7, v = 0.1 + rnd() * 0.5; x.beginPath(); x.moveTo(u * TW, v * TH); x.quadraticCurveTo((u + 0.03) * TW, (v + (rnd() - 0.5) * 0.1) * TH, (u + 0.05 + rnd() * 0.04) * TW, v * TH); x.stroke(); }
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(12,16,14,${0.1 + rnd() * 0.14})`; x.fillRect(rnd() * TW, rnd() * TH * 0.7, 2, 2); }
+  }
   // desenho da espécie
   const X = (u) => u * TW, Y = (v) => v * TH;
   x.fillStyle = x.strokeStyle = m;
-  const bola = (u, v, r, o = 0.82, ry = r) => { x.globalAlpha = o; x.beginPath(); x.ellipse(X(u), Y(v), r * TW, ry * TW, 0, 0, 7); x.fill(); x.globalAlpha = 1; };
-  const barra = (u, v0, v1, w, o) => { x.globalAlpha = o; x.beginPath(); x.moveTo(X(u - w * 0.5), Y(v0)); x.quadraticCurveTo(X(u + w * 0.9), Y((v0 + v1) / 2), X(u - w * 0.15), Y(v1)); x.quadraticCurveTo(X(u - w * 0.3), Y((v0 + v1) / 2), X(u - w * 1.4), Y(v0)); x.fill(); x.globalAlpha = 1; };
-  const fio = (v, w, o, de = 0.24) => { x.globalAlpha = o; x.lineWidth = w; x.beginPath(); x.moveTo(X(de), Y(v)); x.bezierCurveTo(X(0.5), Y(v + (v - 0.45) * 0.22), X(0.7), Y(v), X(1), Y(0.46 + (v - 0.46) * 0.5)); x.stroke(); x.globalAlpha = 1; };
+  const bola = (u, v, r, o = 0.82, ry = r) => { if (r > 0.012) { x.globalAlpha = o * 0.35; x.beginPath(); x.ellipse(X(u), Y(v), r * TW * 1.3, ry * TW * 1.3, 0, 0, 7); x.fill(); } x.globalAlpha = o; x.beginPath(); x.ellipse(X(u), Y(v), r * TW, ry * TW, 0, 0, 7); x.fill(); x.globalAlpha = 1; };
+  const barra = (u, v0, v1, w, o) => { if (w > 0.02) { x.save(); x.shadowColor = m; x.shadowBlur = 18; } x.globalAlpha = o; x.beginPath(); x.moveTo(X(u - w * 0.5), Y(v0)); x.quadraticCurveTo(X(u + w * 0.9), Y((v0 + v1) / 2), X(u - w * 0.15), Y(v1)); x.quadraticCurveTo(X(u - w * 0.3), Y((v0 + v1) / 2), X(u - w * 1.4), Y(v0)); x.fill(); x.globalAlpha = 1; if (w > 0.02) x.restore(); };
+  const fio = (v, w, o, de = 0.24) => { x.globalAlpha = o; x.lineWidth = w * 2.3; x.beginPath(); x.moveTo(X(de), Y(v)); x.bezierCurveTo(X(0.5), Y(v + (v - 0.45) * 0.22), X(0.7), Y(v), X(1), Y(0.46 + (v - 0.46) * 0.5)); x.stroke(); x.globalAlpha = 1; };
   switch (a.pad) {
     case 'faixa': x.globalAlpha = 0.62; x.beginPath(); x.moveTo(X(0.2), Y(0.45)); x.quadraticCurveTo(X(0.55), Y(0.37), X(1), Y(0.42)); x.lineTo(X(1), Y(0.55)); x.quadraticCurveTo(X(0.55), Y(0.53), X(0.2), Y(0.49)); x.fill(); x.globalAlpha = 1; break;
     case 'barras': for (let i = 0; i < 5; i++) barra(0.34 + i * 0.135, 0, 0.72, 0.045, 0.55); break;
@@ -93,14 +108,18 @@ function pintar(p, dourado) {
     case 'manchas': for (let i = 0; i < 26; i++) { const u = 0.12 + rnd() * 0.86, v = rnd() * 0.68, r = 0.016 + rnd() * 0.024; bola(u, v, r, 0.55, r * 0.7); bola(u + r * 0.7, v + 0.03, r * 0.6, 0.5); } break;
   }
   if (a.olho) { x.fillStyle = dourado ? '#fff6c8' : '#f7dd6a'; bola(0.96, 0.42, 0.034, 1, 0.034); x.fillStyle = '#17140f'; bola(0.96, 0.42, 0.021, 1, 0.021); }
-  // cabeça lisa, guelra e linha lateral
-  const cab = x.createLinearGradient(X(0), 0, X(0.24), 0); cab.addColorStop(0, mistura(cor, '#101c1c', 0.16)); cab.addColorStop(0.7, 'rgba(0,0,0,0)'); x.globalAlpha = 0.55; x.fillStyle = cab; x.fillRect(0, 0, X(0.24), Y(0.62)); x.globalAlpha = 1;
-  const gu = f === 'bicopato' ? 0.29 : 0.225; x.lineCap = 'round';
-  x.strokeStyle = 'rgba(30,22,16,.4)'; x.lineWidth = 4; x.beginPath(); x.moveTo(X(gu - 0.045), Y(0.2)); x.bezierCurveTo(X(gu + 0.03), Y(0.34), X(gu + 0.03), Y(0.62), X(gu - 0.06), Y(0.86)); x.stroke();
-  x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(X(gu - 0.056), Y(0.22)); x.bezierCurveTo(X(gu + 0.016), Y(0.35), X(gu + 0.016), Y(0.62), X(gu - 0.07), Y(0.84)); x.stroke();
-  x.strokeStyle = 'rgba(20,24,20,.3)'; x.lineWidth = 1.6; x.setLineDash([5, 3]); x.beginPath(); x.moveTo(X(gu + 0.02), Y(0.36)); x.quadraticCurveTo(X(0.55), Y(0.46), X(1), Y(0.46)); x.stroke(); x.setLineDash([]);
-  // bochecha clara
-  const bo = x.createRadialGradient(X(0.13), Y(0.62), 2, X(0.13), Y(0.62), TW * 0.075); bo.addColorStop(0, 'rgba(255,255,255,.28)'); bo.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = bo; x.fillRect(0, 0, X(0.24), TH);
+  // cabeça: placas, narina, bochecha viva, opérculo e linha lateral
+  const gu = f === 'bicopato' ? 0.29 : 0.225, cab = x.createLinearGradient(X(0), 0, X(gu), 0); cab.addColorStop(0, dorso); cab.addColorStop(0.75, `${dorso}00`); x.globalAlpha = 0.5; x.fillStyle = cab; x.fillRect(0, 0, X(gu), Y(0.55)); x.globalAlpha = 1;
+  const mancha = (u, v, rx, ry, hex, o) => { const r = x.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, hex); r.addColorStop(0.5, `${hex}aa`); r.addColorStop(1, `${hex}00`); x.save(); x.translate(X(u), Y(v)); x.scale(rx * TW, ry * TH); x.globalAlpha = o; x.fillStyle = r; x.fillRect(-1, -1, 2, 2); x.restore(); };
+  mancha(gu * 0.62, 0.62, 0.1, 0.27, bochecha, 0.85); mancha(gu * 0.86, 0.4, 0.05, 0.16, flanco, 0.6); mancha(gu * 0.5, 0.86, 0.11, 0.16, mistura(bar, '#ffffff', 0.4), 0.6);
+  x.lineCap = 'round';
+  x.strokeStyle = 'rgba(24,16,12,.24)'; x.lineWidth = 3; for (const [u0, v0, u1, v1, u2, v2] of [[0.13, 0.5, 0.15, 0.62, 0.11, 0.76], [0.045, 0.3, 0.08, 0.2, 0.13, 0.2]]) { x.beginPath(); x.moveTo(X(u0 * gu / 0.225), Y(v0)); x.quadraticCurveTo(X(u1 * gu / 0.225), Y(v1), X(u2 * gu / 0.225), Y(v2)); x.stroke(); }
+  for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(X(gu * (0.7 + i * 0.035)), Y(0.5 + i * 0.045)); x.quadraticCurveTo(X(gu * 0.86), Y(0.5 + i * 0.05), X(gu * 1.0), Y(0.42 + i * 0.07)); x.strokeStyle = 'rgba(24,16,12,.1)'; x.lineWidth = 2; x.stroke(); }
+  x.fillStyle = 'rgba(16,10,8,.75)'; x.beginPath(); x.ellipse(X(0.034), Y(0.32), 5, 4, 0, 0, 7); x.fill();
+  const op = (d) => { x.beginPath(); x.moveTo(X(gu - 0.045 + d), Y(0.17)); x.bezierCurveTo(X(gu + 0.032 + d), Y(0.33), X(gu + 0.032 + d), Y(0.62), X(gu - 0.06 + d), Y(0.87)); x.stroke(); };
+  x.save(); x.shadowColor = 'rgba(16,8,6,.7)'; x.shadowBlur = 12; x.shadowOffsetX = 6; x.strokeStyle = 'rgba(28,16,12,.5)'; x.lineWidth = 7; op(0); x.restore();
+  x.strokeStyle = 'rgba(255,255,255,.42)'; x.lineWidth = 4; op(-0.009);
+  x.strokeStyle = 'rgba(16,20,18,.42)'; x.lineWidth = 3; for (let u = gu + 0.03; u < 0.985; u += 0.0165) { const v = 0.36 + 0.1 * Math.min(1, (u - gu) * 2.6) ** 0.7; x.beginPath(); x.moveTo(X(u), Y(v)); x.lineTo(X(u + 0.009), Y(v + 0.004)); x.stroke(); }
   return c;
 }
 
@@ -134,20 +153,20 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   const corpo = new THREE.BufferGeometry();
   corpo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); corpo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); corpo.setIndex(idx); corpo.computeVertexNormals();
   { const n = corpo.attributes.normal; for (let i = 0; i <= N; i++) { const c = i * (K + 1), d = c + K, v = V(n.getX(c) + n.getX(d), n.getY(c) + n.getY(d), 0).normalize(); n.setXYZ(c, v.x, v.y, 0); n.setXYZ(d, v.x, v.y, 0); } } // sem emenda no dorso
-  const pintura = new THREE.CanvasTexture(pintar(p, dourado)); pintura.colorSpace = THREE.SRGBColorSpace; pintura.anisotropy = 4;
-  const casca = new THREE.Mesh(corpo, ondular(new THREE.MeshPhongMaterial({ map: pintura, shininess: dourado ? 95 : 60, specular: dourado ? '#c79a3a' : '#59645f', side: THREE.DoubleSide }), u_));
+  const pintura = new THREE.CanvasTexture(pintar(p, dourado)); pintura.colorSpace = THREE.SRGBColorSpace; pintura.anisotropy = 8;
+  const casca = new THREE.Mesh(corpo, ondular(new THREE.MeshPhongMaterial({ map: pintura, shininess: dourado ? 90 : 46, specular: dourado ? '#b0842c' : '#3a4340', side: THREE.DoubleSide }), u_));
 
   // tudo que não é o corpo: uma malha só, com cor por vértice
-  const pecas = [], cor = new THREE.Color(), nadCor = dourado ? '#f4a51e' : a.n;
+  const pecas = [], cor = new THREE.Color(), nadCor = dourado ? '#f4a51e' : a.n, vivo = vivoDe(p, dourado), PINTADA = ['pintas', 'manchas', 'riscas', 'barrasfinas', 'barras'].includes(a.pad), TINTA_ = new THREE.Color(dourado ? '#a8690a' : a.m);
   const poe = (geo, hex) => { const q = geo.index ? geo.toNonIndexed() : geo; q.deleteAttribute('uv'); cor.set(hex); const n = q.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set([cor.r, cor.g, cor.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(c, 3)); pecas.push(q); };
   /** Membrana entre a raiz e a borda, com raios, franja e um pouco de volume. */
   const c0 = new THREE.Color(), c1 = new THREE.Color(), c2 = new THREE.Color();
   const leque = (n, raiz, borda, espinho = 0) => {
-    const R = 5, C = n * 2, q = [], cc = [], ii = [];
-    c0.set(nadCor).lerp(new THREE.Color('#1d1410'), 0.42); c1.set(nadCor); c2.set(nadCor).lerp(new THREE.Color('#fff6dc'), 0.34);
+    const R = 6, C = n * 2, q = [], cc = [], ii = [];
+    c0.set(nadCor).lerp(new THREE.Color('#1d1410'), 0.4); c1.set(nadCor); c2.set(vivo[4]);
     for (const lado of [1, -1]) for (let j = 0; j <= R; j++) for (let i = 0; i <= C; i++) {
       const s = i / C, r = raiz(s), b = borda(s), k = (j / R) * (i % 2 ? 1 : 0.95 - espinho * 0.1), v = r.clone().lerp(b, k); v.z += lado * 0.006 * (1 - k) * (i % 2 ? 1 : 0.4);
-      q.push(v.x, v.y, v.z); const o = j / R < 0.6 ? c0.clone().lerp(c1, j / R / 0.6) : c1.clone().lerp(c2, (j / R - 0.6) / 0.4); o.multiplyScalar(i % 2 ? 1 : 0.8); cc.push(o.r, o.g, o.b);
+      q.push(v.x, v.y, v.z); const h_ = j / R, o = h_ < 0.55 ? c0.clone().lerp(c1, h_ / 0.55) : c1.clone().lerp(c2, ((h_ - 0.55) / 0.45) ** 1.5); if (PINTADA && (i * 3 + j * 5) % 7 < 2 && j && j < R) o.lerp(TINTA_, 0.75); o.multiplyScalar(i % 2 ? 1.06 : 0.66); cc.push(o.r, o.g, o.b);
     }
     const off = (R + 1) * (C + 1);
     for (let l = 0; l < 2; l++) for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) { const c = l * off + j * (C + 1) + i, d = c + C + 1; ii.push(...(l ? [c, c + 1, d, c + 1, d + 1, d] : [c, d, c + 1, c + 1, d, d + 1])); }
@@ -174,7 +193,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   const ou = F.chato ? 0.13 : F === FORMAS.bicopato ? 0.19 : F === FORMAS.bagre || F === FORMAS.cascudo ? 0.115 : 0.105, oy = F.p[2][3] > 0.5 ? top(ou) * 0.62 : top(ou) * 0.42, r = THREE.MathUtils.clamp(H * 0.115, 0.03, 0.062);
   const olho = (x, y, z, l) => {
     const n = V(0.22, 0.1, l).normalize(), e = V(x, y, z), b = (R, d, hex, s = 1) => { const q = new THREE.SphereGeometry(R, 16, 12); q.scale(1, 1, 0.55 * s); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n)); q.translate(e.x + n.x * d, e.y + n.y * d, e.z + n.z * d); poe(q, hex); };
-    b(r * 1.12, -r * 0.12, mistura(dourado ? '#eeb31f' : a.c, '#1a1410', 0.55)); b(r, 0, '#fbf6e4'); b(r * 0.66, r * 0.3, '#17130f'); b(r * 0.2, r * 0.66, '#ffffff');
+    b(r * 1.12, -r * 0.12, mistura(dourado ? '#eeb31f' : a.c, '#1a1410', 0.55)); b(r, 0, '#fdf8ea'); b(r * 0.8, r * 0.19, mistura(vivo[3], '#3a1c08', 0.35)); b(r * 0.71, r * 0.27, vivo[3]); b(r * 0.47, r * 0.42, '#120e0b'); e.add(V(r * 0.2, r * 0.24)); b(r * 0.18, r * 0.62, '#ffffff'); e.add(V(-r * 0.42, -r * 0.5)); b(r * 0.09, r * 0.62, '#ffffff'); e.add(V(r * 0.22, r * 0.26));
     e.add(V(0.018, 0.02)); 
   };
   const zDe = (u, y) => lar(u) * Math.sqrt(Math.max(0.05, 1 - (y / (y > 0 ? top(u) : bot(u))) ** 2)) * 0.98;

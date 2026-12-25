@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
-import { erguerArmazem, enfeitar } from './vila.js';
+import { erguerArmazem } from './vila.js';
+import { decorar } from './festas.js';
 import { criarCaminho } from './caminho.js';
+import { criarAnimais, criarAve, criarBorboleta } from './animais.js';
 
 export const NIVEL_AGUA = -0.16;
 
@@ -17,7 +19,7 @@ export const G = {
   cone: THREE.ConeGeometry, estrela: class { constructor() { return new THREE.OctahedronGeometry(1); } },
 };
 /** Copa de árvore: bola com tufos de folha, clara em cima e escura embaixo. "tom" é a luz pintada em cada ponto. */
-function copa(semente, det = 4) {
+function copa(semente, det = 4, folhas = 0) {
   let q = semente; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
   const tufos = Array.from({ length: 26 }, () => { const y = r() * 2 - 1, a = r() * 6.283, h = Math.sqrt(1 - y * y); return [new THREE.Vector3(h * Math.cos(a), y, h * Math.sin(a)), 0.13 + r() * 0.12]; });
   const cru = new THREE.IcosahedronGeometry(1, det); cru.deleteAttribute('uv'); cru.deleteAttribute('normal');
@@ -29,7 +31,20 @@ function copa(semente, det = 4) {
     v.multiplyScalar(0.88 + alto); p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals(); g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
-  return g.toNonIndexed();
+  if (!folhas) return g;
+  // folhas de verdade por cima da massa: quebram o contorno liso e pegam luz diferente
+  const pos = [], nor = [], cor = [], idx = [], X = new THREE.Vector3(), Y = new THREE.Vector3();
+  for (let i = 0; i < folhas; i++) {
+    const y = 1 - (i + 0.5) / folhas * 1.72, a = i * 2.39996 + r() * 0.5, h = Math.sqrt(Math.max(0, 1 - y * y)), n = new THREE.Vector3(h * Math.cos(a), y, h * Math.sin(a));
+    let alto = 0; for (const [q_, k] of tufos) alto = Math.max(alto, k * Math.exp(-((n.angleTo(q_) / 0.36) ** 2)));
+    const o = n.clone().multiplyScalar(0.875 + alto), giro = r() * 6.283, tam = 0.13 + r() * 0.09, abre = 0.35 + r() * 0.5, luz = (0.66 + 0.32 * (n.y * 0.5 + 0.5) + alto * 1.3) * (0.88 + r() * 0.42);
+    X.set(-n.z, 0, n.x).normalize(); Y.crossVectors(n, X); const d = X.clone().multiplyScalar(Math.cos(giro)).addScaledVector(Y, Math.sin(giro)), l = new THREE.Vector3().crossVectors(n, d);
+    const ponta = o.clone().addScaledVector(d, tam).addScaledVector(n, tam * abre), meio = o.clone().addScaledVector(d, tam * 0.5).addScaledVector(n, tam * abre * 0.72), b0 = pos.length / 3;
+    for (const [q_, k] of [[o, 0.86], [meio.clone().addScaledVector(l, tam * 0.36), 1], [ponta, 1.12], [meio.clone().addScaledVector(l, -tam * 0.36), 0.94]]) { pos.push(q_.x, q_.y, q_.z); nor.push(n.x, n.y, n.z); cor.push(luz * k); }
+    idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+  }
+  const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); f.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); f.setAttribute('tom', new THREE.Float32BufferAttribute(cor, 1)); f.setIndex(idx);
+  return mergeGeometries([g, f]);
 }
 /** Saia de pinheiro: cone de ponta recortada, com sombra por baixo. */
 function saia(n = 11) {
@@ -40,11 +55,13 @@ function saia(n = 11) {
     tom[i] = 0.68 + 0.42 * k * (0.75 + dente * 0.25);
   }
   g.computeVertexNormals(); g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
-  return g.toNonIndexed();
+  return g;
 }
-G.copas = [copa(11, 3), copa(57, 3), copa(203, 3)]; G.moitas = [copa(5, 2), copa(91, 2)]; G.longe = [copa(23, 1), copa(71, 1)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 6, 3);
+G.copas = [copa(11, 2, 84), copa(57, 2, 84), copa(203, 2, 84)]; G.moitas = [copa(5, 1, 46), copa(91, 1, 46)]; G.longe = [copa(23, 1, 16), copa(71, 1, 16)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 6, 3);
+// formas repetidas são montadas uma vez só; os vértices são partilhados, que é o que pesa no aparelho
+const feitas = new Map(), guardada = (k, fn) => { if (!feitas.has(k)) feitas.set(k, fn()); return feitas.get(k); };
 export const cil = (r1, r2, h, s = 10) => new THREE.CylinderGeometry(r1, r2, h, s);
-export const caixa = (x, y, z, r = 0.05) => new RoundedBoxGeometry(x, y, z, 2, Math.min(r, x / 2.2, y / 2.2, z / 2.2));
+export const caixa = (x, y, z, r = 0.05) => { const q = Math.min(r, x / 2.2, y / 2.2, z / 2.2), mini = Math.min(x, y, z) < 0.2; return guardada([x, y, z, q].map((n) => n.toFixed(3)).join(), () => { const g = new RoundedBoxGeometry(x, y, z, mini ? 1 : 2, q); g.deleteAttribute('uv'); const m = mergeVertices(g); m.userData.guardar = true; return m; }); };
 
 const SOLO = {
   lago: { grama: ['#93bd55', '#a5c862', '#80ad49'], areia: '#dcc287', leito: '#8f8a5a' },
@@ -67,10 +84,13 @@ function montar(id, festa) {
   const firme = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   abrirVista(material); abrirVista(firme, false);
   /** O que é sólido: o pescador desvia. */
-  const solidos = [], bate = (x, z, r) => solidos.push([x, z, r]);
+  const solidos = [], bate = (x, z, r) => { if (!mudo) solidos.push([x, z, r]); };
+  /** Árvore que nasceria bem na frente do armazém ou do trapiche, tapando os dois, não é plantada. */
+  let mudo = false; const tapa = (x, z) => [armazem(mapa).porta, { x: doca(mapa).ponta.x, z: doca(mapa).ponta.z }].some((q) => Math.abs(x - q.x) < 3.1 && z > q.z - 0.6 && z < q.z + 6);
 
   function peca(destino, geo, hex, pos, rot, esc) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    if (mudo) return;
+    const g = geo.clone(); if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
     g.deleteAttribute('uv');
     g.applyMatrix4(new THREE.Matrix4().compose(pos || V(0, 0, 0),
       rot instanceof THREE.Quaternion ? rot : new THREE.Quaternion().setFromEuler(rot || E(0, 0, 0)), esc || V(1, 1, 1)));
@@ -82,14 +102,15 @@ function montar(id, festa) {
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     // a que objeto a peça pertence (centro e raio): quando tapa o pescador, ele some por inteiro
     let e = inteiro;
-    if (!e) { g.computeBoundingSphere(); g.computeBoundingBox(); const b = g.boundingSphere; e = g.boundingBox.max.y > 1.15 ? [b.center.x, b.center.y, b.center.z, b.radius] : [0, 0, 0, 0]; }
+    if (!e) { g.computeBoundingSphere(); g.computeBoundingBox(); const b = g.boundingSphere; e = festivo || g.boundingBox.max.y > 1.15 ? [b.center.x, b.center.y, b.center.z, b.radius] : [0, 0, 0, 0]; }
     const q = new Int16Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) q[i * 4 + k] = Math.round((e[k] / 40) * 32767);
     g.setAttribute('inteiro', new THREE.BufferAttribute(q, 4, true));
     destino.push(g);
   }
-  let inteiro = null;
+  let inteiro = null, festivo = false; // enfeite: cada peça some sozinha se ficar na frente do peixe
   /** Marca tudo o que fn planta como um objeto só: centro a h de altura e raio r, para tamanho 1. */
-  const inteira = (h, r, fn) => (x, z, s, ...mais) => { inteiro = [x, h * s, z, r * s]; const v = fn(x, z, s, ...mais); inteiro = null; return v; };
+  const altos = [];
+  const inteira = (h, r, fn) => (x, z, s, ...mais) => { mudo = tapa(x, z); inteiro = [x, h * s, z, r * s]; if (!mudo) altos.push(inteiro); const v = fn(x, z, s, ...mais); inteiro = null; mudo = false; return v; };
   const add = (geo, hex, pos, rot, esc) => peca(fixas, geo, hex, pos, rot, esc);
   /** Junta tudo em blocos do mapa: o que está fora da tela não é desenhado. */
   const emBlocos = (lista) => {
@@ -139,15 +160,28 @@ function montar(id, festa) {
   }
   terreno.computeVertexNormals();
   terreno.setAttribute('d', new THREE.BufferAttribute(dist, 1));
-  const chao = new THREE.Mesh(terreno, materialChao(paleta, areia, molhada, leito, margem));
-  chao.receiveShadow = true;
-  grupo.add(chao);
 
-  const laminaGeo = grade_(NIVEL_AGUA);
+  /** Reparte a grade em pedaços: só o que está na tela é desenhado, e o trecho todo igual vira um quadrado grande. */
+  const retalhar = (geo, mat, serve, liso, prepara) => {
+    const P = 40, Q = 4, W = LX - 1, H = zs.length - 1;
+    for (let J = 0; J < H; J += P) for (let I = 0; I < W; I += P) {
+      const idx = [], i1 = Math.min(W, I + P), j1 = Math.min(H, J + P);
+      for (let j = J; j < j1; j += Q) for (let i = I; i < i1; i += Q) {
+        const a = Math.min(i1, i + Q), b = Math.min(j1, j + Q); let tem = false, igual = true;
+        for (let y = j; y <= b; y++) for (let x = i; x <= a; x++) { const c = y * LX + x; if (serve(c)) tem = true; if (igual && !liso(c)) igual = false; }
+        if (!tem) continue;
+        if (igual) { const c = j * LX + i, d = b * LX + i, e = j * LX + a, f = b * LX + a; idx.push(c, d, e, e, d, f); continue; }
+        for (let y = j; y < b; y++) for (let x = i; x < a; x++) { const c = y * LX + x, d = c + LX; if (serve(c) || serve(c + 1) || serve(d) || serve(d + 1)) idx.push(c, d, c + 1, c + 1, d, d + 1); }
+      }
+      if (!idx.length) continue;
+      const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(geo.attributes)) g.setAttribute(k, v); g.setIndex(idx);
+      const x0 = xs[I], x1 = xs[i1], z0 = zs[J], z1 = zs[j1]; g.boundingSphere = new THREE.Sphere(V((x0 + x1) / 2, 0, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0) / 2 + 0.8);
+      const m = new THREE.Mesh(g, mat); prepara(m); grupo.add(m);
+    }
+  };
+  const laminaGeo = grade_(NIVEL_AGUA), aguaMat = materialAgua(mapa);
   laminaGeo.setAttribute('d', new THREE.BufferAttribute(dist, 1));
-  const agua = new THREE.Mesh(laminaGeo, materialAgua(mapa));
-  agua.renderOrder = -1; // sombras, círculos e ondas ficam sempre por cima da água
-  grupo.add(agua);
+  retalhar(laminaGeo, aguaMat, (c) => dist[c] > -0.2, (c) => dist[c] > 4.5, (m) => { m.renderOrder = -1; }); // sombras, círculos e ondas ficam sempre por cima da água
 
   // ----- utilidades de plantio -----
   const A = armazem(mapa);
@@ -161,10 +195,19 @@ function montar(id, festa) {
       usados.push([x, z]); fn(x, z);
     }
   };
-  const flor = (x, y, z, hex, r, a = add) => {
-    for (let i = 0; i < 5; i++) { const g = (i / 5) * 6.283; a(G.petala, hex, V(x + Math.cos(g) * r, y, z + Math.sin(g) * r), null, V(r * 0.75, r * 0.4, r * 0.75)); }
-    a(G.petala, '#ffd447', V(x, y + r * 0.25, z), null, V(r * 0.55, r * 0.45, r * 0.55));
+  const flor = (x, y, z, hex, r, a = add, tipo = Math.floor(rnd(0, 2.99))) => {
+    if (tipo === 2) { // tulipa: copo de pétalas em pé
+      for (let i = 0; i < 4; i++) { const g = i * 1.57 + 0.4; a(G.petala, i % 2 ? hex : `#${new THREE.Color(hex).multiplyScalar(0.84).getHexString()}`, V(x + Math.cos(g) * r * 0.5, y + r * 0.45, z + Math.sin(g) * r * 0.5), E(0, -g, -0.2), V(r * 0.42, r * 1.05, r * 0.62)); }
+      return;
+    }
+    const n = tipo ? 8 : 5; // margarida de muitas pétalas finas, ou flor de cinco
+    for (let i = 0; i < n; i++) { const g = (i / n) * 6.283; a(G.petala, hex, V(x + Math.cos(g) * r, y + r * 0.14, z + Math.sin(g) * r), E(0, -g, 0.3), V(r * 0.8, r * 0.2, tipo ? r * 0.34 : r * 0.62)); }
+    a(G.petala, tipo ? '#f0a52a' : '#ffd447', V(x, y + r * 0.22, z), null, V(r * 0.5, r * 0.42, r * 0.5));
   };
+  /** Flor do campo com caule e folha, em grupinhos. */
+  const canteiro = (x, z, cores, n = 5) => { inteiro = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const a = x + rnd(-0.45, 0.45), b = z + rnd(-0.35, 0.35), h = rnd(0.2, 0.42), t = rnd(-0.05, 0.05); add(cil(0.012, 0.016, h, 4), '#5c9a3c', V(a, h / 2, b)); add(G.petala, '#6bab45', V(a + 0.05, h * 0.4, b), E(0, rnd(0, 6), 0.6), V(0.075, 0.012, 0.03)); flor(a + t, h, b, um(cores), rnd(0.055, 0.08)); } inteiro = null; };
+  /** Pedrinhas, folhas secas e gravetos: o chão deixa de ser vazio. */
+  const miudeza = (x, z) => { inteiro = [0, 0, 0, 0]; const q = rnd(); if (q < 0.4) for (let i = 0; i < 3; i++) add(G.petala, um(['#a8a79a', '#8f8f84', '#c0b9a4']), V(x + rnd(-0.2, 0.2), 0.02, z + rnd(-0.2, 0.2)), E(0, rnd(0, 6), 0), V(rnd(0.05, 0.1), 0.045, rnd(0.04, 0.08))); else if (q < 0.75) for (let i = 0; i < 4; i++) add(G.petala, um(['#c98a3c', '#b06a2c', '#d9a94e', '#8f9a3e']), V(x + rnd(-0.35, 0.35), 0.02, z + rnd(-0.35, 0.35)), E(rnd(-0.3, 0.3), rnd(0, 6), 0), V(0.085, 0.008, 0.045)); else haste(V(x, 0.03, z), V(x + rnd(-0.4, 0.4), 0.05, z + rnd(-0.4, 0.4)), 0.022, 0.01, '#7a5a3c', add, 5); inteiro = null; };
   const tufo = (x, z, s, hex) => {
     const pos = [], tom = [];
     for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), h = rnd(0.28, 0.6) * s, l = 0.045 * s, bx = x + rnd(-0.12, 0.12), bz = z + rnd(-0.12, 0.12), ix = Math.cos(a) * h * 0.45, iz = Math.sin(a) * h * 0.45, cx = -Math.sin(a) * l, cz = Math.cos(a) * l;
@@ -172,6 +215,7 @@ function montar(id, festa) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('tom', new THREE.Float32BufferAttribute(tom, 1));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); add(g, hex);
   };
+  const FRUTA = { lago: ['#e2432f', '#f2a02c', '#e2432f'], pantanal: ['#f2c52c'], amazonia: ['#5a2f6e', '#e2742c'] }[id];
   const pedra = (x, z, s, y = 0.04) => elipse(um(['#a3a9a6', '#878f8c', '#b4b1a4']), V(x, y, z), s * rnd(0.8, 1.3), s * 0.65, s * rnd(0.8, 1.1), G.pedra);
   const redonda = inteira(2.3, 1.5, (x, z, s, folhas) => {
     bate(x, z, 0.26 * s);
@@ -180,7 +224,10 @@ function montar(id, festa) {
     haste(V(x, 0, z), V(x + inc, 0.95 * s, z), 0.25 * s, 0.17 * s, '#7d5232'); haste(V(x + inc, 0.9 * s, z), V(x, 1.85 * s, z), 0.175 * s, 0.13 * s, '#845838');
     haste(V(x + inc, 1.05 * s, z), V(x + 0.62 * s, 1.75 * s, z + 0.1 * s), 0.09 * s, 0.05 * s, '#845838');
     for (let i = 0; i < 4; i++) { const a = i * 1.57 + rnd(0, 0.8); haste(V(x, 0.2 * s, z), V(x + Math.cos(a) * 0.42 * s, -0.03, z + Math.sin(a) * 0.42 * s), 0.12 * s, 0.05 * s, '#74492c', add, 6); }
-    [[0, 2.35, 0, 1.12], [-0.78, 2.02, 0.22, 0.78], [0.76, 2.08, 0.05, 0.8], [0.05, 3.0, -0.1, 0.76]].forEach(([a, b, c, r], i) => folhas_(folhas[i % folhas.length], V(x + a * s, b * s, z + c * s), r * s, r * s * 0.88, r * s));
+    for (let i = 0; i < 5; i++) { const a = rnd(0, 6.283), h = rnd(0.25, 1.3) * s; add(G.bolinha, i % 2 ? '#5f3d24' : '#98694a', V(x + inc * h + Math.cos(a) * 0.19 * s, h, z + Math.sin(a) * 0.19 * s), E(0, -a, 0), V(0.025, 0.16 * s, 0.045)); } // casca
+    const bolas = [[0, 2.35, 0, 1.12], [-0.78, 2.02, 0.22, 0.78], [0.76, 2.08, 0.05, 0.8], [0.05, 3.0, -0.1, 0.76]];
+    bolas.forEach(([a, b, c, r], i) => folhas_(folhas[i % folhas.length], V(x + a * s, b * s, z + c * s), r * s, r * s * 0.88, r * s));
+    if (FRUTA && rnd() < 0.3) { const hex = um(FRUTA); for (let i = 0; i < 11; i++) { const [a, b, c, r] = bolas[i % 4], g = rnd(0, 6.283), y = rnd(-0.35, 0.6), h = Math.sqrt(1 - y * y); add(G.bolinha, hex, V(x + (a + Math.cos(g) * h * r) * s, (b + y * r * 0.9) * s, z + (c + Math.sin(g) * h * r) * s), null, V(0.085 * s, 0.09 * s, 0.085 * s)); } }
   });
   const pinha = inteira(1.75, 1.25, (x, z, s) => { bate(x, z, 0.38 * s); add(cil(0.12 * s, 0.2 * s, 0.9 * s), '#6d4a30', V(x, 0.4 * s, z)); const g0 = rnd(0, 6); for (let i = 0; i < 4; i++) { const r = (1.05 - i * 0.22) * s; add(G.saia, ['#3b7547', '#43814f', '#4d8f58', '#5b9d62'][i], V(x, (1.05 + i * 0.52) * s, z), E(0, g0 + i * 0.4, 0), V(r, (1.05 - i * 0.06) * s, r)); } });
   /** Folha de palmeira: nervura no meio e pontas recortadas, dobrada em telhado. */
@@ -194,7 +241,7 @@ function montar(id, festa) {
     return g;
   };
   const coqueiro = (x, z, s, inclina = 0.8, leque = false) => {
-    bate(x, z, 0.3 * s); inteiro = [x + inclina * s, 3.5 * s, z, 1.7 * s];
+    mudo = tapa(x + inclina * s * 0.5, z); bate(x, z, 0.3 * s); inteiro = [x + inclina * s, 3.5 * s, z, 1.7 * s]; if (!mudo) altos.push(inteiro);
     const curva = new THREE.QuadraticBezierCurve3(V(x, 0, z), V(x + inclina * 0.1 * s, 2 * s, z), V(x + inclina * s, 3.7 * s, z));
     for (let i = 0; i < 10; i++) haste(curva.getPoint(i / 10), curva.getPoint((i + 1) / 10), (0.2 - i * 0.008) * s, (0.17 - i * 0.008) * s, i % 2 ? '#a37446' : '#8d6039');
     const topo = curva.getPoint(1);
@@ -206,6 +253,7 @@ function montar(id, festa) {
       if (i < 3) elipse('#6f4524', V(topo.x + Math.cos(a) * 0.18, topo.y - 0.22 * s, topo.z + Math.sin(a) * 0.18), 0.17 * s, 0.2 * s, 0.17 * s);
     }
     inteiro = null;
+    mudo = false;
   };
   /** Plantas na beira d'água. */
   const naBeira = (n, fn, faixa = [-0.45, 0.1]) => {
@@ -255,19 +303,21 @@ function montar(id, festa) {
     flutuam.push({ m, y: NIVEL_AGUA + 0.16, amp: 0.03 });
   };
   const ave = (cores, centro, raio, asas = 0.16) => {
-    const g = new THREE.Group(), geo = new THREE.CircleGeometry(asas, 10);
-    geo.translate(asas, 0, 0); geo.rotateX(-Math.PI / 2); geo.scale(1.4, 1, 0.7);
-    const mt = new THREE.MeshBasicMaterial({ color: cores, side: THREE.DoubleSide });
-    const a1 = new THREE.Mesh(geo, mt), a2 = new THREE.Mesh(geo, mt); a2.scale.x = -1;
-    g.add(a1, a2); grupo.add(g); aves.push(g);
+    const b = asas > 0.2 ? criarAve({ '#ffffff': ['#ffffff', '#f4f7f8', '#c9d3d8'], '#2f7fd6': ['#f2b92e', '#2f7fd6', '#1b4fa8'], '#f2b441': ['#d9322a', '#f2b441', '#2456c4'], '#e23b2e': ['#d9322a', '#e2432f', '#2456c4'], '#f29bb5': ['#f7b3c6', '#f29bb5', '#d4527c'] }[cores] || ['#ffffff', cores, cores], asas / 0.2) : criarBorboleta(cores), g = b.grupo;
+    grupo.add(g); aves.push(g);
     const f = rnd(0, 6);
     giram.push((t) => {
+      if (!g.visible) return;
       const u = t * 0.35 + f;
       g.position.set(centro.x + Math.sin(u) * raio, centro.y + Math.sin(u * 3) * 0.2, centro.z + Math.cos(u) * raio * 0.6);
-      g.rotation.y = u + 1.57;
-      a1.rotation.z = Math.sin(t * 9 + f) * 0.7; a2.rotation.z = -a1.rotation.z;
+      g.rotation.set(0, Math.atan2(Math.cos(u), -Math.sin(u) * 0.6), 0); g.rotateZ(asas > 0.2 ? -0.25 : 0);
+      b.bater(t + f);
     });
   };
+  const animais = criarAnimais({ solto, giram, bate, G, V, E, caixa, cil, rnd });
+  /** O ponto mais próximo em que a distância até a margem é a pedida: garça com o pé na água rasa, tartaruga na areia. */
+  const naMargem = (x, z, quer) => { let m = [x, z], n = 1e9; for (let r = 0; r < 5; r += 0.2) for (let i = 0; i < 24; i++) { const a = x + Math.cos(i * 0.2618) * r, b = z + Math.sin(i * 0.2618) * r, e = Math.abs(mapa.d(a, b) - quer) * 4 + r; if (e < n && !naDoca(mapa, a, b, 0.6) && !solidos.some((q) => Math.hypot(q[0] - a, q[1] - b) < q[2] + 0.4)) { n = e; m = [a, b]; } } return m; };
+  for (const [nome, quer] of [['garca', 0.12], ['tartaruga', -0.75], ['caranguejo', -1.1]]) { const fn = animais[nome]; animais[nome] = (x, z, ...r) => fn(...naMargem(x, z, quer), ...r); }
 
   inteiro = [0, 0, 0, 0]; // o que é de pisar nunca some
   // ----- trapiche, pontes e decks (com cores da região) -----
@@ -297,8 +347,8 @@ function montar(id, festa) {
   vidro.position.copy(poste).add(V(0, 1.43, 0));
   grupo.add(vidro); inteiro = null;
 
-  const vila = { add, solto, em, V, E, caixa, cil, bate, haste, G, giram, inteiro(v) { inteiro = v; }, passarelas: passarelas(mapa), grupo };
-  erguerArmazem(vila, A, id); inteiro = [0, 0, 0, 0]; enfeitar(vila, mapa, festa); inteiro = null;
+  const vila = { add, solto, em, V, E, caixa, cil, bate, haste, G, giram, inteiro(v) { inteiro = v; if (v && v[3]) altos.push(v); }, passarelas: passarelas(mapa), grupo };
+  erguerArmazem(vila, A, id); inteiro = [0, 0, 0, 0]; inteiro = null;
 
   // ----- paisagem de cada região -----
   if (id === 'lago') {
@@ -320,11 +370,8 @@ function montar(id, festa) {
     }
     for (const [x, z] of [[-6.4, -7.6], [-5.6, -7.1], [-6, -7.3]]) { const y = x === -6 ? 1.0 : 0.42; add(cil(0.42, 0.42, 0.75, 16), '#e3bd55', V(x, y, z), E(0, 0.6, Math.PI / 2)); add(new THREE.TorusGeometry(0.43, 0.025, 6, 20), '#b98f34', V(x, y, z), E(0, 0.6 + 1.57, 0)); }
     for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) { const x = 4.3 + i * 0.55 + rnd(-0.08, 0.08), z = 6.6 + j * 0.55; if (!livre(x, z, 0.6)) continue; add(cil(0.03, 0.045, 0.8, 5), '#6f9a35', V(x, 0.4, z)); elipse('#f2c94c', V(x + 0.08, 0.55, z), 0.07, 0.17, 0.07, G.bolinha); for (const s of [-1, 1]) add(G.bolinha, '#86b443', V(x + s * 0.14, 0.45, z), E(0, 0, s * 0.6), V(0.22, 0.03, 0.07)); }
-    const vaca = V(-6.3, 0, 4.2); bate(-6, 4.2, 0.9); bate(-6, -7.3, 0.9);
-    add(G.capsula, '#f6f1e6', vaca.clone().add(V(0, 0.7, 0)), E(0, 0, Math.PI / 2), V(0.42, 0.36, 0.42));
-    for (const [x, z] of [[0.3, 0.33], [-0.35, -0.33], [-0.1, 0.38]]) elipse('#4a352b', vaca.clone().add(V(x, 0.82, z)), 0.22, 0.2, 0.1);
-    elipse('#f6f1e6', vaca.clone().add(V(0.98, 0.95, 0)), 0.3, 0.28, 0.27); elipse('#efa9a0', vaca.clone().add(V(1.22, 0.85, 0)), 0.14, 0.13, 0.19);
-    for (const [x, z] of [[-0.4, 0.22], [0.4, 0.22], [-0.4, -0.22], [0.4, -0.22]]) add(cil(0.09, 0.09, 0.45), '#e9e2d2', vaca.clone().add(V(x, 0.22, z)));
+    animais.vaca(-6.2, 4.2, 0.3); animais.vaca(-8.6, 5.6, 2.5, 0.92, '#8a4f2c'); bate(-6, -7.3, 0.9);
+    animais.galinha(-3.6, -8.6, 0.6); animais.galinha(-4.6, -8.2, 2.4, '#efe3cf'); animais.galinha(-2.9, -9.3, -0.8, '#8a4b2a'); animais.garca(4.5, -2.6, 2.6, -0.05); animais.cachorro(A.porta.x + 1.7, A.porta.z + 0.2, A.a - 1.9);
     espalhar(34, (x, z) => (rnd() < 0.35 ? pinha(x, z, rnd(0.8, 1.15)) : redonda(x, z, rnd(0.75, 1.1), ['#4c9342', '#5ea64a', '#3f8439'])), { espaco: 1.9, folga: 2.2, z0: -22, z1: -12 });
     for (const [x, z, s] of [[-7.6, -2, 1], [7.4, 2.6, 0.95], [-7.4, 9, 1.05], [7.9, -5, 1], [8.8, 11, 1.1], [-2, -13.6, 1]]) if (livre(x, z)) redonda(x, z, s, ['#4c9342', '#5ea64a', '#d9a53a']);
     espalhar(16, (x, z) => moitaFlor(x, z, rnd(0.55, 0.85), ['#4f9a3d', '#5cab45'], ['#ff8fa3', '#ffd24d', '#ffffff']), { x0: -6.5, x1: 6.5, z0: -9, z1: 9, espaco: 1.2 });
@@ -355,6 +402,7 @@ function montar(id, festa) {
     naBeira(12, juncos);
     espalhar(20, (x, z) => moitaFlor(x, z, rnd(0.5, 0.85), ['#6f9438', '#84a640'], rnd() < 0.4 ? ['#ffffff', '#c98be0'] : null), { x0: -8, x1: 8, z0: -10, z1: 11, espaco: 1.2 });
     espalhar(300, (x, z) => tufo(x, z, rnd(0.7, 1.3), um(['#a9a94a', '#8a9c3e'])), { folga: 1.1 });
+    animais.pousado(-5.6, 2.42, 4.6, 0.4); animais.garca(-3.2, -3.4, 0.2, -0.08); animais.tartaruga(3.9, 4.6, 1.2); animais.capivara(-5.4, -3.2, 0.8, 0.3);
     ave('#2f7fd6', V(-2, 3.8, -8), 3.2, 0.26); ave('#f2b441', V(-2.8, 3.5, -7.4), 3.2, 0.24); ave('#ffffff', V(2.5, 1.8, 3), 1.6);
   }
 
@@ -372,23 +420,8 @@ function montar(id, festa) {
     for (const [x, z, s, c] of [[-7.4, 2.2, 1.1, ['#f7c531', '#ffd94a', '#eaa91c']], [6.8, -7.6, 1.05, ['#e678a8', '#f59ac2', '#d45c93']], [7.6, 8.4, 0.95, ['#f7c531', '#ffd94a', '#eaa91c']], [-7.8, -12, 1.1, ['#f4eef0', '#ffffff', '#e8d8de']], [5.4, -14.5, 1.2, ['#f7c531', '#ffd94a', '#eaa91c']]]) ipe(x, z, s, c);
     espalhar(22, (x, z) => coqueiro(x, z, rnd(0.75, 1.1), rnd(-0.5, 0.5), true), { espaco: 1.8, folga: 1.6, z0: -22, z1: -9 });
     for (const [x, z, s] of [[7.4, -3.4, 0.9], [-7.6, 7.5, 1], [8.6, -1.6, 0.8], [-6, 9.6, 0.85]]) if (livre(x, z)) coqueiro(x, z, s, rnd(-0.6, 0.6), true);
-    const capivara = (x, z, s, a) => {
-      bate(x, z, 0.8 * s);
-      const q = new THREE.Quaternion().setFromEuler(E(0, a, 0)), em2 = (i, j, k) => V(i * s, j * s, k * s).applyQuaternion(q).add(V(x, 0, z));
-      add(G.capsula, '#9a6b42', em2(0, 0.5, 0), new THREE.Quaternion().setFromEuler(E(0, a, Math.PI / 2)), V(0.38 * s, 0.26 * s, 0.38 * s));
-      add(caixa(0.55 * s, 0.4 * s, 0.38 * s, 0.14), '#a2724a', em2(0.75, 0.82, 0), q);
-      add(caixa(0.2 * s, 0.26 * s, 0.3 * s, 0.08), '#6f4a2e', em2(1.03, 0.76, 0), q);
-      for (const k of [-0.16, 0.16]) { add(G.bolinha, '#6f4a2e', em2(0.62, 1.07, k), null, V(0.08 * s, 0.1 * s, 0.06 * s)); add(G.bolinha, '#1c120b', em2(0.9, 0.92, k * 1.15), null, V(0.035, 0.035, 0.035)); }
-      for (const [i, k] of [[-0.35, -0.2], [-0.35, 0.2], [0.35, -0.2], [0.35, 0.2]]) add(cil(0.08 * s, 0.07 * s, 0.3 * s), '#6f4a2e', em2(i, 0.15, k), q);
-    };
-    capivara(-4.4, 4.6, 1, 0.5); capivara(-5.2, 5.6, 0.65, 0.2); capivara(5.6, -4.8, 0.85, 2.6);
-    const tuiuiu = V(5.3, 0, 3.4); bate(5.3, 3.4, 0.4);
-    for (const k of [-0.16, 0.16]) haste(tuiuiu.clone().add(V(0, -0.1, k)), tuiuiu.clone().add(V(0.05, 1.1, k)), 0.035, 0.035, '#2b2b2b');
-    add(G.bola, '#f7f4ee', tuiuiu.clone().add(V(0, 1.35, 0)), E(0, 0, 0.25), V(0.55, 0.36, 0.34));
-    haste(tuiuiu.clone().add(V(-0.3, 1.45, 0)), tuiuiu.clone().add(V(-0.55, 1.95, 0)), 0.12, 0.09, '#d8352c');
-    haste(tuiuiu.clone().add(V(-0.55, 1.95, 0)), tuiuiu.clone().add(V(-0.6, 2.3, 0)), 0.1, 0.08, '#1d1d1f');
-    add(G.bola, '#1d1d1f', tuiuiu.clone().add(V(-0.62, 2.34, 0)), null, V(0.15, 0.13, 0.13));
-    haste(tuiuiu.clone().add(V(-0.7, 2.34, 0)), tuiuiu.clone().add(V(-1.35, 2.12, 0)), 0.07, 0.015, '#26262a');
+    animais.capivara(-4.4, 4.6, 1, 0.5); animais.capivara(-5.3, 5.7, 0.62, 0.2); animais.capivara(5.6, -4.8, 0.85, 2.6);
+    animais.tuiuiu(5.3, 3.4, 2.9); animais.garca(-3.4, -5.6, 0.4, -0.08); animais.garca(3.2, -8.2, 3.4, -0.08);
     barco(-4.3, -0.6, 1.9, '#3f7f9a', '#e9eef0', (a) => { a(caixa(0.3, 0.45, 0.3), '#2d3438', V(1.5, 0.3, 0)); a(caixa(0.34, 0.14, 0.34), '#e9663c', V(1.5, 0.58, 0)); });
     espalhar(14, (x, z) => moitaFlor(x, z, rnd(0.6, 0.9), ['#7c9c3e', '#8fae48'], null), { x0: -8, x1: 8, z0: -10, z1: 11, espaco: 1.3 });
     naBeira(26, juncos); naBeira(8, (x, z) => pedra(x, z, rnd(0.1, 0.22)), [-0.5, 0]);
@@ -404,7 +437,7 @@ function montar(id, festa) {
       for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + rnd(0, 0.5); add(new THREE.ConeGeometry(0.22 * s, 1.5 * s, 4), '#6f5646', V(x + Math.cos(a) * 0.55 * s, 0.6 * s, z + Math.sin(a) * 0.55 * s), E(Math.sin(a) * 0.4, -a, -Math.cos(a) * 0.4), V(1.6, 1, 0.35)); }
       for (let i = 0; i < 7; i++) folhas_(um(['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42']), V(x + rnd(-1.4, 1.4) * s, (3.5 + rnd(-0.3, 0.7)) * s, z + rnd(-1.1, 1.1) * s), rnd(0.85, 1.25) * s, 0.62 * s, rnd(0.85, 1.25) * s);
     });
-    const samambaia = (x, z, s) => { for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283 + rnd(0, 0.4), d = V(Math.cos(a), rnd(0.35, 0.8), Math.sin(a)).normalize(); add(G.bolinha, um(['#3f8f44', '#55a44c', '#2f7a3a']), V(x, 0.1, z).addScaledVector(d, 0.45 * s), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), d), V(0.55 * s, 0.03, 0.15 * s)); } };
+    const samambaia = (x, z, s) => { for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283 + rnd(0, 0.4), d = V(Math.cos(a), rnd(0.35, 0.8), Math.sin(a)).normalize(); add(G.petala, um(['#3f8f44', '#55a44c', '#2f7a3a']), V(x, 0.1, z).addScaledVector(d, 0.45 * s), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), d), V(0.55 * s, 0.03, 0.15 * s)); } };
     for (const [x, z, s] of [[-7.6, 1.6, 1.15], [7.2, -12.5, 1.2], [8, 6.4, 1.1], [-8.6, -13, 1.1]]) if (livre(x, z, 0.5)) gigante(x, z, s);
     espalhar(60, (x, z) => redonda(x, z, rnd(0.7, 1.1), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42']), { espaco: 1.25, folga: 1.8, z0: -23, z1: -6 });
     espalhar(16, (x, z) => redonda(x, z, rnd(0.6, 0.9), ['#3b7c3d', '#285c30']), { espaco: 1.5, folga: 1.6, z0: 7, z1: 15 });
@@ -418,6 +451,7 @@ function montar(id, festa) {
     for (const s of [-1, 1]) add(caixa(2.45, 0.2, 1.2), '#c9a14e', H.clone().add(V(0.1, 2.58, s * 0.45 - 0.1)), E(s * 0.6, 0, 0));
     add(caixa(0.45, 0.8, 0.06), '#4f3522', H.clone().add(V(-0.2, 1.6, 0.68))); add(caixa(0.4, 0.4, 0.06), '#2c5c66', H.clone().add(V(0.6, 1.85, 0.68)));
     barco(-4.2, -1.4, 1.1, '#6e4a2c', '#9c7148');
+    animais.pousado(4.75, 1.22, -1.45, 2.4, 'tucano'); animais.pousado(6.6, 2.86, -2.4, 2.2, 'azul'); animais.tartaruga(-3.4, 5.2, 0.6); animais.garca(-3.8, -5, 0.3, -0.08);
     for (const [x, z, a] of [[-2.6, -7.4, 0.4], [3.6, -0.6, -0.9]]) if (mapa.d(x, z) > 0) { add(cil(0.2, 0.24, 2.2), '#5f4632', V(x, NIVEL_AGUA + 0.04, z), E(0, a, Math.PI / 2 + 0.08)); for (const d of [-0.5, 0.4]) add(cil(0.05, 0.08, 0.5), '#5f4632', V(x + Math.cos(a) * d, 0.12, z - Math.sin(a) * d), E(0.3, 0, -0.4)); }
     naBeira(14, juncos); naBeira(30, (x, z) => samambaia(x, z, rnd(0.5, 0.8)), [-0.4, -0.05]);
     regias(7, 0.35, 1.0, true);
@@ -505,15 +539,11 @@ function montar(id, festa) {
       espalhar(55, longe_((x, z) => coqueiro(x, z, rnd(0.8, 1.2), rnd(-0.5, 0.5), true)), { ...TUDO, espaco: 2.6, folga: 1.6 });
       espalhar(40, longe_((x, z) => redonda(x, z, rnd(0.8, 1.15), rnd() < 0.25 ? ['#e678a8', '#f59ac2'] : ['#7c9c3e', '#6b8c38', '#8fae48'])), { ...TUDO, espaco: 2.8, folga: 2.2 });
       espalhar(35, longe_((x, z) => moitaFlor(x, z, rnd(0.6, 0.95), ['#7c9c3e', '#8fae48'], null)), { ...TUDO, espaco: 2, folga: 1.2 });
-      for (const [x, z, a] of [[-9.6, -8, 0.6], [6.4, 6.4, 2.4], [-3, -19, 0.2]]) if (livre(x, z, 0.5)) { // jacaré tomando sol
-        const q = new THREE.Quaternion().setFromEuler(E(0, a, 0)), e4 = (i, j, k) => V(i, j, k).applyQuaternion(q).add(V(x, 0, z));
-        bate(x, z, 1); add(G.bola, '#5f7a3c', e4(0, 0.2, 0), q, V(0.75, 0.2, 0.32)); add(G.bola, '#6b8743', e4(0.95, 0.17, 0), q, V(0.5, 0.13, 0.2)); add(new THREE.ConeGeometry(0.2, 1.3, 7), '#5f7a3c', e4(-1.15, 0.14, 0), q.clone().multiply(new THREE.Quaternion().setFromEuler(E(0, 0, Math.PI / 2))));
-        for (let i = -3; i < 4; i++) add(new THREE.ConeGeometry(0.06, 0.14, 4), '#4a6230', e4(i * 0.2, 0.42 - Math.abs(i) * 0.03, 0)); for (const k of [-0.1, 0.1]) add(G.bolinha, '#f2d34a', e4(0.72, 0.31, k), null, V(0.05, 0.05, 0.05));
-      }
+      for (const [x, z, a] of [[-9.6, -8, 0.6], [6.4, 6.4, 2.4], [-3, -19, 0.2]]) if (livre(x, z, 0.5)) animais.jacare(x, z, a);
     },
     amazonia: () => {
       cabana(-14, 1, 0.5, '#a5774b', '#c9a14e'); cabana(12.5, 2, -0.3, '#b98a5c', '#8f7a3e'); acampamento(3, -17, '#c9682f');
-      espalhar(85, longe_((x, z) => redonda(x, z, rnd(0.8, 1.25), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'])), { ...TUDO, espaco: 2.6, folga: 2.2 });
+      espalhar(68, longe_((x, z) => redonda(x, z, rnd(0.85, 1.3), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'])), { ...TUDO, espaco: 2.6, folga: 2.2 });
       espalhar(38, longe_((x, z) => coqueiro(x, z, rnd(0.7, 1), rnd(-0.4, 0.4))), { ...TUDO, espaco: 2.4, folga: 1.4 });
       espalhar(26, longe_(cogumelos), { ...TUDO, folga: 1 });
     },
@@ -527,13 +557,17 @@ function montar(id, festa) {
     },
   };
   plano_[id]();
+  const CAMPO = { lago: ['#ffffff', '#ffd24d', '#ff8fa3', '#b58be6'], jauru: ['#f7c531', '#ffffff', '#c98be0'], pantanal: ['#f59ac2', '#ffd94a', '#ffffff'], amazonia: ['#e8436f', '#f2a02c', '#c98be0'], litoral: ['#e8436f', '#ffffff'] }[id];
+  espalhar(Math.round(id === 'litoral' ? 14 : 46 * vezes), (x, z) => canteiro(x, z, CAMPO, Math.round(rnd(3, 6))), { ...TUDO, folga: id === 'litoral' ? 4 : 1, espaco: 1.5 });
+  espalhar(Math.round(110 * vezes), miudeza, { ...TUDO, folga: 0.7 });
+  if (id === 'litoral') { animais.caranguejo(-4.2, 5.6); animais.caranguejo(6.8, 6.4); animais.tartaruga(-7.4, 6.6, 1.9, 1.3); }
   espalhar(14, longe_(caido), { ...TUDO, espaco: 4, folga: 1.2 });
   if (id !== 'litoral') espalhar(14, longe_(cogumelos), { ...TUDO, folga: 1.2 });
   espalhar(Math.round(420 * vezes), longe_((x, z) => tufo(x, z, rnd(0.7, 1.2), { lago: '#6c9f3c', jauru: '#a9a94a', pantanal: '#9aab48', amazonia: '#3f7a3c', litoral: '#a9b463' }[id])), { ...TUDO, folga: id === 'litoral' ? 3 : 0.9 });
   if (!mapa.mar) for (let i = 0, c = 0; i < 6000 && c < 46 * vezes; i++) { const x = rnd(-X.x, X.x), z = rnd(X.z0, X.z1), d = mapa.d(x, z); if (d > -0.45 && d < 0.1 && !naDoca(mapa, x, z, 0.5)) longe_((a, b) => { (rnd() < 0.7 ? juncos : (e, g) => pedra(e, g, rnd(0.12, 0.35)))(a, b); c++; })(x, z); }
 
   // ----- trilhas de terra: ligam o trapiche às pontes, decks e cabanas -----
-  const caminho = criarCaminho(mapa, solidos), trilhas = [], sai = passarelas(mapa)[0];
+  let caminho = criarCaminho(mapa, solidos); const trilhas = [], sai = passarelas(mapa)[0];
   const alvos = [...passarelas(mapa).slice(1).flatMap((t) => (t.tipo === 'ponte' ? [[t.ax, t.az], [t.bx, t.bz]] : [[t.ax, t.az]])), ...portas, [A.porta.x, A.porta.z]];
   for (const [x, z] of alvos) { const r = caminho.rota({ x: sai.bx, z: sai.bz }, { x, z }); if (r) trilhas.push([[sai.bx, sai.bz], ...r]); }
   const terra = new Float32Array(p.count).fill(9);
@@ -544,6 +578,8 @@ function montar(id, festa) {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = (j + FAIXA) * LX + i + FAIXA, x = p.getX(c), z = p.getZ(c), u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / q)); terra[c] = Math.min(terra[c], Math.hypot(x - ax - dx * u, z - az - dz * u)); }
   }
   terreno.setAttribute('trilha', new THREE.BufferAttribute(terra, 1));
+  // debaixo da água opaca não há o que ver
+  retalhar(terreno, materialChao(paleta, areia, molhada, leito, margem), (c) => dist[c] < 0.9, (c) => dist[c] < -4 && terra[c] > 1.6, (m) => { m.receiveShadow = true; });
 
   // mata em volta do mapa: árvores leves, só de cenário
   const MATO = { lago: ['#4c9342', '#5ea64a', '#3f8439', '#d9a53a'], jauru: ['#5f8f3a', '#739f42', '#4f7d34', '#f7c531'], pantanal: ['#7c9c3e', '#6b8c38', '#8fae48', '#e678a8'], amazonia: ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'], litoral: ['#4f9a3d', '#3f8a45', '#5aa548', '#3f8a45'] }[id];
@@ -552,24 +588,28 @@ function montar(id, festa) {
     const a = x + rnd(-0.8, 0.8), b = z + rnd(-0.8, 0.8), s = rnd(0.85, 1.35), d = mapa.d(a, b);
     if ((Math.abs(a) < X.x + 0.5 && b > X.z0 - 0.5 && b < X.z1 + 0.5) || d > (id === 'litoral' ? -7 : -1.9)) continue;
     const c = rnd() < 0.08 ? MATO[3] : MATO[Math.floor(rnd(0, 2.99))];
-    inteiro = [a, 2 * s, b, 1.5 * s]; add(cil(0.13 * s, 0.2 * s, 1.5 * s, 5), '#7d5232', V(a, 0.7 * s, b));
+    inteiro = [a, 2 * s, b, 1.5 * s]; altos.push(inteiro); add(cil(0.13 * s, 0.2 * s, 1.5 * s, 5), '#7d5232', V(a, 0.7 * s, b));
     for (const [i, j, k, r_] of [[0, 2.2, 0, 1.15], [-0.62, 1.85, 0.3, 0.8], [0.6, 1.95, -0.1, 0.78]]) add(um(G.longe), c, V(a + i * s, j * s, b + k * s), E(0, rnd(0, 6), 0), V(r_ * s, r_ * s * 0.88, r_ * s));
     inteiro = null;
   }
 
+  if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
   emBlocos(fixas);
 
   return {
     grupo, vidro, poste, caminho, trilhas,
-    /** Só o que está perto do pescador pode ficar translúcido; o resto usa o material firme, mais leve. */
-    vista(x, z, tudo) { for (const b of partes) b.m.material = tudo || Math.hypot(b.x - x, b.z - z) < 15 ? material : firme; },
+    /** Distância até a margem, já calculada na montagem (vale também na mata em volta). */
+    dist(x, z) { const f = (v, l, ini, n) => (v < ini ? v - l[0] : v > ini + n * 0.25 ? FAIXA + n + (v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
+    vista(tudo) { for (const b of partes) b.m.material = tudo ? material : firme; },
+    /** Há algo alto entre a câmera e o ponto? (então aparece a silhueta do pescador) */
+    tapado(de, p) { const dx = p.x - de.x, dy = p.y - de.y, dz = p.z - de.z, L = Math.hypot(dx, dy, dz); for (const [x, y, z, r] of altos) { if (Math.abs(x - p.x) > 9 || Math.abs(z - p.z) > 11) continue; const k = ((x - de.x) * dx + (y - de.y) * dy + (z - de.z) * dz) / (L * L); if (k > 0.98) continue; if (Math.hypot(de.x + dx * k - x, de.y + dy * k - y, de.z + dz * k - z) < r * 0.95) return true; } return false; },
     animar(t, perto) {
       for (const a of aves) a.visible = !perto; // de perto, uma borboleta taparia a cena
-      agua.material.uniforms.t.value = t;
+      aguaMat.uniforms.t.value = t;
       flutuam.forEach((f, i) => { f.m.position.y = f.y + Math.sin(t * 1.4 + i) * f.amp; f.m.rotation.z = Math.sin(t * 1.1 + i) * f.amp * 0.5; });
       giram.forEach((fn) => fn(t));
     },
-    tom(c) { agua.material.uniforms.tom.value.set(c); },
+    tom(c) { aguaMat.uniforms.tom.value.set(c); },
     descartar() {
       grupo.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
     },
@@ -602,7 +642,7 @@ function materialChao(paleta, areia, molhada, leito, margem) {
   return m;
 }
 
-/** Árvore ou telhado entre a câmera e o pescador fica translúcido por inteiro, sem buraco nem pontilhado. */
+/** Com a câmera de perto (abertura, captura, provador), o que ficaria na frente do pescador some. */
 export const furo = { value: new THREE.Vector4(0, 0, -1, 0) }; // pescador na vista da câmera; w = 1 na cena de perto
 function abrirVista(material, some = true) {
   material.customProgramCacheKey = () => `cenario${some}`;
@@ -616,7 +656,7 @@ function abrirVista(material, some = true) {
         float r = length(c.xy / cz - furo.xy / pz) * pz, frente = smoothstep(0.1, 1.1, pz - cz);
         float perto = 1.0 - smoothstep(mix(0.15, 3.0, furo.w), mix(1.0, 3.5, furo.w), r - raio);
         perto = max(perto, furo.w * (1.0 - smoothstep(0.7, 0.76, cz / pz))); // de perto, nada passa na frente da câmera
-        vCheio = 1.0 - frente * perto * mix(0.74, 1.0, furo.w);
+        vCheio = 1.0 - frente * perto * furo.w; // só some com a câmera de perto; no mapa tudo é sólido
       }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio; varying vec3 vOnde;' + RUIDO)
       // folha e capim têm dois lados iguais: sem isto, metade ficava preta
@@ -710,7 +750,7 @@ export function criarMundo(cena) {
   return {
     get lampiao() { return atual.vidro.position; },
     get caminho() { return atual.caminho; },
-    get trilhas() { return atual.trilhas; },
+    get trilhas() { return atual.trilhas; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }
       atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo);
@@ -718,7 +758,7 @@ export function criarMundo(cena) {
       cena.add(atual.grupo);
     },
     luz(c, p) { tom = c; periodo = p; atual?.tom(c); horizonte.pintar(qual, p); },
-    vista(x, z, tudo) { atual.vista(x, z, tudo); },
+    vista(tudo) { atual.vista(tudo); }, tapado(de, p) { return atual.tapado(de, p); },
     animar(t, perto, onde) {
       atual.animar(t, perto); horizonte.grupo.visible = onde.y < 20; horizonte.ceu.material.uniforms.t.value = t;
       horizonte.ceu.position.copy(onde);

@@ -11,11 +11,11 @@ export function criarSombras(cena, inicial, perto) {
   forma.bezierCurveTo(-0.05, -0.2, 0.4, -0.22, 0.55, 0);
   const geo = new THREE.ShapeGeometry(forma, 8);
   geo.rotateX(-Math.PI / 2);
-  let mapa = inicial;
+  let mapa = inicial, nitido = false;
   const ponto = () => pontoNaAgua(mapa, 0.7, perto);
   // pequena, média ou grande: o tamanho diz que peixe está ali
   const TAM = [0.58, 0.95, 1.5], sorteia = () => { const r = Math.random(); return r < 0.52 ? 0 : r < 0.87 ? 1 : 2; };
-  const porte = (f, c = sorteia()) => { f.c = c; f.s = TAM[c] * (0.92 + Math.random() * 0.16); f.m.material.opacity = 0.32 + c * 0.07; };
+  const porte = (f, c = sorteia()) => { f.c = c; f.s = TAM[c] * (0.92 + Math.random() * 0.16); f.m.material.opacity = nitido ? 0.66 : 0.32 + c * 0.07; };
   const lista = Array.from({ length: 7 }, (_, i) => {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#0b2f3d', transparent: true, opacity: 0.38, depthWrite: false }));
     m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012);
@@ -25,6 +25,9 @@ export function criarSombras(cena, inicial, perto) {
   });
   let atraido = null;
   return {
+    /** Óculos polarizado: sem o reflexo, as sombras saltam aos olhos. */
+    nitidez(v) { if (v === nitido) return; nitido = v; for (const f of lista) { f.m.material.opacity = v ? 0.66 : 0.32 + f.c * 0.07; f.m.material.color.set(v ? '#06222e' : '#0b2f3d'); } },
+    onde: () => lista.map((f) => [f.m.position.x, f.m.position.z, f.c]),
     /** Sombra perto do ponto: { c: porte, d: distância }, ou null. */
     perto(p, raio = 1.7) {
       let m = null; for (const f of lista) { const d = Math.hypot(f.m.position.x - p.x, f.m.position.z - p.z); if (d < raio && (!m || d < m.d)) m = { c: f.c, d, f }; }
@@ -114,4 +117,19 @@ export function criarChuva(cena) {
   }));
   m.frustumCulled = false; m.visible = false; cena.add(m);
   return { animar(t, em, quer, dt) { const f = u.forca; f.value += (quer - f.value) * (1 - Math.exp(-dt * 1.5)); m.visible = f.value > 0.02; u.t.value = t; u.em.value.copy(em); } };
+}
+
+/** Neblina: véus baixos sobre a água, que passam devagar. Somem perto do pescador e nunca cobrem os botões. */
+export function criarNeblina(cena) {
+  const u = { t: { value: 0 }, ele: { value: new THREE.Vector2() }, em: { value: new THREE.Vector2() }, forca: { value: 0 } };
+  const N = 9, g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), s = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) s[i] = Math.random();
+  g.setAttribute('s', new THREE.InstancedBufferAttribute(s, 3)); g.instanceCount = N;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u,
+    vertexShader: `attribute vec3 s; uniform float t; uniform vec2 em; varying vec2 v; varying vec2 onde;
+      void main(){ v = uv - 0.5; vec2 c = vec2(s.x*30.0 + t*(0.25 + s.z*0.3), s.y*34.0); c = mod(c - em, vec2(30.0, 34.0)) + em - vec2(15.0, 20.0);
+        vec2 q = c + position.xz*vec2(12.0 + s.z*5.0, 4.5 + s.x*2.0); onde = q; gl_Position = projectionMatrix*viewMatrix*vec4(q.x, 0.55 + s.y*0.5, q.y, 1.0); }`,
+    fragmentShader: `uniform float forca; uniform vec2 ele; varying vec2 v, onde;
+      void main(){ float a = smoothstep(0.5, 0.0, length(v)); a *= a*(3.0 - 2.0*a); gl_FragColor = vec4(0.93, 0.97, 0.98, a*0.42*forca*smoothstep(2.0, 6.5, distance(onde, ele))); }` }));
+  m.frustumCulled = false; m.visible = false; m.renderOrder = 4; cena.add(m);
+  return { animar(t, em, ele, quer, dt) { u.forca.value += (quer - u.forca.value) * (1 - Math.exp(-dt)); m.visible = u.forca.value > 0.02; u.t.value = t; u.em.value.set(em.x, em.z); u.ele.value.set(ele.x, ele.z); } };
 }

@@ -199,19 +199,15 @@ export function retrato(renderer, chave, montar, W, H, meia, fundo = null, mante
     const cena = new THREE.Scene(); cena.background = new THREE.Color('#d3e8df');
     const luz = new THREE.DirectionalLight('#fff4de', 2.6); luz.position.set(-2, 4, 5); cena.add(luz, new THREE.HemisphereLight('#ffffff', '#b9c4a0', 2.1));
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20); cam.position.set(0, 0, 6);
-    estudio = { cena, cam };
+    // desenhista próprio: a foto sai sempre em 3 pontos por ponto de tela, mesmo se o jogo baixar a nitidez
+    const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1);
+    estudio = { cena, cam, r };
   }
-  const { cena, cam } = estudio, obj = montar(), sombraAntes = renderer.shadowMap.needsUpdate;
-  cena.background.set(fundo || '#d3e8df'); renderer.shadowMap.needsUpdate = false;
+  const { cena, cam, r } = estudio, obj = montar(), pai = obj.parent; cena.background.set(fundo || '#d3e8df');
   cam.top = meia; cam.bottom = -meia; cam.right = (meia * W) / H; cam.left = -cam.right; cam.updateProjectionMatrix();
-  cena.add(obj);
-  renderer.setViewport(0, 0, W, H); renderer.setScissor(0, 0, W, H); renderer.setScissorTest(true);
-  renderer.render(cena, cam);
-  const k = renderer.getPixelRatio(), c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
-  c.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - c.height, c.width, c.height, 0, 0, c.width, c.height);
-  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.shadowMap.needsUpdate = sombraAntes;
-  cena.remove(obj); if (!manter) obj.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
-  return (fotos[chave] = c.toDataURL('image/jpeg', 0.92));
+  cena.add(obj); r.setSize(W * 3, H * 3, false); r.render(cena, cam); cena.remove(obj);
+  if (!manter) obj.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); else pai?.add(obj);
+  return (fotos[chave] = r.domElement.toDataURL('image/jpeg', 0.9));
 }
 export const fotoVara = (renderer, indice, pintura = 'original') => retrato(renderer, `vara:${indice}:${pintura}`, () => {
   const v = criarVara(indice, pintura);
