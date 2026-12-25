@@ -85,7 +85,9 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
-| 25/12 | Escolher marca (A Salto ou C Pescador) e ícone (boia, fisgado, vara ou boia de chapéu); no app estão A e boia | escolher |
+| 25/12 | Marca: ele prefere as versões de antes às da 0.14.0, mas faltava algo. Novo estudo em `arte/marca/nova.py`: marcas Anzol e Boia-peixe | escolher |
+| 25/12 | Ícone minimalista que identifique o jogo; a boia antiga era confortável, mas sem identidade. Opções: F-anzol, Boia-peixe, Dourado | escolher |
+| 25/12 | Avaliar outros nomes e slogans. Já existem fisguei.com.br (marketplace de pesca), o app Fisgou e a loja Beliscou (Sinop); falta busca no INPI | escolher |
 | 25/12 | Tela de login (planejar já) | 11 |
 | 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
