@@ -15,16 +15,16 @@ Atualizado em 25/12/2026.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | 0.15.0: mira e telas de entrada prontas; espera a nuvem e o teste dele |
-| Nuvem | `nuvem` | 11A com código pronto; próxima é a 11A2 (conta obrigatória, base e junção) |
-| Visual | `visual` | onda 1 pronta: luz, água e cenário mais leve; falta medir no iPhone (`VISUAL.md`) |
+| Nuvem | `nuvem` | 11A2 pronta e testada no simulador; falta aplicar a migração `0003` no Supabase e então juntar. Depois: 11B (e-mail e Google) |
+| Visual | `visual` | ondas 1 a 5, para sair na 0.16.0 (`VISUAL.md`) |
 
 ## Próximo passo
 1. Kenidy testar a mira da 0.15.0.
-2. Kenidy: três passos no site da Apple e no Supabase (seção 8 de `NUVEM.md`).
+2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.
 4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
 5. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
-4. Visual: em outro chat, ramo `visual`. A onda 1 (luz e água) está pronta para juntar quando ele aprovar. Ver `VISUAL.md`.
+6. Visual: em outro chat, ramo `visual`. As cinco ondas saem juntas na 0.16.0, juntadas e enviadas por aquele chat. Volta: `estavel-0.15.0`. Ver `VISUAL.md`.
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
