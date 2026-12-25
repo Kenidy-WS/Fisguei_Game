@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   compilar:
-    runs-on: macos-15
+    runs-on: ${{ github.ref_name == 'nuvem' && 'macos-15-intel' || 'macos-15' }} # fila separada: a comum às vezes fica sem máquina
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
