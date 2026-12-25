@@ -84,6 +84,8 @@ export function criarParticulas(cena) {
   let ig = 0, ia = 0, vivas = 0;
   return {
     onda(p, tam = 0.9, vida = 1.1) { const o = aneis[ia++ % aneis.length]; o.m.position.set(p.x, NIVEL_AGUA + 0.02, p.z); o.idade = 0; o.vida = vida; o.tam = tam; },
+    /** Gota que escorre e cai. */
+    pinga(p) { const k = ig++ % N, o = gotas[k]; o.p.copy(p); o.v.set((Math.random() - 0.5) * 0.15, 0, (Math.random() - 0.5) * 0.15); o.idade = 0; o.vida = 0.62; nuvem.setColorAt(k, cor.set('#e8fbff')); nuvem.instanceColor.needsUpdate = true; vivas = 1; },
     respingo(p, n = 14, forca = 1, hex = '#e8fbff') {
       for (let i = 0; i < n; i++) { const k = ig++ % N, o = gotas[k], a = Math.random() * 6.283, r = Math.random() * 1.3 * forca; o.p.copy(p); o.v.set(Math.cos(a) * r, 1.5 + Math.random() * 2.4 * forca, Math.sin(a) * r); o.idade = 0; o.vida = 0.7; nuvem.setColorAt(k, cor.set(hex)); }
       nuvem.instanceColor.needsUpdate = true; vivas = 1;
@@ -132,4 +134,23 @@ export function criarNeblina(cena) {
       void main(){ float a = smoothstep(0.5, 0.0, length(v)); a *= a*(3.0 - 2.0*a); gl_FragColor = vec4(0.93, 0.97, 0.98, a*0.42*forca*smoothstep(2.0, 6.5, distance(onde, ele))); }` }));
   m.frustumCulled = false; m.visible = false; m.renderOrder = 4; cena.add(m);
   return { animar(t, em, ele, quer, dt) { u.forca.value += (quer - u.forca.value) * (1 - Math.exp(-dt)); m.visible = u.forca.value > 0.02; u.t.value = t; u.em.value.set(em.x, em.z); u.ele.value.set(ele.x, ele.z); } };
+}
+
+/** O ar tem vida: grãos de luz de dia, vaga-lumes de noite. Um desenho só, todo na placa de vídeo. */
+export function criarAr(cena) {
+  const N = 90, g = new THREE.BufferGeometry(), s = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) s[i] = Math.random();
+  g.setAttribute('position', new THREE.BufferAttribute(s, 3));
+  const u = { t: { value: 0 }, em: { value: new THREE.Vector3() }, tam: { value: 1 }, noite: { value: 0 }, forca: { value: 0 } };
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u,
+    vertexShader: `uniform float t, tam, noite; uniform vec3 em; varying float a;
+      void main(){ vec3 r = position; vec2 c = r.xz*vec2(24.0, 30.0) + vec2(sin(t*0.25 + r.y*40.0), cos(t*0.21 + r.x*50.0))*1.3 + vec2(t*0.10, 0.0)*(1.0 - noite); c = mod(c - em.xz, vec2(24.0, 30.0)) + em.xz - vec2(12.0, 17.0);
+        float y = mix(0.4 + r.y*5.5, 0.35 + r.y*1.9, noite) + sin(t*0.6 + r.z*30.0)*0.3; vec4 v = viewMatrix*vec4(c.x, y, c.y, 1.0); gl_Position = projectionMatrix*v;
+        float pisca = mix(0.45 + 0.55*sin(t*0.9 + r.x*60.0), pow(max(0.0, sin(t*(0.7 + r.z*0.8) + r.x*60.0)), 3.0), noite); a = pisca*step(r.z, mix(0.42, 0.62, noite));
+        gl_PointSize = tam*mix(2.6 + r.y*2.2, 13.0, noite)*clamp(34.0 / -v.z, 0.5, 1.6); }`,
+    fragmentShader: `uniform float noite, forca; varying float a; void main(){ float d = length(gl_PointCoord - 0.5)*2.0, k = mix(smoothstep(1.0, 0.1, d)*0.34, smoothstep(0.32, 0.05, d) + pow(max(0.0, 1.0 - d), 2.5)*0.5, noite);
+      gl_FragColor = vec4(mix(vec3(1.0, 0.94, 0.72), vec3(0.82, 1.0, 0.36), noite)*k*a*forca, 1.0);
+      #include <colorspace_fragment>
+    }` }));
+  m.frustumCulled = false; m.renderOrder = 5; cena.add(m);
+  return { animar(t, em, noite, forca, dt, pontos) { u.forca.value += (forca - u.forca.value) * (1 - Math.exp(-dt)); m.visible = u.forca.value > 0.02; u.t.value = t; u.em.value.copy(em); u.noite.value = noite ? 1 : 0; u.tam.value = pontos; } };
 }

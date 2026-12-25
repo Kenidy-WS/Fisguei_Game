@@ -72,9 +72,9 @@ function pintar(p, dourado) {
       const forte = 1 - Math.max(0, y / TH - 0.6) * 2.1;
       for (let i = Math.floor((TW * e1) / e0); i < TW / e0 + 1; i++) {
         const px = i * e0 + (j % 2 ? e0 / 2 : 0), t = rnd(), R = e0 * 0.56;
-        x.beginPath(); x.arc(px, y, R, -1.3, 1.3); x.fillStyle = t < 0.5 ? `rgba(10,18,16,${(0.16 - t * 0.2) * forte})` : `rgba(255,255,246,${(t - 0.5) * 0.34 * forte})`; x.fill();
-        x.strokeStyle = `rgba(14,22,20,${(grande ? 0.42 : 0.3) * forte})`; x.lineWidth = grande ? 2.6 : 1.7; x.stroke();
-        x.beginPath(); x.arc(px - (grande ? 3.6 : 2.3), y, R, -0.95, 0.75); x.strokeStyle = `rgba(255,255,250,${(grande ? 0.42 : 0.3) * forte})`; x.lineWidth = grande ? 2 : 1.3; x.stroke();
+        x.beginPath(); x.arc(px, y, R, -1.3, 1.3); x.fillStyle = t < 0.5 ? `rgba(10,18,16,${(0.08 - t * 0.1) * forte})` : `rgba(255,255,246,${(t - 0.5) * 0.3 * forte})`; x.fill();
+        x.strokeStyle = `rgba(14,22,20,${(grande ? 0.3 : 0.15) * forte})`; x.lineWidth = grande ? 2.6 : 1.7; x.stroke();
+        x.beginPath(); x.arc(px - (grande ? 3.6 : 2.3), y, R, -0.95, 0.75); x.strokeStyle = `rgba(255,255,250,${(grande ? 0.36 : 0.2) * forte})`; x.lineWidth = grande ? 2 : 1.3; x.stroke();
         if (f === 'pirarucu' && px > TW * 0.42 && !dourado) { x.fillStyle = `rgba(208,44,34,${Math.min(0.85, (px / TW - 0.42) * 2)})`; x.beginPath(); x.arc(px + 2, y, e0 * 0.36, -1.4, 1.4); x.fill(); }
       }
     }
@@ -83,6 +83,8 @@ function pintar(p, dourado) {
     x.strokeStyle = 'rgba(12,16,14,.16)'; x.lineWidth = 1.5; for (let i = 0; i < 44; i++) { const u = 0.26 + rnd() * 0.7, v = 0.1 + rnd() * 0.5; x.beginPath(); x.moveTo(u * TW, v * TH); x.quadraticCurveTo((u + 0.03) * TW, (v + (rnd() - 0.5) * 0.1) * TH, (u + 0.05 + rnd() * 0.04) * TW, v * TH); x.stroke(); }
     for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(12,16,14,${0.1 + rnd() * 0.14})`; x.fillRect(rnd() * TW, rnd() * TH * 0.7, 2, 2); }
   }
+  // luz pintada: o lombo recebe o sol e a barriga devolve a da água
+  { const l = x.createLinearGradient(0, TH * 0.1, 0, TH * 0.42); l.addColorStop(0, 'rgba(255,255,240,0)'); l.addColorStop(0.55, 'rgba(255,255,240,.3)'); l.addColorStop(1, 'rgba(255,255,240,0)'); x.fillStyle = l; x.fillRect(0, 0, TW, TH); }
   // desenho da espécie
   const X = (u) => u * TW, Y = (v) => v * TH;
   x.fillStyle = x.strokeStyle = m;
@@ -130,6 +132,12 @@ function ondular(m, u = { nado, forca }) {
     sh.uniforms.nado = u.nado; sh.uniforms.forca = u.forca;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float nado, forca;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat s_ = clamp(0.32 - position.x, 0.0, 1.5); transformed.z += sin(nado - s_ * 2.4) * 0.24 * forca * s_ * s_;');
+    // pele molhada: contorno claro do céu e um véu de cor que muda com o ângulo. É desenho, não reflexo de verdade: quase não custa
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+      { float r_ = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);
+        outgoingLight *= 1.0 + 0.10*cos(6.2832*(r_*1.15 + vec3(0.0, 0.33, 0.67)));
+        outgoingLight += (diffuseColor.rgb*0.75 + vec3(0.10, 0.15, 0.17)) * smoothstep(0.45, 1.0, r_) * 0.62; }
+      #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'peixe';
   return m;
@@ -154,7 +162,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   corpo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); corpo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); corpo.setIndex(idx); corpo.computeVertexNormals();
   { const n = corpo.attributes.normal; for (let i = 0; i <= N; i++) { const c = i * (K + 1), d = c + K, v = V(n.getX(c) + n.getX(d), n.getY(c) + n.getY(d), 0).normalize(); n.setXYZ(c, v.x, v.y, 0); n.setXYZ(d, v.x, v.y, 0); } } // sem emenda no dorso
   const pintura = new THREE.CanvasTexture(pintar(p, dourado)); pintura.colorSpace = THREE.SRGBColorSpace; pintura.anisotropy = 8;
-  const casca = new THREE.Mesh(corpo, ondular(new THREE.MeshPhongMaterial({ map: pintura, shininess: dourado ? 90 : 46, specular: dourado ? '#b0842c' : '#3a4340', side: THREE.DoubleSide }), u_));
+  const casca = new THREE.Mesh(corpo, ondular(new THREE.MeshPhongMaterial({ map: pintura, shininess: dourado ? 110 : 80, specular: dourado ? '#d9a945' : '#6f7d79', side: THREE.DoubleSide }), u_));
 
   // tudo que não é o corpo: uma malha só, com cor por vértice
   const pecas = [], cor = new THREE.Color(), nadCor = dourado ? '#f4a51e' : a.n, vivo = vivoDe(p, dourado), PINTADA = ['pintas', 'manchas', 'riscas', 'barrasfinas', 'barras'].includes(a.pad), TINTA_ = new THREE.Color(dourado ? '#a8690a' : a.m);
@@ -190,7 +198,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
     if (F.pelve) { const [u, t] = F.pelve, y = -bot(u) * 0.86, z = lar(u) * 0.34, w = t * COMP * 0.8; leque(4, (s) => V(X(u + s * 0.05), y, l * z), (s) => V(X(u + s * 0.05) - w * 0.55, y - w * (0.75 - s * 0.45), l * (z + w * 0.32))); }
   }
   // olho com íris clara, boca e barbilhões
-  const ou = F.chato ? 0.13 : F === FORMAS.bicopato ? 0.19 : F === FORMAS.bagre || F === FORMAS.cascudo ? 0.115 : 0.105, oy = F.p[2][3] > 0.5 ? top(ou) * 0.62 : top(ou) * 0.42, r = THREE.MathUtils.clamp(H * 0.115, 0.03, 0.062);
+  const ou = F.chato ? 0.13 : F === FORMAS.bicopato ? 0.19 : F === FORMAS.bagre || F === FORMAS.cascudo ? 0.115 : 0.105, oy = F.p[2][3] > 0.5 ? top(ou) * 0.62 : top(ou) * 0.42, r = THREE.MathUtils.clamp(H * 0.132, 0.034, 0.07);
   const olho = (x, y, z, l) => {
     const n = V(0.22, 0.1, l).normalize(), e = V(x, y, z), b = (R, d, hex, s = 1) => { const q = new THREE.SphereGeometry(R, 16, 12); q.scale(1, 1, 0.55 * s); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n)); q.translate(e.x + n.x * d, e.y + n.y * d, e.z + n.z * d); poe(q, hex); };
     b(r * 1.12, -r * 0.12, mistura(dourado ? '#eeb31f' : a.c, '#1a1410', 0.55)); b(r, 0, '#fdf8ea'); b(r * 0.8, r * 0.19, mistura(vivo[3], '#3a1c08', 0.35)); b(r * 0.71, r * 0.27, vivo[3]); b(r * 0.47, r * 0.42, '#120e0b'); e.add(V(r * 0.2, r * 0.24)); b(r * 0.18, r * 0.62, '#ffffff'); e.add(V(-r * 0.42, -r * 0.5)); b(r * 0.09, r * 0.62, '#ffffff'); e.add(V(r * 0.22, r * 0.26));
@@ -211,7 +219,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   }
   if (F.espinhos) for (let i = 0; i < 70; i++) { const y = 1 - (i / 69) * 1.5, q = i * 2.4, u = 0.4 + Math.cos(q) * Math.sqrt(1 - Math.min(1, y * y)) * 0.27, d = V(Math.cos(q) * 0.4, y, Math.sin(q)).normalize(), e = new THREE.ConeGeometry(0.009, 0.05, 5); e.translate(0, 0.02, 0); e.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)); const h = y > 0 ? top(u) : bot(u); e.translate(X(u), y * h * 0.98, Math.sin(q) * Math.sqrt(Math.max(0, 1 - y * y)) * lar(u) * 0.98); poe(e, '#f4e6bc'); }
   for (const q of pecas) if (!q.attributes.normal) q.computeVertexNormals();
-  const resto = new THREE.Mesh(mergeGeometries(pecas.map((q) => { for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(n)) q.deleteAttribute(n); return q; })), ondular(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 50, specular: '#3c3c38', side: THREE.DoubleSide }), u_));
+  const resto = new THREE.Mesh(mergeGeometries(pecas.map((q) => { for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(n)) q.deleteAttribute(n); return q; })), ondular(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#5a5a54', side: THREE.DoubleSide }), u_));
   pecas.forEach((q) => q.dispose());
   casca.castShadow = resto.castShadow = true; casca.frustumCulled = resto.frustumCulled = false; // o nado sai da caixa original
   g.add(casca, resto);

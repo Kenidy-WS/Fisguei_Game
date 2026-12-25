@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { criarMundo, NIVEL_AGUA, furo } from './mundo.js';
+import { criarMundo, NIVEL_AGUA, furo, bruma } from './mundo.js';
 import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao, passarelas } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
-import { criarSombras, criarParticulas, criarChuva, criarNeblina } from './efeitos.js';
+import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
 import { criarProgresso } from './progresso.js';
 import { criarMapinha } from './mapinha.js';
 import { marcar as marcarAvisos } from './avisos.js';
@@ -70,7 +70,7 @@ pescador.raiz.scale.setScalar(0.76);
 const pe = new THREE.Vector3().copy(doca(mapa).ponta), praAgua = new THREE.Vector3(-0.35, 0, -0.94), chegada = new THREE.Vector3();
 let sentado = 0, caminho = null, rota = [], aoChegar = null, passada = 0, andando = 0, chaoY = 0.3, camPronta = false;
 const sombras = criarSombras(cena, mapa, pe);
-const fx = criarParticulas(cena), chuva = criarChuva(cena), nevoa = criarNeblina(cena), noAr = criarFlutuantes(cena);
+const fx = criarParticulas(cena), chuva = criarChuva(cena), nevoa = criarNeblina(cena), ar = criarAr(cena), noAr = criarFlutuantes(cena);
 
 const lampiao = new THREE.PointLight('#ffbe5e', 8.5, 9, 1.5);
 // lanterna do pescador: sem queda perto da fonte (decay 0), para nunca estourar no boné nem na folhagem
@@ -742,7 +742,7 @@ function irNoMapa(x, z) {
 /** Foto dele com uma roupa: só o rosto, ou de corpo inteiro. */
 function retratoDele(roupa = estado.roupa, corpo = false) {
   const r = pescador.raiz, antes_ = r.rotation.y, y_ = r.position.clone(), e_ = r.scale.x; let nova = false;
-  const f = retrato(renderer, `ele:${corpo}:${JSON.stringify(roupa)}`, () => { nova = true; pescador.vestir(roupa); pescador.aprumar(); r.rotation.y = corpo === 'costas' ? 0.9 : -1.2; r.position.set(0, corpo ? -1.5 : -2.36, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); return r; }, corpo ? 150 : 110, corpo ? 160 : 110, corpo ? 1.66 : 0.84, '#a5dad4', true);
+  const f = retrato(renderer, `ele:${corpo}:${JSON.stringify(roupa)}`, () => { nova = true; pescador.vestir(roupa); pescador.aprumar(); r.rotation.y = corpo === 'costas' ? 0.9 : -1.2; r.position.set(0, corpo ? -1.56 : -2.42, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); return r; }, corpo ? 150 : 110, corpo ? 160 : 110, corpo ? 1.72 : 0.96, '#a5dad4', true);
   if (nova) { cena.add(r); pescador.vestir(vestido); } r.rotation.y = antes_; r.position.copy(y_); r.scale.setScalar(e_); return f;
 }
 function toque(e) {
@@ -1120,7 +1120,11 @@ function passo(dt) {
   const risco = fase === 'briga' ? Math.max(0, (tensaoVista - 0.7) / 0.5) : 0;
   if (Math.abs(risco - riscoVisto) > 0.02 || (!risco && riscoVisto)) { riscoVisto = risco; elPerigo.style.display = risco ? 'block' : 'none'; elPerigo.style.opacity = risco.toFixed(2); }
   linha.material.color.set('#f8fbff').lerp(vermelho, risco);
-  noAr.animar(tempo, olhar, periodo === 'noite', pertoS < 0.5); nevoa.animar(tempo, olhar, pe, clima === 'neblina' && pertoS < 0.5 ? 1 : 0, dt); chuva.animar(tempo, olhar, clima === 'chuva' ? 1 : 0, dt); if (clima === 'chuva' && Math.random() < dt * 9) { const x = pe.x + (Math.random() - 0.5) * 13, z = pe.z + (Math.random() - 0.6) * 16; if (mapa.d(x, z) > 0.2) fx.onda({ x, z }, 0.35, 0.6); }
+  ar.animar(tempo, olhar, periodo === 'noite', clima === 'limpo' ? 1 : 0, dt, renderer.getPixelRatio()); noAr.animar(tempo, olhar, periodo === 'noite', pertoS < 0.5); nevoa.animar(tempo, olhar, pe, clima === 'neblina' && pertoS < 0.5 ? 1 : 0, dt); chuva.animar(tempo, olhar, clima === 'chuva' ? 1 : 0, dt); if (clima === 'chuva' && Math.random() < dt * 9) { const x = pe.x + (Math.random() - 0.5) * 13, z = pe.z + (Math.random() - 0.6) * 16; if (mapa.d(x, z) > 0.2) fx.onda({ x, z }, 0.35, 0.6); }
+  { const d = camera.position.distanceTo(olhar), t_ = fase === 'resultado' ? 1 : 0; brumaF += (t_ - brumaF) * (1 - Math.exp(-dt * 2)); bruma.faixa.value.set(d + 6, d + (naCapa ? 62 : 48) - brumaF * 14, 0.36 + brumaF * 0.24 + (clima === 'neblina' ? 0.2 : 0)); }
+  if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
+    gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
+  }
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
   sombras.animar(tempo, dt);
   fx.animar(dt);
@@ -1165,7 +1169,7 @@ function amortecer(v, quer, vel, s, dt) {
     vel[i] = (vel[i] - w * t) * e; v[i] = quer[i] + (dif + t) * e;
   }
 }
-let balancoS = 0, curvaS = 0, riscoVisto = 0; const elPerigo = document.getElementById('perigo');
+let brumaF = 0, gotaEm = 0; let balancoS = 0, curvaS = 0, riscoVisto = 0; const elPerigo = document.getElementById('perigo');
 const camPos = new THREE.Vector3(), camVel = new THREE.Vector3(), olharVel = new THREE.Vector3();
 const CIMA = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Vector3(), sombraEm = new THREE.Vector3(), paraLuz = new THREE.Matrix4(), deLuz = new THREE.Matrix4();
 const vistaTela = new THREE.Vector3(), vistaPe = new THREE.Vector3(), adiante = new THREE.Vector3(-0.5, 0, -1.5), rumoVista = new THREE.Vector3();
