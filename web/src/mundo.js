@@ -650,7 +650,7 @@ export const mapaRuido = { value: (() => {
   const T = { 32: tab(32), 64: tab(64), 128: tab(128) }, sv = (t) => t * t * (3 - 2 * t);
   const val = (x, y, n) => { const g = T[n], i = Math.floor(x), j = Math.floor(y), u = sv(x - i), v = sv(y - j), c = (a, b) => g[((b % n) + n) % n * n + ((a % n) + n) % n]; return (c(i, j) * (1 - u) + c(i + 1, j) * u) * (1 - v) + (c(i, j + 1) * (1 - u) + c(i + 1, j + 1) * u) * v; };
   const d = new Uint8Array(N * N * 4);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / N * U, y = j / N * U, a = val(x, y, 32); d.set([a * 255, (a * 0.55 + val(x * 2 + 7, y * 2 + 7, 64) * 0.3 + val(x * 4 + 3, y * 4 + 3, 128) * 0.15) * 255, 0, 255], (j * N + i) * 4); }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / N * U, y = j / N * U, a = val(x, y, 32), dv = (p, q) => 127.5 + Math.max(-1, Math.min(1, (p - q) / 0.2 / 2)) * 127.5; d.set([a * 255, (a * 0.55 + val(x * 2 + 7, y * 2 + 7, 64) * 0.3 + val(x * 4 + 3, y * 4 + 3, 128) * 0.15) * 255, dv(val(x + 0.1, y, 32), val(x - 0.1, y, 32)), dv(val(x, y + 0.1, 32), val(x, y - 0.1, 32))], (j * N + i) * 4); }
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 })() };
 /** Ar entre a câmera e o fundo: dá profundidade e destaca o pescador e o peixe. de/ate em distância da câmera. */
@@ -713,10 +713,10 @@ function abrirVista(material, some = true) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio, vFolha; varying vec3 vOnde;\n' + RUIDO_T)
       // folha e capim têm dois lados iguais: sem isto, metade ficava preta
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
-      .replace('#include <opaque_fragment>', `{ vec3 vv = normalize(vViewPosition); float bo = pow(1.0 - clamp(dot(normal, vv), 0.0, 1.0), 3.0); outgoingLight += diffuseColor.rgb * vec3(1.0,0.93,0.72) * bo * 0.22; }\n#include <opaque_fragment>`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 q = vOnde.xz + vOnde.y*vec2(0.7, 1.3); diffuseColor.rgb *= 0.90 + 0.14*ruido(q*4.0) + 0.09*ruido(q*vec2(17.0, 9.0));
+      .replace('#include <opaque_fragment>', `{ vec3 vv = normalize(vViewPosition); float bo = 1.0 - clamp(dot(normal, vv), 0.0, 1.0); bo *= bo*bo; outgoingLight += diffuseColor.rgb * vec3(1.0,0.93,0.72) * bo * 0.22; }\n#include <opaque_fragment>`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 q = vOnde.xz + vOnde.y*vec2(0.7, 1.3); vec4 gr = texture2D(mapaRuido, q*0.125); diffuseColor.rgb *= 0.90 + 0.13*gr.r + 0.10*gr.g;
         if (vFolha > 0.5) { // pinceladas de folha: claro por cima, vão escuro entre elas
-          vec3 an = abs(normalize(vNormal)); vec2 f1 = vOnde.xz*2.3 + vOnde.y*vec2(1.9, 2.4); float g1 = ruido(f1*1.9), g2 = ruido(f1*4.3 + 9.0);
+          vec3 an = abs(normalize(vNormal)); vec2 f1 = vOnde.xz*2.3 + vOnde.y*vec2(1.9, 2.4); vec4 ft = texture2D(mapaRuido, f1*0.0625); float g1 = ft.r, g2 = ft.g;
           float dab = smoothstep(0.44, 0.60, g1*0.62 + g2*0.38), vao = 1.0 - smoothstep(0.22, 0.42, g1*0.55 + g2*0.45), porte_ = smoothstep(0.35, 1.0, vOnde.y);
           diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.93, 0.95, 0.98), vec3(1.16, 1.13, 0.92), dab) * (1.0 - 0.26*vao), porte_); }
         float pe_ = 1.0 - smoothstep(-0.1, mix(1.1, 0.45, vFolha), vOnde.y); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.66, 0.78), pe_*0.75);
@@ -787,17 +787,18 @@ function materialAgua(mapa) {
     fragmentShader: `
       precision highp float;
       uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso, ceu, zenite, brilho, solDir, mata; uniform float forca, pol; uniform vec3 lamp; varying float vd; varying vec3 w; ${RUIDO_T} ${BRUMA}
-      float alt(vec2 q){ return ruido(q*vec2(.55,.95) + vec2(t*.10, t*.07))*.72 + ruido(q*vec2(1.5,2.3) - vec2(t*.13, -t*.09))*.28; }
+      vec2 decl(vec2 q){ return texture2D(mapaRuido, q*0.03125).ba*4.0 - 2.0; } // inclinação já pronta na textura: 2 leituras no lugar de 6
       float rede(vec2 q){ q += vec2(ruido(q*.9 + t*.16), ruido(q*.9 + 9.0 - t*.14))*1.7; float a = abs(ruido(q*1.7 + t*.12) - .5) + abs(ruido(q*1.7 + 31.0 - t*.1) - .5); return pow(1.0 - smoothstep(0.0, .30, a), 2.0); }
       void main(){
         if (vd < -0.12) discard;
-        vec2 p = w.xz; float k = clamp(vd/(prof*1.15), 0.0, 1.0), e = .09, h = alt(p);
-        vec3 n = normalize(vec3((h - alt(p + vec2(e, 0.)))/e*.13, 1.0, (h - alt(p + vec2(0., e)))/e*.13));
+        vec2 p = w.xz; float k = clamp(vd/(prof*1.15), 0.0, 1.0);
+        vec2 dc = decl(p*vec2(.55,.95) + vec2(t*.10, t*.07))*vec2(.55,.95)*.72 + decl(p*vec2(1.5,2.3) - vec2(t*.13, -t*.09))*vec2(1.5,2.3)*.28;
+        vec3 n = normalize(vec3(-dc.x*.13, 1.0, -dc.y*.13));
         vec3 v = normalize(cameraPosition - w); vec2 dz = n.xz*.9;
         float kk = clamp(k + (nuvem(p*.55 + dz) - .5)*.30*smoothstep(0.0,.3,k), 0.0, 1.0);
         vec3 c = mix(raso, meio, smoothstep(0.03, 0.40, kk)); c = mix(c, fundo, smoothstep(0.35, 1.0, kk));
         c *= 1.0 + (nuvem(p*.22 + 3.0) - .5)*.35;
-        c += rede(p*1.25 + dz)*vec3(.95, 1.0, .82)*mix(.20, .015, smoothstep(0.0, .5, k));
+        if (k < 0.5) c += rede(p*1.25 + dz)*vec3(.95, 1.0, .82)*mix(.20, .015, smoothstep(0.0, .5, k));
         float fr = .03 + .97*pow(1.0 - max(dot(n, v), 0.0), 4.0);
         vec3 r = reflect(-v, n); float sobe = clamp(r.y, 0.0, 1.0);
         float orla = 1.0 - smoothstep(0.15, 1.9 + (nuvem(p*1.3 + dz*3.0) - .5)*1.6, vd); // a mata espelhada junto da margem
@@ -806,7 +807,7 @@ function materialAgua(mapa) {
         vec3 hh = normalize(v + solDir); float lar = pow(max(dot(n, hh), 0.0), 60.0); c += brilho*lar*.17*forca;
         vec2 g = p*vec2(2.1,3.4) + n.xz*4.0, cel = floor(g); float a0 = acaso(cel), b0 = acaso(cel+17.0); vec2 qf = (fract(g) - vec2(.25+.5*a0,.25+.5*b0))*vec2(1.0,2.4); // faíscas só no caminho do sol
         c += brilho*forca*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95;
-        if (lamp.z > 0.5) { vec2 l = p - lamp.xy; float q_ = exp(-dot(l, l)*0.13), risca = exp(-l.x*l.x*0.9)*smoothstep(6.5, 0.0, abs(l.y)); c += vec3(1.0,.62,.25)*(q_*.10 + risca*smoothstep(.45,.8,ruido(p*vec2(1.3,3.6) + vec2(0., t*.5)))*.55*q_)*(1.0 - .8*pol); }
+        if (lamp.z > 0.5) { vec2 l = p - lamp.xy; float q_ = exp(-dot(l, l)*0.13), risca = exp(-l.x*l.x*0.9)*smoothstep(6.5, 0.0, abs(l.y)); c += vec3(1.0,.62,.25)*(q_*.10 + risca*smoothstep(.45,.8,ruido(p*vec2(1.3,3.6) + vec2(0., t*.5)))*.30*q_)*(1.0 - .8*pol); }
         float onda = vd + (nuvem(p*2.1 + vec2(t*.10, 0.)) - .5)*.34 + sin(t*1.1 + p.x*.8)*.035;
         c = mix(c, c*vec3(.72,.76,.74), (1.0 - smoothstep(.0, .5, vd))*.35);
         float espuma = (1.0 - smoothstep(0.02, 0.10, onda))*.75 + (1.0 - smoothstep(0.0, .035, abs(onda - .27)))*.28*step(.42, ruido(p*3.0));
