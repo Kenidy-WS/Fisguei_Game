@@ -13,7 +13,7 @@ Atualizado em 25/12/2026.
 0. **Não enviar ao TestFlight antes de ele avaliar marca e ícone** (pedido dele em 25/12, 09:51; imagens de antes e agora já enviadas). Só esta versão.
 1. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
 2. Ele escolher marca e ícone: `python3 arte/marca/desenho.py marca c icone vara` grava os dois.
-3. Onda 11: login, nuvem e hora do servidor. Depende de ele decidir o serviço e criar as contas.
+3. Onda 11 (login e nuvem): **em andamento em outro chat**, no ramo `nuvem`, com Supabase. Não começar por aqui; ver `NUVEM.md`.
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.

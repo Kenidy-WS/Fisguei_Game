@@ -87,6 +87,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
 | 25/12 | Escolher marca (A Salto ou C Pescador) e ícone (boia, fisgado, vara ou boia de chapéu); no app estão A e boia | escolher |
 | 25/12 | Tela de login (planejar já) | 11 |
+| 25/12 | Nuvem e login práticos e seguros, com Supabase grátis no começo (`NUVEM.md`) | 11A, ramo `nuvem` |
 | 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
