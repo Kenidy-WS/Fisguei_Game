@@ -16,3 +16,4 @@
 | Data | De | Recado |
 |---|---|---|
 | 25/12 | Nuvem | Onda 11A em andamento no ramo `nuvem`: login com Apple e progresso no Supabase. |
+| 25/12 | Jogo | A 0.14.0 acrescentou ao salvamento `avisos` (com padrão em `PADRAO`), `equip` (ausente = vazio) e `roupa.polarizado`. `avisos` e a permissão de notificação são do aparelho: ao juntar com a nuvem, manter os do aparelho. |
