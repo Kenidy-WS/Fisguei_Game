@@ -47,6 +47,8 @@ const D = {
   foto: `<path d="M22 12h20l4 8h9c3 0 4 1 4 4v25c0 3-1 4-4 4H9c-3 0-4-1-4-4V24c0-3 1-4 4-4h9z" ${f}/><circle cx="32" cy="36" r="11" ${l}/><circle cx="32" cy="36" r="6" ${f}/>`,
   enviar: `<path d="M32 40V8M20 19L32 7l12 12" ${t} stroke-width="7"/><path d="M16 30h-5v26h42V30h-5" ${t} stroke-width="7"/>`,
   guardar: `<path d="M32 7v32M20 28l12 12 12-12M11 45v11h42V45" ${t} stroke-width="7"/>`,
+  nuvem: `<path d="M18 52c-20 0-19-25-2-26C18 6 45 5 48 24c17 1 16 28-2 28z" ${f}/><path d="M22 36l8 8 14-15" ${r} stroke-width="5.500"/>`,
+  sair: `<path d="M9 7h30c2 0 3 1 3 3v12h-8V15H17v34h17v-7h8v12c0 2-1 3-3 3H9c-2 0-3-1-3-3V10c0-2 1-3 3-3z" ${f}/><path d="M26 32h30M46 21l11 11-11 11" ${t} stroke-width="7"/>`,
   medalha: `<path d="M17 4h12l7 18-9 4zM47 4H35l-7 18 9 4z" ${f} opacity=".75"/><circle cx="32" cy="42" r="18" ${f}/><path d="M32 31l3.500 7 7.500 1-5.500 5.300 1.300 7.500L32 48.200l-6.800 3.600 1.300-7.500L21 39l7.500-1z" ${l}/>`,
   carimbo: `<rect x="7" y="12" width="50" height="45" rx="7" ${f}/><path d="M19 6v11M45 6v11" ${t} stroke-width="6"/><path d="M13 25h38v26H13z" ${l}/><path d="M22 38l7 7 14-14" ${t} stroke-width="6"/>`,
   viveiro: `<path d="M8 12h48v38c0 4-2 6-6 6H14c-4 0-6-2-6-6z" ${f}/><path d="M13 20c5-4 8-4 13 0s8 4 13 0 8-4 12 0" ${r} stroke-width="3.500"/>${peixe(33, 38, .72, l)}`,

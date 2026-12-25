@@ -4,7 +4,10 @@ import { criarVara } from './varas3d.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const lam = (o) => new THREE.MeshLambertMaterial(typeof o === 'string' ? { color: o } : o);
+/** Contorno claro do céu, igual ao do cenário: solta o pescador do fundo. */
+const contorno = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float b_ = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.6); outgoingLight += (diffuseColor.rgb*0.8 + 0.06) * vec3(1.0, 0.95, 0.82) * b_ * 0.42; }\n#include <opaque_fragment>'); };
+const comLuz = (m) => { m.onBeforeCompile = contorno; m.customProgramCacheKey = () => 'pescador'; return m; };
+const lam = (o) => comLuz(new THREE.MeshLambertMaterial(typeof o === 'string' ? { color: o } : o));
 
 /** Lê as peças esculpidas: cabeçalho em JSON e, em seguida, posição, normal, cor e índice de cada uma. */
 function ler(bytes) {
@@ -45,7 +48,7 @@ export function criarPescador(cena) {
   const torno = (pontos, ini = 0, arco = Math.PI * 2) => new THREE.LatheGeometry(pontos.map(([x, y]) => new THREE.Vector2(x, y)), 28, ini, arco);
   // corpo esculpido (arte/pescador.py): cada peça já vem com cor de sombra nas reentrâncias
   const TINTA = { calca: jeans, bota, sola, fita, camisa, colete: jeans2, ouro, cinto, pele, barba, palha, boca: lam('#8c4334') };
-  for (const k of Object.keys(TINTA)) { const c = TINTA[k].clone(); c.vertexColors = true; pintadas.push([c, TINTA[k]]); TINTA[k] = c; }
+  for (const k of Object.keys(TINTA)) { const c = comLuz(TINTA[k].clone()); c.vertexColors = true; pintadas.push([c, TINTA[k]]); TINTA[k] = c; }
   const pernas = [], tronco_ = tronco, aceno = new THREE.Group(), cabeca = new THREE.Group(), topete = new THREE.Group(), bone = new THREE.Group();
   tronco.position.y = 1.08; raiz.add(tronco);
   for (let k = 0; k < 2; k++) { // gira no quadril para andar
@@ -55,7 +58,7 @@ export function criarPescador(cena) {
   // o braço esquerdo é separado, para poder acenar
   const ombro = V(0, 0.63, -0.4), braco = new THREE.Group();
   aceno.position.copy(ombro); braco.position.copy(ombro).negate(); aceno.add(braco); tronco.add(aceno);
-  cabeca.position.set(0.02, 1.14, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.76); tronco.add(cabeca); cabeca.add(topete);
+  cabeca.position.set(0.02, 1.175, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.88); tronco.add(cabeca); cabeca.add(topete);
   const DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
   for (const [grupo, mat, geo] of ler(escultura)) { const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); }
 
@@ -63,11 +66,11 @@ export function criarPescador(cena) {
   for (const s of [-1, 1]) {
     // olho amendoado, inclinado com a curva do rosto
     // branco, íris castanha, pupila, dois brilhos e a pálpebra por cima
-    const olho = new THREE.Group(); olho.position.set(0.372, 0.022, s * 0.148); olho.rotation.y = -s * 0.3; cabeca.add(olho); olhos.push(olho);
+    const olho = new THREE.Group(); olho.position.set(0.372, 0.034, s * 0.158); olho.rotation.y = -s * 0.3; olho.scale.set(1.05, 1.26, 1.16); cabeca.add(olho); olhos.push(olho);
     m(olho, bola, branquinho, V(0, 0, 0), V(0.05, 0.083, 0.078)).castShadow = false;
-    m(olho, bola, iris, V(0.027, -0.002, -s * 0.007), V(0.028, 0.062, 0.056)).castShadow = false; m(olho, bola, pupila, V(0.041, -0.002, -s * 0.007), V(0.018, 0.038, 0.034)).castShadow = false;
-    m(olho, bola, brilho, V(0.056, 0.02, 0.012), V(0.006, 0.0135, 0.012)); m(olho, bola, brilho, V(0.054, -0.021, -0.018), V(0.004, 0.0065, 0.006));
-    m(olho, bola, palpebra, V(-0.006, 0.066, 0), V(0.052, 0.036, 0.082), [0, 0, -0.18]).castShadow = false; m(olho, new THREE.TorusGeometry(0.077, 0.0085, 6, 20, Math.PI * 0.8), preto, V(0.012, 0.004, 0), V(1, 0.88, 1), [0, Math.PI / 2, 0.314]).castShadow = false;
+    m(olho, bola, iris, V(0.027, -0.002, -s * 0.007), V(0.028, 0.067, 0.061)).castShadow = false; m(olho, bola, pupila, V(0.041, -0.002, -s * 0.007), V(0.018, 0.047, 0.043)).castShadow = false;
+    m(olho, bola, brilho, V(0.055, 0.024, 0.014), V(0.006, 0.019, 0.017)); m(olho, bola, brilho, V(0.054, -0.024, -0.02), V(0.004, 0.009, 0.0085));
+    m(olho, bola, palpebra, V(-0.012, 0.079, 0), V(0.046, 0.017, 0.074), [0, 0, -0.1]).castShadow = false; m(olho, new THREE.TorusGeometry(0.077, 0.0095, 6, 20, Math.PI * 0.84), preto, V(0.014, 0.004, 0), V(1, 0.88, 1), [0, Math.PI / 2, 0.25]).castShadow = false;
   }
   // costas do colete com o peixe bordado, bandoleira, relógio e puçá na cintura
   { const pano = lam('#fbf3e2'), G_ = new THREE.Group(); tronco.add(G_);
@@ -123,7 +126,7 @@ export function criarPescador(cena) {
       m(chapeu, aba, palha, V(-0.03, 0.27, 0), null, [0, 0, 0.1]); m(chapeu, cil(0.34, 0.46, 0.4), palha, V(-0.06, 0.48, 0), V(1.05, 1, 0.92), [0, 0, 0.1]); m(chapeu, cil(0.462, 0.47, 0.09), escuro, V(-0.045, 0.34, 0), V(1.05, 1, 0.92), [0, 0, 0.1]); m(chapeu, bola, palha, V(-0.08, 0.68, 0), V(0.33, 0.07, 0.29), [0, 0, 0.1]);
     },
     bandana() { m(chapeu, meia, palha, V(-0.03, 0.08, 0), V(0.5, 0.42, 0.5), [0, 0, 0.16]); m(chapeu, new THREE.TorusGeometry(0.46, 0.05, 8, 28), fita, V(-0.04, 0.13, 0), null, [Math.PI / 2, 0.16, 0]); for (const s of [-1, 1]) m(chapeu, bola, palha, V(-0.56, 0, s * 0.09), V(0.14, 0.05, 0.06), [0, s * 0.4, 0.7]); },
-    viseira() { m(chapeu, cil(0.475, 0.485, 0.13), palha, V(-0.03, 0.22, 0), null, [0, 0, 0.12]); m(chapeu, bola, palha, V(0.44, 0.2, 0), V(0.32, 0.03, 0.36), [0, 0, -0.08]); },
+    viseira() { m(chapeu, cil(0.497, 0.507, 0.13), palha, V(-0.03, 0.22, 0), null, [0, 0, 0.12]); m(chapeu, bola, palha, V(0.44, 0.2, 0), V(0.32, 0.03, 0.36), [0, 0, -0.08]); },
     natal() { m(chapeu, new THREE.ConeGeometry(0.46, 0.75, 26), lam('#d0312d'), V(-0.1, 0.55, 0), null, [0, 0, 0.35]); m(chapeu, new THREE.TorusGeometry(0.45, 0.095, 10, 30), branco, V(-0.03, 0.21, 0), null, [Math.PI / 2, 0.16, 0]); m(chapeu, bola, branco, V(-0.27, 0.93, 0.02), V(0.13, 0.13, 0.13)); },
     junina() { CHAPEUS.palha(); for (const [x, z, c] of [[0.42, 0.3, '#e9453a'], [0.5, -0.12, '#3c8fd0'], [-0.2, 0.62, '#3fa35a'], [-0.5, -0.4, '#e86fae']]) m(chapeu, caixinha(0.18, 0.02, 0.16), lam(c), V(x, 0.32 + x * 0.14, z), null, [0, x * 3, 0.16]); },
     folha() { for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; m(chapeu, bola, lam(['#4f9a3d', '#6bb24a', '#3f8439'][i % 3]), V(Math.cos(a) * 0.45 - 0.03, 0.27 + Math.cos(a) * 0.05, Math.sin(a) * 0.45), V(0.4, 0.03, 0.17), [0, -a, -0.16]); } m(chapeu, meia, lam('#5ca545'), V(-0.04, 0.24, 0), V(0.42, 0.34, 0.42)); m(chapeu, cil(0.02, 0.035, 0.2), lam('#7a5a34'), V(-0.05, 0.64, 0), null, [0, 0, 0.3]); },
@@ -152,7 +155,7 @@ export function criarPescador(cena) {
   const cilios = []; for (const [i, s] of [-1, 1].entries()) for (let k = 0; k < 3; k++) { const c = m(olhos[i], cil(0.004, 0.012, 0.065), preto, V(0.012, 0.085 - Math.abs(k - 0.6) * 0.012, s * (0.028 + k * 0.022)), null, [s * (0.45 + k * 0.4), 0, -0.35]); c.visible = false; cilios.push(c); }
   // estampas da camisa, pintadas na própria roupa
   const estampa = { tipo: { value: 0 }, cor2: { value: new THREE.Color() } };
-  for (const q of [TINTA.camisa]) { q.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, estampa); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoupa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoupa = position;');
+  for (const q of [TINTA.camisa]) { q.onBeforeCompile = (sh) => { contorno(sh); Object.assign(sh.uniforms, estampa); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoupa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoupa = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoupa; uniform float tipo; uniform vec3 cor2;').replace('#include <color_fragment>', `#include <color_fragment>
       if (tipo > 0.5) { float k = 0.0; vec3 q = vRoupa; float gira = atan(q.z, q.x) * 0.42 + q.x * 0.3;
         if (tipo < 1.5) k = smoothstep(0.42, 0.5, abs(fract(q.y * 6.5) - 0.5) * 2.0);

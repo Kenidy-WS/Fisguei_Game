@@ -7,24 +7,29 @@ Atualizado em 25/12/2026.
 
 **Testado no navegador:** cinco regiões, as nove festas com data simulada, todas as telas, capturas, tutorial e robô de pesca. **Falta no iPhone:** quadros por segundo (o registro da 0.13.0 mostrava 35 a 46), mapinha com o dedo, pinça no mapa, vibração, salvar foto, notificações.
 
-**Voltar atrás:** ramos `estavel-0.8.0`, `0.9.3`, `0.10.0`, `0.11.0`, `0.12.0` e `0.13.0` (prefixo `estavel-`).
+**Voltar atrás:** ramos `estavel-0.8.0`, `0.9.3`, `0.10.0`, `0.11.0`, `0.12.0` `0.13.0` e `0.15.0` (prefixo `estavel-`).
 
 **0.15.0:** arrastar na água mira, em vez de mover o mapa, e as telas de login e conta (`telas-conta.js`), que ficam escondidas até o ramo `nuvem` entrar. Testado no navegador: mira nas cinco regiões e o fluxo inteiro com a conta de teste (`web/teste/conta-falsa.js`). Falta no iPhone: a mira com o dedo, o teclado sobre as folhas de e-mail, código e nome.
+
+**0.17.0:** briga com personalidade (`briga.js`). Testada no navegador por um robô que responde aos truques e outro que os ignora, em 23 espécies e nas cinco regiões. Falta no iPhone: tempo de reação, vibração e o arrasto no botão.
+
+**0.16.0:** só visual (`VISUAL.md`): luz, água, peixes, vegetação, noite, pescador novo e telas de entrada e conta redesenhadas. A mira da 0.15.0 vai junto. Falta no iPhone: quadros por segundo e a aprovação dele. **Se ele não gostar:** voltar ao ramo `estavel-0.15.0`.
 
 ## Três chats ao mesmo tempo
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.15.0: mira e telas de entrada prontas; espera a nuvem e o teste dele |
+| Jogo | `main` | 0.17.0: briga com personalidade; espera o teste dele e o "pronto para juntar" da nuvem |
 | Nuvem | `nuvem` | 11A2 pronta e testada no simulador; falta aplicar a migração `0003` no Supabase e então juntar. Depois: 11B (e-mail e Google) |
-| Visual | `visual` | ondas 1 a 5, para sair na 0.16.0 (`VISUAL.md`) |
+| Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
-1. Kenidy testar a mira da 0.15.0.
+0. **Kenidy confirmar a migração `0003` no Chat Nuvem.** A junção já foi ensaiada (ramo `ensaio-nuvem`) e passou; sem a `0003` no banco ninguém entra na conta.
+1. Kenidy testar a 0.17.0: briga, visual, fluidez (Relatório de problemas) e a mira.
 2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.
 4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
 5. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
-6. Visual: em outro chat, ramo `visual`. As cinco ondas saem juntas na 0.16.0, juntadas e enviadas por aquele chat. Volta: `estavel-0.15.0`. Ver `VISUAL.md`.
+6. Visual: ajustar o que ele apontar na 0.16.0 (`VISUAL.md`).
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
