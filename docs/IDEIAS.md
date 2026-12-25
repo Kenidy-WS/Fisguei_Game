@@ -14,11 +14,12 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 24/12 | Toque em sequência, arremesso fluido, arrasto mais calmo | 0.9.1 |
 | 24/12 | Ícones melhores de loja, vestuário e iscas; botão "Iscas" fixo, a atual só aparece ao abrir | 0.9.2 |
 | 24/12 | Perfil ao tocar no nível (XP), com dados da pescaria | 0.9.2 |
+| 25/12 | Travamento: janela aberta durante a pesca sumia com o botão FISGAR | 0.9.3 |
 
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|
-| 24/12 | Vibração não funciona no aparelho dele: três tipos para testar | 4 (aguarda retorno) |
+| 24/12 | Vibração: os três tipos saem sem erro e ele não sente. Conferir ajustes do iPhone (Acessibilidade > Toque > Vibração) e se vibra em outro app | 4 |
 | 24/12 | Beta externo no TestFlight para um amigo | 4 |
 | 24/12 | Mapa mais completo | 5 |
 | 24/12 | Personagem andar e pescar em qualquer ponto do mapa | 5 |

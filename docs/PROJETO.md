@@ -17,6 +17,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Dois modos: Relaxante (linha não arrebenta) e Desafio (mais difícil, 1,5x moedas e XP).
 - 60 peixes em 5 regiões: Lago 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
 - Cada peixe morde mais em um horário do relógio real; é valor de jogo, não dado científico. Nunca bloqueia.
+- Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
 - Perfil (tocar no nível): nome, título, mais pescado, maior peixe, números e progresso por região. Lançamentos, fugas, dias e moedas contam a partir da 0.9.2.
 - 5 varas, 3 iscas, roupas, missões diárias, peixe do dia (dentro de Missões).
 - Dois dedos aproximam, tocar no pescador faz acenar.

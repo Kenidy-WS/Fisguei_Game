@@ -97,6 +97,8 @@ const origem = new THREE.Vector3(), alvo = new THREE.Vector3(), pos = new THREE.
 vestirRegiao();
 
 const ui = criarUI(estado, {
+  /** Uma janela fechou: a tela volta para o que está acontecendo de verdade no jogo. */
+  retomar: () => telaDaFase(),
   inclinar: (v) => { inclina = v; },
   toquinho: () => toquinho(),
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
@@ -161,6 +163,16 @@ function renovarMissoes() {
   if (!estado.missoes || estado.missoes.dia !== hoje()) { estado.missoes = missoesDoDia(estado.nivel); salvar(estado); }
 }
 renovarMissoes();
+/** Mostra os botões certos para a fase atual. É a única fonte de verdade da tela. */
+function telaDaFase() {
+  if (fase === 'livre') return ui.livre();
+  if (fase === 'mirando') return largarMira();
+  if (fase === 'arremesso') return ui.pescando('');
+  if (fase === 'espera') { ui.pescando(''); return ui.esperando(); }
+  if (fase === 'fisgada') { ui.pescando(''); tf = 0; return ui.fisgada(); }
+  if (fase === 'briga') return ui.briga();
+  if (fase === 'puxando') return ui.pescando('', true);
+}
 // parado: app minimizado, bloqueado ou coberto (o iOS avisa por fisgueiPausa)
 let parado = false, coberto = false;
 function conferirTela() {
@@ -174,7 +186,7 @@ function conferirTela() {
     if (fase === 'fisgada') tf = 0;
     if (fase === 'briga') { arranco = 0; proxArranco = Math.max(proxArranco, 1.5); tensao = Math.min(tensao, 0.3); }
   }
-  if (!fora && fase === 'livre' && !provando) { renovarMissoes(); ui.livre(); }
+  if (!fora && fase === 'livre' && !provando && !ui.aberta()) { renovarMissoes(); ui.livre(); }
 }
 document.addEventListener('visibilitychange', conferirTela);
 addEventListener('pagehide', () => pausarSom(true));
@@ -470,7 +482,7 @@ addEventListener('resize', ajustar);
 ajustar();
 
 // ---------- laço ----------
-let antes = performance.now(), tempo = 0;
+let antes = performance.now(), tempo = 0, conferido = 0;
 function passo(dt) {
   tempo += dt; tf += dt;
   let balanco = 0, curva = 0;
@@ -721,7 +733,10 @@ const vermelho = new THREE.Color('#ff4a2e');
 const camAlvo = new THREE.Vector3(), olhar = new THREE.Vector3(0, 0, 2.6), olharAlvo = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   const agora = performance.now();
-  if (!parado) passo(Math.min((agora - antes) / 1000, 0.05));
+  // com janela aberta a pescaria espera; e, se a tela desencontrar do jogo, ela se conserta sozinha
+  const esperando = ui.aberta() && fase !== 'livre' && fase !== 'resultado';
+  if (!parado && !esperando && (tempo * 2 | 0) !== conferido) { conferido = tempo * 2 | 0; if (!ui.confere(fase)) { anotar('tela consertada na fase', fase); telaDaFase(); } }
+  if (!parado && !esperando) passo(Math.min((agora - antes) / 1000, 0.05));
   antes = agora;
   if (!window.__semDesenho) renderer.render(cena, camera);
 });

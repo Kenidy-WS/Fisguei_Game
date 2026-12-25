@@ -13,11 +13,13 @@ Atualizado em 24/12/2026.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
 ## Onda atual: 4, cara de jogo
-**Estado:** 0.9.2, com ajustes do teste da 0.9.0, perfil e ícones (telas novas, tocar e lançar, alcance, briga refeita). Testada no navegador; falta validar no iPhone.
+**Estado:** 0.9.3 (corrige travamento com janela aberta durante a pesca), com ajustes do teste da 0.9.0, perfil e ícones (telas novas, tocar e lançar, alcance, briga refeita). Testada no navegador; falta validar no iPhone.
 
 **Pronto quando:** o Kenidy jogar uma pescaria inteira no iPhone sem nada confuso na tela.
 
 **Voltar atrás:** a versão estável anterior está no ramo `estavel-0.8.0`.
+
+**Em andamento:** onda 5 no ramo `mapa-vivo` (andar, pontes, cenário maior), ainda não terminada nem testada.
 
 ## Próximo passo
 1. Ouvir o teste da 0.9.2 (vibração: qual tipo ele sentiu e o que o registro diz). Beta externo com um amigo em preparação.
