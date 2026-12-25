@@ -20,7 +20,7 @@ Atualizado em 25/12/2026.
 
 ## Próximo passo
 1. Kenidy testar a mira da 0.15.0.
-2. Kenidy: três passos no site da Apple e no Supabase (seção 8 de `NUVEM.md`).
+2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.
 4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
 5. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
