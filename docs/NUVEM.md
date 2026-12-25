@@ -16,7 +16,7 @@
 Protótipo navegável: página "Fisguei: protótipo do login"; telas lado a lado no canvas "Fisguei: início e login" (particulares, na conta dele).
 - **Conta obrigatória** (decisão dele em 25/12). Não existe mais "Jogar sem conta", convite do nível 3 nem conta de visitante.
 - Primeira tela: Apple, Google e e-mail (código de 6 números, sem senha). A mesma entrada serve a conta nova e a quem volta: o servidor reconhece.
-- Conta nova: escolhe o nome e pesca. Conta com progresso: vai direto ao jogo.
+- Conta nova: escreve o nome ou apelido (só o campo, sem sugestões, pedido dele em 25/12) e pesca. Conta com progresso: vai direto ao jogo.
 - Conta: formas de entrar (ao menos uma ligada), sair, apagar.
 - Risco: a regra 5.1.1(v) da Apple pede acesso sem login se o app não depende de conta. Explicar na nota da revisão que o progresso é da conta e sincroniza; amigos e dupla reforçam.
 
