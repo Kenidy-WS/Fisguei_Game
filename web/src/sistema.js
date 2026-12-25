@@ -6,7 +6,7 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], modo: 'tranquilo', vibracao: true, fugas: 0 };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], modo: 'tranquilo', vibracao: true, fugas: 0, roupa: {}, guardaRoupa: [] };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {

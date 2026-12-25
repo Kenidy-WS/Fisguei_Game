@@ -21,15 +21,10 @@ struct JogoView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "fisguei")
 
-        // Entrega o progresso salvo ao jogo antes de ele começar.
-        if let salvo = UserDefaults.standard.string(forKey: Ponte.chave),
-           let json = try? JSONEncoder().encode(salvo),
-           let texto = String(data: json, encoding: .utf8) {
-            config.userContentController.addUserScript(
-                WKUserScript(source: "window.fisgueiSalvo = \(texto);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        }
+        Ponte.entregarProgresso(config.userContentController)
 
         let web = WKWebView(frame: .zero, configuration: config)
+        web.navigationDelegate = context.coordinator
         web.isOpaque = false
         web.backgroundColor = UIColor(red: 0.11, green: 0.37, blue: 0.42, alpha: 1)
         web.scrollView.isScrollEnabled = false
@@ -46,13 +41,29 @@ struct JogoView: UIViewRepresentable {
 }
 
 /// Recebe os pedidos do jogo: vibrar e salvar o progresso.
-final class Ponte: NSObject, WKScriptMessageHandler {
+final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let chave = "progresso"
 
     private let geradores: [String: UIImpactFeedbackGenerator] = [
         "suave": .init(style: .soft), "leve": .init(style: .light), "media": .init(style: .medium),
         "forte": .init(style: .heavy), "rigida": .init(style: .rigid),
     ]
+
+    /// Entrega o progresso salvo ao jogo antes de ele começar.
+    static func entregarProgresso(_ controller: WKUserContentController) {
+        controller.removeAllUserScripts()
+        guard let salvo = UserDefaults.standard.string(forKey: chave),
+              let json = try? JSONEncoder().encode(salvo),
+              let texto = String(data: json, encoding: .utf8) else { return }
+        controller.addUserScript(
+            WKUserScript(source: "window.fisgueiSalvo = \(texto);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    /// Se o iOS encerrar o processo da página, recarrega com o progresso mais novo.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Ponte.entregarProgresso(webView.configuration.userContentController)
+        webView.reload()
+    }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let corpo = message.body as? [String: Any], let tipo = corpo["tipo"] as? String else { return }

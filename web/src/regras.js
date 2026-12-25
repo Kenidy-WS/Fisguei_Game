@@ -25,7 +25,8 @@ const numeroDoDia = () => Math.floor(Date.parse(hoje()) / 864e5);
 
 export const regiaoAberta = (nivel, id) => REGIOES.find((r) => r.id === id).nivel <= nivel;
 export function peixeDoDia(nivel, regiao) {
-  const ok = PEIXES.filter((p) => p.regiao === regiao && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));
+  // lendário nunca: não aparece no modo relaxante
+  const ok = PEIXES.filter((p) => p.regiao === regiao && p.raridade < 4 && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));
   return ok[numeroDoDia() % ok.length];
 }
 export function missoesDoDia(nivel) {

@@ -55,11 +55,66 @@ export function criarPescador(cena) {
   m(cabeca, bola, lam('#eaa57c'), V(0.465, -0.06, 0), V(0.08, 0.075, 0.08));
   m(cabeca, new THREE.TorusGeometry(0.11, 0.022, 8, 16, Math.PI), preto, V(0.42, -0.17, 0), null, [0, Math.PI / 2, Math.PI]);
   m(cabeca, bola, barba, V(-0.08, 0.06, 0), V(0.44, 0.45, 0.48));
-  // boné
+  const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
+  cabeca.add(chapeu, naCara); tronco.add(noCorpo);
   const meia = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2);
-  m(cabeca, meia, palha, V(-0.02, 0.17, 0), V(0.5, 0.4, 0.5), [0, 0, 0.14]);
-  m(cabeca, bola, palha, V(0.43, 0.24, 0), V(0.3, 0.04, 0.3), [0, 0, 0.16]);
-  m(cabeca, bola, fita, V(-0.07, 0.56, 0), V(0.06, 0.035, 0.06));
+  const cil = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 24);
+  const branco = lam('#f7f3e8'), escuro = lam('#22303a'), bege = lam('#e3bd6a');
+  const CHAPEUS = {
+    bone() {
+      m(chapeu, meia, palha, V(-0.02, 0.17, 0), V(0.5, 0.4, 0.5), [0, 0, 0.14]);
+      m(chapeu, bola, palha, V(0.43, 0.24, 0), V(0.3, 0.04, 0.3), [0, 0, 0.16]);
+      m(chapeu, bola, fita, V(-0.07, 0.56, 0), V(0.06, 0.035, 0.06));
+    },
+    palha() {
+      m(chapeu, cil(0.84, 0.88, 0.06), bege, V(-0.03, 0.27, 0), null, [0, 0, 0.16]);
+      m(chapeu, cil(0.36, 0.45, 0.34), bege, V(-0.07, 0.46, 0), null, [0, 0, 0.16]);
+      m(chapeu, cil(0.43, 0.46, 0.1), palha, V(-0.055, 0.35, 0), null, [0, 0, 0.16]);
+    },
+    pescador() {
+      m(chapeu, cil(0.38, 0.48, 0.32), palha, V(-0.05, 0.42, 0), null, [0, 0, 0.14]);
+      m(chapeu, cil(0.5, 0.66, 0.16), palha, V(-0.02, 0.24, 0), null, [0, 0, 0.14]);
+      m(chapeu, cil(0.46, 0.48, 0.07), fita, V(-0.035, 0.33, 0), null, [0, 0, 0.14]);
+    },
+    gorro() {
+      m(chapeu, meia, palha, V(-0.03, 0.12, 0), V(0.5, 0.55, 0.51), [0, 0, 0.2]);
+      m(chapeu, new THREE.TorusGeometry(0.45, 0.075, 8, 28), fita, V(-0.05, 0.19, 0), null, [Math.PI / 2, 0.2, 0]);
+      m(chapeu, bola, fita, V(-0.17, 0.7, 0), V(0.12, 0.12, 0.12));
+    },
+    capitao() {
+      m(chapeu, cil(0.54, 0.45, 0.26), branco, V(-0.05, 0.46, 0), null, [0, 0, 0.14]);
+      m(chapeu, cil(0.46, 0.46, 0.13), escuro, V(-0.02, 0.3, 0), null, [0, 0, 0.14]);
+      m(chapeu, bola, escuro, V(0.42, 0.25, 0), V(0.24, 0.035, 0.3), [0, 0, 0.12]);
+      m(chapeu, bola, ouro, V(0.45, 0.36, 0), V(0.03, 0.07, 0.07));
+    },
+    nenhum() { m(chapeu, bola, barba, V(-0.03, 0.26, 0), V(0.4, 0.25, 0.42)); },
+  };
+  const ACESSORIOS = {
+    nenhum() {},
+    oculos() {
+      for (const s of [-1, 1]) m(naCara, bola, escuro, V(0.46, 0.05, s * 0.15), V(0.035, 0.085, 0.11));
+      m(naCara, cil(0.015, 0.015, 0.1), escuro, V(0.47, 0.07, 0), null, [Math.PI / 2, 0, 0]);
+    },
+    bigode() { for (const s of [-1, 1]) m(naCara, bola, barba, V(0.45, -0.13, s * 0.09), V(0.06, 0.05, 0.13), [s * 0.35, 0, 0]); },
+    barba() {
+      m(naCara, bola, barba, V(0.17, -0.25, 0), V(0.35, 0.27, 0.4));
+      for (const s of [-1, 1]) m(naCara, bola, barba, V(0.45, -0.13, s * 0.09), V(0.055, 0.045, 0.12), [s * 0.3, 0, 0]);
+    },
+    mochila() {
+      m(noCorpo, new RoundedBoxGeometry(0.34, 0.62, 0.66, 4, 0.14), lam('#8a5a33'), V(-0.55, 0.38, 0));
+      m(noCorpo, new RoundedBoxGeometry(0.12, 0.26, 0.46, 3, 0.05), lam('#a9754a'), V(-0.74, 0.26, 0));
+      m(noCorpo, cil(0.12, 0.12, 0.7), lam('#3f8a45'), V(-0.55, 0.76, 0), null, [Math.PI / 2, 0, 0]);
+    },
+    lenco() {
+      m(noCorpo, new THREE.TorusGeometry(0.29, 0.075, 8, 24), lam('#c23b3b'), V(0.03, 0.85, 0), null, [Math.PI / 2, 0, 0]);
+      m(noCorpo, new THREE.ConeGeometry(0.15, 0.3, 4), lam('#c23b3b'), V(0.37, 0.69, 0), V(0.4, 1, 1), [Math.PI, 0, 0]);
+    },
+  };
+  function vestir(r) {
+    camisa.color.set(r.camisa); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu);
+    for (const g of [chapeu, naCara, noCorpo]) g.clear();
+    CHAPEUS[r.chapeu](); ACESSORIOS[r.acessorio]();
+  }
   cena.add(raiz);
 
   // Vara em gomos, que enverga
@@ -74,7 +129,8 @@ export function criarPescador(cena) {
   const ponta = V(0, 0, 0);
 
   return {
-    raiz, ponta,
+    raiz, ponta, vestir,
+    mostrarVara(v) { for (const g of gomos) g.visible = v; molinete.visible = v; },
     cor(hex) { matVara.color.set(hex); },
     /** balanco: -1 para trás, +1 para a frente. curva: 0 a 1. */
     animar(t, balanco, curva, alvo) {

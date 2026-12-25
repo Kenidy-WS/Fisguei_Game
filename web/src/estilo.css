@@ -43,7 +43,7 @@ button:active:not(:disabled){transform:scale(.94)}
 #iscas button{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(251,246,236,.94);display:grid;place-items:center;border:3px solid transparent;box-shadow:0 2px 10px rgba(6,35,50,.22)}
 #iscas button.sel{border-color:var(--laranja);color:var(--laranja)}
 #iscas em{position:absolute;right:-4px;bottom:-4px;min-width:18px;border-radius:9px;background:var(--tinta);color:#fff;font:800 10px/18px inherit;font-style:normal;padding:0 4px}
-#menu{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;background:rgba(251,246,236,.96);border-radius:22px;padding:7px 4px;box-shadow:0 4px 18px rgba(6,35,50,.28)}
+#menu{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;background:rgba(251,246,236,.96);border-radius:22px;padding:7px 4px;box-shadow:0 4px 18px rgba(6,35,50,.28)}
 #menu button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;padding:3px}
 #menu button.alerta::after{content:"";position:absolute;top:0;right:24%;width:11px;height:11px;border-radius:50%;background:var(--laranja);border:2px solid var(--creme);animation:pulsa 1.2s infinite}
 
@@ -119,3 +119,22 @@ h2{margin:0;font-size:24px;letter-spacing:-.3px}h3{margin:18px 2px 8px;font-size
 .barras{display:flex;gap:10px;margin-top:7px;font-size:9px;font-weight:800;color:var(--suave)}.barras p{display:flex;gap:2px;margin:3px 0 0}
 .barras i{width:8px;height:6px;border-radius:2px;background:var(--linha)}.barras i.on{background:var(--agua)}
 body.abrindo #hud{display:none}
+
+#btJogar{touch-action:none}
+#forca{position:relative;height:18px;margin-bottom:10px;overflow:hidden;border-radius:9px}
+#forca i{position:absolute;left:0;top:0;bottom:0;background:var(--agua);opacity:.85}
+#forca span{position:absolute;left:80%;width:15%;top:0;bottom:0;background:var(--ouro);opacity:.75}
+#janela.baixa{background:transparent}
+#janela.baixa #folha{height:50%;box-shadow:0 -6px 24px rgba(6,35,50,.3)}
+.abas.rolar{overflow-x:auto;scrollbar-width:none;flex:none}.abas.rolar::-webkit-scrollbar{display:none}.abas.rolar button{flex:none;padding:9px 13px}
+.roupas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.roupa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;border-radius:16px;padding:10px 4px;border:3px solid transparent;box-shadow:0 2px 8px rgba(20,61,79,.08)}
+.roupa.sel{border-color:var(--laranja)}
+.roupa i{width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+.roupa b{font-size:11px;line-height:1.2}.roupa span{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--suave);font-weight:800}
+.principal:disabled{background:#cdd8d7;box-shadow:none;color:var(--suave)}
+
+#pEspera{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--base) + 24px);padding:13px 22px;font-weight:900;font-size:14px;border-radius:30px;white-space:nowrap}
+#pEspera:active{transform:translateX(-50%) scale(.94)}
+#premio .secundario{margin-top:14px;color:#fff;font-weight:900;font-size:14px;text-decoration:underline;padding:6px}
+#janela.baixa{touch-action:none}
