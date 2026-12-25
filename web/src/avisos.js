@@ -25,7 +25,7 @@ export function planejar(estado) {
   // peixe que falta, na hora em que ele morde
   if (A.peixe) {
     const falta = PEIXES.filter((p) => p.nivel <= estado.nivel && !estado.album[p.id] && p.raridade < 4 && p.horas[0] >= 8 && p.horas[0] <= 19), base = Math.floor(hoje / DIAS);
-    for (const [i, n] of [3, 10].entries()) { const p = falta[(base + i * 7) % (falta.length || 1)]; if (p) por(n, p.horas[0], `Hora do peixe: ${p.nome}`, `Morde melhor ${textoHora(p)}, em ${REGIOES.find((r) => r.id === p.regiao).nome}. Esse ainda falta no seu álbum.`); }
+    for (const [i, n] of [3, 10].entries()) { const p = falta[(base + i * 7) % (falta.length || 1)]; if (p) por(n, p.horas[0], `Hora do peixe: ${p.nome}`, `Morde melhor ${textoHora(p)}, ${p.regiao === 'amazonia' ? 'na' : 'no'} ${REGIOES.find((r) => r.id === p.regiao).nome}. Esse ainda falta no seu álbum.`); }
   }
   return [...dias.values()].filter((a) => a.quando > t0 + 6e5).sort((a, b) => a.quando - b.quando).slice(0, 12);
 }
