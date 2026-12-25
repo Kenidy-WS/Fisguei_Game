@@ -109,4 +109,4 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 
 Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.
 
-Sugestões do Chat Jogo, esperando ele escolher: sons gravados e trilha por região (só material grátis com licença para vender); mais varas e roupas para depois da Amazônia.
+Sugestões do Chat Jogo, sons gravados e trilha por região (só material grátis com licença para vender), **aprovado em 25/12, próxima onda**; esperando ele escolher: mais varas e roupas para depois da Amazônia.

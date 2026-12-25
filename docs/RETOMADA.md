@@ -11,6 +11,8 @@ Atualizado em 25/12/2026.
 
 **0.15.0:** arrastar na água mira, em vez de mover o mapa, e as telas de login e conta (`telas-conta.js`), que ficam escondidas até o ramo `nuvem` entrar. Testado no navegador: mira nas cinco regiões e o fluxo inteiro com a conta de teste (`web/teste/conta-falsa.js`). Falta no iPhone: a mira com o dedo, o teclado sobre as folhas de e-mail, código e nome.
 
+**0.18.0:** conta obrigatória com a Apple, progresso na nuvem e jogo sem internet (`nuvem.js`, `App/Conta.swift`). Testada com servidor simulado e banco de verdade; falta entrar com a Apple num iPhone. A volta é o ramo `estavel-0.17.0`.
+
 **0.17.0:** briga com personalidade (`briga.js`). Testada no navegador por um robô que responde aos truques e outro que os ignora, em 23 espécies e nas cinco regiões. Falta no iPhone: tempo de reação, vibração e o arrasto no botão.
 
 **0.16.0:** só visual (`VISUAL.md`): luz, água, peixes, vegetação, noite, pescador novo e telas de entrada e conta redesenhadas. A mira da 0.15.0 vai junto. Falta no iPhone: quadros por segundo e a aprovação dele. **Se ele não gostar:** voltar ao ramo `estavel-0.15.0`.
@@ -23,13 +25,12 @@ Atualizado em 25/12/2026.
 | Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
-0. **Chat Jogo juntar o ramo `nuvem` e enviar ao TestFlight** (recado de 14:20 em `NUVEM.md`). O progresso atual do Kenidy sobe na primeira entrada.
-1. Kenidy testar a 0.17.0: briga, visual, fluidez (Relatório de problemas) e a mira.
-2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
-3. Juntar o ramo `nuvem` e enviar ao TestFlight.
-4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
-5. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
-6. Visual: ajustar o que ele apontar na 0.16.0 (`VISUAL.md`).
+1. **Kenidy, no iPhone:** entrar com a Apple (o progresso dele sobe nessa hora), conferir álbum e moedas, pescar em modo avião e ver subir ao voltar a internet.
+2. Kenidy testar a briga, a mira e a fluidez, e mandar o Relatório de problemas (Ajustes).
+3. Chat Jogo: som gravado e trilha por região (aprovado por ele em 25/12).
+4. Chat Nuvem: 11B, entrar com e-mail e Google.
+5. Chat Visual: ajustar o que ele apontar (`VISUAL.md`).
+6. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.

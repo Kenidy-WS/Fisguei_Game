@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-15-intel # a fila das máquinas arm64 chega a recusar o trabalho
     timeout-minutes: 45
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -110,6 +110,19 @@ jobs:
           </dict>
           </plist>
           EOF
+          # Prova antes de enviar: sem a permissão da Apple no app assinado, ninguém passaria da entrada
+          sed 's/<string>upload</<string>export</' "$RUNNER_TEMP/ExportOptions.plist" > "$RUNNER_TEMP/ExportProva.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Fisguei.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportProva.plist" \
+            -exportPath "$RUNNER_TEMP/prova" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee prova.log
+          unzip -q "$RUNNER_TEMP"/prova/*.ipa -d "$RUNNER_TEMP/aberto"
+          codesign -d --entitlements - --xml "$RUNNER_TEMP/aberto/Payload/Fisguei.app" > "$RUNNER_TEMP/permissoes.xml" 2>/dev/null
+          grep -q com.apple.developer.applesignin "$RUNNER_TEMP/permissoes.xml" || { echo "::error::O app assinado ficou sem Entrar com a Apple: não enviado"; exit 1; }
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/Fisguei.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \

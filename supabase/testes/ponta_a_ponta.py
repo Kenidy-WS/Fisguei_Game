@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     A.mexe(pesca('dourado', 3, 1)); A.abrir(); espera(lambda: soma(linha()[1])[0] == 11, 'A pesca mais um'); A.fechar()
     B.p.evaluate('window.fisgueiPausa(true)'); B.p.evaluate('window.fisgueiPausa(false)'); B.p.wait_for_timeout(5000); vale(B.p.evaluate('localStorage.reabriu') == r0 and soma(B.ud())[0] == 10, 'com janela aberta, espera'); B.p.locator('#folha .fechar').click(); espera(lambda: soma(B.ud())[0] == 11, 'fechou a janela: entra o progresso novo')
     # sessão vencida
-    B.pronto(); S['renova'].pop(B.p.evaluate('localStorage.chave')); S['acesso'].clear(); B.fechar(); B.abrir(); espera(lambda: B.p.locator('.jogar').count() and B.p.get_by_text('Entre de novo').count(), 'sessão recusada: joga e avisa'); B.p.locator('.jogar').click(); B.p.wait_for_timeout(1500); B.conta(); B.p.wait_for_timeout(300); B.foto('6-expirou')
+    B.pronto(); espera(lambda: B.p.evaluate('localStorage.chave') in S['renova'], 'a chave guardada é a que o servidor aceita'); S['renova'].pop(B.p.evaluate('localStorage.chave')); S['acesso'].clear(); B.fechar(); B.abrir(); espera(lambda: B.p.locator('.jogar').count() and B.p.get_by_text('Entre de novo').count(), 'sessão recusada: joga e avisa'); B.p.locator('.jogar').click(); B.p.wait_for_timeout(1500); B.conta(); B.p.wait_for_timeout(300); B.foto('6-expirou')
     B.entrar('bia'); espera(lambda: B.p.get_by_text('já é de outra conta').count(), 'entrar com outra conta não mistura'); vale(linha('bia')[0] == 0 and soma(B.ud())[0] == 11, 'nada mudou')
     B.entrar('ana'); espera(lambda: B.p.get_by_text('Tudo salvo').count() or B.p.get_by_text('Conferindo').count(), 'entra de novo na mesma conta')
     # começar do zero vale para os dois
