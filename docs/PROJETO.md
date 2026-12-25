@@ -92,3 +92,6 @@ Primeiro iCloud (chave e valor), sem cadastro. Conta e banco de dados só se ent
 
 ## Nome
 "Fisguei: Pesca e Coleção", provisório. Marca e lojas ainda sem verificação formal.
+
+## Marca
+Aprovada em 25/12: a Pescador original com ajuste fino (`arte/marca/fina.py`). Ícone: boia na água com o peixe por baixo, em tom adulto, nada infantil.
