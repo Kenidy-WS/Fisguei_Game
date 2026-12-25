@@ -5,14 +5,14 @@ import { oficina, retrato } from './varas3d.js';
 
 /** O que mais vem no anzol. peso: chance relativa. */
 export const ACHADOS = [
-  { id: 'galho', nome: 'Galho', peso: 22, moedas: 3, texto: 'Pelo menos não era pesado.' },
+  { id: 'galho', nome: 'Galho', peso: 22, moedas: 3, texto: 'Um galho levado pela correnteza.' },
   { id: 'lata', nome: 'Lata velha', peso: 20, moedas: 6, texto: 'Menos lixo no rio.' },
-  { id: 'bota', nome: 'Bota perdida', peso: 18, moedas: 8, texto: 'Alguém voltou para casa mancando.' },
+  { id: 'bota', nome: 'Bota perdida', peso: 18, moedas: 8, texto: 'Alguém perdeu esta bota no rio.' },
   { id: 'garrafa', nome: 'Garrafa com bilhete', peso: 14, moedas: 10, texto: 'Traz uma pista de outro pescador.' },
-  { id: 'chave', nome: 'Chave antiga', peso: 10, moedas: 25, texto: 'De que porta será?' },
-  { id: 'lamparina', nome: 'Lamparina', peso: 8, moedas: 30, texto: 'Iluminou muita pescaria.' },
-  { id: 'relogio', nome: 'Relógio de bolso', peso: 5, moedas: 60, texto: 'Parado na hora da melhor fisgada.' },
-  { id: 'bau', nome: 'Bauzinho', peso: 3, moedas: 150, texto: 'Pesado do jeito bom.' },
+  { id: 'chave', nome: 'Chave antiga', peso: 10, moedas: 25, texto: 'Não se sabe que porta ela abre.' },
+  { id: 'lamparina', nome: 'Lamparina', peso: 8, moedas: 30, texto: 'Usada em pescarias noturnas.' },
+  { id: 'relogio', nome: 'Relógio de bolso', peso: 5, moedas: 60, texto: 'Antigo e ainda valioso.' },
+  { id: 'bau', nome: 'Bauzinho', peso: 3, moedas: 150, texto: 'Um pequeno baú cheio de moedas.' },
 ];
 export const PREMIO_ACHADOS = 500;
 export function sortearAchado() {

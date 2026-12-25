@@ -4,7 +4,7 @@ import { ISCA } from './desenhos.js';
 import { sorte, hoje } from './relogio.js';
 
 const COR = ['pele', 'corCabelo', 'corChapeu', 'boia'];
-const FALAS = ['Peixe bom hoje, hein?', 'Leva uma isca certa que o resto vem.', 'Linha velha é história triste.', 'Vi um grandão ali no fundo agorinha.', 'Quem tem pressa come lambari.', 'Chuva chegando? Bagre saindo.'];
+const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda a diferença.', 'Linha boa segura peixe grande.', 'Dizem que há peixe grande na água funda.', 'Leve umas iscas extras, sempre ajuda.', 'Com chuva, os bagres aparecem mais.'];
 const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['artificial', 6, 80], amazonia: ['fruta', 9, 75], litoral: ['artificial', 8, 95] };
 
 export function telasDaLoja(kit, telas) {
@@ -15,7 +15,7 @@ export function telasDaLoja(kit, telas) {
     if (selo) v.append(el('em', 'seloOferta', selo)); c.append(v, el('b', null, titulo), html('span', '', texto)); if (extra) c.insertAdjacentHTML('beforeend', extra);
     const b = html('button', 'menor', rotulo); b.disabled = !ativo; b.onclick = () => { som.toque(); fn(); }; c.append(b); return c;
   }
-  const ABAS = [['tralha', 'Tralha'], ['varas', 'Varas'], ['iscas', 'Iscas'], ['roupas', 'Roupas']];
+  const ABAS = [['tralha', 'Equipamento'], ['varas', 'Varas'], ['iscas', 'Iscas'], ['roupas', 'Roupas']];
   let noBalcao = false, aba = 'tralha';
   /** balcao: chegou andando até o armazém. Lá tem fala, oferta do dia e o produto da região. */
   function loja(qual = aba, balcao = noBalcao && !janela.hidden) {
@@ -24,7 +24,7 @@ export function telasDaLoja(kit, telas) {
     const partes = [cab];
     if (balcao) partes.push(...doBalcao());
     partes.push(...{ tralha, varas, iscas, roupas }[aba]());
-    if (!balcao && aba !== 'roupas') partes.push(html('p', 'recadoLoja', `${icone('loja', 22)}<span>Passe no armazém, lá no mapa: tem oferta do dia e isca da região mais em conta.</span>`));
+    if (!balcao && aba !== 'roupas') partes.push(html('p', 'recadoLoja', `${icone('loja', 22)}<span>Visite o armazém no mapa: oferta do dia e isca da região com desconto.</span>`));
     abrir('Loja', ...partes); folha.classList.add('lojinha');
   }
   function doBalcao() {
@@ -36,8 +36,8 @@ export function telasDaLoja(kit, telas) {
         fn: () => { pagar(preco); estado.ofertaDia = hoje(); estado.guardaRoupa.push(chaveItem(cat, i[0])); estado.roupa[cat] = i[0]; acoes.mudou(); topo(); loja(aba, true); } }));
     }
     const [id, qtd, preco] = REGIONAL[estado.regiao], I = ISCAS[id];
-    linha.append(cartao({ desenho: ISCA[id], selo: 'Da região', titulo: `${I.nome} (${qtd})`, texto: `A que mais sai por aqui. Você tem ${estado.iscas[id]}.`, rotulo: moedaTxt(preco), ativo: estado.moedas >= preco, fn: () => { pagar(preco); estado.iscas[id] += qtd; estado.isca = id; acoes.mudou(); topo(); loja(aba, true); } }));
-    return [fala, linha, el('h3', null, 'Prateleiras')];
+    linha.append(cartao({ desenho: ISCA[id], selo: 'Da região', titulo: `${I.nome} (${qtd})`, texto: `Isca mais usada nesta região. Você tem ${estado.iscas[id]}.`, rotulo: moedaTxt(preco), ativo: estado.moedas >= preco, fn: () => { pagar(preco); estado.iscas[id] += qtd; estado.isca = id; acoes.mudou(); topo(); loja(aba, true); } }));
+    return [fala, linha, el('h3', null, 'Todos os itens')];
   }
   function tralha() {
     const l = el('div', 'tralhas');
@@ -54,7 +54,7 @@ export function telasDaLoja(kit, telas) {
       b.disabled = !tem && (!niv || estado.moedas < e.preco);
       b.onclick = () => { som.toque(); if (!tem) { pagar(e.preco); vibrar('forte'); } estado.equip[e.id] = !usa; if (e.id === 'polarizado') estado.roupa.polarizado = !usa; acoes.mudou(); topo(); loja('tralha'); }; c.append(b); q.append(c);
     }
-    return [q, el('h3', null, 'Melhorias'), l, el('p', 'detalhe centro', 'Cada peça melhora uma coisa. Quanto mais longe você pesca, mais falta ela faz.')];
+    return [q, el('h3', null, 'Melhorias'), l, el('p', 'detalhe centro', 'Cada melhoria aumenta um atributo. Regiões mais avançadas exigem equipamento melhor.')];
   }
   function fileira({ desenho, titulo, texto, extra = '', rotulo, ativo, usando, fn }) {
     const c = el('div', 'peca fileira' + (usando ? ' sel' : '')), v = el('div', 'amostra'), m = html('div', 'meio', `<b>${titulo}</b><span>${texto}</span>${extra}`); typeof desenho === 'string' ? (v.innerHTML = desenho) : v.append(desenho);
@@ -70,8 +70,8 @@ export function telasDaLoja(kit, telas) {
     });
   }
   function iscas() {
-    const l = Object.entries(ISCAS).filter(([, i]) => i.preco).map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, leva mais ${i.pacote}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
-    return [...l, el('p', 'detalhe centro', 'A ficha de cada peixe, no álbum, diz a isca que ele prefere.')];
+    const l = Object.entries(ISCAS).filter(([, i]) => i.preco).map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, pacote com ${i.pacote}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
+    return [...l, el('p', 'detalhe centro', 'A isca preferida de cada peixe aparece na ficha dele, no álbum.')];
   }
   function roupas() {
     const g = el('div', 'conjuntos');
@@ -82,7 +82,7 @@ export function telasDaLoja(kit, telas) {
       q.onclick = () => { som.toque(); if (falta) { pagar(preco); for (const [k, v] of Object.entries(c.pecas)) { const ch = chaveItem(k, v); if (!estado.guardaRoupa.includes(ch)) estado.guardaRoupa.push(ch); } } Object.assign(estado.roupa, c.pecas); acoes.mudou(); topo(); loja('roupas'); };
       b.lastChild.append(q); g.append(b);
     }
-    const v = html('button', 'principal', 'Abrir o provador'); v.onclick = () => { som.toque(); visual('chapeu'); };
+    const v = html('button', 'principal', 'Personalizar'); v.onclick = () => { som.toque(); visual('chapeu'); };
     return [el('h3', null, 'Conjuntos'), g, v];
   }
 
@@ -99,7 +99,7 @@ export function telasDaLoja(kit, telas) {
       b.onclick = () => { som.toque(); if (meu) { estado.roupa[cat] = v; acoes.mudou(); visual(cat); } else visual(cat, v); };
       grade.append(b);
     }
-    const grupos = abas([['Pessoa', 'Pessoa'], ['Roupa', 'Roupa'], ['Tralha', 'Tralha']], grupo, (g) => visual(CATEGORIAS.find((c) => c[3] === g)[0])), tira = abas(CATEGORIAS.filter((c) => c[3] === grupo).map(([id, nome]) => [id, nome]), cat, (id) => visual(id)); tira.classList.add('rolar'); grupos.classList.add('grupos');
+    const grupos = abas([['Pessoa', 'Personagem'], ['Roupa', 'Roupa'], ['Tralha', 'Acessórios']], grupo, (g) => visual(CATEGORIAS.find((c) => c[3] === g)[0])), tira = abas(CATEGORIAS.filter((c) => c[3] === grupo).map(([id, nome]) => [id, nome]), cat, (id) => visual(id)); tira.classList.add('rolar'); grupos.classList.add('grupos');
     const partes = [grupos, tira, grade], it = itens.find((i) => i[0] === atual) || itens[0];
     if (!dono(atual, it[2])) {
       const falta = it[2] - estado.moedas, b = html('button', 'principal comprar', it[2] < 0 ? `Prêmio: ${it[4]}` : it[3] > estado.nivel ? `Disponível no nível ${it[3]}` : falta > 0 ? `Faltam ${falta} moedas` : `Comprar ${it[1]} por ${it[2]}`);

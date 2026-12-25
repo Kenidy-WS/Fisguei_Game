@@ -85,6 +85,8 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 16:23 | Tirar "Começar do zero" dos Ajustes; ter botão de sair ou trocar de conta; rever se falta ajuste nesses fluxos | 0.19.0 |
 | 25/12 16:24 | Transições entre as telas: hoje está seco | 0.19.0 |
 
+| 25/12 16:27 | Remover as opções de apagar a conta; reorganizar Ajustes e submenus; textos em tom profissional | 0.19.0 (a função fica escondida: a Apple exige para publicar) |
+
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|

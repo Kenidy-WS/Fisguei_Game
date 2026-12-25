@@ -16,7 +16,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.18.0';
+export const VERSAO = '0.19.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -54,7 +54,7 @@ export function criarUI(estado, acoes) {
     const q = acoes.diario.pendentes(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento > 0);
   }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
-  const botao = $('#btAcao'), ROTULO = { esperar: ['boia', 'Dar toque'], fisgar: ['fisgar', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
+  const botao = $('#btAcao'), ROTULO = { esperar: ['boia', 'Mexer'], fisgar: ['fisgar', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
   let modoBotao = '';
   function acao(m) {
@@ -104,7 +104,9 @@ export function criarUI(estado, acoes) {
   }
 
   // ----- janelas -----
-  let vendo = false, entrando = false;
+  let vendo = false, entrando = false, rumo = 0, voltaPara = null;
+  /** A próxima janela é um passo adiante: ganha a seta de voltar, que leva a "fn". Use junto com abrir(). */
+  const comVolta = (fn) => { voltaPara = fn; return ''; };
   /** Janela com o palco 3D em cima e a folha embaixo. "armar" põe os peixes no palco. */
   function palco(armar, titulo, ...corpo) { entrando = true; vendo = true; armar(); janela.classList.add('palco'); abrir(titulo, ...corpo); entrando = false; }
   function abrir(titulo, ...corpo) {
@@ -113,14 +115,18 @@ export function criarUI(estado, acoes) {
     folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Loja', 'Álbum'].includes(titulo) ? 'firme' : ''; folha.classList.remove('ficha3d');
     if (janela.classList.contains('baixa') && titulo !== 'Visual') { janela.classList.remove('baixa'); acoes.provador(false); }
     if (vendo && !entrando) { vendo = false; janela.classList.remove('palco'); acoes.fecharVitrine(); }
+    const volta = voltaPara; voltaPara = null; const eraTitulo = !janela.hidden && folha.querySelector('h2')?.textContent;
     const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 20));
     x.setAttribute('aria-label', 'Fechar');
     x.onclick = () => { som.toque(); fechar(); };
     cab.append(el('h2', null, titulo), x);
     cab.prepend(el('i', 'puxador'));
+    if (volta) { const b = html('button', 'volta', icone('voltar', 22)); b.setAttribute('aria-label', 'Voltar'); b.onclick = () => { som.toque(); rumo = -1; volta(); }; cab.prepend(b); }
     const area = el('div', 'corpo'); area.append(...corpo);
     const antes = folha.querySelector('.corpo'), manter = !janela.hidden && folha.querySelector('h2')?.textContent === titulo ? antes?.scrollTop : 0;
-    folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0;
+    // de uma janela para outra o conteúdo desliza: para a frente vem da direita, para trás vem da esquerda
+    if (eraTitulo && (rumo || eraTitulo !== titulo)) { area.classList.add(rumo < 0 ? 'vemEsq' : rumo > 0 || volta ? 'vemDir' : 'vemCima'); if (eraTitulo !== titulo) cab.querySelector('h2').classList.add('surge'); }
+    rumo = 0; folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0;
   }
   function fechar() {
     if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 220); }
@@ -145,9 +151,9 @@ export function criarUI(estado, acoes) {
     }
     return l;
   }
-  function abas(lista, atual, fn) {
+  function abas(lista, atual, fn, parado) {
     const a = el('div', 'abas');
-    for (const [id, nome] of lista) { const b = el('button', id === atual ? 'sel' : '', nome); b.onclick = () => { som.toque(); fn(id); }; a.append(b); }
+    for (const [id, nome] of lista) { const b = el('button', id === atual ? 'sel' : '', nome); b.onclick = () => { som.toque(); if (!parado) rumo = Math.sign(lista.findIndex((q) => q[0] === id) - lista.findIndex((q) => q[0] === atual)); fn(id); rumo = 0; }; a.append(b); }
     return a;
   }
 
@@ -156,8 +162,8 @@ export function criarUI(estado, acoes) {
     const r = REGIOES.find((q) => q.id === estado.regiao), cx = el('div', 'mapaDaqui'), v = el('div', 'visorMapa'), bt = html('div', 'botoesMapa', `<button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Onde estou">${icone('lupa', 19)}</button>`); cx.append(v, bt);
     const cl = CLIMA[acoes.clima()], tempo = html('p', 'previsao', `${icone(cl.icone, 24)}<b>${cl.nome}</b><span>${cl.texto}</span>`);
     const legenda = html('div', 'legenda', '<span><i class="eu"></i>Você</span><span><i class="arm"></i>Armazém</span><span><i class="car"></i>Cardume</span>');
-    const b = html('button', 'principal', 'Viajar para outra região'); b.onclick = () => { som.toque(); abrirRegioes(); };
-    abrir(r.nome, tempo, cx, legenda, el('p', 'detalhe centro', 'Arraste para ver o resto e use dois dedos para aproximar. Toque num ponto para ir até lá.'), b);
+    const b = html('button', 'principal', 'Mudar de região'); b.onclick = () => { som.toque(); abrirRegioes(); };
+    abrir(r.nome, tempo, cx, legenda, el('p', 'detalhe centro', 'Toque num ponto do mapa para ir até lá.'), b);
     const m = acoes.mapinha(v, { escala: 7, zoom: true, toque: (x, z) => { som.toque(); vibrar('leve'); fechar(); acoes.irNoMapa(x, z); } }); m.seguir();
     [() => m.zoom(1.4), () => m.zoom(1 / 1.4), () => m.centrar()].forEach((fn, i) => { bt.children[i].onclick = () => { som.toque(); fn(); }; });
   }
@@ -165,7 +171,7 @@ export function criarUI(estado, acoes) {
     const rio = html('div', 'trilha', REGIOES.map((r) => {
       const lista = PEIXES.filter((p) => p.regiao === r.id), n = lista.filter((p) => estado.album[p.id]).length;
       const aberta = estado.nivel >= r.nivel, aqui = estado.regiao === r.id;
-      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<span class="nome"><b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} peixes` : `Abre no nível ${r.nivel}`}</span></span></button>`;
+      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<span class="nome"><b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} peixes` : `Nível ${r.nivel}`}</span></span></button>`;
     }).join(''));
     rio.querySelectorAll('button').forEach((b) => {
       const r = REGIOES.find((q) => q.id === b.dataset.r);
@@ -179,18 +185,18 @@ export function criarUI(estado, acoes) {
     abrir('Regiões', rio);
   }
   const BARCO = '<svg class="barco" viewBox="0 0 60 40" width="60" height="40"><path d="M22 22V5" stroke="#5b3820" stroke-width="3" stroke-linecap="round"/><path d="M24 5l17 13H24z" fill="#fdf6e6"/><path d="M20 8L9 18h11z" fill="#f2b441"/><path d="M3 22h54l-8 12q-1 2-4 2H14q-3 0-4-2z" fill="#e0592c"/><path d="M3 22h54l-2.500 4H5.500z" fill="#fdf6e6"/></svg>';
-  const DICAS = ['Água escura é funda: ali mora peixe grande.', 'Cada peixe tem hora certa para morder. Veja na ficha dele.', 'Onde a água borbulha tem cardume.', 'Peixe cansado vem mais fácil. Deixe ele correr.', 'Quem tem pressa come lambari.', 'Óculos polarizado corta o reflexo e mostra o que nada por baixo.', 'Em dia de festa o rio inteiro se enfeita. Fique de olho no calendário.', 'Sombra grande, peixe grande. Lance perto, não em cima.', 'Linha frouxa solta o anzol.', 'Solte a linha quando o botão ficar vermelho.', 'Toques na isca chamam o peixe.', 'A água distante também vale: o pescador anda até lá.'];
+  const DICAS = ['Água escura é mais funda e tem peixes maiores.', 'Cada peixe tem um horário preferido. Veja na ficha dele.', 'Onde a água borbulha há um cardume.', 'Peixe cansado é mais fácil de puxar.', 'O óculos polarizado deixa as sombras mais nítidas.', 'Lance ao lado da sombra, não em cima dela.', 'Botão vermelho: solte para a linha não arrebentar.', 'Na chuva, os peixes mordem mais rápido.', 'O armazém tem uma oferta nova por dia.'];
   // ----- ajustes: um cartão por assunto; o que é só leitura fica em outra página -----
   const grupo = (titulo, ...linhas) => { const g = el('section', 'grupo'); g.append(el('h3', null, titulo)); const c = el('div', 'cartela'); c.append(...linhas); g.append(c); return g; };
   function escolha(titulo, opcoes, atual, fn, texto) {
     const l = html('div', 'linha alta', `<b>${titulo}</b>`);
-    l.append(abas(opcoes, atual, fn)); if (texto) l.append(el('span', null, texto));
+    l.append(abas(opcoes, atual, fn, true)); if (texto) l.append(el('span', null, texto));
     return l;
   }
-  function chave(ic, titulo, campo) {
-    const l = html('div', 'linha', `${icone(ic, 24)}<b>${titulo}</b>`), b = el('button', 'chave' + (estado[campo] ? ' ligada' : ''));
+  function chave(ic, titulo, campo, redesenhar, texto) {
+    const l = html('div', 'linha', `${icone(ic, 24)}<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b>`), b = el('button', 'chave' + (estado[campo] ? ' ligada' : ''));
     b.setAttribute('aria-label', titulo); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', !!estado[campo]);
-    b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('fisgada'); abrirAjustes(); };
+    b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('fisgada'); redesenhar(); };
     l.append(b); return l;
   }
   function volume(titulo, campo) {
@@ -201,23 +207,28 @@ export function criarUI(estado, acoes) {
     return l;
   }
   function porta(ic, titulo, texto, fn, perigo) {
-    const b = html('button', 'linha' + (perigo ? ' perigo' : ''), `${icone(ic, 24)}<b>${titulo}<small>${texto}</small></b><i class="seta"></i>`);
+    const b = html('button', 'linha' + (perigo ? ' perigo' : ''), `${icone(ic, 24)}<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b><i class="seta"></i>`);
     b.onclick = () => { som.toque(); fn(); }; return b;
   }
   function abrirAjustes() {
     abrir('Ajustes', ...telas.atalhoConta(),
-      grupo('Pescaria',
-        chave('folha', 'Pesca assistida', 'assistida'), el('p', 'linha nota', 'Linha mais forte e mais tempo para reagir. Nenhum peixe fica de fora.'),
-        escolha('Luz do dia', [['auto', 'Do relógio'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); abrirAjustes(); }), chave('mapa', 'Mapinha no canto', 'minimapa')),
-      grupo('Som e vibração', chave('som', 'Sons', 'som'), volume('Efeitos', 'volEfeitos'), volume('Natureza e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao')),
-      grupo('Avisos no celular', porta('sino', 'Notificações', estado.avisos.ligado ? `${TIPOS.filter(([id]) => estado.avisos[id]).length} de ${TIPOS.length} ligadas` : 'Desligadas', abrirAvisos)),
-      grupo('Mais',
-        porta('ajuda', 'Como jogar', 'Lançar, fisgar, brigar e explorar', () => abrirGuia()),
-        porta('missoes', 'Relatório de problemas', 'Copie e envie quando algo der errado', abrirRegistro),
-        porta('lixo', 'Começar do zero', 'Apaga álbum, moedas e nível', confirmarZero, true)),
-      el('p', 'detalhe centro', `Fisguei ${VERSAO}`));
+      grupo('Preferências',
+        porta('peixe', 'Jogo', 'Dificuldade, minimapa e iluminação', ajustesJogo),
+        porta('som', 'Som e vibração', estado.som ? 'Volume dos efeitos e do ambiente' : 'Som desligado', ajustesSom),
+        porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos)),
+      grupo('Ajuda',
+        porta('ajuda', 'Como jogar', 'Regras e dicas', () => abrirGuia()),
+        porta('missoes', 'Relatar um problema', 'Copia os dados técnicos do jogo', abrirRegistro)),
+      ...telas.saida(), el('p', 'detalhe centro', `Versão ${VERSAO}`));
   }
-  const voltarAjustes = () => { const b = html('button', 'menor', `${icone('voltar', 16)}Ajustes`); b.style.margin = '14px auto 0'; b.onclick = () => { som.toque(); abrirAjustes(); }; return b; };
+  function ajustesJogo() {
+    abrir('Jogo', comVolta(abrirAjustes), grupo('Dificuldade', chave('folha', 'Pesca assistida', 'assistida', ajustesJogo, 'Linha mais resistente e mais tempo para reagir')),
+      grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
+        escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.')));
+  }
+  function ajustesSom() {
+    abrir('Som e vibração', comVolta(abrirAjustes), grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente')), grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga')));
+  }
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
     if (v) { const r = await perguntar(true); if (r === 'nao') { estado.avisos.ligado = false; acoes.mudou(); return abrirAvisos(true); } }
@@ -225,43 +236,37 @@ export function criarUI(estado, acoes) {
   }
   function abrirAvisos(recusado = false) {
     const liga = (titulo, texto, valor, fn, apagada) => { const l = html('div', 'linha' + (apagada ? ' apagada' : ''), `<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b>`), b = el('button', 'chave' + (valor ? ' ligada' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-label', titulo); b.setAttribute('aria-checked', !!valor); b.disabled = !!apagada; b.onclick = () => { som.toque(); fn(!valor); }; l.append(b); return l; };
-    const A = estado.avisos, partes = [grupo('Geral', liga('Receber avisos', '', A.ligado, ligarAvisos)), grupo('Quais', ...TIPOS.map(([id, nome, texto]) => liga(nome, texto, A[id], (v) => { A[id] = v; acoes.mudou(); marcar(estado); abrirAvisos(); }, !A.ligado))), el('p', 'detalhe centro', 'No máximo um por dia, só entre 9h e 20h. Se você já jogou no dia, nenhum.')];
-    if (recusado) { const b = html('button', 'principal', 'Abrir os Ajustes do iPhone'); b.onclick = () => { som.toque(); abrirAjustesDoIphone(); }; partes.unshift(el('p', 'detalhe centro', 'As notificações do Fisguei estão bloqueadas no iPhone. Libere por lá e volte aqui.'), b); }
-    abrir('Notificações', ...partes, voltarAjustes());
+    const A = estado.avisos, partes = [comVolta(abrirAjustes), grupo('Geral', liga('Permitir notificações', '', A.ligado, ligarAvisos)), grupo('Receber sobre', ...TIPOS.map(([id, nome, texto]) => liga(nome, texto, A[id], (v) => { A[id] = v; acoes.mudou(); marcar(estado); abrirAvisos(); }, !A.ligado))), el('p', 'detalhe centro', 'No máximo uma por dia, entre 9h e 20h, e nenhuma nos dias em que você já jogou.')];
+    if (recusado) { const b = html('button', 'principal', 'Abrir Ajustes do iPhone'); b.onclick = () => { som.toque(); abrirAjustesDoIphone(); }; partes.splice(1, 0, el('p', 'detalhe centro', 'As notificações do Fisguei estão bloqueadas no iPhone. Ative nos Ajustes do aparelho.'), b); }
+    abrir('Notificações', ...partes);
     if (A.ligado && !recusado) perguntar(false).then((r) => { if (r === 'nao' && folha.querySelector('h2')?.textContent === 'Notificações') abrirAvisos(true); });
   }
   /** Convite único, depois do primeiro brinde ou no segundo dia. Só quem aceita vê a pergunta do iPhone. */
   function convite() {
     if (estado.avisos.convidado) return; estado.avisos.convidado = true; acoes.mudou();
-    const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Pode me chamar'), nao = el('button', 'secundario', 'Agora não');
+    const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Ativar notificações'), nao = el('button', 'secundario', 'Agora não');
     sim.onclick = async () => { som.toque(); const r = await perguntar(true); estado.avisos.ligado = r !== 'nao'; acoes.mudou(); marcar(estado); fechar(); }; nao.onclick = () => { som.toque(); fechar(); };
-    c.append(html('div', 'selo', icone('sino', 40)), el('h2', null, 'Quer que o rio te chame?'), el('p', null, 'Um lembrete do brinde, a hora de um peixe que falta no álbum, o começo de uma festa. No máximo um por dia, e você escolhe quais nos Ajustes.'), sim, nao);
-    abrir('Avisos', c);
-  }
-  function confirmarZero() {
-    const b = el('button', 'principal', 'Apagar tudo'), n = el('button', 'secundario', 'Manter meu progresso');
-    b.onclick = () => { som.toque(); acoes.zerar(); }; n.onclick = () => { som.toque(); abrirAjustes(); };
-    const c = el('div', 'centro'); c.append(el('h2', null, 'Apagar todo o progresso?'), el('p', null, `Você perderá o nível ${estado.nivel}, ${Object.keys(estado.album).length} espécies do álbum e ${estado.moedas} moedas. ${acoes.nuvem?.disponivel() ? 'Vale para todos os seus aparelhos. ' : ''}Esta ação não pode ser desfeita.`), b, n);
-    abrir('Começar do zero', c);
+    c.append(html('div', 'selo', icone('sino', 40)), el('h2', null, 'Ativar notificações?'), el('p', null, 'Avisamos sobre o prêmio diário, o torneio e os eventos. No máximo uma por dia. Você pode mudar isso nos Ajustes.'), sim, nao);
+    abrir('Notificações', c);
   }
   const GUIA = {
-    lancar: ['Lançar', [['anzol', 'Toque na água', 'A linha cai ali. Água escura é funda: peixe maior e mais arisco.'], ['peixe', 'Mire nas sombras', 'As sombras na água são peixes de verdade. Lance perto e a mordida é certa; em cima, ele se assusta. Sombra grande, peixe grande.'], ['anzol', 'Lançamento perfeito', 'Toque na água, arraste até o ponto e solte quando os círculos se encontrarem: peixe raro aparece mais. Para desistir, solte no chão.'], ['peixe', 'Cardume', 'Onde a água borbulha há mais peixe raro, e ele morde mais rápido.']]],
-    fisgar: ['Fisgar', [['peixe', 'Espere o !', 'Beliscada é só aviso. Quando a boia sumir, aperte FISGAR antes do anel acabar.'], ['boia', 'Dar toque', 'Mexe a isca e pode convencer um peixe indeciso.'], ['iscas', 'Isca certa', 'Cada peixe tem uma isca preferida, que aparece na ficha dele no álbum.'], ['iscas', 'Nem sempre vem peixe', 'Longe das sombras, a isca pode voltar vazia, ou trazer um achado. O arremesso seguinte sempre rende.'], ['ajuda', 'Horários', 'Cada peixe morde mais em certas horas do relógio. A ficha do álbum mostra quando.']]],
-    brigar: ['Brigar', [['molinete', 'Segure para puxar', 'Quando o botão ficar vermelho, solte. O anel mostra a linha esticando.'], ['peixe', 'Não deixe a linha frouxa', 'Se você deixar de puxar, o anzol escorrega e ele escapa.'], ['raio', 'Raso perdoa, fundo não', 'No raso a linha escorrega duas vezes antes de arrebentar. No fundo arrebenta logo, mas paga 25% a mais.'], ['raio', 'Canse o peixe', 'Arraste o dedo no botão para o lado contrário ao que ele corre.'], ['peixe', 'Cada peixe, um truque', 'Saltou: solte. Cabeçadas: segure firme. Travou no fundo: dê toques. Correu para a galhada: arraste para o outro lado. Acertar cansa o peixe.'], ['trofeu', 'Lendários', 'Brigam em três etapas e mudam de jeito a cada uma.'], ['folha', 'Pesca assistida', 'Nos Ajustes: linha mais forte e mais tempo para reagir.']]],
-    explorar: ['Explorar', [['mapa', 'Andar', 'Toque no chão e o pescador vai até lá. Tocar numa água distante faz ele ir até a margem e lançar.'], ['mapa', 'Olhar em volta', 'Arraste a partir do chão, ou com dois dedos, para ver o mapa. Afaste ou junte os dedos para aproximar.'], ['mapa', 'Mapinha', 'Arraste para espiar em volta. Toque para abrir o mapa inteiro e ir a qualquer lugar.'], ['loja', 'Armazém', 'Toque na casa e ele vai até lá. No balcão há oferta do dia que o botão Loja não mostra.'], ['chuva', 'Tempo', 'Na chuva eles mordem mais rápido e saem os de couro. Na neblina, peixe grande perde o medo.'], ['estrela', 'Festas', 'Natal, Carnaval, Páscoa, São João e outras chegam sozinhas pela data do aparelho, com enfeite no mapa e um chapéu que só sai nelas.']]],
+    lancar: ['Lançar', [['anzol', 'Lançar a linha', 'Toque na água, no ponto onde a isca deve cair.'], ['peixe', 'Sombras', 'As sombras na água são peixes. Lance ao lado delas: em cima, o peixe foge. Sombra maior, peixe maior.'], ['anzol', 'Lançamento perfeito', 'Toque e arraste para mirar. Solte quando os círculos se encontrarem para aumentar a chance de peixes raros.'], ['peixe', 'Cardume', 'Onde a água borbulha, os peixes mordem mais rápido e há mais peixes raros.'], ['ajuda', 'Raso e fundo', 'Água clara é rasa e mais fácil. Água escura é funda: peixes maiores e 25% a mais de moedas.']]],
+    fisgar: ['Fisgar', [['peixe', 'Espere o sinal', 'Quando a boia afundar e o ! aparecer, toque em FISGAR antes que o tempo acabe.'], ['boia', 'Mexer a isca', 'Durante a espera, o botão mexe a isca e pode atrair um peixe indeciso.'], ['iscas', 'Isca preferida', 'Cada peixe tem uma isca preferida. Veja na ficha dele, no álbum.'], ['ajuda', 'Horário', 'Cada peixe morde mais em certos horários, também indicados na ficha.']]],
+    brigar: ['Brigar', [['molinete', 'Encha o anel', 'Segure o botão para puxar. Quando o anel em volta dele se completa, o peixe é seu.'], ['linha', 'Cuide da linha', 'A barra Linha mostra a tensão. Se ela encher, a linha arrebenta. Botão vermelho: solte.'], ['peixe', 'Não solte por muito tempo', 'Sem puxar, o anzol afrouxa e o peixe escapa.'], ['raio', 'Saltos', 'Quando o peixe saltar, solte o botão até ele cair.'], ['raio', 'Travou no fundo', 'Toque várias vezes no botão para soltar o peixe do fundo.'], ['raio', 'Galhada', 'Segure e arraste o botão para o lado da seta, para a linha não enroscar.'], ['trofeu', 'Lendários', 'São os mais difíceis: a briga tem três etapas.']]],
+    explorar: ['Explorar', [['mapa', 'Andar', 'Toque no chão para o pescador ir até lá. Se tocar numa água distante, ele anda até a margem e lança.'], ['mapa', 'Mover a câmera', 'Arraste a partir do chão, ou com dois dedos. Aproxime e afaste com dois dedos.'], ['loja', 'Armazém', 'Visite o armazém no mapa para ver a oferta do dia.'], ['chuva', 'Clima', 'Na chuva os peixes mordem mais rápido. Na neblina aparecem peixes maiores.'], ['estrela', 'Eventos', 'Nas datas festivas o mapa ganha decoração, e há uma peça de roupa exclusiva para conquistar.']]],
   };
   function abrirGuia(qual = 'lancar') {
-    abrir('Como jogar', abas(Object.entries(GUIA).map(([id, g]) => [id, g[0]]), qual, abrirGuia), ...GUIA[qual][1].map(([ic, titulo, texto]) => item({ icone: ic, titulo, texto })), voltarAjustes());
+    abrir('Como jogar', comVolta(abrirAjustes), abas(Object.entries(GUIA).map(([id, g]) => [id, g[0]]), qual, abrirGuia), ...GUIA[qual][1].map(([ic, titulo, texto]) => item({ icone: ic, titulo, texto })));
   }
 
   function abrirRegistro() {
     const tudo = `Fisguei ${VERSAO} | ${navigator.userAgent}\ntela ${innerWidth}x${innerHeight} @${devicePixelRatio}\nprogresso ${JSON.stringify({ ...estado, album: Object.keys(estado.album).length })}\n\n${textoRegistro()}`;
-    const b = el('button', 'principal', 'Copiar relatório');
-    b.onclick = () => { copiar(tudo); som.toque(); b.textContent = 'Copiado! Agora cole na conversa'; };
-    abrir('Relatório', b, el('pre', 'registro', tudo), voltarAjustes());
+    const b = el('button', 'principal', 'Copiar dados');
+    b.onclick = () => { copiar(tudo); som.toque(); b.textContent = 'Copiado'; };
+    abrir('Relatar um problema', comVolta(abrirAjustes), el('p', 'detalhe centro', 'Copie os dados abaixo e envie junto com a descrição do problema.'), b, el('pre', 'registro', tudo));
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, voltarAjustes, comecar: () => comecar(),
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
@@ -328,13 +333,10 @@ export function criarUI(estado, acoes) {
 
   // ----- capa -----
   function capa() {
-    const c = $('#capa'), novo = !estado.total && estado.nivel === 1, jogar = html('button', 'jogar', `<b>${novo ? 'Começar' : 'Pescar'}</b>`), partes = []; jogar.onclick = comecar;
-    if (novo) partes.push(el('p', null, 'Um rio, uma vara de bambu e 60 peixes para encontrar.'));
-    else {
-      const r = REGIOES.find((x) => x.id === estado.regiao), ev = acoes.evento(), T = estado.torneio, q = acoes.diario.pendentes(), card = el('div', 'cartaoCapa'), quem = el('div', 'quem');
-      quem.append(telas.quadroDele(), html('div', '', `<b></b><span>${r.nome}</span><div class="trilho"><i style="width:${(100 * estado.xp) / xpNecessario(estado.nivel)}%"></i></div>`)); quem.querySelector('b').textContent = estado.nome || telas.titulo(); const s_ = telas.selo(); if (s_) quem.lastElementChild.append(s_);
-      const nova = (ic, t) => `<div>${icone(ic, 22)}<b>${t}</b></div>`;
-      card.append(quem, html('div', 'novas', nova('album', `${Object.keys(estado.album).length} de ${PEIXES.length} peixes`) + (acoes.diario.temBrinde() ? nova('carimbo', 'Brinde esperando') : q.hoje + q.conquistas ? nova('moeda', `${q.hoje + q.conquistas} ${q.hoje + q.conquistas === 1 ? 'prêmio' : 'prêmios'} a receber`) : nova('trofeu', T.lugar ? `${T.lugar}º no torneio` : 'Torneio aberto')) + nova('estrela', ev.nome)));
+    const c = $('#capa'), novo = !estado.total && estado.nivel === 1, jogar = html('button', 'jogar', `<b>Pescar</b>`), partes = []; jogar.onclick = comecar;
+    if (!novo) {
+      const r = REGIOES.find((x) => x.id === estado.regiao), card = el('div', 'cartaoCapa quem');
+      card.append(telas.quadroDele(), html('div', '', `<b></b><span>Nível ${estado.nivel} · ${r.nome}</span>`)); card.querySelector('b').textContent = estado.nome || telas.titulo(); const s_ = telas.selo(); if (s_) card.lastElementChild.append(s_);
       partes.push(card);
     }
     if (!telas.entrada()) c.replaceChildren(...partes, jogar);
@@ -376,7 +378,7 @@ export function criarUI(estado, acoes) {
     mirando() { mostrar(null); falar(''); },
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
     fisgada() { acao('fisgar'); falar('FISGOU!', true); $('#alerta').hidden = false; },
-    esperando() { acao('esperar'); this.dica('espera', 'Espere o sinal de !', 3); },
+    esperando() { acao('esperar'); this.dica('espera', 'Espere o sinal !', 3); },
     /** Nome e peso do peixe, com destaque, enquanto ele é mostrado. */
     trofeu(nome, peso) { mostrar(null, true); falar(nome); aviso.classList.add('trofeu'); aviso.append(el('small', null, peso)); },
     /** Fala do tutorial: fica até o próximo passo. */
@@ -393,29 +395,29 @@ export function criarUI(estado, acoes) {
       $('#alerta').style.transform = `translate(${x}px, ${y}px)`;
       anel(resta, '#f2b441');
     },
-    briga(etapas = 0) { mostrar('#luta'); falar(''); $('#etapas').innerHTML = '<i></i>'.repeat(etapas); $('#etapas').hidden = !etapas; botao.classList.remove('segurando', 'solte', 'correndo', 'puxe', 'toques', 'firme', 'praEsquerda', 'praDireita'); lutaAntes = ''; },
+    briga(etapas = 0) { mostrar('#luta'); falar(''); $('#etapas').innerHTML = '<i></i>'.repeat(etapas); $('#etapas').hidden = !etapas; botao.classList.remove('segurando', 'solte', 'correndo', 'puxe', 'toques', 'pego', 'praEsquerda', 'praDireita'); lutaAntes = ''; },
     /** Um só medidor: o anel do botão é a linha esticando. O número é a distância do peixe. */
     /** Lendário: acende a etapa e conta o que ele fez. */
     etapa(n, texto) { [...$('#etapas').children].forEach((q, i) => { q.className = i < n ? 'foi' : i === n ? 'agora' : ''; }); falar(texto, false, 2.6); },
-    luta(t, metros, como, toques) {
-      if (toques && como === lutaAntes) $('#dica').textContent = `Travou! Toques: ${toques[0]} de ${toques[1]}`;
-      anel(Math.min(1, t), t > 0.78 ? '#e5402d' : t > 0.5 ? '#f2a52e' : '#6cc04a');
-      const m = `${metros} m`;
-      if ($('#metros').textContent !== m) $('#metros').textContent = m;
+    /** t: tensão da linha. p: quanto do peixe já é seu. O anel é só p, e fecha exatamente quando ele é pego. */
+    luta(t, p, como, toques) {
+      if (toques && como === lutaAntes) $('#dica').textContent = `Toque várias vezes! ${toques[0]} de ${toques[1]}`;
+      anel(p, como === 'pego' ? '#fff3b0' : '#ffd34d');
+      const f = $('#fio u'); f.style.transform = `scaleX(${Math.min(1, t).toFixed(3)})`; f.style.background = t > 0.78 ? '#e5402d' : t > 0.5 ? '#f2a52e' : '#6cc04a';
       if (como === lutaAntes) return;
       lutaAntes = como;
-      const solte = como === 'puxando' || como === 'esticada' || como === 'pulou', vira = como === 'esquerda' || como === 'direita', toca = como === 'travou';
-      $('#dica').textContent = { calma: 'Segure para puxar', aviso: 'Ele vai puxar...', puxando: 'Solte!', correndo: 'Deixe ele correr...', esticada: 'Linha no limite, solte!', cansado: 'Ele cansou, puxe!', soltando: 'Linha frouxa, puxe!', tomou: 'Ele tomou linha!',
-        vaiSaltar: 'Vai saltar...', vaiSacudir: 'Vai sacudir a cabeça...', vaiDescer: 'Está descendo...', vaiEnroscar: 'Correu para a galhada...',
-        pulou: 'Saltou! Solte!', noAr: 'Isso, deixe ele no ar', firme: 'Cabeçadas! Segure firme', travou: 'Travou! Dê toques', esquerda: 'Arraste para a esquerda', direita: 'Arraste para a direita',
-        boa: 'Boa! Ele cansou um pouco', errou_salta: 'A linha sofreu no salto', errou_cabeceia: 'O anzol afrouxou', errou_trava: 'Ele descansou no fundo', errou_enrosca: 'Raspou na galhada!' }[como];
-      $('#luta').classList.toggle('perigo', solte || como === 'soltando' || vira || toca || como === 'firme');
-      botao.classList.toggle('toques', toca); botao.classList.toggle('firme', como === 'firme'); botao.classList.toggle('praEsquerda', como === 'esquerda'); botao.classList.toggle('praDireita', como === 'direita');
-      botao.classList.toggle('puxe', como === 'soltando');
-      botao.classList.toggle('solte', solte);
-      botao.classList.toggle('correndo', como === 'correndo' || como === 'noAr');
-      botao.querySelector('b').textContent = solte ? 'Solte' : como === 'soltando' ? 'Puxe!' : como === 'correndo' || como === 'noAr' ? 'Espere' : toca ? 'Toques!' : vira ? 'Arraste' : como === 'firme' ? 'Firme!' : 'Segure';
+      const solte = como === 'puxando' || como === 'esticada' || como === 'pulou', vira = como === 'esquerda' || como === 'direita', toca = como === 'travou', livre_ = como === 'correndo' || como === 'noAr';
+      $('#dica').textContent = { calma: 'Segure para puxar', aviso: 'Atenção...', puxando: 'Solte!', correndo: 'Espere ele parar', esticada: 'Solte! Linha no limite', cansado: 'Ele cansou, puxe!', soltando: 'Puxe! O anzol está soltando', tomou: 'Cuidado com a linha!',
+        pulou: 'Saltou! Solte!', noAr: 'Espere ele cair', travou: 'Toque várias vezes!', esquerda: 'Arraste para a esquerda', direita: 'Arraste para a direita', boa: 'Muito bem!', errou: 'Ele recuperou o fôlego', pego: 'Pegou!' }[como];
+      $('#luta').classList.toggle('perigo', solte || como === 'soltando' || vira || toca);
+      $('#fio').classList.toggle('limite', como === 'puxando' || como === 'esticada' || como === 'tomou');
+      for (const [classe, sim] of [['toques', toca], ['praEsquerda', como === 'esquerda'], ['praDireita', como === 'direita'], ['puxe', como === 'soltando'], ['solte', solte], ['correndo', livre_], ['pego', como === 'pego']]) botao.classList.toggle(classe, sim);
+      botao.querySelector('b').textContent = como === 'pego' ? 'Pegou!' : solte ? 'Solte' : como === 'soltando' ? 'Puxe!' : livre_ ? 'Espere' : toca ? 'Toque!' : vira ? 'Arraste' : 'Segure';
     },
+    /** Primeiras vezes de cada truque: o tempo anda devagar e a tela diz o que fazer. */
+    truque(l) { falar({ salta: 'O peixe saltou: solte o botão', trava: 'O peixe travou no fundo: dê toques rápidos no botão', enrosca: 'Ele foi para a galhada: segure e arraste o botão para o lado da seta' }[l.tipo], false, 3); },
+    /** Andamento de verdade do carregamento, de 0 a 1. */
+    carga(k) { const b = $('.barraCarga u'); b.style.animation = 'none'; b.style.transform = `scaleX(${(0.55 + 0.45 * k).toFixed(3)})`; },
     convite, contaMudou: telas.contaMudou,
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() { $('#abertura').classList.remove('carregando'); },
@@ -424,13 +426,12 @@ export function criarUI(estado, acoes) {
       const v = $('#viagem'), r = REGIOES.find((x) => x.id === id), lista = PEIXES.filter((p) => p.regiao === id), n = lista.filter((p) => estado.album[p.id]).length;
       if (!v.hidden) return;
       const dica = DICAS[Math.floor(Math.random() * DICAS.length)];
-      v.querySelector('.cartao').innerHTML = `<div class="postal"><img src="${FOTO[id]}" alt=""></div><h2>${r.nome}</h2><p>${n} de ${lista.length} peixes no álbum</p><div class="rota"><i></i>${BARCO}</div><small>${dica}</small>`;
+      v.querySelector('.cartao').innerHTML = `<div class="postal"><img src="${FOTO[id]}" alt=""></div><h2>${r.nome}</h2><p>${n} de ${lista.length} peixes pescados</p><div class="rota"><i></i>${BARCO}</div><small>${dica}</small>`;
       v.querySelector('.mar').innerHTML = `<div class="nada"><b><img src="nado-${NADO[id]}.webp" alt=""></b></div><i class="bolha"></i><i class="bolha"></i><i class="bolha"></i>`;
       v.className = ''; v.hidden = false; som.agua();
       const inicio = performance.now();
       setTimeout(() => { // já coberta: monta a região sem ninguém ver a tela parar
-        janela.hidden = true; janela.classList.remove('saindo'); trocar();
-        setTimeout(() => { v.classList.add('saindo'); som.arremesso(); setTimeout(() => { v.hidden = true; }, 720); }, Math.max(500, 2300 - (performance.now() - inicio)));
+        janela.hidden = true; janela.classList.remove('saindo'); Promise.resolve(trocar()).then(() => setTimeout(() => { v.classList.add('saindo'); som.arremesso(); setTimeout(() => { v.hidden = true; }, 720); }, Math.max(400, 2300 - (performance.now() - inicio))));
       }, 760);
     },
     captura: telas.captura, brindes: telas.brindes, loja: (balcao) => telas.loja('tralha', balcao),

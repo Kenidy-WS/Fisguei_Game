@@ -417,3 +417,21 @@ body.aprendendo #btRecolhe{display:none}body.aprendendo #aviso{font-size:25px;ma
 #btAcao.praEsquerda::before{left:-46px;transform:rotate(-45deg);animation:vaiE .5s ease-in-out infinite alternate}#btAcao.praDireita::before{right:-46px;transform:rotate(135deg);animation:vaiD .5s ease-in-out infinite alternate}@keyframes vaiE{to{left:-62px}}@keyframes vaiD{to{right:-62px}}
 #etapas{display:flex;justify-content:center;gap:7px;margin-bottom:6px}#etapas i{width:13px;height:13px;border-radius:50%;background:rgba(20,44,42,.55);border:2px solid #fff6e2}#etapas i.foi{background:#fff6e2}#etapas i.agora{background:#ffd34d;transform:scale(1.25)}
 body:has(#luta:not(.fora) #etapas:not([hidden])) #aviso{bottom:calc(var(--base) + 272px)}
+/* ----- 0.19.0: briga legível. Anel = quanto do peixe já é seu. Barra = tensão da linha. ----- */
+#fio{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:14px;background:rgba(20,44,42,.62);transition:background .2s}#luta #fio b{display:block;font:800 12.500px/1 Baloo;color:#fff6e2}#fio i{display:block;width:124px;height:11px;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.2) 78%,rgba(229,64,45,.75) 78%)}#fio u{display:block;width:100%;height:100%;border-radius:6px;transform:scaleX(0);transform-origin:0 50%;background:#6cc04a}#fio.limite{background:#8f2114}
+#luta{bottom:calc(var(--base) + 160px)}#dica{font-size:21px;margin-top:7px}
+#btAcao #prazo{stroke-width:9}#btAcao.recolher.pego{--miolo:#e9a52b;color:#43230f;animation:chama .2s ease-in-out infinite alternate}
+/* ----- transições: nada aparece ou some de repente ----- */
+@keyframes vemDir{from{transform:translateX(44px);opacity:0}}@keyframes vemEsq{from{transform:translateX(-44px);opacity:0}}@keyframes vemCima{from{transform:translateY(18px);opacity:0}}@keyframes surge{from{opacity:0}}
+.vemDir{animation:vemDir .26s cubic-bezier(.2,.8,.3,1)}.vemEsq{animation:vemEsq .26s cubic-bezier(.2,.8,.3,1)}.vemCima{animation:vemCima .26s cubic-bezier(.2,.8,.3,1)}h2.surge{animation:surge .26s}
+#folha .volta{position:absolute;left:8px;top:7px;width:44px;height:44px;display:grid;place-items:center;color:#fff3da}#folha .volta:active{transform:translateX(-3px)}
+#menu button{transition:transform .34s var(--mola),opacity .2s}#menu button:nth-child(2){transition-delay:.03s}#menu button:nth-child(3){transition-delay:.06s}#menu button:nth-child(4){transition-delay:.09s}#menu button:nth-child(5){transition-delay:.12s}#menu button:nth-child(6){transition-delay:.15s}#menu.fora button{transform:scale(.55);opacity:0;transition-delay:0s;transition-duration:.16s}
+#abertura:not(.carregando) #capa>*{animation:vemCima .42s .7s cubic-bezier(.2,.8,.3,1) backwards}#abertura:not(.carregando) #capa>*+*{animation-delay:.8s}
+#abertura{overflow:clip}#abertura>.folhaConta{animation:vemDir .3s cubic-bezier(.2,.8,.3,1)}#abertura>.folhaConta.ja{animation:vemDir .3s cubic-bezier(.2,.8,.3,1)}#abertura>.folhaConta.atras{animation:vemEsq .3s cubic-bezier(.2,.8,.3,1)}
+.tarefa,.oferta,.carta{transition:transform .12s}.oferta:active,.carta:active{transform:scale(.97)}
+/* carregamento: só o que anda sem ocupar o processador do jogo */
+.barraCarga i{display:block;height:10px;margin:14px auto 0;max-width:230px;border-radius:6px;background:rgba(4,24,34,.4);overflow:hidden}.barraCarga u{display:block;width:100%;height:100%;border-radius:6px;background:#ffd34d;transform:scaleX(.55);transform-origin:0 50%;transition:transform .25s ease-out;animation:enchendo 2.600s cubic-bezier(.2,.7,.4,1) backwards;will-change:transform}@keyframes enchendo{from{transform:scaleX(0)}}
+.alga{animation:none}.bolha,.nada b,.nada img,.isca{will-change:transform}
+/* ajustes */
+.cartaoCapa.quem{padding:11px 13px}.cartaoCapa.quem span{margin-bottom:0}button.donoConta{width:100%;text-align:left;color:inherit}button.donoConta>div:nth-child(2){flex:1}.vinculado{display:flex;align-items:center;gap:4px;color:#3f6e25;font-weight:800;font-size:13.500px}
+@media (prefers-reduced-motion:reduce){.vemDir,.vemEsq,.vemCima,#abertura>.folhaConta{animation:surge .2s!important}}

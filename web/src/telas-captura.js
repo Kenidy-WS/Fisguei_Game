@@ -28,12 +28,12 @@ export function telaDaCaptura(kit, telas) {
         <div class="ganhos"><div>${icone('moeda', 26)}+${r.moedas}</div><div>${icone('estrela', 24)}+${r.xp} XP</div></div><div class="marcos"></div>`);
       const marcos = c.querySelector('.marcos'), marco = (ic, t, forte) => marcos.append(html('p', forte ? 'forte' : '', `${icone(ic, 18)}<span>${t}</span>`));
       if (r.novaRegiao) marco('mapa', `Nova região: ${r.novaRegiao.nome}`, true);
-      if (r.subiu) { const novos = PEIXES.filter((q) => q.nivel === r.subiu && !r.novaRegiao).map((q) => q.nome); marco('estrela', `Nível ${r.subiu}!${novos.length ? ` Agora aparecem: ${novos.join(', ')}` : ''}`, true); }
+      if (r.subiu) { const novos = PEIXES.filter((q) => q.nivel === r.subiu && !r.novaRegiao).map((q) => q.nome); marco('estrela', `Nível ${r.subiu}!${novos.length ? ` Novos peixes: ${novos.join(', ')}` : ''}`, true); }
       if (r.regiaoCompleta) marco('trofeu', `${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`, true);
       for (const m of r.missoes) marco(m.titulo === 'Conquista' ? 'medalha' : 'certo', m.texto);
       if (r.doDia) marco('peixe', 'Peixe do dia: moedas em dobro');
-      if (r.doEvento) marco('estrela', `${r.doEvento}: prêmio maior`);
-      if (r.isca) marco('iscas', 'Isca certa: era a preferida dele');
+      if (r.doEvento) marco('estrela', `${r.doEvento}: bônus do evento`);
+      if (r.isca) marco('iscas', 'Isca preferida: bônus');
       const botoes = el('div', 'botoes'), f = html('button', 'camera', icone('foto', 28)); f.setAttribute('aria-label', 'Tirar foto'); f.onclick = () => { vibrar('leve'); abrirFoto(); };
       const b = el('button', 'principal', 'Continuar'); b.onclick = () => { som.toque(); guardar(); acoes.continuar(); };
       // um toque apressado não pula a comemoração

@@ -12,14 +12,14 @@ const traco = (d) => `<svg class="nuvemIc" viewBox="0 0 24 24" fill="none" strok
 const COM = traco('M9.500 13.500l2 2 3.500-4'), SEM = traco('M4 4l16 17');
 /** Erros do contrato, em palavras do jogo. */
 const ERRO = {
-  semInternet: 'Sem internet. Só a primeira entrada precisa dela; depois você pesca em qualquer lugar.',
-  recusou: 'Não deu para entrar agora. Tente de novo daqui a pouco.', iphone: 'O iPhone não respondeu. Feche o jogo, abra e tente de novo.',
-  email: 'Esse e-mail está incompleto.', codigo: 'Código errado. Use o do e-mail mais recente.', vencido: 'Esse código venceu. Peça outro.', emUso: 'Essa entrada já é de outra conta.', ultima: 'Deixe ao menos uma forma ligada.',
+  semInternet: 'Sem conexão com a internet. Ela é necessária apenas para entrar na conta.',
+  recusou: 'Não foi possível entrar. Tente novamente em alguns instantes.', iphone: 'O iPhone não respondeu. Feche o jogo e tente novamente.',
+  email: 'Digite um e-mail válido.', codigo: 'Código incorreto. Use o do e-mail mais recente.', vencido: 'Este código expirou. Solicite outro.', emUso: 'Este acesso já está vinculado a outra conta.', ultima: 'É preciso manter ao menos uma forma de acesso.',
 };
 const erroDe = (e) => ERRO[e] || ERRO.recusou;
 
 export function telasDaConta(kit, telas) {
-  const { $, el, html, icone, estado, acoes, abrir, som, grupo, porta, voltarAjustes, folha, janela } = kit, nuvem = acoes.nuvem;
+  const { $, el, html, icone, estado, acoes, abrir, som, grupo, porta, comVolta, abrirAjustes, folha, janela } = kit, nuvem = acoes.nuvem;
   const ligada = () => !!nuvem?.disponivel();
   const contaAberta = () => !janela.hidden && folha.querySelector('h2')?.textContent === 'Conta';
   const capa = () => $('#capa'), abertura = () => $('#abertura');
@@ -28,7 +28,7 @@ export function telasDaConta(kit, telas) {
   // ----- entrada: a marca, o convite e as formas de entrar -----
   function entrada(recado = '') {
     fecharFolha(); abertura().classList.add('entrando');
-    const c = el('div', 'cartaoCapa entrada'); c.append(el('h2', null, 'Entre para pescar'), el('p', null, 'Seu álbum fica guardado, mesmo se trocar de celular.'));
+    const c = el('div', 'cartaoCapa entrada'); c.append(el('h2', null, 'Boas-vindas'), el('p', null, 'Entre para jogar e manter seu progresso salvo.'));
     const r = el('p', 'erroConta', recado); r.setAttribute('role', 'alert'); r.hidden = !recado; c.append(r);
     for (const f of nuvem.formasDisponiveis()) {
       const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`);
@@ -50,22 +50,23 @@ export function telasDaConta(kit, telas) {
 
   // ----- folhas da entrada: e-mail, código e nome -----
   function fecharFolha() { document.activeElement?.blur?.(); abertura().querySelector('.folhaConta')?.remove(); }
+  let atras = false;
   function folhaConta(titulo, voltar, ...corpo) {
     const nova = !abertura().querySelector('.folhaConta'); if (!nova) abertura().querySelector('.folhaConta').remove();
-    const v = el('div', 'folhaConta' + (nova ? '' : ' ja')), cab = el('header'), area = el('form', 'corpo'); area.noValidate = true;
-    if (voltar) { const b = html('button', 'volta', icone('voltar', 22)); b.type = 'button'; b.setAttribute('aria-label', 'Voltar'); b.onclick = () => { som.toque(); voltar(); }; cab.append(b); }
+    const v = el('div', 'folhaConta' + (nova ? '' : atras ? ' ja atras' : ' ja')), cab = el('header'), area = el('form', 'corpo'); area.noValidate = true;
+    if (voltar) { const b = html('button', 'volta', icone('voltar', 22)); b.type = 'button'; b.setAttribute('aria-label', 'Voltar'); b.onclick = () => { som.toque(); atras = true; voltar(); atras = false; }; cab.append(b); }
     cab.append(el('h2', null, titulo)); area.append(...corpo); v.append(cab, area); abertura().append(v); return area;
   }
   function campo(rotulo, atributos) { const i = el('input', 'campo'); i.setAttribute('aria-label', rotulo); for (const [k, v] of Object.entries(atributos)) i.setAttribute(k, v); return i; }
   /** O navegador rola a tela atrás do campo; aqui a folha já fica acima do teclado, então nada deve rolar. */
   const focar = (i) => i.focus({ preventScroll: true });
-  abertura().addEventListener('scroll', () => { abertura().scrollTop = 0; }); addEventListener('scroll', () => { if (!abertura().hidden) scrollTo(0, 0); });
+  abertura().addEventListener('scroll', () => { abertura().scrollTop = abertura().scrollLeft = 0; }); addEventListener('scroll', () => { if (!abertura().hidden) scrollTo(0, 0); });
   const aviso = () => { const p = el('p', 'erroConta'); p.setAttribute('role', 'alert'); p.hidden = true; return { p, dizer(t) { p.textContent = t; p.hidden = !t; } }; };
 
   function pedirEmail() {
     const i = campo('Seu e-mail', { type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'none', autocorrect: 'off', placeholder: 'voce@exemplo.com', maxlength: 120, enterkeyhint: 'send' }), e = aviso(), b = el('button', 'principal', 'Receber código');
     i.value = enderecoAtual; i.oninput = () => e.dizer('');
-    const area = folhaConta('Entrar com e-mail', () => entrada(), i, e.p, b, el('p', 'detalhe centro', 'Você recebe um código de 6 números. Não precisa de senha.'));
+    const area = folhaConta('Entrar com e-mail', () => entrada(), i, e.p, b, el('p', 'detalhe centro', 'Enviaremos um código de 6 números. Não é preciso senha.'));
     area.onsubmit = async (ev) => {
       ev.preventDefault(); if (b.disabled) return; som.toque(); enderecoAtual = i.value.trim();
       if (!/^\S+@\S+\.\S{2,}$/.test(enderecoAtual)) return e.dizer(ERRO.email);
@@ -76,13 +77,13 @@ export function telasDaConta(kit, telas) {
     focar(i);
   }
   function pedirCodigo() {
-    const i = campo('Código de 6 números', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '000000', pattern: '[0-9]*' }), e = aviso(), de = el('p', 'centro', 'Enviado para '), b = el('button', 'secundario', 'Não chegou? Enviar outro');
+    const i = campo('Código de 6 números', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '000000', pattern: '[0-9]*' }), e = aviso(), de = el('p', 'centro', 'Enviado para '), b = el('button', 'secundario', 'Reenviar código');
     const casas = el('div', 'casas'); for (let n = 0; n < 6; n++) casas.append(el('i')); casas.append(i);
     /** As seis casas são só desenho: quem recebe o toque, o teclado e o código do e-mail é o campo por cima. */
     const pintar = () => { [...casas.querySelectorAll('i')].forEach((c, n) => { c.textContent = i.value[n] || ''; c.className = n < i.value.length ? 'cheia' : n === i.value.length ? 'vez' : ''; }); };
     i.classList.add('codigo'); i.removeAttribute('placeholder'); pintar(); de.append(el('b', null, enderecoAtual)); b.type = 'button';
     const area = folhaConta('Digite o código', pedirEmail, de, casas, e.p, b); let conferindo = false, vez = 0;
-    const espera = (s) => { const n = ++vez; b.disabled = true; const passo = () => { if (n !== vez || !b.isConnected) return; if (s <= 0) { b.disabled = false; b.textContent = 'Não chegou? Enviar outro'; return; } b.textContent = `Enviar outro em ${s--} s`; setTimeout(passo, 1000); }; passo(); };
+    const espera = (s) => { const n = ++vez; b.disabled = true; const passo = () => { if (n !== vez || !b.isConnected) return; if (s <= 0) { b.disabled = false; b.textContent = 'Reenviar código'; return; } b.textContent = `Reenviar em ${s--} s`; setTimeout(passo, 1000); }; passo(); };
     const conferir = async () => {
       if (conferindo || i.value.length < 6) return; conferindo = true; i.readOnly = true; e.dizer(''); area.classList.add('esperando');
       const r = await nuvem.confirmarCodigo(enderecoAtual, i.value).catch(() => ({ erro: 'recusou' })); conferindo = false; if (!area.isConnected) return; i.readOnly = false; area.classList.remove('esperando');
@@ -94,25 +95,25 @@ export function telasDaConta(kit, telas) {
     espera(60); focar(i);
   }
   function pedirNome() {
-    const i = campo('Nome ou apelido', { placeholder: 'Nome ou apelido', maxlength: 16, autocomplete: 'nickname', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' }), e = aviso(), b = el('button', 'principal', 'Pescar'); i.oninput = () => e.dizer('');
+    const i = campo('Nome ou apelido', { placeholder: 'Nome ou apelido', maxlength: 16, autocomplete: 'nickname', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' }), e = aviso(), b = el('button', 'principal', 'Começar'); i.oninput = () => e.dizer('');
     capa().replaceChildren();
-    const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Seu nome no rio', null, quem, e.p, b, el('p', 'detalhe centro', 'Dá para trocar depois, no perfil.')).onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) { som.toque(); return e.dizer('Escreva seu nome ou apelido.'); } estado.nome = n; acoes.mudou(); pescar(); };
+    const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Como quer ser chamado?', null, quem, e.p, b, el('p', 'detalhe centro', 'Você pode mudar isso depois, no perfil.')).onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) { som.toque(); return e.dizer('Digite um nome ou apelido.'); } estado.nome = n; acoes.mudou(); pescar(); };
     focar(i);
   }
 
   // ----- selo: o que está salvo e onde -----
   function pintarSelo(s) {
-    const q = nuvem.situacao(), bom = q === 'salvo', [ic, t] = bom ? [COM, 'Tudo salvo'] : q === 'conferindo' ? [COM, 'Conferindo...'] : q === 'expirou' ? [SEM, 'Entre de novo'] : [SEM, 'Salvo no celular'];
+    const q = nuvem.situacao(), bom = q === 'salvo', [ic, t] = bom ? [COM, 'Salvo'] : q === 'conferindo' ? [COM, 'Sincronizando'] : q === 'expirou' ? [SEM, 'Entre novamente'] : [SEM, 'Salvo no aparelho'];
     s.className = `seloConta${bom || q === 'conferindo' ? '' : ' so'}`; s.innerHTML = `${ic}<span>${t}</span>`;
   }
   function selo() { if (!ligada() || nuvem.precisaEntrar()) return null; const s = el('span'); pintarSelo(s); return s; }
 
   // ----- Ajustes > Conta -----
   function explicacao() {
-    const q = nuvem.situacao(), n = nuvem.pendentes().capturas, falta = n ? `${n} ${n === 1 ? 'captura espera' : 'capturas esperam'}` : 'Sua última parte espera';
-    if (q === 'semInternet' || q === 'pendente') return `${falta} a internet. ${n > 1 ? 'Sobem sozinhas' : 'Sobe sozinha'} quando ela voltar.`;
-    if (q === 'erro') return 'O servidor não respondeu. Está salvo no celular e tentaremos de novo.';
-    if (q === 'expirou') return 'Sua entrada venceu. Você pode continuar pescando; entre de novo para salvar na nuvem.';
+    const q = nuvem.situacao(), n = nuvem.pendentes().capturas;
+    if (q === 'semInternet' || q === 'pendente') return `${n ? `${n} ${n === 1 ? 'captura será enviada' : 'capturas serão enviadas'}` : 'Seu progresso será enviado'} quando houver internet.`;
+    if (q === 'erro') return 'Servidor indisponível no momento. Seu progresso está salvo no aparelho e será enviado depois.';
+    if (q === 'expirou') return 'Sua sessão expirou. Entre novamente para voltar a salvar na nuvem.';
     return '';
   }
   function conta(recado = '') {
@@ -120,33 +121,38 @@ export function telasDaConta(kit, telas) {
     const partes = [quem], ex = explicacao(); if (ex) partes.push(html('p', 'recadoConta', `${SEM}<span>${ex}</span>`)); if (recado) partes.push(el('p', 'erroConta', recado));
     const tem = nuvem.formas(), pode = nuvem.formasDisponiveis();
     if (nuvem.situacao() === 'expirou') for (const f of pode.filter((x) => tem[x] && x !== 'email')) { const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`); b.onclick = async () => { som.toque(); b.disabled = true; const r = await nuvem.entrar(f).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : erroDe(r.erro)); }; partes.push(b); }
-    partes.push(grupo('Formas de entrar', ...pode.map((f) => {
-      const l = html('div', 'linha', `<i class="marcaForma ${f}">${LOGO[f]}</i><b>${FORMA[f][0]}</b>`), sim = !!tem[f], b = html('button', 'liga' + (sim ? ' sim' : ''), sim ? `${icone('certo', 14)}Ligada` : 'Ligar');
-      b.setAttribute('aria-label', `${FORMA[f][0]}: ${sim ? 'ligada, tocar para desligar' : 'ligar'}`);
-      b.onclick = async () => { som.toque(); if (sim && Object.values(tem).filter(Boolean).length < 2) return conta(ERRO.ultima); b.disabled = true; const r = await (sim ? nuvem.desligar(f) : nuvem.ligar(f)).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : r.erro === 'semInternet' ? 'Precisa de internet para mudar isso.' : erroDe(r.erro)); };
+    const so = Object.values(tem).filter(Boolean).length < 2;
+    partes.push(grupo('Acesso vinculado', ...pode.map((f) => {
+      const l = html('div', 'linha', `<i class="marcaForma ${f}">${LOGO[f]}</i><b>${FORMA[f][0]}</b>`), sim = !!tem[f];
+      if (sim && so) { l.append(html('span', 'vinculado', `${icone('certo', 14)}Conectado`)); return l; }
+      const b = el('button', 'liga' + (sim ? ' sim' : ''), sim ? 'Desvincular' : 'Vincular'); b.setAttribute('aria-label', `${sim ? 'Desvincular' : 'Vincular'} ${FORMA[f][0]}`);
+      b.onclick = async () => { som.toque(); b.disabled = true; const r = await (sim ? nuvem.desligar(f) : nuvem.ligar(f)).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : r.erro === 'semInternet' ? 'Conecte-se à internet para alterar o acesso.' : r.erro === 'recusou' ? 'Não foi possível concluir. Tente novamente.' : erroDe(r.erro)); };
       l.append(b); return l;
-    })), grupo('Mais', porta('sair', 'Sair da conta', 'Para trocar de jogador', sair), porta('lixo', 'Apagar conta', 'Apaga tudo, para sempre', () => apagar(), true)));
-    abrir('Conta', ...partes, voltarAjustes());
+    })));
+    abrir('Conta', comVolta(abrirAjustes), ...partes);
   }
   const botao = (cls, t, fn) => { const b = el('button', cls, t); b.onclick = () => { som.toque(); fn(b); }; return b; };
   const pegos = () => { const n = Object.keys(estado.album).length; return `${n} ${n === 1 ? 'peixe' : 'peixes'} no álbum`; };
   const sinal = (ic, cor = '') => html('div', `sinalConta ${cor}`, ic);
-  function sair() {
-    const p = nuvem.pendentes(), c = el('div', 'centro'), vai = async (b) => { b.disabled = true; b.textContent = 'Saindo...'; await nuvem.sair().catch(() => {}); };
-    const n = p.capturas; c.append(sinal(p.algo ? SEM : COM, p.algo ? 'alerta' : ''), el('p', null, p.algo ? `${n ? `${n} ${n === 1 ? 'captura ainda não foi salva' : 'capturas ainda não foram salvas'}` : 'O que você fez por último ainda não foi salvo'}. Se sair agora, você perde essa parte.` : 'Está tudo salvo. Entre de novo quando quiser continuar.'));
-    if (p.algo) c.append(botao('principal', 'Ficar na conta', () => conta()), botao('secundario perigo', 'Sair mesmo assim', vai)); else c.append(botao('principal', 'Sair', vai), botao('secundario', 'Voltar', () => conta()));
-    abrir('Sair da conta?', c);
+  function sair(volta) {
+    const p = nuvem.pendentes(), n = p.capturas, c = el('div', 'centro'), vai = async (b) => { b.disabled = true; b.innerHTML = `${BOIA}Saindo...`; await nuvem.sair().catch(() => {}); };
+    c.append(sinal(p.algo ? SEM : COM, p.algo ? 'alerta' : ''), el('p', null, p.algo ? `${n ? `${n} ${n === 1 ? 'captura ainda não foi enviada' : 'capturas ainda não foram enviadas'}` : 'Parte do seu progresso ainda não foi enviada'} e será perdida se você sair agora.` : 'Seu progresso está salvo. Entre novamente quando quiser continuar, ou use outra conta.'));
+    if (p.algo) c.append(botao('principal', 'Continuar conectado', () => volta()), botao('secundario perigo', 'Sair mesmo assim', vai)); else c.append(botao('principal', 'Sair', vai), botao('secundario', 'Cancelar', () => volta()));
+    abrir('Sair da conta', comVolta(volta), c);
   }
-  function apagar(recado = '') {
-    const c = el('div', 'centro'), l = html('label', 'certeza', '<input type="checkbox"><span>Entendi que não dá para desfazer</span>'), q = l.querySelector('input'), e = el('p', 'erroConta', recado); e.hidden = !recado;
-    const b = botao('principal perigoso', 'Apagar minha conta', async (x) => { x.disabled = q.disabled = true; x.textContent = 'Apagando...'; if (!await nuvem.apagar().catch(() => false)) apagar('Não deu para apagar. Confira a internet e tente de novo.'); }); b.disabled = true; q.onchange = () => { b.disabled = !q.checked; };
-    c.append(sinal(icone('lixo', 30), 'perigo'), el('p', null, `Você perde para sempre o nível ${estado.nivel}, ${pegos()}, ${estado.moedas} ${estado.moedas === 1 ? 'moeda' : 'moedas'}, varas e roupas.`), l, e, b, botao('secundario', 'Voltar', () => conta())); abrir('Apagar conta', c);
+  // Apagar a conta: nuvem.apagar() está pronta, sem botão por decisão do Kenidy (25/12). A Apple exige a opção no app para publicar: ver docs/PUBLICACAO.md.
+
+  /** No alto dos Ajustes: quem está jogando e se está salvo. Toque abre a conta. */
+  function cartaoConta() {
+    const b = html('button', 'donoConta', `<div><b></b><span>Nível ${estado.nivel}</span></div><i class="seta"></i>`); b.querySelector('b').textContent = estado.nome || 'Pescador'; b.prepend(telas.quadroDele()); b.children[1].append(selo() || '');
+    b.onclick = () => { som.toque(); conta(); }; return b;
   }
 
   return {
     /** Mostra a entrada no lugar da capa, se este aparelho ainda não tem conta. */
     entrada: () => { if (!ligada() || !nuvem.precisaEntrar()) return false; entrada(); return true; }, selo,
-    atalhoConta: () => (ligada() ? [grupo('Conta', porta('nuvem', 'Sua conta', { salvo: 'Tudo salvo', conferindo: 'Conferindo...', expirou: 'Entre de novo' }[nuvem.situacao()] || 'Salvo no celular', () => conta()))] : []),
+    atalhoConta: () => (ligada() ? [cartaoConta()] : []),
+    saida: () => (ligada() ? [grupo('Sessão', porta('sair', 'Sair ou trocar de conta', '', () => sair(abrirAjustes)))] : []),
     contaMudou() { document.querySelectorAll('.seloConta').forEach(pintarSelo); },
   };
 }

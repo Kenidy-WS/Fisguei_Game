@@ -5,10 +5,10 @@ import { agora } from './relogio.js';
 // Avisos no celular. Regra de ouro: poucos e úteis. No máximo um por dia, só entre 9h e 20h, e cada vez mais raros para quem sumiu.
 // Tudo é remarcado a cada saída do jogo: quem jogou hoje não recebe nada hoje.
 export const TIPOS = [
-  ['brinde', 'Brinde e missões do dia', 'Quando há prêmio esperando'],
-  ['peixe', 'Peixe na hora dele', 'Um que ainda falta no seu álbum'],
-  ['torneio', 'Fim do torneio', 'No domingo, para dar tempo de um último lance'],
-  ['festa', 'Festas e eventos', 'No dia em que a decoração chega'],
+  ['brinde', 'Prêmio diário e missões', 'Quando há algo para receber'],
+  ['peixe', 'Horário dos peixes', 'Espécies que faltam no seu álbum'],
+  ['torneio', 'Fim do torneio', 'No último dia, antes de encerrar'],
+  ['festa', 'Eventos', 'Quando um evento começa'],
 ];
 const DIAS = 864e5, meiaNoite = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 /** Lista do que marcar daqui para a frente: [{ quando, titulo, texto }], um por dia. */
@@ -17,15 +17,15 @@ export function planejar(estado) {
   const t0 = agora(), hoje = meiaNoite(t0), em = (n, h, m = 0) => { const d = new Date(hoje); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return d.getTime(); }, dias = new Map(), por = (n, h, titulo, texto, m = 0) => { if (!dias.has(n)) dias.set(n, { quando: em(n, Math.max(9, Math.min(20, h)), m), titulo, texto }); };
   const costume = Math.max(9, Math.min(20, new Date(t0).getHours())), nome = estado.nome ? `, ${estado.nome}` : '';
   // festas: só no primeiro dia de cada uma, nos próximos dois meses
-  if (A.festa) for (let n = 1; n <= 60; n++) { const d = new Date(hoje); d.setDate(d.getDate() + n); const f = FESTAS.find((q) => diaDaFesta(q.de, d.getFullYear()) === (d.getMonth() + 1) * 100 + d.getDate()); if (f) por(n, 10, `${f.nome} começou`, `O rio está todo enfeitado, e tem ${f.brinde[2]} que só sai agora.`); }
+  if (A.festa) for (let n = 1; n <= 60; n++) { const d = new Date(hoje); d.setDate(d.getDate() + n); const f = FESTAS.find((q) => diaDaFesta(q.de, d.getFullYear()) === (d.getMonth() + 1) * 100 + d.getDate()); if (f) por(n, 10, `${f.nome} começou`, `Participe do evento e ganhe um item exclusivo: ${f.brinde[2]}.`); }
   const fimDaSemana = (7 - new Date(t0).getDay()) % 7;
-  if (A.torneio && fimDaSemana > 0 && estado.torneio?.kg) por(fimDaSemana, 11, 'Último dia do torneio', 'Ainda dá tempo de um lance daqueles para subir na tabela.');
+  if (A.torneio && fimDaSemana > 0 && estado.torneio?.kg) por(fimDaSemana, 11, 'Último dia do torneio', 'Ainda dá tempo de melhorar sua posição.');
   // brinde: amanhã; depois, só lembretes espaçados
-  if (A.brinde) { const b = estado.brinde || {}, d = b.inicio ? Math.floor((Date.parse(new Date(t0).toLocaleDateString('sv')) / DIAS)) - b.inicio + 1 : 99; por(1, costume, d < 7 ? `Brinde do dia ${d + 1} chegou` : 'Missões novas no rio', d < 7 ? 'Um por dia, e o de hoje não volta. É só passar para pegar.' : `Três missões e o peixe do dia esperando${nome}.`, 5); por(6, costume, 'O rio sentiu sua falta', 'O peixe do dia paga em dobro. Que tal um lance rápido?', 5); }
+  if (A.brinde) { const b = estado.brinde || {}, d = b.inicio ? Math.floor((Date.parse(new Date(t0).toLocaleDateString('sv')) / DIAS)) - b.inicio + 1 : 99; por(1, costume, d < 7 ? `Prêmio do dia ${d + 1} disponível` : 'Novas missões disponíveis', d < 7 ? 'Entre hoje para receber.' : `Três missões e o peixe do dia esperam por você${nome}.`, 5); por(6, costume, 'Que tal uma pescaria?', 'O peixe do dia vale moedas em dobro.', 5); }
   // peixe que falta, na hora em que ele morde
   if (A.peixe) {
     const falta = PEIXES.filter((p) => p.nivel <= estado.nivel && !estado.album[p.id] && p.raridade < 4 && p.horas[0] >= 8 && p.horas[0] <= 19), base = Math.floor(hoje / DIAS);
-    for (const [i, n] of [3, 10].entries()) { const p = falta[(base + i * 7) % (falta.length || 1)]; if (p) por(n, p.horas[0], `Hora do peixe: ${p.nome}`, `Morde melhor ${textoHora(p)}, ${p.regiao === 'amazonia' ? 'na' : 'no'} ${REGIOES.find((r) => r.id === p.regiao).nome}. Esse ainda falta no seu álbum.`); }
+    for (const [i, n] of [3, 10].entries()) { const p = falta[(base + i * 7) % (falta.length || 1)]; if (p) por(n, p.horas[0], `${p.nome} no horário`, `Morde melhor ${textoHora(p)}, ${p.regiao === 'amazonia' ? 'na' : 'no'} ${REGIOES.find((r) => r.id === p.regiao).nome}. Ainda falta no seu álbum.`); }
   }
   return [...dias.values()].filter((a) => a.quando > t0 + 6e5).sort((a, b) => a.quando - b.quando).slice(0, 12);
 }
