@@ -582,7 +582,7 @@ function adiantarPeixes() {
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
 // ---------- depois da captura: girar o peixe e tirar foto ----------
 let destaque = 0, giro360 = 0, giroV = 0, giroParado = 0, zoomPeixe = 1;
-const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="860" height="518" '))}`;
+const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="1040" height="507" '))}`;
 /** Foto 4:5 da cena, do ângulo em que está, com nome, medidas e a marca do jogo. */
 function fotografar() {
   const W = 1080, H = 1920, a = camera.aspect, f = camera.fov;

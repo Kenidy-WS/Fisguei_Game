@@ -77,6 +77,8 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Foto da captura em pé, tela cheia, boa para redes sociais | 0.14.0 |
 | 25/12 | Telas de carregamento sem imersão nem conexão com o jogo | 0.14.0 |
 | 25/12 | Vara com movimento de arremesso e envergadura ao lançar | 0.14.0 |
+| 25/12 | Marca: escolhida a Pescador original (0.13.0), só com ajuste fino (`fina.py`); não gostou da Anzol nem da Boia-peixe | 0.14.0 |
+| 25/12 | Ícone minimalista que identifique o jogo, sem nada infantil (sem olho de desenho nem mascote; F-anzol, Boia-peixe e Dourado rejeitados). Gostou da Boia e sombra, pediu aperfeiçoamento; refinada em `icone_final.py`: escolhido o 1A (sombra), em `arte/marca/final/` | 0.14.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
@@ -86,7 +88,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
-| 25/12 | Escolher marca (A Salto ou C Pescador) e ícone (boia, fisgado, vara ou boia de chapéu); no app estão A e boia | escolher |
+| 25/12 | Avaliar outros nomes e slogans. Já existem fisguei.com.br (marketplace de pesca), o app Fisgou e a loja Beliscou (Sinop); falta busca no INPI | escolher |
 | 25/12 | Tela de login (planejar já) | 11 |
 | 25/12 | Nuvem e login práticos e seguros, com Supabase grátis no começo (`NUVEM.md`) | 11A, ramo `nuvem` |
 | 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |

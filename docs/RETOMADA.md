@@ -3,23 +3,22 @@
 Atualizado em 25/12/2026.
 
 ## Onde paramos
-**0.14.0:** responde ao teste dele da 0.13.0 (20 pedidos, em `IDEIAS.md`): fluidez, mapinha que desliza, captura com o peixe em destaque, rosto novo, peixes e cenário mais detalhados, nove festas automáticas, óculos polarizado, cadeirinha, telas condensadas, textos, marcas A e C refeitas, quatro ícones, notificações, foto em pé e carregamento novo.
+**0.14.0:** responde ao teste dele da 0.13.0 (20 pedidos, em `IDEIAS.md`): fluidez, mapinha que desliza, captura com o peixe em destaque, rosto novo, peixes e cenário mais detalhados, nove festas automáticas, óculos polarizado, cadeirinha, telas condensadas, textos, marca Pescador e ícone da boia aprovados, notificações, foto em pé e carregamento novo.
 
 **Testado no navegador:** cinco regiões, as nove festas com data simulada, todas as telas, capturas, tutorial e robô de pesca. **Falta no iPhone:** quadros por segundo (o registro da 0.13.0 mostrava 35 a 46), mapinha com o dedo, pinça no mapa, vibração, salvar foto, notificações.
 
 **Voltar atrás:** ramos `estavel-0.8.0`, `0.9.3`, `0.10.0`, `0.11.0`, `0.12.0` e `0.13.0` (prefixo `estavel-`).
 
 ## Próximo passo
-0. **Não enviar ao TestFlight antes de ele avaliar marca e ícone** (pedido dele em 25/12, 09:51; imagens de antes e agora já enviadas). Só esta versão.
 1. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
-2. Ele escolher marca e ícone: `python3 arte/marca/desenho.py marca c icone vara` grava os dois.
+2. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
 3. Onda 11 (login e nuvem): **em andamento em outro chat**, no ramo `nuvem`, com Supabase. Não começar por aqui; ver `NUVEM.md`.
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
 - Peixes: `peixe3d.js`. Cada espécie aponta para um formato (`FORMAS`, `DE`).
 - Varas: `varas3d.js`. Cenário: `mundo.js`; armazém: `vila.js`; festas: `festas.js`; bichos: `animais.js`.
-- Marca e ícone: `arte/marca/desenho.py` (tudo em curvas). `nado.py` faz os peixes que nadam na tela de carregar. Tela do mapa: `arte/mapa/`.
+- Marca e ícone aprovados: `arte/marca/final/` (saem de `fina.py` e `icone_final.py`). No app: `web/src/logo.svg` e `AppIcon`. `nado.py` faz os peixes que nadam na tela de carregar. Tela do mapa: `arte/mapa/`.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
