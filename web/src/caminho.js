@@ -39,7 +39,7 @@ export function criarCaminho(mapa, solidos) {
   }
   const reto = (a, b) => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.ceil(d / 0.2);
-    for (let i = 1; i < q; i++) if (!livreEm(a[0] + ((b[0] - a[0]) * i) / q, a[1] + ((b[1] - a[1]) * i) / q)) return false;
+    for (let i = 1; i < q; i++) { const c = celula(a[0] + ((b[0] - a[0]) * i) / q, a[1] + ((b[1] - a[1]) * i) / q); if (c < 0 || !grade[c]) return false; }
     return true;
   };
   return {
@@ -67,7 +67,20 @@ export function criarCaminho(mapa, solidos) {
       // corta as quinas da grade
       const liso = [pts[0]];
       for (let i = 0; i < pts.length - 1;) { let j = pts.length - 1; while (j > i + 1 && !reto(pts[i], pts[j])) j--; liso.push(pts[j]); i = j; }
-      return liso.slice(1);
+      // arredonda as curvas: ele vira andando, sem quebrar o corpo
+      const curva = [liso[0]];
+      for (let i = 1; i < liso.length - 1; i++) {
+        const [a, p, b] = [liso[i - 1], liso[i], liso[i + 1]], da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1]);
+        let novo = null;
+        for (const t of [1.6, 0.9, 0.45]) {
+          const u = Math.min(t, da * 0.48) / da, w = Math.min(t, db * 0.48) / db, i0 = [p[0] + (a[0] - p[0]) * u, p[1] + (a[1] - p[1]) * u], i1 = [p[0] + (b[0] - p[0]) * w, p[1] + (b[1] - p[1]) * w];
+          const q = Array.from({ length: 9 }, (_, k) => { const f = k / 8, g = 1 - f; return [0, 1].map((e) => g * g * i0[e] + 2 * g * f * p[e] + f * f * i1[e]); });
+          if (q.every(([x, z]) => livreEm(x, z))) { novo = q; break; }
+        }
+        curva.push(...(novo || [p]));
+      }
+      curva.push(liso.at(-1));
+      return curva.slice(1);
     },
   };
 }

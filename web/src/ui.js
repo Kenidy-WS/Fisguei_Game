@@ -3,7 +3,7 @@ import { VARAS, ISCAS, MODOS, xpNecessario, peixeDoDia } from './regras.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
 import { icone, placa, tampo } from './icones.js';
-import { VARA, ISCA, ACESSORIO, chapeu } from './desenhos.js';
+import { ISCA, ACESSORIO, chapeu } from './desenhos.js';
 import { CATEGORIAS, chaveItem } from './roupas.js';
 import lago from './img/lago.jpg';
 import jauru from './img/jauru.jpg';
@@ -11,7 +11,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.10.0';
+export const VERSAO = '0.11.0';
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -75,7 +75,7 @@ export function criarUI(estado, acoes) {
     clearTimeout(sumir);
     aviso.classList.toggle('fora', !txt);
     if (!txt) return;
-    aviso.textContent = txt; aviso.classList.toggle('forte', !!forte);
+    aviso.textContent = txt; aviso.classList.toggle('forte', !!forte); aviso.classList.remove('trofeu');
     if (some) sumir = setTimeout(() => aviso.classList.add('fora'), 3200);
   };
 
@@ -160,7 +160,7 @@ export function criarUI(estado, acoes) {
         som.toque();
         if (estado.nivel < r.nivel) { b.classList.remove('treme'); void b.offsetWidth; b.classList.add('treme'); return; }
         if (estado.regiao === r.id) return fechar();
-        janela.hidden = true; acoes.viajar(r.id);
+        acoes.viajar(r.id);
       };
     });
     abrir('Mapa', rio);
@@ -239,7 +239,7 @@ export function criarUI(estado, acoes) {
     if (aba === 'varas') VARAS.map((v, i) => [v, i]).sort((a, b) => a[0].preco - b[0].preco).forEach(([v, i]) => {
       const tem = estado.varas.includes(i), usando = estado.vara === i;
       grade.append(oferta({
-        desenho: VARA[i], titulo: v.nome, texto: v.texto, usando,
+        desenho: `<img src="${acoes.fotoVara(i, estado.roupa.vara)}" alt="">`, titulo: v.nome, texto: v.texto, usando,
         extra: `<div class="barras">${['Força', 'Rapidez', 'Reflexo'].map((n, k) => `<div>${n}<p>${[1, 2, 3, 4, 5].map((q) => `<i class="${q <= v.barras[k] ? 'on' : ''}"></i>`).join('')}</p></div>`).join('')}</div>`,
         rotulo: usando ? 'Em uso' : tem ? 'Usar' : moedaTxt(v.preco), ativo: !usando && (tem || estado.moedas >= v.preco),
         fn: () => {
@@ -258,6 +258,8 @@ export function criarUI(estado, acoes) {
     }
     abrir('Loja', cab, grade);
   }
+  const BARCO = '<svg class="barco" viewBox="0 0 60 40" width="60" height="40"><path d="M22 22V5" stroke="#5b3820" stroke-width="3" stroke-linecap="round"/><path d="M24 5l17 13H24z" fill="#fdf6e6"/><path d="M20 8L9 18h11z" fill="#f2b441"/><path d="M3 22h54l-8 12q-1 2-4 2H14q-3 0-4-2z" fill="#e0592c"/><path d="M3 22h54l-2.500 4H5.500z" fill="#fdf6e6"/></svg>';
+  const DICAS = ['Água escura é funda: ali mora peixe grande.', 'Cada peixe tem hora certa para morder. Veja na ficha dele.', 'Onde a água borbulha tem cardume.', 'Peixe cansado vem mais fácil. Deixe ele correr.', 'Solte a linha quando o botão ficar vermelho.', 'Toques na isca chamam o peixe.', 'A água distante também vale: o pescador anda até lá.'];
   const TITULOS = [[1, 'Aprendiz'], [3, 'Pescador de beira'], [6, 'Pescador'], [10, 'Pescador experiente'], [15, 'Mestre do anzol'], [22, 'Lenda do rio']];
   function abrirPerfil() {
     const c = estado.conta, pegos = Object.entries(estado.album).map(([id, r]) => ({ p: PEIXES.find((q) => q.id === id), ...r })).filter((r) => r.p);
@@ -298,60 +300,61 @@ export function criarUI(estado, acoes) {
       fn: () => { m.pago = true; estado.moedas += m.premio; acoes.mudou(); abrirMissoes(); topo(); som.pegou(); },
     })));
   }
-  function abrirAjustes(confirmar = false) {
-    const chave = (ic, titulo, campo) => {
-      const l = item({ icone: ic, titulo, texto: estado[campo] ? 'Ligado' : 'Desligado' });
-      const b = el('button', 'chave' + (estado[campo] ? ' ligada' : ''));
-      b.setAttribute('aria-label', titulo);
-      b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('fisgada'); abrirAjustes(); };
-      l.append(b); return l;
-    };
-    const volume = (titulo, campo) => {
-      const l = html('label', 'item volume', `<div class="meio"><b>${titulo}</b><input type="range" min="0" max="100" value="${Math.round(estado[campo] * 100)}"></div>`);
-      const r = l.querySelector('input');
-      r.oninput = () => { estado[campo] = r.value / 100; acoes.mudou(); };
-      r.onchange = () => (campo === 'volEfeitos' ? som.agua() : som.beliscou());
-      return l;
-    };
-    const cenario = html('div', 'item volume', '<div class="meio"><b>Cenário</b><div class="abas"></div></div>');
-    for (const [id, nome] of [['auto', 'Automático'], ['dia', 'Sempre dia'], ['noite', 'Sempre noite']]) {
-      const b = el('button', estado.luz === id ? 'sel' : '', nome);
-      b.onclick = () => { estado.luz = id; acoes.mudou(); som.toque(); abrirAjustes(); };
-      cenario.querySelector('.abas').append(b);
-    }
-    const modo = html('div', 'item volume', `<div class="meio"><b>Modo de pesca</b><div class="abas"></div><span>${MODOS[estado.modo].texto}</span></div>`);
-    for (const [id, m] of Object.entries(MODOS)) {
-      const b = html('button', estado.modo === id ? 'sel' : '', `${icone(m.icone, 16)}${m.nome}`);
-      b.onclick = () => { estado.modo = id; acoes.mudou(); som.toque(); abrirAjustes(); };
-      modo.querySelector('.abas').append(b);
-    }
-    abrir('Ajustes', modo, cenario, chave('som', 'Sons', 'som'), volume('Volume dos efeitos', 'volEfeitos'), volume('Volume do ambiente e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao'),
-      el('h3', null, 'Como jogar'),
-      item({ icone: 'anzol', titulo: '1. Lance', texto: 'Toque na água e a linha cai ali. Água escura tem peixe maior.' }),
-      item({ icone: 'peixe', titulo: '2. Fisgue', texto: 'Beliscada é só aviso. Quando aparecer o ! e a boia sumir, aperte FISGAR antes do anel acabar.' }),
-      item({ icone: 'molinete', titulo: '3. Recolha', texto: 'Segure o molinete para puxar. Quando o botão ficar vermelho, solte. O anel em volta mostra a linha esticando.' }),
-      item({ icone: 'folha', titulo: MODOS.tranquilo.nome, texto: MODOS.tranquilo.texto }),
-      item({ icone: 'raio', titulo: MODOS.desafio.nome, texto: MODOS.desafio.texto }),
-      item({ icone: 'ajuda', titulo: 'Horários', texto: 'Cada peixe morde mais em certas horas do seu relógio. A ficha mostra quando.' }),
-      item({ icone: 'anzol', titulo: 'Lançamento perfeito', texto: 'Mantenha o dedo na água e solte quando os círculos se encontrarem: peixe raro aparece mais. Dá para arrastar e ajustar o ponto.' }),
-      item({ icone: 'peixe', titulo: 'Chamar o peixe', texto: 'Na espera, toque em Dar toque para mexer a isca, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.' }),
-      item({ icone: 'raio', titulo: 'Cansar o peixe', texto: 'Na briga, arraste o dedo no botão para o lado contrário ao que o peixe corre. Ele cansa mais rápido.' }),
-      item({ icone: 'mapa', titulo: 'Andar', texto: 'Toque no chão e o pescador vai até lá. Tocar numa água distante faz ele andar até a margem e lançar.' }),
-      item({ icone: 'peixe', titulo: 'Cardume', texto: 'Onde a água borbulha há mais peixe raro, e ele morde mais rápido. O cardume muda de lugar.' }),
-      item({ icone: 'mapa', titulo: 'Explorar', texto: 'Arraste para olhar o mapa, use dois dedos para aproximar e toque no pescador.' }),
-      el('h3', null, 'Progresso'),
-      item({
-        icone: 'lixo', titulo: confirmar ? 'Apagar mesmo?' : 'Começar do zero', texto: confirmar ? 'Não há como desfazer.' : 'Apaga álbum, moedas e nível.',
-        rotulo: confirmar ? 'Apagar' : 'Apagar…', ativo: true,
-        fn: () => (confirmar ? (janela.hidden = true, acoes.zerar()) : abrirAjustes(true)),
-      }),
-      el('h3', null, 'Ajuda'),
-      item({ icone: 'ajuda', titulo: 'Registro do jogo', texto: 'Para enviar quando algo der errado.', rotulo: 'Abrir', ativo: true, fn: abrirRegistro }),
+  // ----- ajustes: um cartão por assunto; o que é só leitura fica em outra página -----
+  const grupo = (titulo, ...linhas) => { const g = el('section', 'grupo'); g.append(el('h3', null, titulo)); const c = el('div', 'cartela'); c.append(...linhas); g.append(c); return g; };
+  function escolha(titulo, opcoes, atual, fn, texto) {
+    const l = html('div', 'linha alta', `<b>${titulo}</b>`);
+    l.append(abas(opcoes, atual, fn)); if (texto) l.append(el('span', null, texto));
+    return l;
+  }
+  function chave(ic, titulo, campo) {
+    const l = html('div', 'linha', `${icone(ic, 24)}<b>${titulo}</b>`), b = el('button', 'chave' + (estado[campo] ? ' ligada' : ''));
+    b.setAttribute('aria-label', titulo); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', !!estado[campo]);
+    b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('fisgada'); abrirAjustes(); };
+    l.append(b); return l;
+  }
+  function volume(titulo, campo) {
+    const l = html('label', 'linha' + (estado.som ? '' : ' apagada'), `<span>${titulo}</span><input type="range" min="0" max="100" value="${Math.round(estado[campo] * 100)}">`), r = l.querySelector('input');
+    r.disabled = !estado.som;
+    r.oninput = () => { estado[campo] = r.value / 100; acoes.mudou(); };
+    r.onchange = () => (campo === 'volEfeitos' ? som.agua() : som.beliscou());
+    return l;
+  }
+  function porta(ic, titulo, texto, fn, perigo) {
+    const b = html('button', 'linha' + (perigo ? ' perigo' : ''), `${icone(ic, 24)}<b>${titulo}<small>${texto}</small></b><i class="seta"></i>`);
+    b.onclick = () => { som.toque(); fn(); }; return b;
+  }
+  function abrirAjustes() {
+    abrir('Ajustes',
+      grupo('Pescaria',
+        escolha('Modo', Object.entries(MODOS).map(([id, m]) => [id, m.nome]), estado.modo, (id) => { estado.modo = id; acoes.mudou(); abrirAjustes(); }, MODOS[estado.modo].texto),
+        escolha('Luz do dia', [['auto', 'Do relógio'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); abrirAjustes(); })),
+      grupo('Som e vibração', chave('som', 'Sons', 'som'), volume('Efeitos', 'volEfeitos'), volume('Natureza e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao')),
+      grupo('Mais',
+        porta('ajuda', 'Como jogar', 'Lançar, fisgar, brigar e explorar', () => abrirGuia()),
+        porta('missoes', 'Registro do jogo', 'Para enviar quando algo der errado', abrirRegistro),
+        porta('lixo', 'Começar do zero', 'Apaga álbum, moedas e nível', confirmarZero, true)),
       el('p', 'detalhe centro', `Fisguei ${VERSAO}`));
+  }
+  const voltarAjustes = () => { const b = html('button', 'menor', `${icone('voltar', 16)}Ajustes`); b.style.margin = '14px auto 0'; b.onclick = () => { som.toque(); abrirAjustes(); }; return b; };
+  function confirmarZero() {
+    const b = el('button', 'principal', 'Apagar tudo'), n = el('button', 'secundario', 'Manter meu progresso');
+    b.onclick = () => { som.toque(); acoes.zerar(); }; n.onclick = () => { som.toque(); abrirAjustes(); };
+    const c = el('div', 'centro'); c.append(el('h2', null, 'Apagar mesmo?'), el('p', null, `Você perde o nível ${estado.nivel}, ${Object.keys(estado.album).length} espécies do álbum e ${estado.moedas} moedas. Não há como desfazer.`), b, n);
+    abrir('Começar do zero', c);
+  }
+  const GUIA = {
+    lancar: ['Lançar', [['anzol', 'Toque na água', 'A linha cai ali. Água escura é funda e tem peixe maior.'], ['anzol', 'Lançamento perfeito', 'Segure o dedo na água e solte quando os círculos se encontrarem: peixe raro aparece mais.'], ['peixe', 'Cardume', 'Onde a água borbulha há mais peixe raro, e ele morde mais rápido.']]],
+    fisgar: ['Fisgar', [['peixe', 'Espere o !', 'Beliscada é só aviso. Quando a boia sumir, aperte FISGAR antes do anel acabar.'], ['boia', 'Dar toque', 'Mexe a isca e chama o peixe, quantas vezes quiser.'], ['ajuda', 'Horários', 'Cada peixe morde mais em certas horas do relógio. A ficha do álbum mostra quando.']]],
+    brigar: ['Brigar', [['molinete', 'Segure para puxar', 'Quando o botão ficar vermelho, solte. O anel mostra a linha esticando.'], ['raio', 'Canse o peixe', 'Arraste o dedo no botão para o lado contrário ao que ele corre.'], ['folha', MODOS.tranquilo.nome, MODOS.tranquilo.texto], ['raio', MODOS.desafio.nome, MODOS.desafio.texto]]],
+    explorar: ['Explorar', [['mapa', 'Andar', 'Toque no chão e o pescador vai até lá. Tocar numa água distante faz ele ir até a margem e lançar.'], ['mapa', 'Olhar em volta', 'Arraste para ver o mapa e use dois dedos para aproximar.']]],
+  };
+  function abrirGuia(qual = 'lancar') {
+    abrir('Como jogar', abas(Object.entries(GUIA).map(([id, g]) => [id, g[0]]), qual, abrirGuia), ...GUIA[qual][1].map(([ic, titulo, texto]) => item({ icone: ic, titulo, texto })), voltarAjustes());
   }
 
   function abrirVisual(cat = 'chapeu', escolhido = null) {
-    janela.classList.add('baixa'); acoes.provador(true);
+    janela.classList.add('baixa'); acoes.provador(true, cat === 'vara');
     const [, , itens] = CATEGORIAS.find((c) => c[0] === cat);
     const tem = (v, preco) => !preco || estado.guardaRoupa.includes(chaveItem(cat, v));
     const atual = escolhido ?? estado.roupa[cat];
@@ -359,7 +362,7 @@ export function criarUI(estado, acoes) {
     const cor = itens[0][0].startsWith('#');
     const grade = el('div', 'roupas');
     for (const [v, nome, preco] of itens) {
-      const b = html('button', 'roupa' + (atual === v ? ' sel' : ''), (cor ? `<i style="background:${v}"></i>` : cat === 'chapeu' ? chapeu(v, estado.roupa.corChapeu) : ACESSORIO[v] || '') + `<b>${nome}</b><span>${estado.roupa[cat] === v ? 'Em uso' : tem(v, preco) ? 'Seu' : moedaTxt(preco)}</span>`);
+      const b = html('button', 'roupa' + (atual === v ? ' sel' : ''), (cat === 'vara' ? `<img src="${acoes.fotoVara(estado.vara, v)}" alt="">` : cor ? `<i style="background:${v}"></i>` : cat === 'chapeu' ? chapeu(v, estado.roupa.corChapeu) : ACESSORIO[v] || '') + `<b>${nome}</b><span>${estado.roupa[cat] === v ? 'Em uso' : tem(v, preco) ? 'Seu' : moedaTxt(preco)}</span>`);
       b.onclick = () => {
         som.toque();
         if (tem(v, preco)) { estado.roupa[cat] = v; acoes.mudou(); abrirVisual(cat); } else abrirVisual(cat, v);
@@ -389,7 +392,7 @@ export function criarUI(estado, acoes) {
     const tudo = `Fisguei ${VERSAO} | ${navigator.userAgent}\ntela ${innerWidth}x${innerHeight} @${devicePixelRatio}\nprogresso ${JSON.stringify({ ...estado, album: Object.keys(estado.album).length })}\n\n${textoRegistro()}`;
     const b = el('button', 'principal', 'Copiar registro');
     b.onclick = () => { copiar(tudo); som.toque(); b.textContent = 'Copiado! Agora cole na conversa'; };
-    abrir('Registro', b, el('pre', 'registro', tudo));
+    abrir('Registro', b, el('pre', 'registro', tudo), voltarAjustes());
   }
 
   // ----- menu fixo -----
@@ -449,17 +452,26 @@ export function criarUI(estado, acoes) {
   folha.addEventListener('touchend', soltarCartao);
   folha.addEventListener('touchcancel', soltarCartao);
 
-  $('#escolha').replaceChildren(...Object.entries(MODOS).map(([id, m]) => {
-    const b = html('button', 'modo' + (estado.modo === id ? ' ultimo' : ''), `${placa(m.icone, 64, 1)}<b>${m.nome}</b><span>${m.texto}</span>`);
-    b.onclick = () => comecar(id);
-    return b;
-  }));
-  function comecar(modo) {
-    estado.modo = modo;
+  // ----- capa -----
+  function capa() {
+    const c = $('#capa'), novo = !estado.total && estado.nivel === 1, r = REGIOES.find((x) => x.id === estado.regiao);
+    const jogar = html('button', 'jogar', `<b>${novo ? 'Começar a pescar' : 'Pescar'}</b>`), modos = el('div', 'modos');
+    for (const [id, m] of Object.entries(MODOS)) {
+      const b = html('button', estado.modo === id ? 'sel' : '', `${icone(m.icone, 18)}${m.nome}`);
+      b.onclick = () => { estado.modo = id; acoes.mudou(); acoes.comecarSom(); som.toque(); capa(); }; modos.append(b);
+    }
+    jogar.onclick = comecar;
+    const partes = [jogar, modos, el('p', null, MODOS[estado.modo].texto)];
+    if (!novo) partes.unshift(html('div', 'situacao', `<span>Nível <b>${estado.nivel}</b></span><span>${r.nome}</span><span>${Object.keys(estado.album).length} de ${PEIXES.length} peixes</span>`));
+    c.replaceChildren(...partes);
+  }
+  capa();
+  function comecar() {
     const a = $('#abertura');
+    if (a.classList.contains('saindo')) return;
     a.classList.add('saindo'); document.body.classList.remove('abrindo');
-    setTimeout(() => { a.hidden = true; }, 420);
-    acoes.comecar(); acoes.mudou(); som.toque(); livre();
+    setTimeout(() => { a.hidden = true; }, 620);
+    acoes.comecar(); acoes.mudou(); som.toque(); vibrar('leve'); livre();
   }
   document.body.classList.add('abrindo');
   let lutaAntes = '';
@@ -468,7 +480,7 @@ export function criarUI(estado, acoes) {
   return {
     livre,
     fecharIscas,
-    aberta: () => !janela.hidden && !janela.classList.contains('saindo'),
+    aberta: () => !$('#viagem').hidden && !$('#viagem').classList.contains('saindo') || !janela.hidden && !janela.classList.contains('saindo'),
     /** Os botões na tela combinam com a fase do jogo? */
     confere(fase) {
       if (!janela.hidden || document.body.classList.contains('abrindo')) return true;
@@ -482,6 +494,8 @@ export function criarUI(estado, acoes) {
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
     fisgada() { acao('fisgar'); falar('FISGOU!', true); $('#alerta').hidden = false; },
     esperando() { acao('esperar'); this.dica('espera', 'Espere o sinal de !', 3); },
+    /** Nome e peso do peixe, com destaque, enquanto ele é mostrado. */
+    trofeu(nome, peso) { mostrar(null, true); falar(nome); aviso.classList.add('trofeu'); aviso.append(el('small', null, peso)); },
     dizer(txt) { falar(txt, false, true); },
     /** Dica de aprendizado: depois de algumas vezes, some. */
     dica(chave, txt, vezes) {
@@ -509,13 +523,20 @@ export function criarUI(estado, acoes) {
       botao.classList.toggle('correndo', como === 'correndo');
       botao.querySelector('b').textContent = solte ? 'Solte' : como === 'correndo' ? 'Espere' : 'Segure';
     },
-    viagem(nome, trocar) {
-      const c = $('#cortina');
-      c.firstElementChild.textContent = nome; c.classList.remove('saindo'); c.hidden = false;
-      setTimeout(() => {
-        trocar();
-        setTimeout(() => { c.classList.add('saindo'); setTimeout(() => { c.hidden = true; }, 460); }, 350);
-      }, 320);
+    /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
+    pronto() { $('#abertura').classList.remove('carregando'); },
+    /** A água sobe e cobre a tela, o barco leva até a região enquanto ela é montada, e a água segue subindo. */
+    viagem(id, trocar) {
+      const v = $('#viagem'), r = REGIOES.find((x) => x.id === id), lista = PEIXES.filter((p) => p.regiao === id), n = lista.filter((p) => estado.album[p.id]).length;
+      if (!v.hidden) return;
+      const dica = DICAS[Math.floor(Math.random() * DICAS.length)];
+      v.querySelector('.cartao').innerHTML = `<div class="postal"><img src="${FOTO[id]}" alt=""></div><h2>${r.nome}</h2><p>${n} de ${lista.length} peixes no álbum</p><div class="rota"><i></i>${BARCO}</div><small>${dica}</small>`;
+      v.className = ''; v.hidden = false; som.agua();
+      const inicio = performance.now();
+      setTimeout(() => { // já coberta: monta a região sem ninguém ver a tela parar
+        janela.hidden = true; janela.classList.remove('saindo'); trocar();
+        setTimeout(() => { v.classList.add('saindo'); som.arremesso(); setTimeout(() => { v.hidden = true; }, 720); }, Math.max(500, 2300 - (performance.now() - inicio)));
+      }, 760);
     },
     captura(r) {
       mostrar(null, true); falar('');

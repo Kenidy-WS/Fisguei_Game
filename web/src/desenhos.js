@@ -4,15 +4,6 @@ const traco = (d, cor, w = 3) => `<path d="${d}" fill="none" stroke="${cor}" str
 const forma = (d, cor) => `<path d="${d}" fill="${cor}"/>`;
 const bola = (x, y, r, cor) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cor}"/>`;
 
-const vara = (cor, cabo, extra = '') => svg(traco('M9 41L40 7', cor, 3.2) + traco('M7 43l8-9', cabo, 6) + traco('M40 7q4 12 0 24', '#8aa0a8', 1) + bola(40, 33, 3, '#e8473f') + extra);
-
-export const VARA = [
-  vara('#b98d3f', '#6d4a2a', traco('M17 32l3 3M24 25l3 3M31 17l3 3', '#7c5a22', 1.6)),
-  vara('#a8442c', '#3d2a22', bola(18, 36, 4.5, '#c9d4da') + bola(18, 36, 1.5, '#56636b')),
-  vara('#2b3b47', '#111b22', bola(18, 36, 5.5, '#2aa5b0') + bola(18, 36, 2, '#0f3b42') + traco('M24 24l3 3', '#f2b441', 2)),
-  vara('#e0bd66', '#8a6a34'),
-  vara('#2f7d8c', '#22303a', bola(17, 37, 6.5, '#d9dee2') + bola(17, 37, 3.5, '#e9663c') + traco('M17 37l8 3', '#56636b', 2) + bola(26, 41, 2.2, '#22303a')),
-];
 export const ISCA = {
   minhoca: svg(traco('M9 33c5-13 12-11 16-5s11 6 13-6', '#d9776a', 7) + traco('M14 27l3 4M24 29l-2 4M33 30l3 3', '#b4584e', 1.5) + bola(37, 21, 1.4, '#4a2620')),
   massa: svg(forma('M9 31c0-11 6-18 15-18s15 7 15 18c0 6-7 9-15 9S9 37 9 31z', '#e8c67a') + bola(18, 27, 2.6, '#c99f4e') + bola(29, 31, 2.2, '#c99f4e') + bola(27, 20, 1.6, '#fbe4ac')),

@@ -19,12 +19,22 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 24/12 | Mapa mais completo, andar e pescar em qualquer ponto | 0.10.0 |
 | 24/12 | Personagem e cenário com mais detalhe, sem perder o estilo | 0.10.0 |
 | 25/12 | Botão de fisgar (e de ação) refeito em madeira, com o medidor no sulco | 0.10.0 |
+| 25/12 | Vara bem desenhada em 3D, com modelos diferentes e skins | 0.11.0 |
+| 25/12 | Luz na cabeça à noite parecia fogo | 0.11.0 |
+| 25/12 | Árvore pontilhada/translúcida quando ele passa por baixo | 0.11.0 |
+| 25/12 | Tela de início profissional | 0.11.0 |
+| 25/12 | Transições entre mapas e telas de carregamento | 0.11.0 |
+| 25/12 | Ajustes condensados por assunto | 0.11.0 |
+| 25/12 | Andar e câmera mais fluidos | 0.11.0 |
+| 25/12 | Anzóis, cena da captura e molinete refeitos | 0.11.0 |
+| 25/12 | Tirar a lupa do iPhone ao segurar o dedo | 0.11.0 |
+| 25/12 | Peixes 3D com o mesmo detalhe do pescador | 0.11.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|
-| 25/12 | Peixes 3D com o mesmo detalhe do pescador | 6 |
 | 24/12 | Beta externo no TestFlight para um amigo | 4 |
 | 24/12 | Mais ações na pescaria | a definir |
 | 24/12 | Progresso no iCloud, sem conta | antes de publicar |
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
+| 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |

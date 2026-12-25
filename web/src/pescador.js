@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import escultura from './modelos/pescador.bin';
+import { criarVara } from './varas3d.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -126,44 +127,38 @@ export function criarPescador(cena) {
   }
   cena.add(raiz);
 
-  // Vara em gomos, que enverga
-  const GOMOS = 12, gomos = [], matVara = lam('#7a3f1f');
-  for (let i = 0; i < GOMOS; i++) {
-    const r = 0.055 - i * 0.0036;
-    const g = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.003, r, 1, 8), matVara);
-    g.castShadow = true; cena.add(g); gomos.push(g);
-  }
-  // molinete: corpo, carretel com linha e manivela que gira
-  const molinete = new THREE.Group(), manivela = new THREE.Group(), prata = lam('#c9d4da'), chumbo = lam('#4d5a62');
-  const girado = [Math.PI / 2, 0, 0];
-  m(molinete, new THREE.CylinderGeometry(0.03, 0.03, 0.15, 10), chumbo, V(0, 0.09, 0));
-  m(molinete, new THREE.SphereGeometry(0.075, 18, 12), prata, V(0, 0, 0), V(1, 0.9, 0.75));
-  m(molinete, new THREE.CylinderGeometry(0.068, 0.068, 0.11, 20), lam('#f3ead6'), V(0.1, 0, 0), null, [0, 0, Math.PI / 2]);
-  for (const x of [0.05, 0.155]) m(molinete, new THREE.CylinderGeometry(0.085, 0.085, 0.018, 24), prata, V(x, 0, 0), null, [0, 0, Math.PI / 2]);
-  m(manivela, new THREE.CylinderGeometry(0.016, 0.016, 0.13, 8), chumbo, V(0, 0.055, 0));
-  m(manivela, new THREE.SphereGeometry(0.034, 12, 8), preto, V(0, 0.12, 0.03));
-  manivela.position.set(0, 0, 0.075); molinete.add(manivela);
-  m(manivela, new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), prata, V(0, 0, 0), null, girado);
-  cena.add(molinete);
-  gomos[0].material = lam('#d8b27c'); // cabo de cortiça
+  // lanterna no cinto, só à noite: a luz do pescador sai dela
+  const lanterna = new THREE.Group(), vidro = new THREE.MeshBasicMaterial({ color: '#ffe9a6' });
+  m(lanterna, cil(0.075, 0.085, 0.05), escuro, V(0, -0.1, 0)); m(lanterna, cil(0.06, 0.065, 0.13), vidro, V(0, -0.01, 0));
+  m(lanterna, new THREE.ConeGeometry(0.09, 0.07, 16), escuro, V(0, 0.09, 0)); m(lanterna, new THREE.TorusGeometry(0.045, 0.01, 6, 16), escuro, V(0, 0.14, 0));
+  lanterna.position.set(-0.1, -0.12, 0.5); lanterna.visible = false; tronco.add(lanterna);
+  let vara = null, varaVe = true, varaQual = '';
   const ponta = V(0, 0, 0);
+  let recolhe = 0, giroM = 0, tAntes = 0;
 
   return {
     raiz, ponta, vestir,
     acenar() { pediu = true; },
+    recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
     /** Passo: fase da passada (radianos), força de 0 a 1 e altura do chão. */
     andar(fase, forca, y) { passada = fase; andando = forca; altura = y; },
-    mostrarVara(v) { for (const g of gomos) g.visible = v; molinete.visible = v; },
-    cor(hex) { matVara.color.set(hex); },
+    mostrarVara(v) { varaVe = v; if (vara) vara.grupo.visible = v; },
+    /** Troca a vara da mão: modelo e pintura. */
+    vara(indice, pintura) {
+      const q = `${indice}:${pintura}`; if (q === varaQual) return; varaQual = q;
+      if (vara) { cena.remove(vara.grupo); vara.descartar(); }
+      vara = criarVara(indice, pintura); vara.grupo.visible = varaVe; cena.add(vara.grupo);
+    },
+    noite(v) { lanterna.visible = v; },
     /** balanco: -1 para trás, +1 para a frente. curva: 0 a 1. */
     animar(t, balanco, curva, alvo) {
       if (pediu) { pediu = false; acenando = t; }
       // levanta o braço, balança e baixa
       const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
       aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7);
-      const balanca = Math.sin(passada) * 0.62 * andando;
+      const balanca = Math.sin(passada) * 0.66 * andando;
       pernas[0].rotation.z = balanca; pernas[1].rotation.z = -balanca;
-      raiz.position.y = altura + Math.abs(Math.cos(passada)) * 0.07 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
+      raiz.position.y = altura + Math.abs(Math.cos(passada)) * 0.055 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando;
       tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
@@ -172,25 +167,8 @@ export function criarPescador(cena) {
       const base = tronco.localToWorld(V(0.55, 0.3, 0.22));
       const frente = tronco.localToWorld(V(1.55, 1.55 - balanco * 0.2, -0.3)).sub(base).normalize();
       if (balanco < 0) frente.lerp(V(0.25, 1, 0.1), -balanco).normalize();
-      const puxa = alvo.clone().sub(base).normalize();
-      let ant = base.clone();
-      const comp = 3.0 / GOMOS;
-      const dir = frente.clone();
-      for (let i = 0; i < GOMOS; i++) {
-        dir.lerp(puxa.clone().setY(puxa.y - 0.4).normalize(), curva * 0.02 * (i + 1) * 0.9).normalize();
-        const prox = ant.clone().addScaledVector(dir, comp);
-        gomos[i].position.copy(ant).add(prox).multiplyScalar(0.5);
-        gomos[i].scale.y = comp * 1.04;
-        gomos[i].quaternion.setFromUnitVectors(V(0, 1, 0), dir);
-        ant = prox;
-      }
-      ponta.copy(ant);
-      // pendurado sob a vara, entre as mãos
-      const baixo = V(0, -1, 0).addScaledVector(frente, frente.y).normalize(), ladoM = V(0, 0, 0).crossVectors(frente, baixo).negate();
-      molinete.position.copy(base).addScaledVector(frente, 0.24).addScaledVector(baixo, 0.13);
-      molinete.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(frente, baixo.negate(), ladoM.negate()));
-      molinete.scale.setScalar(0.95);
-      manivela.rotation.z = t * (curva > 0.3 ? 14 : 0);
+      vara.posar(base, frente, alvo.clone().sub(base).normalize(), curva, V(0, 0, 1).transformDirection(tronco.matrixWorld), ponta);
+      giroM -= Math.min(0.1, Math.max(0, t - tAntes)) * recolhe * 13; tAntes = t; vara.girar(giroM); // só a manivela gira
     },
   };
 }

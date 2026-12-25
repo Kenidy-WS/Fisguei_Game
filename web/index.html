@@ -24,14 +24,16 @@
 <div id="perigo"></div>
 <div id="janela" hidden><div id="folha"></div></div>
 <div id="premio" hidden></div>
-<div id="cortina" hidden><div></div></div>
-<div id="abertura">
-  <div class="marca">
-    <svg viewBox="0 0 120 70" width="132"><path d="M62 4v36a15 15 0 1 1-30 0v-7l9 8" fill="none" stroke="#fbf6ec" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 40c10-14 28-14 36 0-8 14-26 14-36 0zM104 40l13-11v22z" fill="#e9663c"/><circle cx="79" cy="37" r="3.200" fill="#fbf6ec"/></svg>
-    <h1>Fisguei</h1><p>Pesca e Coleção</p>
-  </div>
-  <div id="escolha"></div>
+<div id="viagem" hidden><svg class="crista" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 60V28q50-28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v32z"/></svg><div class="mar"></div><div class="cartao"></div><svg class="crista baixo" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 0v32q50 28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V0z"/></svg></div>
+<div id="abertura" class="carregando">
+  <div class="fundoCarga"><svg viewBox="0 0 800 900" preserveAspectRatio="none"><path class="o1" d="M0 900V520q50-34 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v380z"/><path class="o2" d="M0 900V600q50-34 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v300z"/></svg></div>
+  <div class="marca"><!--logo--></div>
+  <div class="barraCarga"><i></i><span>Preparando a tralha</span></div>
+  <div id="capa"></div>
 </div>
-<script src="jogo.js"></script>
+<script>
+// a abertura aparece primeiro; só depois o jogo, que é pesado, começa a montar
+requestAnimationFrame(function () { setTimeout(function () { var s = document.createElement('script'); s.src = 'jogo.js'; document.body.appendChild(s); }, 60); });
+</script>
 </body>
 </html>

@@ -9,7 +9,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Implementado (0.10.0, ajustável após teste)
+## Implementado (0.11.0, ajustável após teste)
 - Tocar na água lança ali. Manter o dedo mostra o alvo: soltar com os círculos juntos é lançamento perfeito. Arrastar rápido passeia pelo mapa.
 - Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
 - Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
@@ -26,6 +26,10 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Dois dedos aproximam, tocar no pescador faz acenar.
 - Som mesmo com o iPhone no silencioso, com volumes e desligar nos ajustes; vibração com teste; luz automática, dia ou noite; registro de eventos com copiar.
 - Progresso salvo no aparelho (UserDefaults).
+
+- Varas: cada modelo tem forma própria (cabo, passadores, molinete). A pintura troca só as cores, vale para qualquer vara e não muda o desempenho.
+- O que tapa o pescador fica translúcido por inteiro (nunca pontilhado). À noite, a luz dele vem da lanterna no cinto.
+- Troca de região sempre pela viagem (água sobe, cartão-postal, barco); a montagem acontece coberta.
 
 ## Preferências do Kenidy
 - Visual profissional, sem cara de IA nem excesso de ícones.

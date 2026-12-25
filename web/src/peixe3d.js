@@ -1,66 +1,60 @@
 import * as THREE from 'three';
+import { desenharPeixe, contorno } from './peixes.js';
 
-/** Peixe 3D de cada espécie, montado a partir das cores e do formato do álbum. Nariz em +X, comprimento ~1,4. */
+const W = 512, H = 288, COMP = 1.15; // pintura e comprimento do corpo na cena
+/** A boca, no espaço do peixe: é por aqui que o anzol segura. */
+export const BOCA = new THREE.Vector3(COMP / 2 - 0.015, -0.012, 0);
+
+/** Peixe 3D: corpo cheio com a pintura do álbum e nadadeiras finas. Nariz em +X; nada ondulando o corpo todo. */
 export function criarPeixe3D(p) {
-  const a = p.arte, alto = Math.max(0.2, Math.min(0.66, a.h || 0.36)), largo = alto * (a.bigode ? 0.7 : 0.46);
-  const g = new THREE.Group(), cauda = new THREE.Group();
-  const mat = (cor) => new THREE.MeshLambertMaterial({ color: cor, side: THREE.DoubleSide });
-  const costas = new THREE.Color(a.c), barriga = new THREE.Color(a.b), marca = new THREE.Color(a.m || a.n), cor = new THREE.Color();
-  const geo = new THREE.SphereGeometry(0.5, 40, 28);
-  const pos = geo.attributes.position, cores = [];
-  const sorte = (x, y, z) => { const s = Math.sin(Math.round(x * 13) * 12.9 + Math.round(y * 17) * 78.2 + Math.round(z * 3) * 37.7) * 43758.5; return s - Math.floor(s); };
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const u = x * 2, v = y * 2;
-    cor.copy(barriga).lerp(costas, THREE.MathUtils.smoothstep(v, -0.45, 0.35));
-    const pad = a.pad || '';
-    if (pad === 'barras' && Math.sin(u * 11) > 0.45 && v > -0.35) cor.lerp(marca, 0.75);
-    if (pad === 'barrasfinas' && Math.sin(u * 22 + v * 3) > 0.55 && v > -0.3) cor.lerp(marca, 0.85);
-    if ((pad === 'faixa' || pad === 'listra') && Math.abs(v - 0.02) < 0.16) cor.lerp(marca, 0.8);
-    if ((pad === 'pintas' || pad === 'manchas') && v > -0.3 && sorte(x, y, z) > (pad === 'manchas' ? 0.66 : 0.8)) cor.lerp(marca, 0.85);
-    if (pad === 'pintas3' && [-0.45, 0, 0.42].some((c) => Math.hypot(u - c, (v - 0.05) * 1.4) < 0.17)) cor.lerp(marca, 0.9);
-    if (pad === 'manchaguelra' && Math.hypot(u - 0.42, v) < 0.2) cor.lerp(marca, 0.85);
-    if (pad === 'escamas' && sorte(x * 1.7, y * 1.7, z) > 0.6) cor.lerp(marca, 0.3);
-    cores.push(cor.r, cor.g, cor.b);
-    // corpo: afina para a cauda
-    const fino = u < 0 ? 1 - u * u * 0.72 : 1 - u * u * u * 0.12;
-    pos.setXYZ(i, x * 1.15, y * alto * 1.15 * fino, z * largo * 1.15 * fino);
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-  geo.computeVertexNormals();
-  g.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })));
-
-  const folha = (pontos, corFolha) => {
-    const s = new THREE.Shape(pontos.map(([x, y]) => new THREE.Vector2(x, y)));
-    return new THREE.Mesh(new THREE.ShapeGeometry(s), mat(corFolha));
+  const tela = document.createElement('canvas'); tela.width = W; tela.height = H;
+  desenharPeixe(tela, p);
+  const pintura = new THREE.CanvasTexture(tela); pintura.colorSpace = THREE.SRGBColorSpace; pintura.anisotropy = 4;
+  const { L, A, cy, x0, cima, baixo } = contorno(p, W, H), e = COMP / L, gordo = p.arte.bigode ? 0.78 : p.arte.h > 0.5 ? 0.36 : 0.5;
+  const nado = { value: 0 }, forca = { value: 1 };
+  const ondula = (m) => {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.nado = nado; sh.uniforms.forca = forca;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float nado, forca;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat s = clamp(0.32 - position.x, 0.0, 1.4); transformed.z += sin(nado - s * 2.4) * 0.26 * forca * s * s;');
+    };
+    return m;
   };
-  const h = alto * 0.55;
-  cauda.position.x = -0.53;
-  cauda.add(folha([[0.04, 0.035], [-0.3, h * 0.85 + 0.06], [-0.2, 0], [-0.3, -h * 0.85 - 0.06], [0.04, -0.035]], a.n));
-  g.add(cauda);
-  g.add(folha([[0.14, h * 0.95], [-0.04, h + 0.16], [-0.3, h * 0.6], [-0.26, h * 0.45]], a.n));
-  g.add(folha([[-0.08, -h * 0.9], [-0.28, -h - 0.08], [-0.34, -h * 0.35]], a.n));
-  for (const lado of [-1, 1]) {
-    const nadadeira = folha([[0.14, -0.04], [-0.1, -0.17], [-0.06, -0.03]], a.n);
-    nadadeira.position.z = lado * (largo * 0.56 + 0.015); nadadeira.rotation.y = lado * 0.35;
-    g.add(nadadeira);
-    const olho = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 8), mat('#fdfaf0'));
-    olho.position.set(0.37, alto * 0.14, lado * largo * 0.36);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), mat('#12181c'));
-    iris.position.set(0.385, alto * 0.14, lado * (largo * 0.36 + 0.034));
-    g.add(olho, iris);
-    if (a.bigode) {
-      for (const [dx, dy] of [[0.32, -0.16], [0.16, -0.24]]) {
-        const ini = new THREE.Vector3(0.52, -alto * 0.08, lado * 0.05), fim = new THREE.Vector3(0.52 - dx, dy - 0.05, lado * (0.2 + dx * 0.4));
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(ini, ini.clone().add(new THREE.Vector3(0.14, -0.02, lado * 0.14)), fim), 10, 0.011, 5), mat(a.c)));
-      }
+  const g = new THREE.Group();
+  // corpo: anéis do focinho à cauda
+  const N = 34, V = 20, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const u = (i / N) ** 1.35 * 0.995, t = cima(u) * A, b = baixo(u) * A, meio = (t + b) / 2, h = (b - t) / 2, larg = h * gordo * (1.12 - 0.35 * u);
+    for (let k = 0; k <= V; k++) {
+      const a = (k / V) * Math.PI * 2, y = meio - Math.cos(a) * h, z = Math.sin(a) * larg;
+      pos.push(COMP / 2 - u * COMP, -y * e, z * e); uv.push((x0 + u * L + (i ? 0 : 1)) / W, 1 - (cy + meio - Math.cos(a) * h * 0.95) / H);
     }
   }
-  if (a.bico) {
-    const bico = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.36, 8), mat(a.c));
-    bico.rotation.z = -Math.PI / 2; bico.position.x = 0.7; g.add(bico);
+  for (let i = 0; i < N; i++) for (let k = 0; k < V; k++) { const c = i * (V + 1) + k, d = c + V + 1; idx.push(c, c + 1, d, c + 1, d + 1, d); }
+  const corpo = new THREE.BufferGeometry();
+  corpo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); corpo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); corpo.setIndex(idx); corpo.computeVertexNormals();
+  const casca = new THREE.Mesh(corpo, ondula(new THREE.MeshPhongMaterial({ map: pintura, shininess: 55, specular: '#4d5a55', side: THREE.DoubleSide })));
+  // nadadeiras, cauda e barbilhões: a própria pintura, recortada, numa lâmina no meio do corpo
+  const lamina = new THREE.PlaneGeometry(W * e, H * e, 48, 1); lamina.rotateY(Math.PI); lamina.scale(1, 1, 1);
+  const q = lamina.attributes.position, quv = lamina.attributes.uv;
+  for (let i = 0; i < q.count; i++) { const px = (COMP / 2 - q.getX(i)) / e; void px; }
+  // a pintura olha para a esquerda; na cena o nariz é +X
+  for (let i = 0; i < q.count; i++) { const fx = quv.getX(i), fy = quv.getY(i); q.setXYZ(i, COMP / 2 - (fx * W - x0) * e, -((1 - fy) * H - cy) * e, 0); }
+  lamina.computeVertexNormals();
+  const nadadeiras = new THREE.Mesh(lamina, ondula(new THREE.MeshLambertMaterial({ map: pintura, alphaTest: 0.5, side: THREE.DoubleSide })));
+  casca.castShadow = true; casca.frustumCulled = nadadeiras.frustumCulled = false; // o nado sai da caixa original
+  g.add(casca, nadadeiras);
+  // peitorais abertas, uma de cada lado
+  const forma = new THREE.Shape(); forma.moveTo(0, 0.03); forma.quadraticCurveTo(-0.13, 0.05, -0.23, -0.05); forma.quadraticCurveTo(-0.14, -0.1, 0, -0.035);
+  const larg0 = (baixo(0.24) - cima(0.24)) / 2 * A * gordo * e;
+  for (const l of [-1, 1]) {
+    const n = new THREE.Mesh(new THREE.ShapeGeometry(forma, 6), new THREE.MeshLambertMaterial({ color: p.arte.n, side: THREE.DoubleSide }));
+    n.position.set(COMP / 2 - 0.25 * COMP, -A * 0.12 * e, l * larg0 * 0.92); n.rotation.set(l * 0.5, l * 0.6, 0.15); g.add(n);
   }
-  return { grupo: g, rabo(t, força = 1) { cauda.rotation.y = Math.sin(t) * 0.55 * força; } };
+  return {
+    grupo: g, rabo(t, f = 1) { nado.value = t; forca.value = f; },
+    descartar() { g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); pintura.dispose(); },
+  };
 }
 
 /** Comprimento na cena: cresce com o peso, sem sumir nem tomar a tela. */

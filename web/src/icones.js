@@ -2,6 +2,8 @@
 // "f" pinta com a cor do texto; "l" abre o recorte claro.
 const f = 'fill="currentColor"', l = 'fill="var(--furo,#f7ead0)"', t = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"', r = 'fill="none" stroke="var(--furo,#f7ead0)" stroke-linecap="round" stroke-linejoin="round"';
 const peixe = (x, y, s, cor) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-17 1c5-10 19-13 27-3l8-7c1 5 0 7-1 10 2 3 2 6 2 10l-9-6c-8 8-22 7-27-4z" ${cor}/>`;
+/** Anzol com argola, haste, curva, ponta afiada e farpa. */
+const gancho = (cor = 'currentColor') => `<circle cx="42" cy="9" r="5" fill="none" stroke="${cor}" stroke-width="4.200"/><path d="M42 14.500v23.500c0 17.500-27 17.500-27 0.500" fill="none" stroke="${cor}" stroke-width="6.600" stroke-linecap="butt"/><path d="M11.700 39.500c0-7 0.800-13 3.700-19.500 1.800 4 2.600 7.200 2.900 10.200l6.200 6.300-6.200-0.300v3.300z" fill="${cor}"/>`;
 const D = {
   album: `<path d="M31 17C24 12 15 11 6 13v36c9-2 18-1 25 4zM33 17c7-5 16-6 25-4v36c-9-2-18-1-25 4z" ${f}/>${peixe(45, 30, .5, l)}<path d="M12 22c5-.6 9 0 13 2M12 30c5-.6 9 0 13 2M12 38c5-.6 9 0 13 2" ${r} stroke-width="3"/>`,
   loja: `<path d="M10 34h44v22c0 1-1 2-2 2H12c-1 0-2-1-2-2z" ${f}/><path d="M17 40h12v18H17zM35 40h13v10H35z" ${l}/><path d="M12 8h40l8 17H4z" ${f}/><path d="M4 25c0 11 14 11 14 0 0 11 14 11 14 0 0 11 14 11 14 0 0 11 14 11 14 0z" ${f}/><path d="M22 10l-4 15M32 10v15M42 10l4 15" ${r} stroke-width="3.200"/>`,
@@ -21,13 +23,13 @@ const D = {
   minhoca: `<path d="M7 42c4 11 17 11 20 0 3-12 4-22 14-22 8 0 12 6 11 14" ${t} stroke-width="12"/><path d="M12 53l4-7M27 34l7 3M37 16l3 7" ${r} stroke-width="2.600"/><circle cx="50" cy="31" r="2" ${l}/><circle cx="55" cy="32" r="2" ${l}/>`,
   massa: `<circle cx="21" cy="42" r="14" ${f}/><circle cx="44" cy="43" r="13" ${f}/><circle cx="33" cy="22" r="13.500" ${f}/><path d="M14 38c1-3 3-5 6-5M38 39c1-3 3-4 5-4M26 19c1-3 3-5 6-5" ${r} stroke-width="3"/><path d="M27 34c2 2 5 3 8 2M32 45v-8" ${r} stroke-width="2.200"/>`,
   especial: `${peixe(33, 25, 1.35, f)}<circle cx="19" cy="22" r="3.200" ${l}/><path d="M27 24c4 2 4 6 1 9" ${r} stroke-width="3"/><path d="M31 38v7M31 45c0 9-12 9-11 0M31 45c0 9 12 9 11 0" ${t} stroke-width="4"/>`,
-  iscas: `<circle cx="45" cy="9" r="5" ${t} stroke-width="4"/><path d="M45 14v26c0 20-29 20-29 0" ${t} stroke-width="6.500"/><path d="M12 45l4-12 9 8z" ${f}/><path d="M4 25c5-9 12-7 15 0s10 8 14 1" ${r} stroke-width="14"/><path d="M4 25c5-9 12-7 15 0s10 8 14 1" ${t} stroke-width="9"/><path d="M12 17l-1 6M24 27l-3 5" ${r} stroke-width="2.200"/>`,
+  iscas: `<g transform="translate(4 0)">${gancho()}</g><path d="M4 33c4-10 11-10 15-3s10 9 15 1" ${r} stroke-width="14.500"/><path d="M4 33c4-10 11-10 15-3s10 9 15 1" ${t} stroke-width="9.500"/><path d="M12.500 24.500l-.5 6M25.500 33l-3 5" ${r} stroke-width="2.200"/>`,
   trofeu: `<path d="M17 8h30v13c0 10-6 17-15 17s-15-7-15-17z" ${f}/><path d="M17 13H7c0 10 4 15 12 16M47 13h10c0 10-4 15-12 16" ${t} stroke-width="4.500"/><path d="M28 36h8v10h-8zM19 46h26v9H19z" ${f}/>`,
   boia: `<path d="M32 3v14" ${t} stroke-width="5"/><path d="M12 36a20 20 0 0 1 40 0z" ${f}/><path d="M12 40h40a20 20 0 0 1-40 0z" ${f} opacity=".62"/><path d="M19 30c2-5 5-8 9-9" ${r} stroke-width="3.500"/><path d="M3 55c5-4 9-4 14 0s9 4 14 0 9-4 14 0 9 4 14 0" ${t} stroke-width="4.500"/>`,
-  fisgar: `<circle cx="40" cy="9" r="5.500" ${t} stroke-width="4.500"/><path d="M40 15v25c0 21-29 21-29 1" ${t} stroke-width="8"/><path d="M5 46l6-17 12 11z" ${f}/><path d="M52 24l8-4M54 36h8M51 47l7 5" ${t} stroke-width="5"/>`,
-  anzol: `<circle cx="42" cy="11" r="5.500" ${t} stroke-width="4.500"/><path d="M42 17v22c0 19-28 19-28 0v-8l9 8" ${t} stroke-width="6.500"/>`,
+  fisgar: `<g transform="translate(-1 1)">${gancho()}</g><path d="M53 25l8-4M55 36.500h8M52 48l7 5" ${t} stroke-width="5"/>`,
+  anzol: gancho(),
   peixe: `${peixe(32, 32, 1.550, f)}<circle cx="16" cy="29" r="3.200" ${l}/><path d="M26 29c4 2 4 6 1 9" ${r} stroke-width="3"/>`,
-  molinete: `<circle cx="28" cy="34" r="22" ${f}/><circle cx="28" cy="34" r="13" ${r} stroke-width="3.500"/><circle cx="28" cy="34" r="4" ${l}/><path d="M28 34L52 14" ${t} stroke-width="6"/><circle cx="54" cy="12" r="6.500" ${f}/>`,
+  molinete: `<circle cx="32" cy="35" r="22" ${f}/><circle cx="32" cy="35" r="15.500" ${r} stroke-width="3"/><path d="M22 6h20v7H22z" ${f}/><g class="manivela"><path d="M32 35L51 20" stroke="var(--furo,#f7ead0)" stroke-width="11" stroke-linecap="round"/><path d="M32 35L51 20" ${t} stroke-width="6.500"/><circle cx="53" cy="18.500" r="7" ${f} stroke="var(--furo,#f7ead0)" stroke-width="2.500"/><circle cx="32" cy="35" r="5.500" ${l}/></g>`,
   folha: `<path d="M55 9C24 8 9 21 11 42l-4 12 5 2 4-9c22 6 39-8 39-38z" ${f}/><path d="M17 46c6-13 15-21 27-27" ${r} stroke-width="3.200"/>`,
   raio: `<path d="M38 5L12 36h16l-5 23 29-34H35z" ${f}/>`,
   estrela: `<path d="M32 5l8 17 19 2-14 13 4 19-17-9-17 9 4-19L5 24l19-2z" ${f}/>`,

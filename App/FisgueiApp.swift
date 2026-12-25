@@ -41,6 +41,8 @@ struct JogoView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        // é um jogo: sem seleção de texto nem lupa ao segurar o dedo
+        config.preferences.isTextInteractionEnabled = false
         config.userContentController.add(context.coordinator, name: "fisguei")
 
         Ponte.entregarProgresso(config.userContentController)
@@ -52,6 +54,7 @@ struct JogoView: UIViewRepresentable {
         web.backgroundColor = UIColor(red: 0.11, green: 0.37, blue: 0.42, alpha: 1)
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
+        web.allowsLinkPreview = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
 
         if let pagina = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "dist") {

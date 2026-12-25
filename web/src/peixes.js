@@ -93,19 +93,25 @@ export function desenharPeixe(canvas, peixe, { silhueta = false, dourado = false
     ctx.bezierCurveTo(x0 + L * 0.62, cy + A * 0.68, x0 + L * 0.14, cy + A * 0.62, x0 - (a.bico ? L * 0.07 : 0), cy);
     ctx.closePath();
   };
-  const nad = (pts) => {
-    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
-    ctx.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); ctx.closePath();
-    ctx.fillStyle = cor(a.n); ctx.fill();
+  /** Nadadeira com raios e ponta mais clara. "raiz" é de onde os raios saem. */
+  const nad = (desenha, raiz, ate) => {
+    ctx.beginPath(); desenha(); ctx.closePath();
+    ctx.fillStyle = cor(dourado ? '#d99a1c' : a.n); ctx.fill();
+    if (silhueta) return;
+    ctx.save(); ctx.clip();
+    const luz = ctx.createRadialGradient(raiz[0], raiz[1], 0, raiz[0], raiz[1], L * 0.24);
+    luz.addColorStop(0, 'rgba(40,20,10,.32)'); luz.addColorStop(0.55, 'rgba(255,255,255,0)'); luz.addColorStop(1, 'rgba(255,255,255,.28)');
+    ctx.fillStyle = luz; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(40,20,10,.26)'; ctx.lineWidth = Math.max(1, W * 0.0035);
+    for (let i = 0; i <= 9; i++) { const k = i / 9; ctx.beginPath(); ctx.moveTo(raiz[0] + (ate[0][2] || 0) * (k - 0.5), raiz[1]); ctx.lineTo(ate[0][0] + (ate[1][0] - ate[0][0]) * k, ate[0][1] + (ate[1][1] - ate[0][1]) * k); ctx.stroke(); }
+    ctx.restore();
   };
-  if (a.redonda) nad([x1 - L * 0.04, cy, x1 + L * 0.3, cy - A * 0.55, x1 + L * 0.15, cy + A * 0.2]);
-  if (a.redonda) nad([x1 - L * 0.04, cy, x1 + L * 0.3, cy + A * 0.55, x1 + L * 0.15, cy - A * 0.2]);
-  else {
-    nad([x1 - L * 0.04, cy, x1 + L * 0.2, cy - A * 0.62, x1 + L * 0.15, cy]);
-    nad([x1 - L * 0.04, cy, x1 + L * 0.2, cy + A * 0.62, x1 + L * 0.15, cy]);
-  }
-  nad([x0 + L * 0.35, cy - A * 0.45, x0 + L * 0.52, cy - A * 0.92, x0 + L * 0.72, cy - A * 0.32]);
-  nad([x0 + L * 0.55, cy + A * 0.35, x0 + L * 0.64, cy + A * 0.82, x0 + L * 0.76, cy + A * 0.25]);
+  const pt = (x, y) => [x0 + L * x, cy + A * y], M = (x, y) => ctx.moveTo(...pt(x, y)), C = (...q) => ctx.bezierCurveTo(...pt(q[0], q[1]), ...pt(q[2], q[3]), ...pt(q[4], q[5]));
+  if (a.redonda) nad(() => { M(0.96, -0.12); C(1.04, -0.3, 1.18, -0.34, 1.21, 0); C(1.18, 0.34, 1.04, 0.3, 0.96, 0.12); }, pt(0.94, 0), [pt(1.2, -0.4), pt(1.2, 0.4)]);
+  else nad(() => { M(0.96, -0.11); C(1.03, -0.16, 1.1, -0.42, 1.2, -0.52); C(1.18, -0.26, 1.13, -0.1, 1.11, 0); C(1.13, 0.1, 1.18, 0.26, 1.2, 0.52); C(1.1, 0.42, 1.03, 0.16, 0.96, 0.11); }, pt(0.93, 0), [pt(1.2, -0.56), pt(1.2, 0.56)]);
+  nad(() => { M(0.32, -0.42); C(0.38, -0.7, 0.44, -0.84, 0.5, -0.8); C(0.58, -0.66, 0.68, -0.5, 0.75, -0.26); }, pt(0.52, -0.2), [[...pt(0.4, -0.95), L * 0.3], pt(0.82, -0.5)]);
+  nad(() => { M(0.56, 0.32); C(0.59, 0.58, 0.63, 0.74, 0.68, 0.72); C(0.7, 0.52, 0.74, 0.36, 0.8, 0.2); }, pt(0.66, 0.15), [[...pt(0.6, 0.85), L * 0.18], pt(0.84, 0.5)]);
+  nad(() => { M(0.3, 0.34); C(0.31, 0.56, 0.36, 0.68, 0.42, 0.66); C(0.43, 0.52, 0.42, 0.42, 0.42, 0.36); }, pt(0.36, 0.2), [[...pt(0.32, 0.75), L * 0.08], pt(0.46, 0.65)]);
 
   const g = ctx.createLinearGradient(0, cy - A / 2, 0, cy + A / 2);
   g.addColorStop(0, cor(corpoCor)); g.addColorStop(0.45, cor(corpoCor)); g.addColorStop(1, cor(barriga));
@@ -131,10 +137,22 @@ export function desenharPeixe(canvas, peixe, { silhueta = false, dourado = false
   if (a.pad === 'manchas') for (let i = 0; i < 12; i++) ponto(x0 + L * (0.25 + ((i * 0.381) % 0.72)), cy - A * 0.3 + A * 0.5 * ((i * 0.617) % 1), A * 0.13);
   if (a.pad === 'riscas') { ctx.lineWidth = A * 0.045; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(x0 + L * (0.26 + i * 0.105), cy - A * 0.5); ctx.quadraticCurveTo(x0 + L * (0.34 + i * 0.105), cy, x0 + L * (0.27 + i * 0.105), cy + A * 0.34); ctx.stroke(); } }
   if (a.pad === 'escamas') { ctx.lineWidth = 2.5; for (let i = 0; i < 40; i++) { const x = x0 + L * (0.5 + (i % 8) * 0.065), y = cy - A * 0.34 + Math.floor(i / 8) * A * 0.17; ctx.globalAlpha = 0.25 + (i % 8) * 0.09; ctx.beginPath(); ctx.arc(x, y, A * 0.1, -1.4, 1.4); ctx.stroke(); } }
+  // escamas miúdas em quem tem escama; sombra na barriga e no dorso para dar volume
+  if (!a.bigode && a.pad !== 'escamas') {
+    ctx.globalAlpha = 0.13; ctx.strokeStyle = '#1d2a22'; ctx.lineWidth = Math.max(0.8, W * 0.0028);
+    const e = Math.max(5, L * 0.03);
+    for (let y = cy - A * 0.6, li = 0; y < cy + A * 0.6; y += e * 0.62, li++) for (let x = x0 + L * 0.24 + (li % 2) * e * 0.5; x < x1; x += e) { ctx.beginPath(); ctx.arc(x, y, e * 0.52, -1.2, 1.2); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  const volume = ctx.createLinearGradient(0, cy - A * 0.55, 0, cy + A * 0.5);
+  volume.addColorStop(0, 'rgba(15,25,20,.34)'); volume.addColorStop(0.28, 'rgba(15,25,20,0)'); volume.addColorStop(0.78, 'rgba(60,40,20,0)'); volume.addColorStop(1, 'rgba(60,40,20,.3)');
+  ctx.fillStyle = volume; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = 0.28; ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.ellipse(x0 + L * 0.45, cy - A * 0.24, L * 0.28, A * 0.08, -0.05, 0, 7); ctx.fill();
   ctx.restore();
 
+  // peitoral, por cima do corpo
+  nad(() => { M(0.23, 0.1); C(0.27, 0.08, 0.36, 0.14, 0.39, 0.26); C(0.34, 0.33, 0.26, 0.28, 0.23, 0.18); }, pt(0.21, 0.13), [pt(0.4, 0.12), pt(0.34, 0.36)]);
   // guelra, boca, olho
   ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = Math.max(2, W * 0.006); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.arc(x0 + L * 0.14, cy, A * 0.34, -0.9, 0.9); ctx.stroke();
@@ -158,3 +176,14 @@ const PROPRIO = { pacu: [9, 11], dourado: [5, 8], piaucu: [7, 11], matrinxa: [7,
 for (const p of PEIXES) p.horas = PROPRIO[p.id] || (p.noturno ? [18, 5] : JANELA[p.estilo]);
 export const naHora = (p, h) => (p.horas[0] <= p.horas[1] ? h >= p.horas[0] && h < p.horas[1] : h >= p.horas[0] || h < p.horas[1]);
 export const textoHora = (p) => `das ${p.horas[0]}h às ${p.horas[1]}h`;
+
+/** Medidas do corpo na pintura (canvas de w por h): altura de cima e de baixo ao longo do comprimento, de 0 (boca) a 1 (cauda). */
+export function contorno(peixe, W, H) {
+  const a = peixe.arte, L = W * (a.longa ? 0.68 : a.h > 0.55 ? 0.52 : 0.62), A = Math.min(L * a.h, H * 0.62), cy = H * 0.52, x0 = W * 0.54 - L / 2;
+  const curva = (c) => (u) => { // bezier: acha o ponto na posição u
+    let t0 = 0, t1 = 1; const b = (t, k) => (1 - t) ** 3 * c[0][k] + 3 * (1 - t) ** 2 * t * c[1][k] + 3 * (1 - t) * t * t * c[2][k] + t ** 3 * c[3][k];
+    for (let i = 0; i < 24; i++) { const m = (t0 + t1) / 2; if (b(m, 0) < u) t0 = m; else t1 = m; }
+    return b(t0, 1);
+  };
+  return { L, A, cy, x0, cima: curva([[0, 0], [0.12, -0.72], [0.62, -0.72], [1, -0.11]]), baixo: curva([[0, 0], [0.14, 0.62], [0.62, 0.68], [1, 0.11]]) };
+}
