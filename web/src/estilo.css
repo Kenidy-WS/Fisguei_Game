@@ -78,7 +78,7 @@ body.abrindo #hud{display:none}
 #perigo{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 14px rgba(225,60,35,.6);opacity:0}
 
 /* ---------- janelas ---------- */
-#janela{position:fixed;inset:0;background:rgba(30,24,14,.5);display:flex;align-items:flex-end;justify-content:center;animation:aparece .25s}
+#janela{position:fixed;inset:0;z-index:3;background:rgba(30,24,14,.5);display:flex;align-items:flex-end;justify-content:center;animation:aparece .25s}
 @keyframes aparece{from{opacity:0}}
 #janela.saindo{opacity:0;transition:opacity .22s}#janela.saindo #folha{transform:translateY(100%);transition:transform .22s ease-in}
 #folha{position:relative;width:100%;max-width:560px;height:calc(100% - var(--topo) - 26px);display:flex;flex-direction:column;background:var(--papel);border-radius:26px 26px 0 0;animation:sobe .36s ease-out;overflow:hidden}
@@ -167,7 +167,7 @@ h3{margin:18px 4px 8px;font:400 18px/1.1 Lilita;color:var(--casca)}
 .registro{font:10px/1.4 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;background:var(--creme);border-radius:14px;padding:10px;margin-top:14px;-webkit-user-select:text;user-select:text}
 
 /* ---------- captura ---------- */
-#premio{position:fixed;inset:0;background:radial-gradient(circle at 50% 36%,rgba(42,120,130,.95),rgba(12,44,54,.97));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--topo) + 20px) 22px calc(var(--base) + 20px);color:#fff;text-align:center;animation:aparece .6s;overflow:hidden}
+#premio{position:fixed;inset:0;z-index:4;background:radial-gradient(circle at 50% 36%,rgba(42,120,130,.95),rgba(12,44,54,.97));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--topo) + 20px) 22px calc(var(--base) + 20px);color:#fff;text-align:center;animation:aparece .6s;overflow:hidden}
 #premio.saindo{opacity:0;transition:opacity .35s;pointer-events:none}
 #premio .raios{display:none}#premio.ouro{background:radial-gradient(circle at 50% 36%,#c98d14,rgba(60,34,4,.97))}
 #premio>*{position:relative;max-width:420px;width:100%}#premio>div>p{font:400 26px/1.2 Lilita;margin:0 0 8px;color:#ffd34d}

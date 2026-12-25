@@ -11,7 +11,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.9.2';
+export const VERSAO = '0.9.3';
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -53,8 +53,9 @@ export function criarUI(estado, acoes) {
   const botao = $('#btAcao'), ROTULO = { esperar: ['anzol', 'Dar toque'], fisgar: ['raio', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
   let modoBotao = '';
   function acao(m) {
+    ver('#acao', m);
     if (m === modoBotao) return;
-    modoBotao = m; ver('#acao', m);
+    modoBotao = m;
     if (!m) return; // some com calma, sem trocar o desenho
     $('#btRecolhe').hidden = m !== 'esperar';
     botao.className = m;
@@ -67,7 +68,7 @@ export function criarUI(estado, acoes) {
     acao(id === '#luta' ? 'recolher' : '');
     fecharIscas();
     for (const n of ['#menu', '#luta']) ver(n, n === id);
-    ver('#topo', id !== '#luta' && !semTopo);
+    ver('#topo', id === '#menu'); // ajustes e perfil só com a linha fora da água
   };
   const falar = (txt, forte, some) => {
     clearTimeout(sumir);
@@ -106,7 +107,7 @@ export function criarUI(estado, acoes) {
   // ----- janelas -----
   function abrir(titulo, ...corpo) {
     clearTimeout(fechando); janela.classList.remove('saindo');
-    fecharIscas(); ver('#menu', false); ver('#topo', false); falar('');
+    fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); acao(''); $('#alerta').hidden = true; falar('');
     folha.className = titulo === 'Mapa' ? 'mapa' : '';
     if (janela.classList.contains('baixa') && titulo !== 'Visual') { janela.classList.remove('baixa'); acoes.provador(false); }
     const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 20));
@@ -122,7 +123,7 @@ export function criarUI(estado, acoes) {
     if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 220); }
     janela.classList.add('saindo');
     fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 220);
-    livre();
+    acoes.retomar();
   }
   janela.addEventListener('click', (e) => { if (e.target === janela && !janela.classList.contains('baixa')) fechar(); });
 
@@ -470,6 +471,15 @@ export function criarUI(estado, acoes) {
   return {
     livre,
     fecharIscas,
+    aberta: () => !janela.hidden && !janela.classList.contains('saindo'),
+    /** Os botões na tela combinam com a fase do jogo? */
+    confere(fase) {
+      if (!janela.hidden || document.body.classList.contains('abrindo')) return true;
+      const menu = !$('#menu').classList.contains('fora');
+      const quer = { livre: '', arremesso: '', espera: 'esperar', fisgada: 'fisgar', briga: 'recolher' }[fase];
+      if (quer === undefined) return true;
+      return modoBotao === quer && menu === (fase === 'livre') && $('#luta').classList.contains('fora') === (fase !== 'briga') && !(quer && $('#acao').classList.contains('fora'));
+    },
     /** Só a água e o alvo na tela. */
     mirando() { mostrar(null); falar(''); },
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },

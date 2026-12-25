@@ -12,6 +12,8 @@ struct FisgueiApp: App {
     init() {
         // O jogo toca mesmo com o iPhone no silencioso; o jogador desliga nos ajustes.
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+        // sem isto, o iOS corta a vibração enquanto algo usa o microfone
+        try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
         try? AVAudioSession.sharedInstance().setActive(true)
     }
 
@@ -157,7 +159,9 @@ final class Vibrador {
             guard texto != self.ultimoRelato else { return }
             self.ultimoRelato = texto
             let economia = ProcessInfo.processInfo.isLowPowerModeEnabled ? ", modo pouca energia ligado" : ""
-            self.relatar?(texto + economia)
+            let sessao = AVAudioSession.sharedInstance()
+            let tato = CHHapticEngine.capabilitiesForHardware().supportsHaptics ? "aparelho com tato" : "aparelho sem tato"
+            self.relatar?("\(texto) [\(tato), áudio \(sessao.category.rawValue)\(economia)]")
         }
     }
 
