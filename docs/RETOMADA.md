@@ -28,3 +28,12 @@ Não testado fora do aparelho: som (inclusive com o iPhone no silencioso), vibra
 ## Comandos
 - Testar no navegador: `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
 - Enviar ao TestFlight: `git push -f origin main:testflight`.
+
+## Anotado no teste da 0.7.0 (24/12, 21h): analisar antes de mexer
+Kenidy pediu só anotar. Não implementar sem combinar.
+- Ritmo rápido demais: as ações "pulam" na tela.
+- Na fisgada, a tela dá uma piscada.
+- Na captura, há uma "explosão" na tela; muito imediato, chega a assustar. Quer transições suaves.
+- Câmera começa longe demais; pode começar mais perto (o zoom funciona bem).
+- Botões mal posicionados, um sobrepondo o outro. Ele vai mandar um print.
+- O restante funcionou bem.
