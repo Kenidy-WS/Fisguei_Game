@@ -15,7 +15,7 @@ Atualizado em 25/12/2026.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | 0.15.0: mira e telas de entrada prontas; espera a nuvem e o teste dele |
-| Nuvem | `nuvem` | 11A com código pronto; próxima é a 11A2 (conta obrigatória, base e junção) |
+| Nuvem | `nuvem` | 11A2 pronta e testada no simulador; falta aplicar a migração `0003` no Supabase e então juntar. Depois: 11B (e-mail e Google) |
 | Visual | `visual` | ondas 1 a 5, para sair na 0.16.0 (`VISUAL.md`) |
 
 ## Próximo passo
