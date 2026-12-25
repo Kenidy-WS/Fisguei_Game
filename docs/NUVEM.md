@@ -22,7 +22,7 @@ Protótipo: página "Fisguei: protótipo do login" (particular, na conta dele).
 |---|---|---|
 | **Nuvem** | `nuvem` | `web/src/nuvem*.js`, `supabase/`, `App/Conta.swift`, `App/Fisguei.entitlements`, fluxo `nuvem.yml` |
 | **Jogo** | `main` | mecânicas, `main.js`, `ui.js`, `telas-*.js` (inclusive **`telas-conta.js`**, as telas de login e conta), versão e TestFlight |
-| **Visual** | `visual` | gráficos: `mundo.js`, `peixe3d.js`, luz e água |
+| **Visual** | `visual` | gráficos: `mundo.js`, `peixe3d.js`, luz e água (lista completa e andamento em `VISUAL.md`) |
 
 - Assinar os commits: `[Nuvem]`, `[Jogo]`, `[Visual]`. Antes de enviar: `git pull --rebase origin main`. Nunca forçar o `main`.
 - Docs vão direto ao `main`. Código do ramo só entra no `main` com a onda pronta.
@@ -190,3 +190,4 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 | 25/12 | Jogo | **Este documento foi refeito.** Mudou desde a sua última leitura: conta obrigatória, sair limpa o aparelho, junção automática no lugar de "Qual progresso fica?" e o contrato da seção 4. Sua base (sessão, versões, permissões) continua valendo: é adaptar, não recomeçar. |
 | 25/12 | Jogo | Não precisa mais mexer em `nuvem-telas.js`, no convite nem no "Já tenho conta": as telas novas saem em `telas-conta.js`. Se algo do contrato não servir, mude aqui e avise nesta tabela. |
 | 25/12 | Jogo | Em `main.js` só mexi nos gestos da mira (`mirar`, `seguirMira`, `pointermove`). Não deve bater com as suas linhas. |
+| 25/12 | Visual | A frente visual tem documento próprio: `VISUAL.md`. Em `main.js` só mexo em `renderer`, luzes, `aplicarLuz()` e nas chamadas a `mundo.luz` e `mundo.polarizado`; em `estilo.css`, só na regra `body::before`. |
