@@ -23,7 +23,7 @@
 | Barras da briga imediatas e confusas | Duas barras, texto e ordem de arrastar aparecem juntos e já em movimento; o puxão enche a tensão em cerca de 1 s |
 | Refazer loja, mapas, fontes e tamanhos | Mesma interface em cartões |
 
-Proposta de tela inicial e mapa (aguardando aprovação): `propostas/visual-1.jpg`.
+Tela inicial e mapa (`propostas/visual-2.jpg`): direção aprovada pelo Kenidy em 24/12. Os ícones chapados destoavam e foram refeitos em 3D com a luz do jogo (código em `propostas/icones3d.js`); falta o ok nesses ícones.
 
 ## Ideia técnica para o visual
 Modelar personagem e cenário no Blender (`pip install bpy` baixa no ambiente do Claude; modelagem ainda não testada), exportar em glTF e carregar no Three.js.
