@@ -18,6 +18,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Vibração mais fraca e diferente em cada momento; sem menu de tipos | 0.10.0 |
 | 24/12 | Mapa mais completo, andar e pescar em qualquer ponto | 0.10.0 |
 | 24/12 | Personagem e cenário com mais detalhe, sem perder o estilo | 0.10.0 |
+| 25/12 | Botão de fisgar (e de ação) refeito em madeira, com o medidor no sulco | 0.10.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |

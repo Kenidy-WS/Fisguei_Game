@@ -2,7 +2,7 @@ import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, desenharPeixe, naHora, textoHo
 import { VARAS, ISCAS, MODOS, xpNecessario, peixeDoDia } from './regras.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
-import { icone, placa } from './icones.js';
+import { icone, placa, tampo } from './icones.js';
 import { VARA, ISCA, ACESSORIO, chapeu } from './desenhos.js';
 import { CATEGORIAS, chaveItem } from './roupas.js';
 import lago from './img/lago.jpg';
@@ -50,7 +50,8 @@ export function criarUI(estado, acoes) {
     $('[data-menu=missoes]').classList.toggle('alerta', !!prontas);
   }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
-  const botao = $('#btAcao'), ROTULO = { esperar: ['anzol', 'Dar toque'], fisgar: ['raio', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
+  const botao = $('#btAcao'), ROTULO = { esperar: ['boia', 'Dar toque'], fisgar: ['fisgar', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
+  botao.insertAdjacentHTML('afterbegin', tampo());
   let modoBotao = '';
   function acao(m) {
     ver('#acao', m);
@@ -59,7 +60,7 @@ export function criarUI(estado, acoes) {
     if (!m) return; // some com calma, sem trocar o desenho
     $('#btRecolhe').hidden = m !== 'esperar';
     botao.className = m;
-    botao.querySelector('span').innerHTML = `${icone(ROTULO[m][0], 30)}<b>${ROTULO[m][1]}</b>`;
+    botao.querySelector('span').innerHTML = `${icone(ROTULO[m][0], m === 'fisgar' ? 44 : 38)}<b>${ROTULO[m][1]}</b>`;
   }
   /** Entra e sai com transição. */
   const ver = (id, sim) => $(id).classList.toggle('fora', !sim);

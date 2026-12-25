@@ -23,6 +23,8 @@ const D = {
   especial: `${peixe(33, 25, 1.35, f)}<circle cx="19" cy="22" r="3.200" ${l}/><path d="M27 24c4 2 4 6 1 9" ${r} stroke-width="3"/><path d="M31 38v7M31 45c0 9-12 9-11 0M31 45c0 9 12 9 11 0" ${t} stroke-width="4"/>`,
   iscas: `<circle cx="45" cy="9" r="5" ${t} stroke-width="4"/><path d="M45 14v26c0 20-29 20-29 0" ${t} stroke-width="6.500"/><path d="M12 45l4-12 9 8z" ${f}/><path d="M4 25c5-9 12-7 15 0s10 8 14 1" ${r} stroke-width="14"/><path d="M4 25c5-9 12-7 15 0s10 8 14 1" ${t} stroke-width="9"/><path d="M12 17l-1 6M24 27l-3 5" ${r} stroke-width="2.200"/>`,
   trofeu: `<path d="M17 8h30v13c0 10-6 17-15 17s-15-7-15-17z" ${f}/><path d="M17 13H7c0 10 4 15 12 16M47 13h10c0 10-4 15-12 16" ${t} stroke-width="4.500"/><path d="M28 36h8v10h-8zM19 46h26v9H19z" ${f}/>`,
+  boia: `<path d="M32 3v14" ${t} stroke-width="5"/><path d="M12 36a20 20 0 0 1 40 0z" ${f}/><path d="M12 40h40a20 20 0 0 1-40 0z" ${f} opacity=".62"/><path d="M19 30c2-5 5-8 9-9" ${r} stroke-width="3.500"/><path d="M3 55c5-4 9-4 14 0s9 4 14 0 9-4 14 0 9 4 14 0" ${t} stroke-width="4.500"/>`,
+  fisgar: `<circle cx="40" cy="9" r="5.500" ${t} stroke-width="4.500"/><path d="M40 15v25c0 21-29 21-29 1" ${t} stroke-width="8"/><path d="M5 46l6-17 12 11z" ${f}/><path d="M52 24l8-4M54 36h8M51 47l7 5" ${t} stroke-width="5"/>`,
   anzol: `<circle cx="42" cy="11" r="5.500" ${t} stroke-width="4.500"/><path d="M42 17v22c0 19-28 19-28 0v-8l9 8" ${t} stroke-width="6.500"/>`,
   peixe: `${peixe(32, 32, 1.550, f)}<circle cx="16" cy="29" r="3.200" ${l}/><path d="M26 29c4 2 4 6 1 9" ${r} stroke-width="3"/>`,
   molinete: `<circle cx="28" cy="34" r="22" ${f}/><circle cx="28" cy="34" r="13" ${r} stroke-width="3.500"/><circle cx="28" cy="34" r="4" ${l}/><path d="M28 34L52 14" ${t} stroke-width="6"/><circle cx="54" cy="12" r="6.500" ${f}/>`,
@@ -44,3 +46,15 @@ export function placa(nome, tam = 60, corte = 0) {
   const anel = (k, o) => `<ellipse cx="${50 + (x - 50) * (1 - k)}" cy="${50 + (y - 50) * (1 - k)}" rx="${40 * k}" ry="${38.500 * k}" transform="rotate(${g} 50 50)" fill="none" stroke="#a8713a" stroke-width="1.500" opacity="${o}"/>`;
   return `<svg class="placa" width="${tam}" height="${tam}" viewBox="0 0 100 104" style="color:#4b2a15;--furo:#e9bd80" aria-hidden="true"><path d="${borda}" transform="translate(0 6)" fill="#3d2413"/><path d="${borda}" fill="#6d4526"/><path d="${borda}" transform="translate(6.500 6.500) scale(.87)" fill="#ddab6b"/>${anel(.95, .55)}${anel(.78, .4)}${anel(.58, .3)}${anel(.36, .3)}<path d="M89 36l-13 4M14 74l10-7" stroke="#8a5a2e" stroke-width="1.800" opacity=".7"/><g transform="translate(22 21) scale(.875)">${D[nome]}</g></svg>`;
 }
+
+/** Botão de ação: tampo de tronco com o miolo pintado e um sulco em volta, onde corre o medidor. */
+export const tampo = () => `<svg viewBox="0 0 128 134" aria-hidden="true">
+  <path d="M64 6c21-1 41 9 51 28 10 18 10 42 0 60-10 19-30 29-52 28-21 0-40-11-50-29C3 75 4 52 14 34 24 16 42 7 64 6z" transform="translate(0 7)" fill="#2f1b0e"/>
+  <path d="M64 4c21-1 41 9 51 28 10 18 10 42 0 60-10 19-30 29-52 28-21 0-40-11-50-29C3 73 4 50 14 32 24 14 42 5 64 4z" fill="#6d4526"/>
+  <path d="M13 45l-4 12M10 74l5 11M116 44l4 13M118 78l-5 10M46 7l12-1M78 117l-13 1" stroke="#4d2f19" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="62" r="52.500" fill="#ddab6b"/><circle cx="64" cy="62" r="50" fill="none" stroke="#b98146" stroke-width="1.200"/>
+  <circle cx="64" cy="62" r="46" fill="none" stroke="#54331b" stroke-width="8.500"/><circle cx="64" cy="62.800" r="46" fill="none" stroke="#7d5230" stroke-width="5.500"/>
+  <circle id="prazo" cx="64" cy="62" r="46" pathLength="289" fill="none" transform="rotate(-90 64 62)"/>
+  <circle cx="64" cy="62" r="40" fill="#54331b"/><circle class="miolo" cx="64" cy="61" r="38.500"/>
+  <g fill="none" stroke="#fff" opacity=".13" stroke-width="2" stroke-linecap="round"><path d="M34 46c12-7 44-9 61-2M30 60c18-4 50-5 68 0M33 76c16-4 44-4 62 1"/></g>
+  <path d="M34 80a36 36 0 0 0 60 0" fill="none" stroke="#000" opacity=".16" stroke-width="5" stroke-linecap="round"/></svg>`;
