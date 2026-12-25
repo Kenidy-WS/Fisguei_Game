@@ -1,6 +1,8 @@
 # Análises
 
-# Análise geral para nível de estúdio (25/12, sobre a 0.11.0). AGUARDANDO ESCOLHA DO KENIDY, não implementar antes
+# Análise geral para nível de estúdio (25/12, sobre a 0.11.0). APROVADA em 25/12
+
+**Decisões do Kenidy (25/12):** tudo aprovado, inclusive modo único com Pesca assistida, ritmo mais lento, giro 360 do peixe e foto da captura. Exceções: **soltar ou vender o peixe não entra** (definir outra hora). "Encontrar no mapa" era achar os estabelecimentos; ver outros jogadores e ter amigos fica para depois do lançamento.
 
 Base: versão 0.11.0, código lido, telas capturadas e economia simulada (60 partidas por modo, sem contar tempo em menus e caminhada; no aparelho os tempos serão maiores). Nada daqui foi implementado ainda.
 
@@ -104,7 +106,6 @@ Entendi "ser encontrado no mapa" como achar os lugares no mapa. Se era ver **out
 - Uma ficha de papel, como página de diário, sobe da parte de baixo com nome, peso, tamanho e carimbo de raridade.
 - Carimbo de "Novo" ou "Recorde" batendo na página, com som.
 - Raro ganha luz e água; lendário ganha entrada própria.
-- Escolha rápida: **soltar** (mais XP) ou **vender** (mais moedas).
 
 ### Peixes
 - Cerca de 10 formatos de corpo (comprido, alto, bagre, chato, bico, redondo etc.) no lugar de um.
@@ -187,7 +188,6 @@ A economia entra junto da onda 8 porque depende da nova chance de mordida, defin
 ## Decisões suas
 1. Unificar os modos, com Pesca assistida nos Ajustes?
 2. Ritmo: primeira região completa em uns 2 dias e Litoral em 2 a 3 semanas, jogando 15 minutos por dia?
-3. Soltar ou vender o peixe ao fim de cada captura?
 4. "Ser encontrado no mapa" era achar lugares ou ver outros jogadores?
 
 # Análise dos testes

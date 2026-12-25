@@ -14,9 +14,13 @@ export const ISCAS = {
   massa: { nome: 'Massa', preco: 40, pacote: 5, texto: 'Atrai peixes pacíficos, comuns e incomuns.' },
   especial: { nome: 'Isca especial', preco: 120, pacote: 5, texto: 'Chama peixes raros.' },
 };
-export const MODOS = {
-  tranquilo: { nome: 'Relaxante', icone: 'folha', texto: 'A linha não arrebenta. Sem lendários.' },
-  desafio: { nome: 'Desafio', icone: 'raio', texto: 'Dá para perder o peixe. Rende 50% a mais.' },
+/** Risco da pescaria. Um modo só: quem manda é a água e o peixe. A Pesca assistida só alivia, não tira conteúdo. */
+export const RISCO = {
+  mordida: 0.75, achado: 0.10, // o resto é arremesso vazio (nunca dois seguidos)
+  roubo: 0.45, // dos vazios, quantos levam a isca
+  escorrega: 2, // no raso, a linha escorrega estas vezes antes de arrebentar
+  fundo: 1.25, // prêmio da água funda
+  frouxa: [0, 3.4, 3, 2.6, 2.2], solta: 2.2, // segundos de linha frouxa, por raridade, até avisar; e do aviso até escapar
 };
 export const xpNecessario = (nivel) => 40 + (nivel - 1) * 30;
 
@@ -25,7 +29,7 @@ const numeroDoDia = () => Math.floor(Date.parse(hoje()) / 864e5);
 
 export const regiaoAberta = (nivel, id) => REGIOES.find((r) => r.id === id).nivel <= nivel;
 export function peixeDoDia(nivel, regiao) {
-  // lendário nunca: não aparece no modo relaxante
+  // lendário nunca: é raro demais para um dia só
   const ok = PEIXES.filter((p) => p.regiao === regiao && p.raridade < 4 && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));
   return ok[numeroDoDia() % ok.length];
 }

@@ -135,6 +135,7 @@ function montar(id) {
   laminaGeo.rotateX(-Math.PI / 2); laminaGeo.translate(0, NIVEL_AGUA, 1);
   laminaGeo.setAttribute('d', new THREE.BufferAttribute(dist, 1));
   const agua = new THREE.Mesh(laminaGeo, materialAgua(mapa));
+  agua.renderOrder = -1; // sombras, círculos e ondas ficam sempre por cima da água
   grupo.add(agua);
 
   // ----- utilidades de plantio -----

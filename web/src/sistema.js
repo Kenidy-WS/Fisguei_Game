@@ -13,13 +13,13 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, modo: 'tranquilo', vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [] };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [] };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
   let bruto = window.fisgueiSalvo;
   if (!bruto) try { bruto = localStorage.getItem(CHAVE); } catch {}
-  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); return { ...p, ...lido, conta: { ...p.conta, ...lido.conta } }; } catch { return structuredClone(PADRAO); }
+  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; return { ...p, ...lido, conta: { ...p.conta, ...lido.conta } }; } catch { return structuredClone(PADRAO); }
 }
 export function salvar(estado) {
   const dados = JSON.stringify(estado);
@@ -73,9 +73,9 @@ export function acordarSom() {
   }, 700);
 }
 
-// ----- ambiente: água, bichos e, no modo relaxante, um acorde suave -----
+// ----- ambiente: água, bichos e um acorde suave -----
 let relogios = false;
-let cena = { regiao: 'lago', noite: false, modo: 'tranquilo' }, filtro = null, volume = null;
+let cena = { regiao: 'lago', noite: false }, filtro = null, volume = null;
 export function ambiente(novo) { cena = { ...cena, ...novo }; ajustarAgua(); }
 function ajustarAgua() {
   if (!filtro) return;
@@ -105,7 +105,7 @@ function iniciarAmbiente() {
   const ACORDES = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]];
   let passo = 0;
   const musica = () => {
-    if (ctx?.state === 'running' && ligado && cena.modo === 'tranquilo') ACORDES[passo++ % 4].forEach((f, i) => nota(f, i * 0.45, 4.5, 0.028));
+    if (ctx?.state === 'running' && ligado) ACORDES[passo++ % 4].forEach((f, i) => nota(f, i * 0.45, 4.5, 0.028));
     setTimeout(musica, 5200);
   };
   setTimeout(bichos, 1500); setTimeout(musica, 800);

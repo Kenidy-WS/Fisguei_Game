@@ -30,7 +30,7 @@ export const PINTURAS = {
 
 const cor = new THREE.Color();
 /** Junta peças pintadas numa malha só. */
-function oficina() {
+export function oficina() {
   const l = [];
   const poe = (geo, hex, p, rot, esc) => {
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute('uv');
@@ -186,26 +186,31 @@ export function criarVara(indice, pintura = 'original') {
   };
 }
 
-// ---------- foto para a loja e o guarda-roupa ----------
+// ---------- retratos para as telas: o próprio modelo 3D, fotografado ----------
 const fotos = {};
 let estudio = null;
-export function fotoVara(renderer, indice, pintura = 'original') {
-  const chave = `${indice}:${pintura}`;
+/** Monta, fotografa e desmonta. "meia" é a meia altura enquadrada, em unidades da cena. */
+export function retrato(renderer, chave, montar, W, H, meia) {
   if (fotos[chave]) return fotos[chave];
   if (!estudio) {
     const cena = new THREE.Scene(); cena.background = new THREE.Color('#d3e8df');
     const luz = new THREE.DirectionalLight('#fff4de', 2.6); luz.position.set(-2, 4, 5); cena.add(luz, new THREE.HemisphereLight('#ffffff', '#b9c4a0', 2.1));
-    const cam = new THREE.OrthographicCamera(-0.8, 0.8, 0.46, -0.46, 0.1, 20); cam.position.set(0, 0, 6);
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20); cam.position.set(0, 0, 6);
     estudio = { cena, cam };
   }
-  const v = criarVara(indice, pintura), W = 200, H = 115, cw = innerWidth, ch = innerHeight;
-  v.posar(V(-0.42, -0.23), V(1, 0.5).normalize(), V(1, 0), 0, V(0, 0, 1), V(0, 0)); v.girar(-0.5);
-  v.grupo.scale.setScalar(1.12); estudio.cena.add(v.grupo);
+  const { cena, cam } = estudio, obj = montar();
+  cam.top = meia; cam.bottom = -meia; cam.right = (meia * W) / H; cam.left = -cam.right; cam.updateProjectionMatrix();
+  cena.add(obj);
   renderer.setViewport(0, 0, W, H); renderer.setScissor(0, 0, W, H); renderer.setScissorTest(true);
-  renderer.render(estudio.cena, estudio.cam);
+  renderer.render(cena, cam);
   const k = renderer.getPixelRatio(), c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
   c.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - c.height, c.width, c.height, 0, 0, c.width, c.height);
-  renderer.setScissorTest(false); renderer.setViewport(0, 0, cw, ch);
-  estudio.cena.remove(v.grupo); v.descartar();
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  cena.remove(obj); obj.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
   return (fotos[chave] = c.toDataURL('image/jpeg', 0.92));
 }
+export const fotoVara = (renderer, indice, pintura = 'original') => retrato(renderer, `vara:${indice}:${pintura}`, () => {
+  const v = criarVara(indice, pintura);
+  v.posar(V(-0.42, -0.23), V(1, 0.5).normalize(), V(1, 0), 0, V(0, 0, 1), V(0, 0)); v.girar(-0.5); v.grupo.scale.setScalar(1.12);
+  return v.grupo;
+}, 200, 115, 0.46);

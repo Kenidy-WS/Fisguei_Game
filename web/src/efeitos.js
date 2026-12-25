@@ -13,15 +13,27 @@ export function criarSombras(cena, inicial, perto) {
   geo.rotateX(-Math.PI / 2);
   let mapa = inicial;
   const ponto = () => pontoNaAgua(mapa, 0.7, perto);
+  // pequena, média ou grande: o tamanho diz que peixe está ali
+  const TAM = [0.58, 0.95, 1.5], sorteia = () => { const r = Math.random(); return r < 0.52 ? 0 : r < 0.87 ? 1 : 2; };
+  const porte = (f, c = sorteia()) => { f.c = c; f.s = TAM[c] * (0.92 + Math.random() * 0.16); f.m.material.opacity = 0.32 + c * 0.07; };
   const lista = Array.from({ length: 7 }, (_, i) => {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#0b2f3d', transparent: true, opacity: 0.38, depthWrite: false }));
-    const s = 0.65 + (i % 4) * 0.22;
-    m.scale.setScalar(s); m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012);
+    m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012);
     cena.add(m);
-    return { m, s, destino: ponto(), v: 0.35 + Math.random() * 0.4, ang: Math.random() * 6 };
+    const f = { m, destino: ponto(), v: 0.35 + Math.random() * 0.4, ang: Math.random() * 6 }; porte(f, [0, 1, 0, 2, 1, 0, 0][i]);
+    return f;
   });
   let atraido = null;
   return {
+    /** Sombra perto do ponto: { c: porte, d: distância }, ou null. */
+    perto(p, raio = 1.7) {
+      let m = null; for (const f of lista) { const d = Math.hypot(f.m.position.x - p.x, f.m.position.z - p.z); if (d < raio && (!m || d < m.d)) m = { c: f.c, d, f }; }
+      return m;
+    },
+    /** A isca caiu em cima: ela dispara para longe. */
+    assustar(s) { s.f.destino = ponto(); s.f.v = 3; },
+    /** O peixe da sombra foi pego: outro aparece em outro lugar. */
+    trocar() { if (atraido) { atraido.m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012); atraido.destino = ponto(); atraido.m.visible = true; porte(atraido); atraido = null; } },
     seguir(alvo) { if (atraido) atraido.alvo.copy(alvo); },
     atrair(alvo) {
       atraido = lista.reduce((a, b) => (a.m.position.distanceTo(alvo) < b.m.position.distanceTo(alvo) ? a : b));

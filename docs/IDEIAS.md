@@ -53,5 +53,15 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Nem todo arremesso dá peixe, sem ficar chato nem lento | 6 |
 | 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) | 6 a 10 |
 | 25/12 | Girar o peixe em 360 com o dedo na tela de captura (e na ficha do álbum), para ver os detalhes | 7 |
+| 25/12 | Foto da captura: girar até o melhor ângulo, salvar e compartilhar | 7 |
+| 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento (exige servidor) |
+| 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
+| 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
+| 25/12 | Ranking dos peixes por peso e tamanho: seus maiores de cada espécie, já que cada captura é diferente (hoje só o recorde é guardado) | depois da 7, sem pressa |
+| 25/12 | Tela do mapa: fundo muito cru, melhorar os gráficos; nome do Litoral bloqueado ficava coberto | 0.12.0 |
+| 25/12 | Rosto e cabeça do boneco: "boneco de cera", cabeça grande e quadrada; deixar bonito e harmonioso | 0.12.0 |
+| 25/12 | Deslizar o mapa: lagado, trava no meio, mapa curto; câmera da Amazônia puxa ao contrário e perde o boneco | 0.12.0 |
+| 25/12 | Tocar na água longe: não atravessar o mapa se dá para lançar de onde está; caminho longo e errado na Amazônia | 0.12.0 |
+| 25/12 | Tela de início poluída: logo nova ruim, botões grandes; quer algo limpo e harmonioso | 0.12.0 |
 
-Onda indicada = proposta de `ANALISE.md`, ainda sem confirmação dele. É tempestade de ideias: selecionar junto antes de fazer.
+Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.
