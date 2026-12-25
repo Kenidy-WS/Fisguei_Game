@@ -22,7 +22,7 @@ Atualizado em 25/12/2026.
 ## Próximo passo
 1. Ouvir o teste da 0.11.0 e do amigo (beta externo).
 2. O registro do jogo (Ajustes) mostra os quadros por segundo do iPhone: pedir se houver engasgo.
-3. Combinar a onda 6 (clima, eventos, conquistas, mais ações na pescaria).
+3. **Análise pendente:** `ANALISE.md` (topo, 25/12) traz a proposta das ondas 6 a 11 e quatro decisões do Kenidy. Combinar antes de implementar.
 
 ## Modelos
 O pescador é gerado por `python3 arte/pescador.py`, que grava `web/src/modelos/pescador.bin`. O logo é gerado por `python3 arte/logo.py`. O cenário é montado em `mundo.js`; as varas, em `varas3d.js` (`MODELOS` e `PINTURAS`; vara nova também entra em `regras.js`, pintura nova em `roupas.js`).

@@ -38,3 +38,19 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 24/12 | Progresso no iCloud, sem conta | antes de publicar |
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
+| 25/12 | Loja e outros estabelecimentos no mapa, com o boneco indo até eles; achar no mapa | 9 |
+| 25/12 | Peixes mais bem desenhados e em 3D nas telas | 7 |
+| 25/12 | Refazer a tela depois da captura, no tom do jogo | 7 |
+| 25/12 | Loja, álbum e demais telas com aspecto profissional | 7 e 9 |
+| 25/12 | Conquistas, missões e horários coerentes, sem brechas | 8 |
+| 25/12 | Brindes de check-in nos 7 primeiros dias, com progressão; dia perdido perde o brinde | 8 |
+| 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
+| 25/12 | Avatar personalizável, acompanhando a skin do boneco | 9 |
+| 25/12 | Mais roupas e loja de roupas caprichada | 9 |
+| 25/12 | Tela de login (planejar já) | 11 |
+| 25/12 | Rever modos Relaxante e Desafio, talvez um só | 6 |
+| 25/12 | Peixe fisgado escapa se o jogador não fizer nada | 6 |
+| 25/12 | Nem todo arremesso dá peixe, sem ficar chato nem lento | 6 |
+| 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) | 6 a 10 |
+
+Onda indicada = proposta de `ANALISE.md`, ainda sem confirmação dele. É tempestade de ideias: selecionar junto antes de fazer.
