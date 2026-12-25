@@ -154,7 +154,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   corpo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); corpo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); corpo.setIndex(idx); corpo.computeVertexNormals();
   { const n = corpo.attributes.normal; for (let i = 0; i <= N; i++) { const c = i * (K + 1), d = c + K, v = V(n.getX(c) + n.getX(d), n.getY(c) + n.getY(d), 0).normalize(); n.setXYZ(c, v.x, v.y, 0); n.setXYZ(d, v.x, v.y, 0); } } // sem emenda no dorso
   const pintura = new THREE.CanvasTexture(pintar(p, dourado)); pintura.colorSpace = THREE.SRGBColorSpace; pintura.anisotropy = 8;
-  const casca = new THREE.Mesh(corpo, ondular(new THREE.MeshPhysicalMaterial({ map: pintura, bumpMap: pintura, bumpScale: 1.6, roughness: 0.36, metalness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22, iridescence: 0.35, iridescenceIOR: 1.35, envMap: window.__env, envMapIntensity: 0.95, side: THREE.DoubleSide }), u_));
+  const casca = new THREE.Mesh(corpo, ondular(new THREE.MeshPhongMaterial({ map: pintura, shininess: dourado ? 90 : 46, specular: dourado ? '#b0842c' : '#3a4340', side: THREE.DoubleSide }), u_));
 
   // tudo que não é o corpo: uma malha só, com cor por vértice
   const pecas = [], cor = new THREE.Color(), nadCor = dourado ? '#f4a51e' : a.n, vivo = vivoDe(p, dourado), PINTADA = ['pintas', 'manchas', 'riscas', 'barrasfinas', 'barras'].includes(a.pad), TINTA_ = new THREE.Color(dourado ? '#a8690a' : a.m);
@@ -211,7 +211,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   }
   if (F.espinhos) for (let i = 0; i < 70; i++) { const y = 1 - (i / 69) * 1.5, q = i * 2.4, u = 0.4 + Math.cos(q) * Math.sqrt(1 - Math.min(1, y * y)) * 0.27, d = V(Math.cos(q) * 0.4, y, Math.sin(q)).normalize(), e = new THREE.ConeGeometry(0.009, 0.05, 5); e.translate(0, 0.02, 0); e.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)); const h = y > 0 ? top(u) : bot(u); e.translate(X(u), y * h * 0.98, Math.sin(q) * Math.sqrt(Math.max(0, 1 - y * y)) * lar(u) * 0.98); poe(e, '#f4e6bc'); }
   for (const q of pecas) if (!q.attributes.normal) q.computeVertexNormals();
-  const resto = new THREE.Mesh(mergeGeometries(pecas.map((q) => { for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(n)) q.deleteAttribute(n); return q; })), ondular(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08, clearcoat: 0.4, envMap: window.__env, envMapIntensity: 0.8, side: THREE.DoubleSide }), u_));
+  const resto = new THREE.Mesh(mergeGeometries(pecas.map((q) => { for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(n)) q.deleteAttribute(n); return q; })), ondular(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 50, specular: '#3c3c38', side: THREE.DoubleSide }), u_));
   pecas.forEach((q) => q.dispose());
   casca.castShadow = resto.castShadow = true; casca.frustumCulled = resto.frustumCulled = false; // o nado sai da caixa original
   g.add(casca, resto);

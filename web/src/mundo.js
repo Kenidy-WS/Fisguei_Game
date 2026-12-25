@@ -19,7 +19,7 @@ export const G = {
   cone: THREE.ConeGeometry, estrela: class { constructor() { return new THREE.OctahedronGeometry(1); } },
 };
 /** Copa de árvore: bola com tufos de folha, clara em cima e escura embaixo. "tom" é a luz pintada em cada ponto. */
-function copa(semente, det = 4, folhas = 0) {
+function copa(semente, det = 4, folhas = 0, soltas = false) {
   let q = semente; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
   const tufos = Array.from({ length: 26 }, () => { const y = r() * 2 - 1, a = r() * 6.283, h = Math.sqrt(1 - y * y); return [new THREE.Vector3(h * Math.cos(a), y, h * Math.sin(a)), 0.13 + r() * 0.12]; });
   const cru = new THREE.IcosahedronGeometry(1, det); cru.deleteAttribute('uv'); cru.deleteAttribute('normal');
@@ -44,6 +44,7 @@ function copa(semente, det = 4, folhas = 0) {
     idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
   }
   const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); f.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); f.setAttribute('tom', new THREE.Float32BufferAttribute(cor, 1)); f.setIndex(idx);
+  if (soltas) return [g, f]; // massa e folhas à parte: só a massa faz sombra
   return mergeGeometries([g, f]);
 }
 /** Saia de pinheiro: cone de ponta recortada, com sombra por baixo. */
@@ -57,7 +58,7 @@ function saia(n = 11) {
   g.computeVertexNormals(); g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
   return g;
 }
-G.copas = [copa(11, 2, 84), copa(57, 2, 84), copa(203, 2, 84)]; G.moitas = [copa(5, 1, 46), copa(91, 1, 46)]; G.longe = [copa(23, 1, 16), copa(71, 1, 16)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 6, 3);
+G.copas = [copa(11, 2, 84, true), copa(57, 2, 84, true), copa(203, 2, 84, true)]; G.moitas = [copa(5, 1, 46), copa(91, 1, 46)]; G.longe = [copa(23, 1, 8), copa(71, 1, 8)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 5, 2);
 // formas repetidas são montadas uma vez só; os vértices são partilhados, que é o que pesa no aparelho
 const feitas = new Map(), guardada = (k, fn) => { if (!feitas.has(k)) feitas.set(k, fn()); return feitas.get(k); };
 export const cil = (r1, r2, h, s = 10) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -105,8 +106,9 @@ function montar(id, festa) {
     if (!e) { g.computeBoundingSphere(); g.computeBoundingBox(); const b = g.boundingSphere; e = festivo || g.boundingBox.max.y > 1.15 ? [b.center.x, b.center.y, b.center.z, b.radius] : [0, 0, 0, 0]; }
     const q = new Int16Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) q[i * 4 + k] = Math.round((e[k] / 40) * 32767);
     g.setAttribute('inteiro', new THREE.BufferAttribute(q, 4, true));
-    destino.push(g);
+    g.userData = { quieta }; destino.push(g);
   }
+  let quieta = false; // peça que não faz sombra
   let inteiro = null, festivo = false; // enfeite: cada peça some sozinha se ficar na frente do peixe
   /** Marca tudo o que fn planta como um objeto só: centro a h de altura e raio r, para tamanho 1. */
   const altos = [];
@@ -116,7 +118,7 @@ function montar(id, festa) {
   const emBlocos = (lista) => {
     const blocos = new Map();
     for (const g of lista) {
-      g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere, k = `${Math.round(c.x / 11)},${Math.round(c.z / 11)},${radius > 0.3 ? 1 : 0}`;
+      g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere, k = `${Math.round(c.x / 11)},${Math.round(c.z / 11)},${radius > 0.3 && !g.userData.quieta ? 1 : 0}`;
       if (!blocos.has(k)) blocos.set(k, []); blocos.get(k).push(g);
     }
     for (const [k, l] of blocos) { const [x, z, sombra] = k.split(',').map(Number), m = malhaDe(l, !!sombra); partes.push({ m, x: x * 11, z: z * 11 }); }
@@ -131,7 +133,7 @@ function montar(id, festa) {
   /** Objeto separado, para poder se mexer. */
   const solto = (fn) => { const l = []; fn((geo, hex, pos, rot, esc) => peca(l, geo, hex, pos, rot, esc)); return malhaDe(l); };
   const elipse = (hex, p, sx, sy, sz, g = G.bola, a = add) => a(g, hex, p, E(0, rnd(0, 6), 0), V(sx, sy, sz));
-  const folhas_ = (hex, p, sx, sy, sz) => add(um(G.copas), hex, p, E(rnd(-0.2, 0.2), rnd(0, 6), 0), V(sx, sy, sz));
+  const folhas_ = (hex, p, sx, sy, sz) => { const [massa, folha] = um(G.copas), giro = E(rnd(-0.2, 0.2), rnd(0, 6), 0), t = V(sx, sy, sz); add(massa, hex, p, giro, t); const q = quieta; quieta = true; add(folha, hex, p, giro, t); quieta = q; };
   const haste = (a, b, r1, r2, hex, ad = add, s = 8) => {
     const d = b.clone().sub(a);
     ad(cil(r2, r1, d.length(), s), hex, a.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
@@ -589,8 +591,8 @@ function montar(id, festa) {
     if ((Math.abs(a) < X.x + 0.5 && b > X.z0 - 0.5 && b < X.z1 + 0.5) || d > (id === 'litoral' ? -7 : -1.9)) continue;
     const c = rnd() < 0.08 ? MATO[3] : MATO[Math.floor(rnd(0, 2.99))];
     inteiro = [a, 2 * s, b, 1.5 * s]; altos.push(inteiro); add(cil(0.13 * s, 0.2 * s, 1.5 * s, 5), '#7d5232', V(a, 0.7 * s, b));
-    for (const [i, j, k, r_] of [[0, 2.2, 0, 1.15], [-0.62, 1.85, 0.3, 0.8], [0.6, 1.95, -0.1, 0.78]]) add(um(G.longe), c, V(a + i * s, j * s, b + k * s), E(0, rnd(0, 6), 0), V(r_ * s, r_ * s * 0.88, r_ * s));
-    inteiro = null;
+    for (const [i, j, k, r_] of [[0, 2.2, 0, 1.15], [-0.62, 1.85, 0.3, 0.8], [0.6, 1.95, -0.1, 0.78]]) { quieta = i !== 0; add(um(G.longe), c, V(a + i * s, j * s, b + k * s), E(0, rnd(0, 6), 0), V(r_ * s, r_ * s * 0.88, r_ * s)); } // só a copa maior faz sombra
+    quieta = false; inteiro = null;
   }
 
   if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
@@ -609,13 +611,28 @@ function montar(id, festa) {
       flutuam.forEach((f, i) => { f.m.position.y = f.y + Math.sin(t * 1.4 + i) * f.amp; f.m.rotation.z = Math.sin(t * 1.1 + i) * f.amp * 0.5; });
       giram.forEach((fn) => fn(t));
     },
-    tom(c) { aguaMat.uniforms.tom.value.set(c); },
+    tom(c, p, clima) { const u = aguaMat.uniforms, q = CEU_AGUA[p] || CEU_AGUA.dia, nublado = clima && clima !== 'limpo'; u.tom.value.set(c); u.ceu.value.set(q[0]); u.zenite.value.set(q[1]); u.brilho.value.set(q[2]); u.forca.value = nublado ? 0.12 : p === 'noite' ? 0.7 : 1; if (nublado) { const z = new THREE.Color('#9fb3bb').multiplyScalar(p === 'noite' ? 0.3 : 0.85); u.ceu.value.lerp(z, 0.6); u.zenite.value.lerp(z, 0.6); } },
+    polarizado(v) { aguaMat.uniforms.pol.value = v ? 1 : 0; },
     descartar() {
       grupo.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
     },
   };
 }
 
+/** O mesmo ruído, já calculado numa textura que se repete a cada 32: uma leitura no lugar de dezenas de contas por ponto. */
+export const mapaRuido = { value: (() => {
+  const N = 256, U = 32, tab = (n) => { let q = 48271 + n * 977; return Array.from({ length: n * n }, () => (q = (q * 16807) % 2147483647) / 2147483647); };
+  const T = { 32: tab(32), 64: tab(64), 128: tab(128) }, sv = (t) => t * t * (3 - 2 * t);
+  const val = (x, y, n) => { const g = T[n], i = Math.floor(x), j = Math.floor(y), u = sv(x - i), v = sv(y - j), c = (a, b) => g[((b % n) + n) % n * n + ((a % n) + n) % n]; return (c(i, j) * (1 - u) + c(i + 1, j) * u) * (1 - v) + (c(i, j + 1) * (1 - u) + c(i + 1, j + 1) * u) * v; };
+  const d = new Uint8Array(N * N * 4);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / N * U, y = j / N * U, a = val(x, y, 32); d.set([a * 255, (a * 0.55 + val(x * 2 + 7, y * 2 + 7, 64) * 0.3 + val(x * 4 + 3, y * 4 + 3, 128) * 0.15) * 255, 0, 255], (j * N + i) * 4); }
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+})() };
+const RUIDO_T = `
+  uniform sampler2D mapaRuido;
+  float acaso(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+  float ruido(vec2 q){ return texture2D(mapaRuido, q*0.03125).r; }
+  float nuvem(vec2 q){ return texture2D(mapaRuido, q*0.03125).g; }`;
 export const RUIDO = `
   float acaso(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
   float ruido(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f); return mix(mix(acaso(i), acaso(i+vec2(1,0)), f.x), mix(acaso(i+vec2(0,1)), acaso(i+vec2(1,1)), f.x), f.y); }
@@ -623,11 +640,11 @@ export const RUIDO = `
 /** Chão pintado ponto a ponto: grama com manchas macias, pincelada de capim, trilha de terra, areia e beira molhada. */
 function materialChao(paleta, areia, molhada, leito, margem) {
   const m = new THREE.MeshLambertMaterial();
-  const u = { g0: { value: paleta[0] }, g1: { value: paleta[1] }, g2: { value: paleta[2] }, areia: { value: areia }, molhada: { value: molhada }, leito: { value: leito }, margem: { value: margem } };
+  const u = { g0: { value: paleta[0] }, g1: { value: paleta[1] }, g2: { value: paleta[2] }, areia: { value: areia }, molhada: { value: molhada }, leito: { value: leito }, margem: { value: margem }, mapaRuido };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float d, trilha; varying float vd, vt; varying vec2 vxz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvd = d; vt = trilha; vxz = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vd, vt; varying vec2 vxz; uniform vec3 g0, g1, g2, areia, molhada, leito; uniform float margem;' + RUIDO).replace('#include <color_fragment>', `
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vd, vt; varying vec2 vxz; uniform vec3 g0, g1, g2, areia, molhada, leito; uniform float margem;' + RUIDO_T).replace('#include <color_fragment>', `
       float n = nuvem(vxz*0.42), fino = ruido(vxz*vec2(9.0, 5.0)), grao = ruido(vxz*21.0);
       vec3 grama = mix(g2, g0, smoothstep(0.3, 0.46, n)); grama = mix(grama, g1, smoothstep(0.54, 0.7, n));
       grama *= 0.93 + 0.13*fino; grama += vec3(0.035, 0.045, 0.0) * smoothstep(0.78, 0.9, ruido(vxz*vec2(15.0, 6.0)));
@@ -648,7 +665,7 @@ function abrirVista(material, some = true) {
   material.customProgramCacheKey = () => `cenario${some}`;
   material.alphaToCoverage = some; // translúcido limpo, sem ordenar os blocos do mapa
   material.onBeforeCompile = (sh) => {
-    sh.uniforms.furo = furo;
+    sh.uniforms.furo = furo; sh.uniforms.mapaRuido = mapaRuido;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 inteiro; uniform vec4 furo; varying float vCheio; varying vec3 vOnde;').replace('#include <project_vertex>', `#include <project_vertex>
       vOnde = (modelMatrix * vec4(position, 1.0)).xyz; vCheio = 1.0;
       if (inteiro.w > 0.0) {
@@ -658,7 +675,7 @@ function abrirVista(material, some = true) {
         perto = max(perto, furo.w * (1.0 - smoothstep(0.7, 0.76, cz / pz))); // de perto, nada passa na frente da câmera
         vCheio = 1.0 - frente * perto * furo.w; // só some com a câmera de perto; no mapa tudo é sólido
       }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio; varying vec3 vOnde;\n' + RUIDO)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio; varying vec3 vOnde;\n' + RUIDO_T)
       // folha e capim têm dois lados iguais: sem isto, metade ficava preta
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
       .replace('#include <opaque_fragment>', `{ vec3 vv = normalize(vViewPosition); float bo = pow(1.0 - clamp(dot(normal, vv), 0.0, 1.0), 3.0); outgoingLight += diffuseColor.rgb * vec3(1.0,0.93,0.72) * bo * 0.22; }\n#include <opaque_fragment>`)
@@ -698,13 +715,15 @@ function criarHorizonte(cena) {
     pintar(id, periodo) {
       const [alto, baixo, k] = LUZ[periodo]; cores.alto.value.set(alto); cores.baixo.value.set(baixo);
       const b = new THREE.Color(baixo), v = new THREE.Color(VERDE[id]).multiplyScalar(k);
-      chao.material.color.copy(v).lerp(b, id === 'litoral' ? 0.03 : 0.12);
+      if (id === 'litoral') chao.material.color.set({ dia: '#a3cbe0', tarde: '#e6bf9a', noite: '#2b4a80' }[periodo]); else chao.material.color.copy(v).lerp(b, 0.12); // no mar, a cor da água lá longe
       morros[0].material.color.copy(v).multiplyScalar(0.8).lerp(b, 0.3); morros[1].material.color.copy(v).multiplyScalar(0.72).lerp(b, 0.62);
       for (const m of morros) m.visible = id !== 'litoral';
     },
   };
 }
 
+/** Horizonte, alto do céu e cor do sol (ou da lua) refletidos na água. */
+const CEU_AGUA = { dia: ['#c4e6f2', '#5fb0cf', '#fff3d4'], tarde: ['#ffcf98', '#8e86b8', '#ffc070'], noite: ['#4a6cae', '#1c2f63', '#cfe0ff'] };
 function materialAgua(mapa) {
   const CORES = {
     lago: ['#1d5f6b', '#3b98a0', '#8fd0bf'], jauru: ['#2e5236', '#628a52', '#c9cf98'], pantanal: ['#2c5744', '#4f8a68', '#a6c99a'],
@@ -713,14 +732,16 @@ function materialAgua(mapa) {
   const id = Object.keys(MAPAS).find((k) => MAPAS[k] === mapa);
   return new THREE.ShaderMaterial({
     transparent: true,
-    uniforms: { ceu: { value: new THREE.Color('#bfe3f2') }, solDir: { value: new THREE.Vector3(-0.45, 0.62, -0.64).normalize() }, mata: { value: new THREE.Color(id === 'litoral' ? '#0b4a78' : '#1c3a22') },
+    uniforms: {
+      mapaRuido, ceu: { value: new THREE.Color(CEU_AGUA.dia[0]) }, zenite: { value: new THREE.Color(CEU_AGUA.dia[1]) }, brilho: { value: new THREE.Color(CEU_AGUA.dia[2]) }, forca: { value: 1 }, pol: { value: 0 },
+      solDir: { value: new THREE.Vector3(-0.45, 0.62, -0.64).normalize() }, mata: { value: new THREE.Color({ lago: '#25503a', jauru: '#24482c', pantanal: '#3a4a26', amazonia: '#122a18', litoral: '#0b4a78' }[id]) },
       t: { value: 0 }, tom: { value: new THREE.Color('#ffffff') }, prof: { value: mapa.fundo }, mar: { value: mapa.mar ? 1 : 0 },
       fundo: { value: new THREE.Color(CORES[id][0]) }, meio: { value: new THREE.Color(CORES[id][1]) }, raso: { value: new THREE.Color(CORES[id][2]) },
     },
     vertexShader: 'attribute float d; varying float vd; varying vec3 w; void main(){ vd=d; w=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: `
       precision highp float;
-      uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso, ceu, solDir, mata; varying float vd; varying vec3 w; ${RUIDO}
+      uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso, ceu, zenite, brilho, solDir, mata; uniform float forca, pol; varying float vd; varying vec3 w; ${RUIDO_T}
       float alt(vec2 q){ return ruido(q*vec2(.55,.95) + vec2(t*.10, t*.07))*.72 + ruido(q*vec2(1.5,2.3) - vec2(t*.13, -t*.09))*.28; }
       float rede(vec2 q){ q += vec2(ruido(q*.9 + t*.16), ruido(q*.9 + 9.0 - t*.14))*1.7; float a = abs(ruido(q*1.7 + t*.12) - .5) + abs(ruido(q*1.7 + 31.0 - t*.1) - .5); return pow(1.0 - smoothstep(0.0, .30, a), 2.0); }
       void main(){
@@ -735,17 +756,17 @@ function materialAgua(mapa) {
         float fr = .03 + .97*pow(1.0 - max(dot(n, v), 0.0), 4.0);
         vec3 r = reflect(-v, n); float sobe = clamp(r.y, 0.0, 1.0);
         float orla = 1.0 - smoothstep(0.15, 1.9 + (nuvem(p*1.3 + dz*3.0) - .5)*1.6, vd); // a mata espelhada junto da margem
-        vec3 reflexo = mix(ceu*1.05, mix(ceu, vec3(.40,.68,.76), .7), sobe); reflexo = mix(reflexo, mata, orla*.72*(1.0 - mar));
-        c = mix(c, reflexo, clamp(fr*1.5 + .02, 0.0, .7)*smoothstep(0.0, .25, vd));
-        vec3 hh = normalize(v + solDir); float lar = pow(max(dot(n, hh), 0.0), 60.0); c += vec3(1.0,.95,.82)*lar*.16;
+        vec3 reflexo = mix(ceu, zenite, smoothstep(0.05, .85, sobe)); reflexo = mix(reflexo, mata, orla*.72*(1.0 - mar));
+        c *= tom; c = mix(c, reflexo, clamp(fr*1.5 + .05, 0.0, .7)*smoothstep(0.0, .25, vd)*(1.0 - .85*pol));
+        vec3 hh = normalize(v + solDir); float lar = pow(max(dot(n, hh), 0.0), 60.0); c += brilho*lar*.17*forca;
         vec2 g = p*vec2(2.1,3.4) + n.xz*4.0, cel = floor(g); float a0 = acaso(cel), b0 = acaso(cel+17.0); vec2 qf = (fract(g) - vec2(.25+.5*a0,.25+.5*b0))*vec2(1.0,2.4); // faíscas só no caminho do sol
-        c += vec3(1.0,.98,.9)*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95;
+        c += brilho*forca*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95;
         float onda = vd + (nuvem(p*2.1 + vec2(t*.10, 0.)) - .5)*.34 + sin(t*1.1 + p.x*.8)*.035;
         c = mix(c, c*vec3(.72,.76,.74), (1.0 - smoothstep(.0, .5, vd))*.35);
         float espuma = (1.0 - smoothstep(0.02, 0.10, onda))*.75 + (1.0 - smoothstep(0.0, .035, abs(onda - .27)))*.28*step(.42, ruido(p*3.0));
-        c = mix(c, vec3(0.95, 0.99, 0.95), clamp(espuma, 0.0, 1.0));
-        if (mar > 0.5) { float o = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3 + nuvem(p)*1.5); c = mix(c, vec3(1.0), smoothstep(0.80,1.0,o)*(1.0-smoothstep(0.3,3.2,vd))*0.7*smoothstep(.3,.6,ruido(p*2.4))); }
-        gl_FragColor = vec4(c*tom*mix(vec3(1.0), tom, .5), mix(0.55, 1.0, smoothstep(0.0, 0.7, vd)));
+        c = mix(c, vec3(0.95, 0.99, 0.95)*tom, clamp(espuma, 0.0, 1.0));
+        if (mar > 0.5) { float o = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3 + nuvem(p)*1.5); c = mix(c, tom, smoothstep(0.80,1.0,o)*(1.0-smoothstep(0.3,3.2,vd))*0.7*smoothstep(.3,.6,ruido(p*2.4))); }
+        gl_FragColor = vec4(c, mix(0.55, 1.0, smoothstep(0.0, 0.7, vd)));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -753,19 +774,22 @@ function materialAgua(mapa) {
 }
 
 export function criarMundo(cena) {
-  let atual = null, tom = '#ffffff', qual = 'lago', periodo = 'dia';
+  let atual = null, tom = '#ffffff', qual = 'lago', periodo = 'dia', clima = 'limpo', feito = '', pol = false;
   const horizonte = criarHorizonte(cena);
   return {
     get lampiao() { return atual.vidro.position; },
     get caminho() { return atual.caminho; },
     get trilhas() { return atual.trilhas; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {
+      if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }
       atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo);
-      atual.tom(tom);
+      atual.tom(tom, periodo, clima); atual.polarizado(pol);
       cena.add(atual.grupo);
     },
-    luz(c, p) { tom = c; periodo = p; atual?.tom(c); horizonte.pintar(qual, p); },
+    luz(c, p, q) { tom = c; periodo = p; clima = q; atual?.tom(c, p, q); horizonte.pintar(qual, p); },
+    /** Óculos polarizado: tira o reflexo do céu da água, como o de verdade. */
+    polarizado(v) { pol = v; atual?.polarizado(v); },
     vista(tudo) { atual.vista(tudo); }, tapado(de, p) { return atual.tapado(de, p); },
     animar(t, perto, onde) {
       atual.animar(t, perto); horizonte.grupo.visible = onde.y < 20; horizonte.ceu.material.uniforms.t.value = t;

@@ -47,7 +47,6 @@ document.body.prepend(renderer.domElement);
 
 const cena = new THREE.Scene();
 cena.background = new THREE.Color('#98c656');
-window.__env = (() => { const pm = new THREE.PMREMGenerator(renderer), e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 v; void main(){ float h = v.y; vec3 c = mix(vec3(.16,.22,.12), vec3(.75,.9,.95), smoothstep(-.1,.15,h)); c = mix(c, vec3(.28,.55,.9), smoothstep(.2,1.,h)); c += vec3(9.,7.6,5.)*pow(max(dot(normalize(v), normalize(vec3(-.6,.7,.55))),0.),60.); c += vec3(1.4,1.5,1.6)*smoothstep(.35,.5,h)*smoothstep(.65,.5,h)*step(0.,sin(v.x*7.)); gl_FragColor = vec4(c,1.); }' }))); const r = pm.fromScene(e, 0.02).texture; pm.dispose(); return r; })();
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 200);
 
 const hemi = new THREE.HemisphereLight('#f4fbff', '#7c8f4a', 2.0);
@@ -90,15 +89,15 @@ function aplicarLuz() {
   if (p === periodo && c === clima) return;
   periodo = p; clima = c;
   const L = {
-    dia: ['#cfe4ff', '#8d8048', 1.75, '#ffe2ae', 2.75, [-11, 13, 5], '#ffffff', '#98c656'],
-    tarde: ['#c9c6ea', '#8a6a48', 1.5, '#ff9440', 4.0, [-15, 8, 3], '#ffe2cc', '#98c656'],
-    noite: ['#6f8fd8', '#2a3350', 1.25, '#9fbcff', 1.3, [9, 14, -5], '#7f95d6', '#4a7058'],
+    dia: ['#d3e6ff', '#96894c', 1.85, '#ffe3b2', 2.7, [-11, 13, 5], '#ffffff', '#98c656'],
+    tarde: ['#d6cdea', '#93704a', 1.65, '#ff9c4c', 3.6, [-14, 9, 4], '#ffe0c8', '#98c656'],
+    noite: ['#8fabe6', '#33406a', 1.75, '#b4ccff', 1.9, [8, 14, -4], '#8ea4e0', '#4a7058'],
   }[p];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2];
   sol.color.set(L[3]); sol.intensity = L[4]; luzDe.set(...L[5]);
   if (clima === 'chuva') { sol.intensity *= 0.62; hemi.intensity *= 1.02; hemi.color.lerp(CINZA, 0.28); L[6] = `#${new THREE.Color(L[6]).lerp(CINZA, 0.3).getHexString()}`; }
   if (clima === 'neblina') { sol.intensity *= 0.6; hemi.intensity *= 1.12; }
-  mundo.luz(L[6], p); cena.background.set(L[7]);
+  mundo.luz(L[6], p, c); cena.background.set(L[7]);
   if (p === 'noite') cena.add(lampiao, luzDele); else cena.remove(lampiao, luzDele);
   pescador.noite(p === 'noite');
   ambiente({ noite: p === 'noite', chuva: clima === 'chuva' });
@@ -162,7 +161,7 @@ const ui = criarUI(estado, {
 queueMicrotask(() => vestirPescador(estado.roupa));
 let vestido = estado.roupa;
 function vestirPescador(r) {
-  sombras.nitidez(!!estado.equip.polarizado);
+  sombras.nitidez(!!estado.equip.polarizado); mundo.polarizado(!!estado.equip.polarizado);
   vestido = r;
   pescador.vestir(r); pescador.vara(estado.vara, r.vara, estado.tralha.molinete || 0);
   tralha.cor(r.boia);
