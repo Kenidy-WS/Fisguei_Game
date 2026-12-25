@@ -27,7 +27,7 @@ export function salvar(estado) {
   nativo()?.postMessage({ tipo: 'salvar', dados });
 }
 
-let ctx = null, ligado = true, saidaEfeitos = null, saidaAmbiente = null;
+let ctx = null, ligado = true, pausado = false, saidaEfeitos = null, saidaAmbiente = null;
 const volumes = { efeitos: 0.8, ambiente: 0.6 };
 function aplicarVolumes() {
   if (!ctx) return;
@@ -35,7 +35,14 @@ function aplicarVolumes() {
   saidaAmbiente.gain.value = volumes.ambiente;
 }
 export function ajustarVolumes(efeitos, amb) { volumes.efeitos = efeitos; volumes.ambiente = amb; aplicarVolumes(); }
-export function somLigado(v) { ligado = v; if (ctx) v ? ctx.resume() : ctx.suspend(); }
+export function somLigado(v) { ligado = v; if (ctx) v && !pausado ? ctx.resume() : ctx.suspend(); }
+/** O som só toca com o jogo na tela: para ao minimizar, trocar de app ou bloquear. */
+export function pausarSom(v) {
+  pausado = v;
+  if (!v) return acordarSom();
+  clearTimeout(conferindo);
+  ctx?.suspend().catch(() => {});
+}
 export function iniciarSom() {
   if (ctx) { acordarSom(); return; }
   // toca mesmo com o iPhone no silencioso; quem desliga é o jogador, nos ajustes
@@ -48,18 +55,18 @@ export function iniciarSom() {
   aplicarVolumes();
   ctx.onstatechange = () => anotar('som:', ctx.state);
   anotar('som: criado', ctx.state);
-  if (!ligado) ctx.suspend();
+  if (!ligado || pausado) ctx.suspend();
   iniciarAmbiente();
 }
 
 /** O iPhone interrompe o áudio (ligação, outro app, tela bloqueada). Retoma; se travar, refaz. */
 let conferindo = 0;
 export function acordarSom() {
-  if (!ctx || !ligado || ctx.state === 'running') return;
+  if (!ctx || !ligado || pausado || ctx.state === 'running') return;
   ctx.resume().catch((e) => anotar('som: falhou ao retomar', String(e)));
   clearTimeout(conferindo);
   conferindo = setTimeout(() => {
-    if (!ligado || !ctx || ctx.state === 'running' || document.hidden) return;
+    if (!ligado || pausado || !ctx || ctx.state === 'running' || document.hidden) return;
     anotar('som: travado em', ctx.state, '- recriando');
     const velho = ctx; ctx = null; filtro = null; velho.onstatechange = null; velho.close().catch(() => {});
     iniciarSom();
@@ -110,7 +117,7 @@ function nota(freq, atraso, dur, vol) {
   o.connect(g).connect(saidaAmbiente); o.start(t); o.stop(t + dur + 0.05);
 }
 function tom(freq, dur, tipo = 'sine', vol = 0.15, atraso = 0, sobe = 0, saida = saidaEfeitos) {
-  if (!ctx || !ligado) return;
+  if (!ctx || !ligado || pausado) return;
   const t = ctx.currentTime + atraso, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = tipo; o.frequency.setValueAtTime(freq, t);
   if (sobe) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + sobe), t + dur);
@@ -119,7 +126,7 @@ function tom(freq, dur, tipo = 'sine', vol = 0.15, atraso = 0, sobe = 0, saida =
 }
 /** Chiado filtrado com entrada e saída suaves (sem estalo). */
 function sopro(dur, de, ate, vol, ataque = 0.02, atraso = 0, tipo = 'lowpass') {
-  if (!ctx || !ligado) return;
+  if (!ctx || !ligado || pausado) return;
   const t = ctx.currentTime + atraso, n = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0, v = 0; i < n; i++) { v += ((Math.random() * 2 - 1) - v) * 0.5; d[i] = v; }
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();

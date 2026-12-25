@@ -22,9 +22,15 @@ struct FisgueiApp: App {
                 .onChange(of: fase) { _, nova in
                     // retoma o áudio depois de ligação ou de outro app
                     if nova == .active { try? AVAudioSession.sharedInstance().setActive(true) }
+                    // som e partida só andam com o jogo na tela
+                    NotificationCenter.default.post(name: .jogoNaTela, object: nova == .active)
                 }
         }
     }
+}
+
+extension Notification.Name {
+    static let jogoNaTela = Notification.Name("jogoNaTela")
 }
 
 /// Mostra o jogo (pasta `dist`, embutida no app) em tela cheia.
@@ -39,6 +45,7 @@ struct JogoView: UIViewRepresentable {
 
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator
+        context.coordinator.observarTela(web)
         web.isOpaque = false
         web.backgroundColor = UIColor(red: 0.11, green: 0.37, blue: 0.42, alpha: 1)
         web.scrollView.isScrollEnabled = false
@@ -59,6 +66,19 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let chave = "progresso"
 
     private let vibrador = Vibrador()
+    private var observador: NSObjectProtocol?
+
+    /// Avisa o jogo quando ele sai da tela ou volta.
+    func observarTela(_ web: WKWebView) {
+        observador = NotificationCenter.default.addObserver(forName: .jogoNaTela, object: nil, queue: .main) { [weak web] aviso in
+            let naTela = aviso.object as? Bool ?? true
+            web?.evaluateJavaScript("window.fisgueiPausa && window.fisgueiPausa(\(naTela ? "false" : "true"))", completionHandler: nil)
+        }
+    }
+
+    deinit {
+        if let observador { NotificationCenter.default.removeObserver(observador) }
+    }
 
     /// Entrega o progresso salvo ao jogo antes de ele começar.
     static func entregarProgresso(_ controller: WKUserContentController) {

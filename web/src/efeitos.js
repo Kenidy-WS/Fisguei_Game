@@ -57,9 +57,9 @@ export function criarSombras(cena, inicial) {
 export function criarParticulas(cena) {
   const vivas = [];
   const anel = new THREE.RingGeometry(0.86, 1, 36); anel.rotateX(-Math.PI / 2);
-  const gota = new THREE.SphereGeometry(0.06, 6, 5);
+  const gota = new THREE.SphereGeometry(0.042, 8, 6);
   const novo = (geo, cor, pos, dados) => {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cor, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cor, transparent: true, depthWrite: false }));
     m.position.copy(pos); cena.add(m); vivas.push({ m, idade: 0, ...dados });
   };
   return {
@@ -76,7 +76,7 @@ export function criarParticulas(cena) {
         const k = o.idade / o.vida;
         if (k >= 1) { cena.remove(o.m); o.m.material.dispose(); vivas.splice(i, 1); continue; }
         if (o.tipo === 'anel') { o.m.scale.setScalar(0.12 + k * o.tam); o.m.material.opacity = (1 - k) * 0.75; }
-        else { o.v.y -= 9 * dt; o.m.position.addScaledVector(o.v, dt); o.m.material.opacity = 1 - k * k; }
+        else { o.v.y -= 9 * dt; o.m.position.addScaledVector(o.v, dt); o.m.scale.setScalar(1 - k * 0.6); o.m.material.opacity = 0.9 * (1 - k * k); }
       }
     },
   };

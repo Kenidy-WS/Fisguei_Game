@@ -12,14 +12,14 @@ Atualizado em 24/12/2026.
   - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
-## Onda atual: 3, sensação (ritmo, câmera e botões)
-**Estado:** 0.7.0 testada no iPhone em 24/12; funcionou bem, com ajustes anotados em `docs/ANALISE_0.7.0.md`. Kenidy pediu para ficar só na análise: **nada foi alterado no jogo depois do teste.**
+## Onda atual: 3, sensação
+**Estado:** 0.8.0 pronta (ritmo, fisgada, captura, câmera, bordas, som ao minimizar, sobreposição). Testada no navegador; falta validar no iPhone.
 
-**Pronto quando:** as ações forem suaves, a câmera começar mais perto e os botões não se sobrepuserem, validado no iPhone.
+**Pronto quando:** o Kenidy validar no iPhone.
 
-## Próximo chat
-1. Ler `docs/ANALISE_0.7.0.md` e pedir o print dos botões.
-2. Analisar, propor o plano em passos e combinar antes de implementar.
+## Próximo passo
+1. Ouvir o teste da 0.8.0.
+2. Combinar os pedidos novos de `docs/ANALISE.md` (interface de jogo, tocar e lançar, alcance, andar, personagem e cenário) antes de implementar.
 
 ## Ainda não confirmado
 Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem retorno específico.

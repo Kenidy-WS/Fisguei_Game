@@ -24,16 +24,13 @@ button:active:not(:disabled){transform:scale(.94)}
 #pMoedas{height:44px;display:flex;align-items:center;gap:6px;padding:0 12px 0 9px;font-weight:900;font-size:15px}
 #pMoedas.pulsa{animation:pulsa .4s var(--mola)}@keyframes pulsa{50%{transform:scale(1.14)}}
 .redondo{width:44px;height:44px;display:grid;place-items:center;flex:none}
-#doDia{position:fixed;left:12px;top:calc(var(--topo) + 64px);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;text-align:left;line-height:1.2}
-#doDia canvas{width:50px;height:28px}#doDia b{display:block;font-size:12px}#doDia span{font-size:10px;color:var(--suave)}
 
 #aviso{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topo) + 116px);width:max-content;max-width:88%;
-  background:rgba(12,48,64,.88);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;text-align:center;pointer-events:none;animation:surge .25s var(--mola)}
-@keyframes surge{from{opacity:0;transform:translateX(-50%) translateY(-8px)}}
-#aviso.forte{background:var(--laranja);font-size:26px;font-weight:900;padding:14px 28px;animation:pulo .3s ease-in-out infinite alternate}
+  background:rgba(12,48,64,.88);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;text-align:center;pointer-events:none}
+#aviso.forte{background:var(--laranja);font-size:26px;font-weight:900;padding:14px 28px;animation:pulo .5s ease-in-out infinite alternate}
 @keyframes pulo{to{transform:translateX(-50%) scale(1.09)}}
 
-#pLivre{position:fixed;left:0;right:0;bottom:0;max-width:500px;margin:auto;padding:0 12px calc(var(--base) + 8px);animation:entra .3s ease-out}
+#pLivre{position:fixed;left:0;right:0;bottom:0;max-width:500px;margin:auto;padding:0 12px calc(var(--base) + 8px)}
 @keyframes entra{from{opacity:0;transform:translateY(24px)}}
 #opcoes{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;gap:8px}
 #modos{display:flex;padding:4px;gap:2px}
@@ -42,12 +39,12 @@ button:active:not(:disabled){transform:scale(.94)}
 #iscas{display:flex;gap:7px}
 #iscas button{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(251,246,236,.94);display:grid;place-items:center;border:3px solid transparent;box-shadow:0 2px 10px rgba(6,35,50,.22)}
 #iscas button.sel{border-color:var(--laranja);color:var(--laranja)}
-#iscas em{position:absolute;right:-4px;bottom:-4px;min-width:18px;border-radius:9px;background:var(--tinta);color:#fff;font:800 10px/18px inherit;font-style:normal;padding:0 4px}
+#iscas em{position:absolute;right:-4px;bottom:-4px;min-width:18px;border-radius:9px;background:var(--tinta);color:#fff;font-size:10px;line-height:18px;font-weight:800;font-style:normal;text-align:center;padding:0 4px}
 #menu{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;background:rgba(251,246,236,.96);border-radius:22px;padding:7px 4px;box-shadow:0 4px 18px rgba(6,35,50,.28)}
 #menu button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;padding:3px}
 #menu button.alerta::after{content:"";position:absolute;top:0;right:24%;width:11px;height:11px;border-radius:50%;background:var(--laranja);border:2px solid var(--creme);animation:pulsa 1.2s infinite}
 
-#pBriga{position:fixed;left:0;right:0;bottom:0;max-width:500px;margin:auto;padding:0 12px calc(var(--base) + 14px);text-align:center;animation:entra .2s ease-out}
+#pBriga{position:fixed;left:0;right:0;bottom:0;max-width:500px;margin:auto;padding:0 12px calc(var(--base) + 14px);text-align:center}
 .medidas{padding:12px 16px 14px;margin-bottom:14px}
 #dica{font-weight:900;font-size:15px;margin-bottom:10px}#dica.perigo{color:#d5391f}
 .trilho{height:10px;background:var(--linha);border-radius:9px;overflow:hidden}.trilho i{display:block;height:100%;width:0;border-radius:9px}
@@ -88,12 +85,13 @@ h2{margin:0;font-size:24px;letter-spacing:-.3px}h3{margin:18px 2px 8px;font-size
 .detalhe{font-size:13px;color:var(--suave);margin:4px 0}
 .centro p{margin:8px 0}
 
-#premio{position:fixed;inset:0;background:radial-gradient(circle at 50% 36%,rgba(30,111,126,.93),rgba(5,28,40,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--topo) + 20px) 22px calc(var(--base) + 20px);color:#fff;text-align:center;animation:aparece .25s;overflow:hidden}
+#premio{position:fixed;inset:0;background:radial-gradient(circle at 50% 36%,rgba(30,111,126,.93),rgba(5,28,40,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--topo) + 20px) 22px calc(var(--base) + 20px);color:#fff;text-align:center;animation:aparece .6s;overflow:hidden}
+#premio.saindo{opacity:0;transition:opacity .35s;pointer-events:none}
 #premio .raios{position:absolute;left:50%;top:36%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 9deg,transparent 9deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(#000 10%,transparent 62%);mask:radial-gradient(#000 10%,transparent 62%);animation:gira 24s linear infinite;pointer-events:none}
 #premio.ouro{background:radial-gradient(circle at 50% 36%,#c98d14,rgba(60,34,4,.97))}
 #premio>*:not(.raios){position:relative;max-width:420px;width:100%}
-#premio canvas{width:100%;height:auto;animation:salta .6s var(--mola);filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
-@keyframes salta{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+#premio canvas{width:100%;height:auto;animation:salta .7s ease-out;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+@keyframes salta{from{transform:scale(.86);opacity:0}}
 #premio h2{font-size:32px}#premio .peso{font-size:44px;font-weight:900;margin:2px 0 14px}
 #premio .ganhos{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
 #premio .ganhos div{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:14px;padding:9px 16px;font-weight:900;animation:entra .4s .25s ease-out backwards}
@@ -153,7 +151,7 @@ body.abrindo #hud{display:none}
 
 /* tamanhos mais discretos */
 #pLivre{padding-bottom:calc(var(--base) + 8px)}
-#opcoes{margin-bottom:104px}
+#opcoes{margin-bottom:126px}
 #menu{margin-top:0;border-radius:18px;padding:5px 4px}#menu .ic{width:22px;height:22px}#menu button{font-size:10px}
 #forca{position:fixed;left:50px;right:50px;bottom:calc(var(--base) + 176px);height:14px;margin:0}
 #modos button{padding:7px 9px;font-size:11px}
@@ -161,12 +159,12 @@ body.abrindo #hud{display:none}
 #nivelAnel{width:42px;height:42px}#nivelAnel b{font-size:16px}
 #btRegiao,#pMoedas{height:40px}.redondo{width:40px;height:40px}
 #btRegiao b{font-size:13px}#btRegiao span{font-size:10px}
-#doDia{top:calc(var(--topo) + 56px)}
 #pBriga{padding-bottom:calc(var(--base) + 180px)}
 .medidas{padding:9px 14px 11px;margin:0 16px}#dica{font-size:14px;margin-bottom:7px}
 .principal{font-size:17px;padding:13px}
 
 /* desenhos e volume */
+.item .selo canvas{width:42px}
 .item .selo.desenho{width:56px;height:56px;background:#eef3f1}
 .roupa svg{width:42px;height:42px}
 .volume input{width:100%;accent-color:var(--agua);margin-top:8px}
@@ -195,9 +193,16 @@ h2{font-size:21px}.item{padding:10px}
 #menu{padding:4px}
 
 /* mensagens: um lugar só, perto do botão */
-#aviso{top:auto;bottom:calc(var(--base) + 196px);font-size:12px;padding:7px 14px;font-weight:800}
+#aviso{top:auto;bottom:calc(var(--base) + 236px);font-size:12px;padding:7px 14px;font-weight:800}
 #aviso.forte{font-size:19px;padding:9px 22px}
-#doDia .agora{display:block;color:var(--laranja);font-weight:800;max-width:200px}
 .regioes{grid-template-columns:repeat(5,1fr);gap:5px}.regioes b{font-size:11px}
-.carta{position:relative}.carta .hora{position:absolute;top:4px;right:4px;font:800 8px/1 inherit;font-style:normal;background:var(--ouro);color:var(--tinta);border-radius:6px;padding:3px 4px}
+.carta{position:relative}.carta .hora{position:absolute;top:4px;right:4px;font-size:8px;line-height:1;font-weight:800;font-style:normal;background:var(--ouro);color:var(--tinta);border-radius:6px;padding:3px 4px}
 #pLivre:has(#forca:not([hidden])) #opcoes{visibility:hidden}
+
+/* entrar e sair com calma: o que chega espera o que sai */
+#topo,#pLivre,#pBriga,#acao,#aviso{transition:opacity .3s ease-out .14s,transform .36s ease-out .14s,visibility 0s}
+#topo.fora,#pLivre.fora,#pBriga.fora,#acao.fora,#aviso.fora{opacity:0;visibility:hidden;transition:opacity .22s ease-in,transform .22s ease-in,visibility 0s .22s}
+#topo.fora{transform:translateY(-14px)}
+#pLivre.fora,#pBriga.fora{transform:translateY(16px)}
+#aviso.fora{transform:translateX(-50%) translateY(6px);animation:none}
+.fora,.fora *{pointer-events:none!important}

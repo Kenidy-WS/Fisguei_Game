@@ -6,7 +6,7 @@ import { icone } from './icones.js';
 import { VARA, ISCA, ACESSORIO, chapeu } from './desenhos.js';
 import { CATEGORIAS, chaveItem } from './roupas.js';
 
-export const VERSAO = '0.7.0';
+export const VERSAO = '0.8.0';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 /** Elemento com marcação fixa do próprio jogo (ícones e textos internos). */
@@ -48,33 +48,36 @@ export function criarUI(estado, acoes) {
   let modoBotao = '';
   function acao(m) {
     if (m === modoBotao) return;
-    modoBotao = m; $('#acao').hidden = !m; $('#btRecolhe').hidden = m !== 'esperar';
-    if (!m) return;
+    modoBotao = m; ver('#acao', m);
+    if (!m) return; // some com calma, sem trocar o desenho
+    $('#btRecolhe').hidden = m !== 'esperar';
     botao.className = m;
     botao.querySelector('span').innerHTML = `${icone(ROTULO[m][0], 30)}<b>${ROTULO[m][1]}</b>`;
   }
-  const mostrar = (id) => {
+  /** Entra e sai com transição. */
+  const ver = (id, sim) => $(id).classList.toggle('fora', !sim);
+  const mostrar = (id, semTopo) => {
     $('#alerta').hidden = true;
     acao(id === '#pLivre' ? 'lancar' : id === '#pBriga' ? 'recolher' : '');
-    for (const n of ['#pLivre', '#pBriga']) $(n).hidden = n !== id;
-    $('#doDia').hidden = id !== '#pLivre';
-    $('#topo').hidden = id === '#pBriga';
+    for (const n of ['#pLivre', '#pBriga']) ver(n, n === id);
+    ver('#topo', id !== '#pBriga' && !semTopo);
   };
   const falar = (txt, forte, some) => {
     clearTimeout(sumir);
-    aviso.textContent = txt || ''; aviso.hidden = !txt; aviso.classList.toggle('forte', !!forte);
-    if (txt && some) sumir = setTimeout(() => { aviso.hidden = true; }, 3200);
+    aviso.classList.toggle('fora', !txt);
+    if (!txt) return;
+    aviso.textContent = txt; aviso.classList.toggle('forte', !!forte);
+    if (some) sumir = setTimeout(() => aviso.classList.add('fora'), 3200);
   };
+
+  let guardando = 0;
+  function guardarPremio() {
+    premio.classList.add('saindo');
+    guardando = setTimeout(() => { premio.hidden = true; premio.classList.remove('saindo'); }, 350);
+  }
 
   function livre(msg) {
     topo(); mostrar('#pLivre');
-    const dia = peixeDoDia(estado.nivel, estado.regiao);
-    const agora = PEIXES.filter((p) => p.regiao === estado.regiao && p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, new Date().getHours())).slice(0, 2);
-    const txt = html('div', null, `<b></b><span>Peixe do dia · vale o dobro</span>${agora.length ? `<span class="agora">Mordendo agora: ${agora.map((p) => p.nome).join(', ')}</span>` : ''}`);
-    txt.firstChild.textContent = dia.nome;
-    $('#doDia').replaceChildren(figura(dia, 150, { silhueta: !estado.album[dia.id] }), txt);
-    $('#doDia').onclick = () => { som.toque(); ficha(dia); };
-
     $('#modos').replaceChildren(...Object.entries(MODOS).map(([id, m]) => {
       const b = html('button', estado.modo === id ? 'sel' : '', `${icone(m.icone, 16)}${m.nome}`);
       b.onclick = () => {
@@ -241,7 +244,14 @@ export function criarUI(estado, acoes) {
     abrir('Loja', ...linhas);
   }
   function abrirMissoes() {
-    abrir('Missões de hoje', ...estado.missoes.lista.map((m) => item({
+    const dia = peixeDoDia(estado.nivel, estado.regiao);
+    const agora = PEIXES.filter((p) => p.regiao === estado.regiao && p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, new Date().getHours())).slice(0, 3);
+    const destaque = item({
+      icone: 'peixe', titulo: `Peixe do dia: ${dia.nome}`, texto: `Vale o dobro de moedas.${agora.length ? ` Mordendo agora: ${agora.map((p) => p.nome).join(', ')}.` : ''}`,
+      rotulo: 'Ver', ativo: true, fn: () => ficha(dia),
+    });
+    destaque.querySelector('.selo').replaceChildren(figura(dia, 110, { silhueta: !estado.album[dia.id] }));
+    abrir('Missões de hoje', destaque, ...estado.missoes.lista.map((m) => item({
       icone: m.pago ? 'certo' : 'missoes', titulo: m.texto, texto: `${m.feito} de ${m.total} · prêmio ${m.premio}`, barra: m.feito / m.total,
       rotulo: m.pago ? 'Recebido' : 'Receber', ativo: m.feito >= m.total && !m.pago,
       fn: () => { m.pago = true; estado.moedas += m.premio; acoes.mudou(); abrirMissoes(); topo(); som.pegou(); },
@@ -292,7 +302,7 @@ export function criarUI(estado, acoes) {
   }
 
   function abrirVisual(cat = 'chapeu', escolhido = null) {
-    janela.classList.add('baixa'); acoes.provador(true); $('#doDia').hidden = true;
+    janela.classList.add('baixa'); acoes.provador(true);
     const [, , itens] = CATEGORIAS.find((c) => c[0] === cat);
     const tem = (v, preco) => !preco || estado.guardaRoupa.includes(chaveItem(cat, v));
     const atual = escolhido ?? estado.roupa[cat];
@@ -405,7 +415,7 @@ export function criarUI(estado, acoes) {
 
   return {
     livre,
-    pescando(msg) { mostrar(null); falar(msg); },
+    pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
     fisgada() { acao('fisgar'); falar('FISGOU!', true); $('#alerta').hidden = false; },
     esperando() { acao('esperar'); this.dica('espera', 'Espere o sinal de !', 3); },
     dizer(txt) { falar(txt, false, true); },
@@ -443,7 +453,7 @@ export function criarUI(estado, acoes) {
       }, 320);
     },
     captura(r) {
-      mostrar(null); falar(''); topo();
+      mostrar(null, true); falar('');
       const titulo = r.dourado ? 'Exemplar dourado!' : r.novo ? 'Novo no álbum!' : r.recorde ? 'Novo recorde!' : 'Peguei!';
       const selo = el('span', 'etiqueta', RARIDADE[r.peixe.raridade]); selo.style.background = COR_RARIDADE[r.peixe.raridade];
       const cab = el('div'); cab.append(el('p', null, titulo), selo);
@@ -460,16 +470,16 @@ export function criarUI(estado, acoes) {
       for (const m of r.missoes) marco(`Missão cumprida: ${m}`);
       if (r.regiaoCompleta) marco(`${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`);
       const b = el('button', 'principal', 'Continuar');
-      b.onclick = () => { som.toque(); premio.hidden = true; acoes.continuar(); };
+      b.onclick = () => { som.toque(); guardarPremio(); acoes.continuar(); };
       // um toque apressado não pula a comemoração
       b.style.pointerEvents = 'none'; setTimeout(() => { b.style.pointerEvents = ''; }, 700);
       premio.append(b);
       if (r.novaRegiao) {
         const ir = el('button', 'secundario', `Viajar para ${r.novaRegiao.nome}`);
-        ir.onclick = () => { som.toque(); premio.hidden = true; acoes.continuar(); acoes.viajar(r.novaRegiao.id); };
+        ir.onclick = () => { som.toque(); guardarPremio(); acoes.continuar(); acoes.viajar(r.novaRegiao.id); };
         premio.append(ir);
       }
-      premio.hidden = false;
+      clearTimeout(guardando); premio.hidden = false;
     },
   };
 }
