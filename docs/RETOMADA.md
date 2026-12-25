@@ -13,7 +13,7 @@ Atualizado em 24/12/2026.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
 ## Onda atual: 3, sensação
-**Estado:** 0.8.0 pronta (ritmo, fisgada, captura, câmera, bordas, som ao minimizar, sobreposição). Testada no navegador; falta validar no iPhone.
+**Estado:** 0.8.0 no TestFlight (ritmo, fisgada, captura, câmera, bordas, som ao minimizar, sobreposição). Testada no navegador; falta validar no iPhone.
 
 **Pronto quando:** o Kenidy validar no iPhone.
 

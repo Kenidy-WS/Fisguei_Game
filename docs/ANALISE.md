@@ -20,6 +20,7 @@
 | Alcance curto | `mira()` limita a 9 unidades; no Lago há água até 13 à frente |
 | Andar e pescar em outros pontos | Cada região tem um só trapiche (`doca`) e o pescador não anda |
 | Gráfico geométrico, personagem sem detalhe | Tudo é montado por código com esferas, cilindros e caixas |
+| Barras da briga imediatas e confusas | Duas barras, texto e ordem de arrastar aparecem juntos e já em movimento; o puxão enche a tensão em cerca de 1 s |
 | Refazer loja, mapas, fontes e tamanhos | Mesma interface em cartões |
 
 Proposta de tela inicial e mapa (aguardando aprovação): `propostas/visual-1.jpg`.
