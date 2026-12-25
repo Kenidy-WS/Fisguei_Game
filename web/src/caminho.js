@@ -37,6 +37,15 @@ export function criarCaminho(mapa, solidos) {
     for (const [di, dj] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (pode(di, dj) && pode(di, 0) && pode(0, dj)) r.push(c + di + dj * NX);
     return r;
   }
+  /** Dijkstra a partir de uma célula. */
+  function espalhar(ini) {
+    const custo = new Float64Array(NX * NZ).fill(1e9), veio = new Int32Array(NX * NZ).fill(-1), aberto = [[0, ini]]; custo[ini] = 0;
+    while (aberto.length) {
+      const [g0, c] = tira(aberto); if (g0 > custo[c]) continue;
+      for (const v of vizinhos(c)) { const g = g0 + (Math.abs(v - c) === 1 || Math.abs(v - c) === NX ? P : P * 1.4142); if (g < custo[v] - 1e-4) { custo[v] = g; veio[v] = c; poe(aberto, [g, v]); } }
+    }
+    return { custo, veio };
+  }
   const reto = (a, b) => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.ceil(d / 0.2);
     for (let i = 1; i < q; i++) { const c = celula(a[0] + ((b[0] - a[0]) * i) / q, a[1] + ((b[1] - a[1]) * i) / q); if (c < 0 || !grade[c]) return false; }
@@ -45,20 +54,18 @@ export function criarCaminho(mapa, solidos) {
   return {
     livre: livreEm, ilha: (x, z) => { const c = perto(x, z, 1.2); return c < 0 ? 0 : ilha[c]; },
     grade: { livres: () => grade.reduce((a, b) => a + b, 0), ilhas: () => { const t = {}; ilha.forEach((v) => { if (v) t[v] = (t[v] || 0) + 1; }); return Object.values(t).sort((a, b) => b - a); } },
+    /** Distância a pé de um ponto até cada lugar do mapa. */
+    distancias(de) { const ini = perto(de.x, de.z, 3); if (ini < 0) return () => Infinity; const { custo } = espalhar(ini); return (x, z) => { const c = celula(x, z); return c < 0 || custo[c] > 1e8 ? Infinity : custo[c]; }; },
     /** Pontos do caminho até o lugar pedido, ou null se não há como chegar. */
     rota(de, ate) {
-      const ini = perto(de.x, de.z, 3), fim = perto(ate.x, ate.z);
-      if (ini < 0 || fim < 0 || ilha[ini] !== ilha[fim]) return null;
-      const custo = new Float32Array(NX * NZ).fill(1e9), veio = new Int32Array(NX * NZ).fill(-1), aberto = [[0, ini]];
-      const falta = (c) => Math.hypot(px(c) - px(fim), pz(c) - pz(fim));
-      custo[ini] = 0;
-      while (aberto.length) {
-        const [, c] = tira(aberto);
-        if (c === fim) break;
-        for (const v of vizinhos(c)) {
-          const g = custo[c] + Math.hypot(px(v) - px(c), pz(v) - pz(c));
-          if (g < custo[v] - 1e-4) { custo[v] = g; veio[v] = c; poe(aberto, [g + falta(v), v]); }
-        }
+      const ini = perto(de.x, de.z, 3); if (ini < 0) return null;
+      const { custo, veio } = espalhar(ini);
+      // se tocou em algo sólido, para no ponto livre ali do lado que for mais fácil de alcançar, e não do outro lado do rio
+      let fim = celula(ate.x, ate.z);
+      if (fim < 0 || !grade[fim] || custo[fim] > 1e8) {
+        fim = -1; let melhor = Infinity;
+        for (let k = 0; k < grade.length; k++) if (grade[k] && custo[k] < 1e8) { const d = Math.hypot(px(k) - ate.x, pz(k) - ate.z); if (d < 4) { const n = d * 3 + custo[k] * 0.4; if (n < melhor) { melhor = n; fim = k; } } }
+        if (fim < 0) return null;
       }
       const pts = [];
       for (let c = fim; c >= 0; c = veio[c]) pts.unshift([px(c), pz(c)]);

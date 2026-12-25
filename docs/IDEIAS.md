@@ -29,6 +29,15 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Anzóis, cena da captura e molinete refeitos | 0.11.0 |
 | 25/12 | Tirar a lupa do iPhone ao segurar o dedo | 0.11.0 |
 | 25/12 | Peixes 3D com o mesmo detalhe do pescador | 0.11.0 |
+| 25/12 | Tela do mapa: fundo muito cru, melhorar os gráficos; nome do Litoral bloqueado ficava coberto | 0.12.0 |
+| 25/12 | Rosto e cabeça do boneco: "boneco de cera", cabeça grande e quadrada; deixar bonito e harmonioso | 0.12.0 |
+| 25/12 | Deslizar o mapa: lagado, trava no meio, mapa curto; câmera da Amazônia puxa ao contrário e perde o boneco | 0.12.0 |
+| 25/12 | Tocar na água longe: não atravessar o mapa se dá para lançar de onde está; caminho longo e errado na Amazônia | 0.12.0 |
+| 25/12 | Tela de início poluída: logo nova ruim, botões grandes; quer algo limpo e harmonioso | 0.12.0 |
+| 25/12 | Captura: ele fica virado para onde pescava, sem posição fixa | 0.12.0 |
+| 25/12 | Rever modos Relaxante e Desafio, talvez um só | 0.12.0 |
+| 25/12 | Peixe fisgado escapa se o jogador não fizer nada | 0.12.0 |
+| 25/12 | Nem todo arremesso dá peixe, sem ficar chato nem lento | 0.12.0 |
 
 ## Em aberto
 | Data | Ideia | Onda |
@@ -48,9 +57,6 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Avatar personalizável, acompanhando a skin do boneco | 9 |
 | 25/12 | Mais roupas e loja de roupas caprichada | 9 |
 | 25/12 | Tela de login (planejar já) | 11 |
-| 25/12 | Rever modos Relaxante e Desafio, talvez um só | 6 |
-| 25/12 | Peixe fisgado escapa se o jogador não fizer nada | 6 |
-| 25/12 | Nem todo arremesso dá peixe, sem ficar chato nem lento | 6 |
 | 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) | 6 a 10 |
 | 25/12 | Girar o peixe em 360 com o dedo na tela de captura (e na ficha do álbum), para ver os detalhes | 7 |
 | 25/12 | Foto da captura: girar até o melhor ângulo, salvar e compartilhar | 7 |
@@ -58,10 +64,8 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
 | 25/12 | Ranking dos peixes por peso e tamanho: seus maiores de cada espécie, já que cada captura é diferente (hoje só o recorde é guardado) | depois da 7, sem pressa |
-| 25/12 | Tela do mapa: fundo muito cru, melhorar os gráficos; nome do Litoral bloqueado ficava coberto | 0.12.0 |
-| 25/12 | Rosto e cabeça do boneco: "boneco de cera", cabeça grande e quadrada; deixar bonito e harmonioso | 0.12.0 |
-| 25/12 | Deslizar o mapa: lagado, trava no meio, mapa curto; câmera da Amazônia puxa ao contrário e perde o boneco | 0.12.0 |
-| 25/12 | Tocar na água longe: não atravessar o mapa se dá para lançar de onde está; caminho longo e errado na Amazônia | 0.12.0 |
-| 25/12 | Tela de início poluída: logo nova ruim, botões grandes; quer algo limpo e harmonioso | 0.12.0 |
+| 25/12 | Evolução da tralha e do personagem: começar com o básico (vara de bambu) e ir melhorando; equipamentos além da vara que ajudam na pesca, cada um com seu atributo | 8 (junto da economia) |
+| 25/12 | Um mapa principal maior, que sirva de base; depois expandir os outros | 9 (junto da vila) |
+| 25/12 | Pescar em dupla com um amigo | depois do lançamento (exige servidor) |
 
 Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.

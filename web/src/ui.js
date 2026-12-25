@@ -153,7 +153,7 @@ export function criarUI(estado, acoes) {
     const rio = html('div', 'trilha', REGIOES.map((r) => {
       const lista = PEIXES.filter((p) => p.regiao === r.id), n = lista.filter((p) => estado.album[p.id]).length;
       const aberta = estado.nivel >= r.nivel, aqui = estado.regiao === r.id;
-      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} peixes` : `Abre no nível ${r.nivel}`}</span></button>`;
+      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<span class="nome"><b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} peixes` : `Abre no nível ${r.nivel}`}</span></span></button>`;
     }).join(''));
     rio.querySelectorAll('button').forEach((b) => {
       const r = REGIOES.find((q) => q.id === b.dataset.r);
@@ -408,6 +408,7 @@ export function criarUI(estado, acoes) {
   const btIsca = html('button', null, `${placa('iscas', 74, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
+  $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
   $('#btRecolhe').onclick = () => { som.toque(); acoes.desistir(); };
   $('#nivelAnel').onclick = () => { som.toque(); abrirPerfil(); };
   $('#btRegiao').onclick = () => { som.toque(); abrirMapa(); };
@@ -457,10 +458,9 @@ export function criarUI(estado, acoes) {
 
   // ----- capa -----
   function capa() {
-    const c = $('#capa'), novo = !estado.total && estado.nivel === 1, r = REGIOES.find((x) => x.id === estado.regiao);
-    const jogar = html('button', 'jogar', `<b>${novo ? 'Começar a pescar' : 'Pescar'}</b>`), partes = [jogar];
+    const c = $('#capa'), novo = !estado.total && estado.nivel === 1;
+    const jogar = html('button', 'jogar', `<b>${novo ? 'Começar' : 'Pescar'}</b>`), partes = [jogar];
     jogar.onclick = comecar;
-    if (!novo) partes.unshift(html('div', 'situacao', `<span>Nível <b>${estado.nivel}</b></span><span>${r.nome}</span><span>${Object.keys(estado.album).length} de ${PEIXES.length} peixes</span>`));
     c.replaceChildren(...partes);
   }
   capa();
@@ -478,6 +478,8 @@ export function criarUI(estado, acoes) {
   return {
     livre,
     fecharIscas,
+    /** O pescador saiu da tela: mostra o atalho para voltar a ele. */
+    longeDele(v) { $('#btAchar').classList.toggle('fora', !v); },
     aberta: () => !$('#viagem').hidden && !$('#viagem').classList.contains('saindo') || !janela.hidden && !janela.classList.contains('saindo'),
     /** Os botões na tela combinam com a fase do jogo? */
     confere(fase) {

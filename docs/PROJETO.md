@@ -9,12 +9,14 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Implementado (0.11.0, ajustável após teste)
+## Implementado (0.12.0, ajustável após teste)
 - Tocar na água lança ali. Manter o dedo mostra o alvo: soltar com os círculos juntos é lançamento perfeito. Arrastar rápido passeia pelo mapa.
 - Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
 - Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
 - O peixe aparece em 3D: salta, chega à flor d'água e sai pendurado na linha.
-- Dois modos: Relaxante (linha não arrebenta) e Desafio (mais difícil, 1,5x moedas e XP).
+- Modo único. O risco vem da água e do peixe: no raso a linha escorrega duas vezes antes de arrebentar; no fundo arrebenta logo e paga 25% a mais. Lendário só no fundo. Pesca assistida (Ajustes) alivia sem tirar conteúdo. Números em `RISCO` (`regras.js`).
+- Linha frouxa por 2 a 3 s avisa e, 2,2 s depois, o peixe escapa. Fora das sombras: 75% mordida, 10% achado, 15% vazio, nunca dois vazios seguidos. Perto de sombra ou cardume, mordida garantida; em cima da sombra, assusta. Sombra grande, peixe grande.
+- Lançar tem prioridade sobre andar: até 15 de distância, por cima de ponte e de até 7 de terra. Só anda se não alcançar, pela margem mais perto a pé.
 - 60 peixes em 5 regiões: Lago 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
 - Cada peixe morde mais em um horário do relógio real; é valor de jogo, não dado científico. Nunca bloqueia.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.

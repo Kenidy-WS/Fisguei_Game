@@ -25,7 +25,7 @@ function ler(bytes) {
 /** Pescador olhando para +X local. */
 export function criarPescador(cena) {
   const raiz = new THREE.Group(), tronco = new THREE.Group();
-  const camisa = lam('#2f7d8c'), jeans = lam('#b9a27a'), jeans2 = lam('#d9672f'), pele = lam('#f8c49b'),
+  const camisa = lam('#2f7d8c'), jeans = lam('#b9a27a'), jeans2 = lam('#d9672f'), pele = lam({ color: '#ffcfa8', emissive: '#4d2c1a' }),
     barba = lam('#3d2417'), palha = lam('#e9663c'), fita = lam('#fbf3e2'), bota = lam('#6b4128'), preto = lam('#2a1a10'), ouro = lam('#f4cd55');
   const m = (pai, geo, mat, p, esc, rot) => {
     const o = new THREE.Mesh(geo, mat);
@@ -43,7 +43,7 @@ export function criarPescador(cena) {
   const bloco = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
   const torno = (pontos, ini = 0, arco = Math.PI * 2) => new THREE.LatheGeometry(pontos.map(([x, y]) => new THREE.Vector2(x, y)), 28, ini, arco);
   // corpo esculpido (arte/pescador.py): cada peça já vem com cor de sombra nas reentrâncias
-  const TINTA = { calca: jeans, bota, sola, fita, camisa, colete: jeans2, ouro, cinto, pele, barba, palha };
+  const TINTA = { calca: jeans, bota, sola, fita, camisa, colete: jeans2, ouro, cinto, pele, barba, palha, boca: lam('#8c4334') };
   for (const k of Object.keys(TINTA)) { const c = TINTA[k].clone(); c.vertexColors = true; pintadas.push([c, TINTA[k]]); TINTA[k] = c; }
   const pernas = [], tronco_ = tronco, aceno = new THREE.Group(), cabeca = new THREE.Group(), topete = new THREE.Group(), bone = new THREE.Group();
   tronco.position.y = 1.08; raiz.add(tronco);
@@ -54,15 +54,15 @@ export function criarPescador(cena) {
   // o braço esquerdo é separado, para poder acenar
   const ombro = V(0, 0.63, -0.4), braco = new THREE.Group();
   aceno.position.copy(ombro); braco.position.copy(ombro).negate(); aceno.add(braco); tronco.add(aceno);
-  cabeca.position.set(0.02, 1.2, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.84); tronco.add(cabeca); cabeca.add(topete);
+  cabeca.position.set(0.02, 1.14, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.76); tronco.add(cabeca); cabeca.add(topete);
   const DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
   for (const [grupo, mat, geo] of ler(escultura)) { const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); }
 
-  const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' }), olhos = [];
   for (const s of [-1, 1]) {
-    m(cabeca, bola, preto, V(0.438, 0.035, s * 0.152), V(0.034, 0.082, 0.056));
-    m(cabeca, bola, brilho, V(0.466, 0.068, s * 0.152 + 0.016), V(0.01, 0.022, 0.017));
-    m(cabeca, bola, brilho, V(0.468, 0.008, s * 0.152 - 0.016), V(0.006, 0.01, 0.009));
+    // olho amendoado, inclinado com a curva do rosto
+    const olho = new THREE.Group(); olho.position.set(0.41, 0.005, s * 0.158); olho.rotation.y = -s * 0.36; cabeca.add(olho); olhos.push(olho);
+    m(olho, bola, preto, V(0, 0, 0), V(0.034, 0.09, 0.062)); m(olho, bola, brilho, V(0.028, 0.034, 0.016), V(0.009, 0.026, 0.021)); m(olho, bola, brilho, V(0.028, -0.036, -0.018), V(0.006, 0.012, 0.01));
   }
   const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
   cabeca.add(chapeu, naCara); tronco.add(noCorpo);
@@ -163,6 +163,7 @@ export function criarPescador(cena) {
       tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
       cabeca.rotation.z = Math.sin(t * 0.9) * 0.03;
+      const pisca = t % 3.7; for (const o of olhos) o.scale.y = pisca < 0.14 ? 0.12 + Math.abs(pisca - 0.07) * 12 : 1; // pisca
       raiz.updateMatrixWorld(true);
       const base = tronco.localToWorld(V(0.55, 0.3, 0.22));
       const frente = tronco.localToWorld(V(1.55, 1.55 - balanco * 0.2, -0.3)).sub(base).normalize();

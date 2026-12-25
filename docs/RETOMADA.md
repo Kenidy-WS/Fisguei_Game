@@ -12,17 +12,16 @@ Atualizado em 25/12/2026.
   - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
-## Onda atual: 5, mapa vivo e remodelagem
-**Estado:** 0.11.0. Além da 0.10.0 (andar, pontes, mapa maior, pescador esculpido, cenário novo, cardume, vibração nova): capa e logo novos, tela de carregar, viagem com a água subindo, 5 varas esculpidas e 7 pinturas, peixes 3D novos, cena da captura refeita, ajustes por assunto, passo e câmera suaves, luz da noite e árvores translúcidas corrigidas. Testada no navegador; falta validar no iPhone (fluidez, lupa ao segurar o dedo, digitar o nome no Perfil, vibração).
+## Onda atual: 6, pesca com risco
+**Estado:** 0.12.0 enviada em 25/12. Modo único com Pesca assistida, peixe escapa com linha frouxa, 75% de mordida fora das sombras, achados, sombras com tamanho, tutorial. Junto: câmera e caminho corrigidos (Amazônia), terreno com mata em volta, rosto novo, abertura limpa, tela do mapa em 3D (`arte/mapa/`), captura na direção da pesca. Testada no navegador; falta o iPhone.
 
-**Pronto quando:** o Kenidy andar e pescar em pontos diferentes, sem travar, e aprovar o visual.
+**Pronto quando:** o Kenidy achar que perder um peixe dá vontade de tentar de novo, e a navegação da Amazônia estiver boa.
 
-**Voltar atrás:** ramos `estavel-0.8.0`, `estavel-0.9.3` e `estavel-0.10.0`.
+**Voltar atrás:** ramos `estavel-0.8.0`, `estavel-0.9.3`, `estavel-0.10.0`, `estavel-0.11.0`.
 
 ## Próximo passo
-1. Ouvir o teste da 0.11.0 e do amigo (beta externo).
-2. O registro do jogo (Ajustes) mostra os quadros por segundo do iPhone: pedir se houver engasgo.
-3. **Análise pendente:** `ANALISE.md` (topo, 25/12) traz a proposta das ondas 6 a 11 e quatro decisões do Kenidy. Combinar antes de implementar.
+1. Ouvir o teste da 0.12.0. Se houver engasgo, pedir o registro do jogo (mostra os quadros por segundo).
+2. Onda 7, O peixe é a estrela (`ROADMAP.md` e `ANALISE.md`): formatos de corpo, tela de captura com giro 360 e foto, álbum 3D.
 
 ## Modelos
 O pescador é gerado por `python3 arte/pescador.py`, que grava `web/src/modelos/pescador.bin`. O logo é gerado por `python3 arte/logo.py`. O cenário é montado em `mundo.js`; as varas, em `varas3d.js` (`MODELOS` e `PINTURAS`; vara nova também entra em `regras.js`, pintura nova em `roupas.js`).
@@ -36,7 +35,7 @@ Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem
 - Monetização (proposta em `docs/PROJETO.md`, nada implementado).
 
 ## Mapa do código
-`web/src/`: `main.js` (partida, câmera, gestos), `mundo.js` e `mapas.js` (cenários), `pescador.js`, `peixes.js` (espécies, horários, desenho 2D), `peixe3d.js`, `varas3d.js`, `tralha.js` (boia, anzol, iscas), `regras.js`, `ui.js`, `sistema.js` (ponte, salvar, som), `efeitos.js`, `icones.js`, `desenhos.js`, `roupas.js`, `registro.js`.
+`web/src/`: `main.js` (partida, câmera, gestos), `mundo.js` e `mapas.js` (cenários), `pescador.js`, `peixes.js` (espécies, horários, desenho 2D), `peixe3d.js`, `varas3d.js`, `tralha.js` (boia, anzol, iscas), `achados.js`, `regras.js`, `ui.js`, `sistema.js` (ponte, salvar, som), `efeitos.js`, `icones.js`, `desenhos.js`, `roupas.js`, `registro.js`.
 
 ## Comandos
 - Testar no navegador: `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
