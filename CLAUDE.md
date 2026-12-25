@@ -4,7 +4,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 
 ## Antes de começar (todo chat novo)
 1. Ler `docs/RETOMADA.md` (onde paramos e o próximo passo).
-2. Ler `docs/PROJETO.md` (regras do jogo e decisões) e `docs/ROADMAP.md`.
+2. Ler `docs/PROJETO.md` (regras do jogo e decisões), `docs/IDEIAS.md` (pedidos) e `docs/ROADMAP.md`.
 3. Para envio à Apple, ler `docs/PUBLICACAO.md`.
 4. Se `docs/RETOMADA.md` apontar uma análise pendente, ler e combinar o plano antes de implementar.
 
@@ -15,6 +15,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - Enviar ao TestFlight a última versão pronta, sem pedir confirmação (pedido do Kenidy em 24/12). Não precisa enviar cada versão intermediária.
 - Qualidade gráfica e fluidez são prioridade; testar com capturas de tela antes de enviar.
 - Ao fim de cada onda, atualizar `docs/RETOMADA.md`.
+- Toda ideia ou pedido do Kenidy vai na hora para `docs/IDEIAS.md` (pedido dele em 24/12).
 - Decisão nova ou alterada vai para `docs/PROJETO.md`.
 
 ## Técnica

@@ -196,3 +196,20 @@ h3{margin:18px 4px 8px;font:400 18px/1.1 Lilita;color:var(--casca)}
 #aviso.fora{transform:translateX(-50%) translateY(6px);animation:none}
 .fora,.fora *{pointer-events:none!important}
 @media (max-height:700px){#menu [data-menu=loja]{bottom:calc(var(--base) + 104px)}#menu [data-menu=visual]{bottom:calc(var(--base) + 178px)}#menu [data-menu=missoes]{bottom:calc(var(--base) + 252px)}}
+
+/* perfil */
+#iscas i{font:400 12px/1.2 Lilita;color:#fff;background:var(--verde);border-radius:9px;padding:1px 8px;margin-top:2px}
+.ficha{display:flex;align-items:center;gap:14px;background:var(--creme);border-radius:20px;padding:14px;box-shadow:0 3px 0 #dcc393;margin-bottom:12px}
+.medalha{width:78px;height:78px;border-radius:50%;flex:none;display:grid;place-items:center;font:400 36px/1 Lilita;color:#4b2a15;background:#ddab6b;border:7px solid #6d4526;box-shadow:0 5px 0 #3d2413}
+.ficha .meio{flex:1;min-width:0}.ficha b{display:block;font-size:15px;color:var(--suave);margin-bottom:6px}.ficha span{display:block;font-size:13px;color:var(--suave);margin-top:4px}
+.ficha input{width:100%;border:0;border-bottom:2px dashed var(--linha);background:none;padding:0 0 1px;margin-bottom:2px;font:400 23px/1.2 Lilita;color:var(--tinta);outline:none;border-radius:0;-webkit-user-select:text;user-select:text}
+.ficha input::placeholder{color:#c2a67c}
+.destaques{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.destaque{background:var(--creme);border-radius:20px;padding:10px;box-shadow:0 3px 0 #dcc393;text-align:center}
+.destaque canvas{width:100%;height:auto;border-radius:12px;background:linear-gradient(#bfe3df,#e4f1dc);margin:6px 0}
+.destaque span,.destaque small{display:block;font-size:13px;color:var(--suave)}.destaque b{font:400 18px/1.15 Lilita}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.numeros div{background:var(--creme);border-radius:16px;padding:10px 4px 9px;text-align:center;box-shadow:0 3px 0 #dcc393}
+.numeros b{display:block;font:400 23px/1.1 Lilita}.numeros span{font-size:12.500px;color:var(--suave);line-height:1.1}
+.linhaRegiao{display:flex;justify-content:space-between;align-items:baseline;margin:0}.linhaRegiao b{font-size:15px}.item .linhaRegiao span{margin:0}
+.linhaRegiao+.trilho{margin:3px 0 12px}

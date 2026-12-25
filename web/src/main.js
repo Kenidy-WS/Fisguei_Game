@@ -207,9 +207,16 @@ const aro = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.5, 40).rotateX(-Math.PI
 aro.visible = false; cena.add(aro);
 const marca = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.5, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false }));
 marca.visible = false; cena.add(marca);
+/** Dias em que houve pescaria, para o perfil. */
+function contarDia() {
+  const c = estado.conta, d = hoje();
+  c.desde ||= d;
+  if (c.ultimoDia !== d) { c.ultimoDia = d; c.dias++; }
+}
 function arremessar(p) {
   if (fase !== 'livre' || provando) return;
   iniciarSom(); som.arremesso(); vibrar('leve');
+  contarDia(); estado.conta.lances++; if (perfeito) estado.conta.perfeitos++;
   toques = 0; proximo = null; saida.copy(boia.position);
   alvo.copy(p).setY(NIVEL_AGUA);
   zona = zonaDe(p);
@@ -260,7 +267,7 @@ function fisgar() {
 /** Ajuda escondida depois de fugas seguidas: 0 a 0,36. */
 const ajuda = () => Math.min(estado.fugas, 3) * 0.12;
 function falhar(msg) {
-  estado.fugas++; salvar(estado);
+  estado.fugas++; estado.conta.fugiram++; salvar(estado);
   anotar('perdeu:', msg, { peixe: peixe?.id, tensao: +tensao.toFixed(2), progresso: +progresso.toFixed(2), modo: estado.modo, vara: estado.vara });
   som.perdeu(); vibrar('media');
   fx.onda(alvo, 1.2); sombras.soltar(); sombras.esconder(false);
@@ -278,7 +285,7 @@ function capturar() {
   if (doDia) moedas *= 2;
   let xp = 10 + peixe.raridade * 8 + (novo ? 20 : 0);
   if (estado.modo === 'desafio') { moedas = Math.round(moedas * 1.5); xp = Math.round(xp * 1.5); }
-  estado.moedas += moedas; estado.xp += xp;
+  estado.moedas += moedas; estado.conta.moedas += moedas; estado.xp += xp;
   let subiu = 0;
   while (estado.xp >= xpNecessario(estado.nivel)) { estado.xp -= xpNecessario(estado.nivel); estado.nivel++; subiu = estado.nivel; }
   const missoes = [];

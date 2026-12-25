@@ -1,7 +1,7 @@
 {
   "name": "fisguei-web",
   "private": true,
-  "version": "0.9.1",
+  "version": "0.9.2",
   "scripts": {
     "build": "rm -rf dist && esbuild src/main.js --bundle --minify --format=iife --target=safari16 --loader:.woff2=dataurl --loader:.jpg=dataurl --outfile=dist/jogo.js && cp index.html dist/"
   },

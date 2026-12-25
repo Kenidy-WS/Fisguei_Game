@@ -11,7 +11,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.9.1';
+export const VERSAO = '0.9.2';
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -92,10 +92,8 @@ export function criarUI(estado, acoes) {
   function fecharIscas() { $('#iscas').classList.add('fora'); }
   function isca() {
     const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estado.iscas[id]}</em>`);
-    const b = $('[data-menu=isca]');
-    b.innerHTML = `${placa(estado.isca, 74, 1)}${qtd(estado.isca)}<span>${ISCAS[estado.isca].nome}</span>`;
     $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i], n) => {
-      const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 58, n)}${qtd(id)}<span>${i.nome}</span>`);
+      const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 58, n)}${qtd(id)}<span>${i.nome}</span>${estado.isca === id ? '<i>em uso</i>' : ''}`);
       o.onclick = () => {
         som.toque();
         if (estado.iscas[id] === 0) return abrirLoja('iscas');
@@ -258,6 +256,32 @@ export function criarUI(estado, acoes) {
     }
     abrir('Loja', cab, grade);
   }
+  const TITULOS = [[1, 'Aprendiz'], [3, 'Pescador de beira'], [6, 'Pescador'], [10, 'Pescador experiente'], [15, 'Mestre do anzol'], [22, 'Lenda do rio']];
+  function abrirPerfil() {
+    const c = estado.conta, pegos = Object.entries(estado.album).map(([id, r]) => ({ p: PEIXES.find((q) => q.id === id), ...r })).filter((r) => r.p);
+    const maior = (campo) => pegos.reduce((a, b) => (!a || b[campo] > a[campo] ? b : a), null);
+    const total = pegos.reduce((n, r) => n + r.qtd, 0), falta = xpNecessario(estado.nivel);
+    const topo_ = html('div', 'ficha', `<div class="medalha">${estado.nivel}</div><div class="meio"><input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false"><b>${TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1]}</b><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP para o nível ${estado.nivel + 1}</span></div>`);
+    const nome = topo_.querySelector('input'); nome.value = estado.nome || '';
+    nome.onchange = () => { estado.nome = nome.value.trim(); acoes.mudou(); };
+    nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
+    const quadro = (titulo, r, texto) => {
+      const q = el('button', 'destaque'); q.append(el('span', null, titulo));
+      if (!r) q.append(el('b', null, 'Ainda nenhum'));
+      else { q.append(figura(r.p, 300, { dourado: r.dourado }), el('b', null, r.p.nome), el('small', null, texto(r))); q.onclick = () => { som.toque(); ficha(r.p); }; }
+      return q;
+    };
+    const par = el('div', 'destaques');
+    par.append(quadro('Mais pescado', maior('qtd'), (r) => `${r.qtd} ${r.qtd === 1 ? 'vez' : 'vezes'}`), quadro('Maior peixe', maior('recorde'), (r) => kg(r.recorde)));
+    const num = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+    const numeros = html('div', 'numeros', num(total, 'peixes pegos') + num(`${pegos.length}/${PEIXES.length}`, 'espécies') + num(pegos.filter((r) => r.dourado).length, 'dourados')
+      + num(c.lances, 'lançamentos') + num(c.perfeitos, 'perfeitos') + num(c.fugiram, 'fugiram') + num(c.dias, c.dias === 1 ? 'dia de pesca' : 'dias de pesca') + num(c.moedas, 'moedas ganhas') + num(pegos.filter((r) => r.p.raridade >= 3).length, 'raros'));
+    const regioes = html('div', 'item volume', `<div class="meio">${REGIOES.map((r) => {
+      const l = PEIXES.filter((p) => p.regiao === r.id), n = l.filter((p) => estado.album[p.id]).length;
+      return `<p class="linhaRegiao"><b>${r.nome}</b><span>${estado.nivel < r.nivel ? `abre no nível ${r.nivel}` : `${n} de ${l.length}`}</span></p><div class="trilho"><i style="width:${(100 * n) / l.length}%"></i></div>`;
+    }).join('')}</div>`);
+    abrir('Perfil', topo_, par, numeros, el('h3', null, 'Por região'), regioes);
+  }
   function abrirMissoes() {
     const dia = peixeDoDia(estado.nivel, estado.regiao);
     const agora = PEIXES.filter((p) => p.regiao === estado.regiao && p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, new Date().getHours())).slice(0, 3);
@@ -377,10 +401,11 @@ export function criarUI(estado, acoes) {
     b.onclick = () => { som.toque(); fn(); };
     return b;
   }));
-  const btIsca = el('button'); btIsca.dataset.menu = 'isca';
+  const btIsca = html('button', null, `${placa('iscas', 74, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btRecolhe').onclick = () => { som.toque(); acoes.desistir(); };
+  $('#nivelAnel').onclick = () => { som.toque(); abrirPerfil(); };
   $('#btRegiao').onclick = () => { som.toque(); abrirMapa(); };
   $('#btAjustes').innerHTML = placa('ajustes', 44, 2);
   $('#btAjustes').onclick = () => { som.toque(); abrirAjustes(); };
