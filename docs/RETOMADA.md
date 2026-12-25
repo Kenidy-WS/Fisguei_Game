@@ -12,7 +12,7 @@ Atualizado em 25/12/2026.
 ## Próximo passo
 1. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
 2. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
-3. Onda 11: o servidor (Supabase) está em outro chat, ramo `nuvem`. Aqui ficam as **telas**: protótipo pronto, esperar a avaliação dele e então montar no jogo. Fluxo e divisão em `NUVEM.md`.
+3. Onda 11: o servidor (Supabase) está em outro chat, ramo `nuvem`: banco no ar e código pronto, faltam 3 passos do Kenidy e o teste no iPhone. Aqui ficam as **telas**: protótipo pronto, esperar a avaliação dele e então montar no jogo. Fluxo e divisão em `NUVEM.md`.
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
