@@ -1,198 +1,180 @@
-// Conta e nuvem. O jogo é sempre jogável sem conta e sem internet: o iPhone é a cópia de trabalho, a nuvem é a de segurança.
-// Funciona assim: cada gravação na nuvem tem um número (versao). O aparelho lembra o último que viu, em estado.nuvem.
-// Se a nuvem andou e aqui não, baixa. Se aqui andou e a nuvem não, envia. Se os dois andaram, o jogador escolhe.
+// Conta e nuvem. Contrato com as telas: seção 4 de docs/NUVEM.md. O jogo nunca espera a rede: o celular é a cópia de trabalho.
+// "guarda" é o que este aparelho sabe da nuvem, fora do progresso e só dele:
+//   usuario, formas  de quem é
+//   versao           número da última gravação do servidor que este aparelho JÁ TEM; 0 = há algo lá para trazer
+//   base             foto do progresso daqui que o servidor já contou. O que falta subir = estado - base
+//   envios           [{ num, aparelho, dados }] sem resposta ainda. Qualquer um pode ter chegado: o servidor diz qual em dados.recebidos.
+//                    Só saem da lista quando a versão do servidor muda, porque aí nenhum dos velhos entra mais
 import { URL_NUVEM, CHAVE_NUVEM } from './nuvem-config.js';
-import { nativo, salvar, aoSalvar, trocarProgresso } from './sistema.js';
+import { nativo, salvar, aoSalvar, trocarProgresso, novoEstado } from './sistema.js';
+import { juntar, retrato, DAQUI } from './nuvem-juntar.js';
 import { anotar } from './registro.js';
+import { ROUPA_PADRAO } from './roupas.js';
 
-export const temNuvem = () => !!URL_NUVEM && !!nativo();
-const ESPERA = 15e3; // junta as gravações: no máximo um envio a cada 15 s
-/** Ajustes de cada aparelho: não sobem nem descem. */
-const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'vibracao', 'luz', 'minimapa', 'avisos', 'dicas', 'assistida', 'nuvem', 'conviteNuvem'];
-/** O que conta como progresso, para saber se algo andou. Missão do dia, relógio e região não contam. */
-const CONTA = ['nivel', 'xp', 'moedas', 'album', 'varas', 'iscas', 'premios', 'total', 'achados', 'conta', 'nome', 'roupa', 'guardaRoupa', 'tralha', 'equip', 'medalhas', 'viveiro', 'moldura'];
+const ESPERA = 8e3, copia = (v) => JSON.parse(JSON.stringify(v));
+/** Mudanças que valem o aviso ao sair da conta. Passo dado, relógio e missão nova do dia não contam. */
+const IMPORTA = ['nivel', 'xp', 'moedas', 'total', 'varas', 'iscas', 'guardaRoupa', 'tralha', 'equip', 'medalhas', 'achados', 'nome', 'roupa', 'moldura'];
+const importa = (p) => retrato(Object.fromEntries(IMPORTA.map((k) => [k, p[k]])));
 
-const ordenado = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? v.map(ordenado) : Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordenado(v[k])]))) : v);
-/** Impressão digital do progresso: igual se nada andou, mesmo que o banco devolva os campos em outra ordem. */
-export function marcaDe(estado) {
-  const t = JSON.stringify(ordenado(Object.fromEntries(CONTA.map((k) => [k, estado[k]]))));
-  let a = 2166136261, b = 5381;
-  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = (Math.imul(b, 33) + c) | 0; }
-  return `${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
-}
-/** O que entrou no álbum nunca se perde: junta as espécies dos dois lados. */
-export function juntarAlbuns(a = {}, b = {}) {
-  const r = structuredClone(a);
-  for (const [id, y] of Object.entries(b)) {
-    const x = r[id]; if (!x) { r[id] = structuredClone(y); continue; }
-    x.qtd = Math.max(x.qtd || 0, y.qtd || 0); x.recorde = Math.max(x.recorde || 0, y.recorde || 0); x.dourado ||= y.dourado; if (y.trofeu) x.trofeu = true;
-    const vistos = new Set(); x.top = [...(x.top || []), ...(y.top || [])].filter((q) => { const k = `${q.kg}|${q.dia || ''}`; return !vistos.has(k) && vistos.add(k); }).sort((p, q) => q.kg - p.kg).slice(0, 5);
-  }
-  return r;
-}
-const resumo = (d, quando) => ({ nivel: d.nivel, especies: Object.keys(d.album || {}).length, moedas: d.moedas || 0, quando });
-
-/** jogo: { livre(): dá para abrir uma janela agora?, reabrir(): dá para trocar o progresso agora?, escolher({ aqui, nuvem }): Promise<'aqui' | 'nuvem' | null>, mudou() } */
+/** jogo: { reabrir(): dá para trocar o progresso e reabrir agora?, mudou() } */
 export function criarNuvem(estado, jogo) {
-  let sessao = null, aparelho = '', ocupado = null, relogio = 0, situacao = 'fora', ultimo = 0, renovando = null, parado = false, tentarBaixar = 0, falhas = 0;
-  // recém-baixado: a marca é tirada depois de o jogo completar os campos que faltavam
-  if (estado.nuvem && !estado.nuvem.marca) estado.nuvem.marca = marcaDe(estado);
+  let guarda = null; try { guarda = JSON.parse(window.fisgueiNuvem || 'null'); } catch {}
+  let sessao = null, aparelho = '', ocupado = null, relogio = 0, trazer = 0, falhas = 0, renovando = null, parado = false, saindo = false, ultimo = 0;
+  let situacao = guarda?.usuario ? 'conferindo' : 'fora';
+  const disponivel = () => !!URL_NUVEM && !!nativo();
   const por = (s) => { if (s !== situacao) { situacao = s; anotar('nuvem:', s); } jogo.mudou?.(); };
-  const vinculado = () => !!sessao && estado.nuvem?.usuario === sessao.usuario;
-  const andou = () => marcaDe(estado) !== estado.nuvem?.marca;
+  const guardar = (g) => { guarda = g; nativo()?.postMessage({ tipo: 'nuvemGuardar', dados: g ? JSON.stringify(g) : '' }); };
+  const daqui = () => { const d = copia(estado); for (const k of DAQUI) delete d[k]; return d; };
+  /** Antes da primeira cópia: um jogo novo é o ponto de partida. Aparelho em que ninguém pescou não tem nada a somar. */
+  const partida = (foto) => guarda.base || (!foto.total && !foto.conta?.lances ? foto : { ...novoEstado(), roupa: { ...ROUPA_PADRAO }, equip: {} });
+  const andou = () => !guarda?.base || retrato(estado) !== retrato(guarda.base);
 
-  // ----- conversa com o iPhone: entrar com a Apple e guardar a chave da sessão nas Chaves (Keychain) -----
-  const pedir = (tipo, extra = {}, prazo = 5000) => new Promise((ok) => {
+  // ----- conversa com o iPhone: Entrar com a Apple e a chave da sessão, nas Chaves (Keychain) -----
+  const pedir = (tipo, prazo = 5000) => new Promise((ok) => {
     const t = setTimeout(() => ok({ erro: 'tempo' }), prazo);
     window.fisgueiConta = (r) => { if (r.de !== tipo) return; clearTimeout(t); ok(r); };
-    nativo().postMessage({ tipo, ...extra });
+    nativo().postMessage({ tipo });
   });
   const guardarChave = (dados) => nativo()?.postMessage({ tipo: 'contaGuardar', dados });
 
   // ----- rede -----
   class Falha extends Error { constructor(status, texto) { super(texto); this.status = status; } }
-  async function chamar(caminho, { corpo, metodo, comConta = true, manter } = {}) {
-    const abortar = new AbortController(), t = setTimeout(() => abortar.abort(), 15e3);
+  async function chamar(caminho, { corpo, metodo, acesso, manter } = {}) {
+    const abortar = new AbortController(), t = setTimeout(() => abortar.abort(), 15e3), texto = corpo ? JSON.stringify(corpo) : undefined;
     try {
-      const r = await fetch(URL_NUVEM + caminho, { method: metodo || (corpo ? 'POST' : 'GET'), signal: abortar.signal, keepalive: !!manter,
-        headers: { apikey: CHAVE_NUVEM, ...(corpo ? { 'Content-Type': 'application/json' } : {}), ...(comConta ? { Authorization: `Bearer ${sessao.acesso}` } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined });
-      const texto = await r.text(); let j = null; try { j = texto ? JSON.parse(texto) : null; } catch {}
+      const r = await fetch(URL_NUVEM + caminho, { method: metodo || (corpo ? 'POST' : 'GET'), signal: abortar.signal, keepalive: !!manter && texto.length < 6e4, // em segundo plano, só até 64 KB
+        headers: { apikey: CHAVE_NUVEM, ...(corpo ? { 'Content-Type': 'application/json' } : {}), ...(acesso ? { Authorization: `Bearer ${acesso}` } : {}) }, body: texto });
+      const veio = await r.text(); let j = null; try { j = veio ? JSON.parse(veio) : null; } catch {}
       if (!r.ok) throw new Falha(r.status, j?.error_code || j?.code || j?.error || `http ${r.status}`);
       return j;
     } catch (e) { if (e instanceof Falha) throw e; throw new Falha(0, 'sem internet'); } finally { clearTimeout(t); }
   }
-  function abrirSessao(r) {
+  const lerSessao = (r) => {
     if (!r?.access_token || !r.refresh_token || !r.user?.id) throw new Falha(500, 'resposta sem sessão');
-    sessao = { acesso: r.access_token, chave: r.refresh_token, vence: Date.now() + (r.expires_in || 3600) * 1000, usuario: r.user.id }; guardarChave(sessao.chave);
-  }
-  function encerrarSessao(s) { sessao = null; clearTimeout(relogio); relogio = 0; guardarChave(''); por(s); }
-  /** A chave de renovar muda a cada uso: um pedido por vez. */
+    return { acesso: r.access_token, chave: r.refresh_token, vence: Date.now() + (r.expires_in || 3600) * 1000, usuario: r.user.id, formas: r.user.app_metadata?.providers || [] };
+  };
+  function abrirSessao(s) { sessao = s; guardarChave(s.chave); if (guarda && s.formas.length && String(guarda.formas) !== String(s.formas)) guardar({ ...guarda, formas: s.formas }); }
+  /** A chave de renovar muda a cada uso: um pedido por vez. Só o servidor dizendo "não" derruba a sessão; falta de rede, nunca. */
   const renovar = () => (renovando ||= (async () => {
-    try { abrirSessao(await chamar('/auth/v1/token?grant_type=refresh_token', { corpo: { refresh_token: sessao.chave }, comConta: false })); }
-    catch (e) { if (e.status === 400 || e.status === 401 || e.status === 403) encerrarSessao('expirou'); throw e; }
+    try { abrirSessao(lerSessao(await chamar('/auth/v1/token?grant_type=refresh_token', { corpo: { refresh_token: sessao.chave } }))); }
+    catch (e) { if (e.status === 400 || e.status === 401 || e.status === 403) { sessao = null; guardarChave(''); por('expirou'); } throw e; }
   })().finally(() => { renovando = null; }));
   async function comSessao(caminho, opc) {
     if (!sessao) throw new Falha(401, 'sem sessão');
     if (!sessao.acesso || Date.now() > sessao.vence - 60e3) await renovar();
-    try { return await chamar(caminho, opc); } catch (e) { if (e.status !== 401) throw e; await renovar(); return chamar(caminho, opc); }
+    try { return await chamar(caminho, { ...opc, acesso: sessao.acesso }); } catch (e) { if (e.status !== 401) throw e; await renovar(); return chamar(caminho, { ...opc, acesso: sessao.acesso }); }
   }
+  const ler = async (campos) => (await comSessao(`/rest/v1/progresso?select=${campos}`))?.[0] || null;
 
-  // ----- enviar, baixar, escolher -----
-  const paraSubir = () => { const d = { ...estado }; for (const k of DAQUI) delete d[k]; return d; };
-  async function enviar(base, trocar = false, manter = false) {
-    const quem = sessao.usuario, marca = marcaDe(estado), corpo = { p_dados: paraSubir(), p_base: base, p_aparelho: aparelho, p_trocar: trocar };
-    if (estado.nuvem?.usuario === quem) { estado.nuvem.tentou = marca; salvar(estado, true); } // se a resposta se perder, reconhece depois que foi ele mesmo
-    // o iPhone só deixa terminar em segundo plano envios de até 64 KB
-    const r = await comSessao('/rest/v1/rpc/guardar_progresso', { corpo, manter: manter && JSON.stringify(corpo).length < 6e4 });
-    if (sessao?.usuario !== quem) return true;
-    if (!r?.ok) return false;
-    estado.nuvem = { usuario: quem, versao: r.versao, marca }; salvar(estado, true); ultimo = Date.now(); falhas = 0; por('salvo'); return true;
+  // ----- acertar com o servidor -----
+  /** Grava "dados", que já contam tudo o que está em "foto". Devolve a versão nova, ou 0 se outro aparelho gravou antes. */
+  async function gravar(dados, foto, lida, recebidos, { juntou, manter } = {}) {
+    const envios = guarda.envios || [], igual = envios.find((e) => e.aparelho === aparelho && retrato(e.dados) === retrato(foto)), num = igual?.num || Math.floor(Math.random() * 1e12) + 1;
+    if (!igual) guardar({ ...guarda, envios: [...envios, { num, aparelho, dados: foto }].slice(-6) });
+    const outros = Object.entries(recebidos || {}).filter(([k]) => k !== aparelho).slice(-7);
+    const r = await comSessao('/rest/v1/rpc/guardar_progresso', { corpo: { p_dados: { ...dados, recebidos: Object.fromEntries([...outros, [aparelho, num]]) }, p_base: lida, p_aparelho: aparelho, p_copiar: !!juntou }, manter });
+    return r?.ok ? r.versao : 0;
   }
-  const naNuvem = async (campos) => (await comSessao(`/rest/v1/progresso?select=${campos}`))?.[0] || null;
-  /** Põe no jogo o progresso da nuvem e reabre. Os ajustes deste aparelho ficam. */
-  function aplicar(linha, dados = linha.dados) {
-    if (!dados || typeof dados.nivel !== 'number' || typeof dados.album !== 'object') throw new Falha(500, 'progresso da nuvem ilegível');
-    const novo = { ...dados, relogio: Math.max(dados.relogio || 0, estado.relogio || 0) };
-    for (const k of DAQUI) if (k !== 'nuvem' && estado[k] !== undefined) novo[k] = estado[k];
-    novo.nuvem = { usuario: sessao.usuario, versao: linha.versao, marca: null };
-    parado = true; anotar('nuvem: baixou a versão', linha.versao); trocarProgresso(novo);
+  const emDia = (versao, base) => { guardar({ ...guarda, versao, base, envios: [] }); ultimo = Date.now(); falhas = 0; por('salvo'); };
+  /** Traz para o jogo o que está no servidor, somado ao que se fez aqui desde a base. Troca e reabre. */
+  function aplicar(dados, versao) {
+    const agora = daqui(), novo = juntar(partida(agora), agora, dados); if (retrato(novo) === retrato(agora)) return emDia(versao, dados);
+    for (const k of DAQUI) novo[k] = estado[k];
+    guardar({ ...guarda, versao, base: dados, envios: [] }); parado = true; anotar('nuvem: trouxe a versão', versao); trocarProgresso(novo);
   }
-  /** O jogador está no meio de algo: espera ele ficar livre, sem consultar a rede enquanto isso. */
-  function maisTarde(pode = () => true) { clearTimeout(tentarBaixar); tentarBaixar = setTimeout(() => (pode() ? conferir() : maisTarde(pode)), 1500); }
-
-  async function resolver() {
-    const r = await naNuvem('versao,aparelho,atualizado_em'), n = estado.nuvem, meu = vinculado(), vazio = !estado.total && estado.nivel === 1;
-    if (!r) {
-      if (n && !meu && !vazio) return escolher(null, false); // este celular guardava o progresso de outra conta
-      if (!meu) estado.nuvem = { usuario: sessao.usuario, versao: 0, marca: 'nada' }; // se a resposta se perder, já se sabe de quem é
-      await enviar(0); return;
+  /** Um acerto completo. Devolve se a conta era nova no servidor. */
+  async function acertar(manter) {
+    let nova = false;
+    for (let vez = 0; vez < 5; vez++) {
+      const cab = manter && guarda.versao ? { versao: guarda.versao } : await ler('versao'); // saindo do app: arrisca direto, o servidor recusa se estiver velho
+      if (parado) return nova;
+      if (!cab) { // conta sem progresso
+        nova = true; const foto = daqui(), v = await gravar(foto, foto, 0, {}); if (v) { emDia(v, foto); return nova; } continue;
+      }
+      if (cab.versao === guarda.versao) {
+        if (!andou()) { ultimo ||= Date.now(); falhas = 0; por('salvo'); return nova; }
+        const foto = daqui(), v = await gravar(foto, foto, cab.versao, guarda.recebidos, { manter }); if (v) { emDia(v, foto); return nova; } manter = false; continue;
+      }
+      const linha = await ler('versao,dados'); if (parado) return nova; if (!linha?.dados || typeof linha.dados.nivel !== 'number') throw new Falha(500, 'progresso ilegível');
+      const { recebidos = {}, ...la } = linha.dados;
+      const chegou = guarda.envios?.find((e) => recebidos[e.aparelho] === e.num); // a resposta se perdeu, mas ele tinha contado
+      if (guarda.envios?.length) guardar({ ...guarda, base: chegou ? chegou.dados : guarda.base, envios: [] });
+      if (JSON.stringify(guarda.recebidos) !== JSON.stringify(recebidos)) guardar({ ...guarda, recebidos });
+      const foto = daqui(), junto = juntar(partida(foto), foto, la);
+      let versao = linha.versao;
+      if (retrato(junto) !== retrato(la)) { // há algo daqui que ele não tem
+        versao = await gravar(junto, foto, linha.versao, recebidos, { juntou: true }); if (!versao) continue;
+        guardar({ ...guarda, versao: 0, base: foto, envios: [] }); // contado lá, mas o jogo ainda não tem o que veio de lá
+      }
+      if (saindo) return nova;
+      if (jogo.reabrir()) aplicar(junto, versao); else esperarVez();
+      return nova;
     }
-    if (meu && (r.versao === n.versao || (r.aparelho === aparelho && r.versao === n.versao + 1))) { if (andou() || r.versao !== n.versao) await enviar(n.versao); else { ultimo = Date.parse(r.atualizado_em); por('salvo'); } return; }
-    if (meu ? !andou() : vazio) {
-      if (!jogo.reabrir()) { por('esperando'); return maisTarde(jogo.reabrir); }
-      const linha = await naNuvem('versao,dados');
-      if (meu && andou()) return maisTarde(); // jogou enquanto baixava
-      return aplicar(linha);
-    }
-    return escolher(r, meu);
+    throw new Falha(409, 'servidor ocupado');
   }
-  async function escolher(r, mesmaConta) {
-    const linha = r && await naNuvem('versao,dados,atualizado_em'), quem = sessao.usuario;
-    const deLa = mesmaConta && marcaDe(linha.dados);
-    if (mesmaConta && (deLa === estado.nuvem.tentou || deLa === marcaDe(estado))) { // o que está lá saiu daqui: não há o que escolher
-      estado.nuvem = { usuario: quem, versao: linha.versao, marca: deLa }; salvar(estado, true); por('salvo'); if (andou()) maisTarde(); return;
-    }
-    por('escolher');
-    if (!jogo.livre()) return maisTarde(jogo.livre);
-    const fica = await jogo.escolher({ aqui: resumo(estado), nuvem: linha ? resumo(linha.dados, Date.parse(linha.atualizado_em)) : null });
-    if (!fica || sessao?.usuario !== quem) return; // fechou sem escolher: nada muda, e a pergunta volta depois
-    if (fica === 'nuvem') {
-      if (!linha) { parado = true; return trocarProgresso(null, estado); } // conta nova, começar do zero
-      const dados = mesmaConta ? { ...linha.dados, album: juntarAlbuns(linha.dados.album, estado.album) } : linha.dados;
-      return aplicar(linha, dados);
-    }
-    if (mesmaConta) estado.album = juntarAlbuns(estado.album, linha.dados.album);
-    if (!await enviar(linha ? linha.versao : 0, !!linha)) maisTarde(); // a nuvem andou de novo enquanto ele decidia
-    jogo.mudou?.();
-  }
-  /** Um acerto por vez; pedidos no meio esperam o que está em curso. */
-  function conferir() {
-    clearTimeout(tentarBaixar);
-    if (!sessao || parado) return Promise.resolve();
-    return (ocupado ||= resolver().catch(falhou).finally(() => { ocupado = null; }));
-  }
+  /** O jogador está no meio de algo: espera a linha sair da água, sem consultar a rede enquanto isso. */
+  function esperarVez() { por('pendente'); clearTimeout(trazer); trazer = setTimeout(() => (jogo.reabrir() ? conferir() : esperarVez()), 1500); }
   function falhou(e) {
-    if (situacao !== 'expirou' && sessao) por(e.status ? 'erro' : 'semInternet');
-    anotar('nuvem: falhou', e.status || 0, e.message);
-    if (sessao && !relogio) relogio = setTimeout(() => { relogio = 0; conferir(); }, 60e3 * Math.min(10, 2 ** falhas++));
+    anotar('nuvem: falhou', e.status || 0, e.message); if (situacao !== 'expirou') por(e.status ? 'erro' : 'semInternet');
+    if (sessao) { clearTimeout(relogio); relogio = setTimeout(() => { relogio = 0; conferir(); }, 60e3 * Math.min(10, 2 ** falhas++)); }
   }
-  function agendar() { if (sessao && !parado && !relogio && situacao !== 'escolher') relogio = setTimeout(() => { relogio = 0; subir(); }, ESPERA); }
-  /** Envio de rotina: só se algo andou. */
-  function subir(saindo = false) {
-    if (!sessao || parado || situacao === 'escolher') return Promise.resolve();
-    if (!vinculado()) return conferir();
-    if (!andou()) return Promise.resolve();
-    if (ocupado) { agendar(); return ocupado; }
-    let refazer = false;
-    return (ocupado = enviar(estado.nuvem.versao, false, saindo).then((ok) => { refazer = !ok; }).catch(falhou).finally(() => { ocupado = null; if (refazer) conferir(); }));
+  /** Um acerto por vez. Nunca lança erro. */
+  function conferir(manter = false) {
+    if (!sessao || !guarda?.usuario || parado || saindo) return Promise.resolve(); clearTimeout(trazer); clearTimeout(relogio); relogio = 0;
+    return (ocupado ||= acertar(manter).catch(falhou).finally(() => { ocupado = null; if (guarda?.base && !parado && situacao === 'salvo' && andou()) agendar(); }));
   }
-  aoSalvar(agendar);
+  function agendar() { if (sessao && !parado && !relogio) relogio = setTimeout(() => { relogio = 0; if (situacao !== 'pendente') conferir(); }, ESPERA); }
+  aoSalvar(() => { if (situacao === 'salvo' && andou()) agendar(); });
+  addEventListener('online', () => conferir());
 
+  const lerAparelho = async () => { const r = await pedir('contaLer'); aparelho = r.aparelho || ''; return r; };
+  const limpar = () => { parado = true; clearTimeout(relogio); clearTimeout(trazer); sessao = null; guardarChave(''); guardar(null); trocarProgresso(null, estado); };
+  const naoFaz = async () => ({ erro: 'recusou' });
   return {
-    disponivel: temNuvem, conectado: () => !!sessao, situacao: () => situacao, ultimo: () => ultimo, agora: () => (situacao === 'escolher' ? conferir() : vinculado() && andou() ? subir() : conferir()),
+    disponivel, precisaEntrar: () => disponivel() && !guarda?.usuario, formasDisponiveis: () => ['apple'],
+    situacao: () => (situacao === 'salvo' && importa(estado) !== importa(guarda.base) ? 'conferindo' : situacao), ultimo: () => ultimo,
+    pendentes: () => { const b = guarda?.base; return { capturas: b ? Math.max(0, estado.total - (b.total || 0)) : 0, algo: !!b && importa(estado) !== importa(b) }; },
+    formas: () => { const f = guarda?.formas || []; return { apple: f.includes('apple'), google: f.includes('google'), email: f.includes('email') }; },
+    agora: () => conferir(),
     /** Ao abrir o jogo: retoma a sessão guardada, sem perguntar nada. */
     async iniciar() {
-      if (!temNuvem()) return;
-      const r = await pedir('contaLer'); aparelho = r.aparelho || '';
-      if (!aparelho) { por('erro'); return anotar('nuvem: o iPhone não respondeu', r.erro || ''); }
-      if (!r.chave) return por('fora');
-      sessao = { chave: r.chave, acesso: '', vence: 0, usuario: '' }; por('conferindo');
-      try { await renovar(); } catch (e) { return falhou(e); }
-      await conferir();
+      if (!disponivel()) return; const r = await lerAparelho();
+      if (!guarda?.usuario) { if (r.chave) guardarChave(''); return; } // jogo reinstalado: as Chaves do iPhone sobrevivem, a conta entra de novo
+      if (!aparelho) { anotar('nuvem: o iPhone não respondeu', r.erro || ''); return por('erro'); }
+      if (!r.chave) return por('expirou');
+      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir();
     },
-    /** Devolve '' se deu certo, 'cancelou', ou o motivo para mostrar ao jogador. */
-    async entrar() {
-      if (!aparelho) aparelho = (await pedir('contaLer')).aparelho || '';
-      if (!aparelho) return 'O iPhone não respondeu. Feche o jogo, abra de novo e tente outra vez.';
-      const r = await pedir('contaApple', {}, 5 * 60e3);
-      if (r.erro) { anotar('nuvem: Apple', r.erro); return r.erro === 'cancelou' ? 'cancelou' : 'Não foi possível entrar com a Apple agora. Tente de novo em instantes.'; }
-      try { abrirSessao(await chamar('/auth/v1/token?grant_type=id_token', { corpo: { provider: 'apple', id_token: r.token, nonce: r.nonce }, comConta: false })); }
-      catch (e) { anotar('nuvem: entrar falhou', e.status, e.message); return e.status ? 'O servidor recusou a entrada. Seu progresso segue salvo neste iPhone.' : 'Sem internet. Conecte-se e tente de novo.'; }
-      por('conferindo'); return '';
+    /** { ok, nova } ou { erro }. Só responde com o progresso resolvido; se ele veio do servidor, o jogo reabre e não há resposta. */
+    async entrar(forma) {
+      if (forma !== 'apple') return { erro: 'recusou' };
+      if (!aparelho) await lerAparelho(); if (!aparelho) return { erro: 'iphone' };
+      const r = await pedir('contaApple', 5 * 60e3); if (r.erro) { anotar('nuvem: Apple', r.erro); return { erro: r.erro === 'cancelou' ? 'cancelou' : 'recusou' }; }
+      let s; try { s = lerSessao(await chamar('/auth/v1/token?grant_type=id_token', { corpo: { provider: 'apple', id_token: r.token, nonce: r.nonce } })); }
+      catch (e) { anotar('nuvem: entrar falhou', e.status, e.message); return { erro: e.status ? 'recusou' : 'semInternet' }; }
+      const voltou = guarda?.usuario === s.usuario;
+      if (guarda?.usuario && !voltou) { chamar('/auth/v1/logout?scope=local', { metodo: 'POST', acesso: s.acesso }).catch(() => {}); return { erro: 'emUso' }; } // o progresso daqui é de outra conta: não mistura
+      abrirSessao(s); if (!voltou) guardar({ versao: 0, base: null, envios: [], ...(guarda?.tentou === s.usuario ? guarda : {}), usuario: s.usuario, formas: s.formas }); por('conferindo');
+      const acerto = acertar(); ocupado = acerto.catch(() => {}).finally(() => { ocupado = null; });
+      try { const nova = await acerto; if (parado) await new Promise(() => {}); return { ok: true, nova }; }
+      catch (e) { // sem o progresso resolvido a conta não entra neste aparelho; o que há nele fica como estava
+        falhou(e); if (!voltou) { clearTimeout(relogio); relogio = 0; sessao = null; guardarChave(''); guardar({ ...guarda, usuario: '', tentou: s.usuario }); por('fora'); } return voltou ? { ok: true, nova: false } : { erro: e.status ? 'recusou' : 'semInternet' };
+      }
     },
-    conferir,
+    pedirCodigo: naoFaz, confirmarCodigo: naoFaz, ligar: naoFaz, desligar: naoFaz, // onda 11B
+    /** Envia o que falta, se der, e limpa este aparelho. O jogo reabre na entrada. */
     async sair() {
-      if (vinculado() && andou()) await subir();
-      try { if (sessao?.acesso) await chamar('/auth/v1/logout?scope=local', { metodo: 'POST' }); } catch {}
-      encerrarSessao('fora');
+      if (ocupado) await ocupado; if (parado) return;
+      saindo = true; try { if (sessao && andou()) await acertar(); } catch (e) { anotar('nuvem: saiu sem enviar', e.status, e.message); }
+      try { if (sessao?.acesso) await chamar('/auth/v1/logout?scope=local', { metodo: 'POST', acesso: sessao.acesso }); } catch {}
+      limpar();
     },
-    /** Apaga conta e cópias na nuvem. O progresso deste iPhone fica. */
+    /** Apaga conta, progresso e cópias no servidor e limpa este aparelho. Falso = nada foi apagado. */
     async apagar() {
-      if (ocupado) await ocupado;
+      if (ocupado) await ocupado; if (parado) return false;
       try { await comSessao('/rest/v1/rpc/apagar_conta', { corpo: {} }); } catch (e) { anotar('nuvem: apagar falhou', e.status, e.message); return false; }
-      estado.nuvem = null; encerrarSessao('fora'); salvar(estado, true); return true;
+      limpar(); return true;
     },
     /** Saiu da tela: manda já, antes de o iPhone congelar o app. Voltou: vê se outro aparelho jogou. */
-    tela(fora) { if (!sessao) return; if (fora) { clearTimeout(relogio); relogio = 0; subir(true); } else conferir(); },
+    tela(fora) { if (!fora) conferir(); else if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
   };
 }

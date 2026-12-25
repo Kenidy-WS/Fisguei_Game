@@ -83,14 +83,17 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|
-| 25/12 | Tocar na água e arrastar sem soltar deve mirar, não mover o mapa. Causa: a mira só começa após 0,2 s de dedo parado; arrastar 12 px antes vira passeio (`pointermove` em `main.js`). Proposta: água ao alcance mira na hora; mapa anda ao arrastar no chão, com dois dedos ou pelo mapinha; mira perto da borda rola a tela; soltar no chão cancela | 0.15.0 |
+| 25/12 | Tocar na água e arrastar sem soltar mira, não move o mapa | 0.15.0, feito no `main`, falta ele testar |
 | 24/12 | Beta externo no TestFlight para um amigo | 4 |
 | 24/12 | Progresso no iCloud, sem conta | trocado pela conta no Supabase |
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
 | 25/12 | Mais modelos de vara e mais skins (a base já aceita: `varas3d.js`) | a definir |
 | 25/12 | Horário: do celular por enquanto, servidor depois | 8 e 11 |
 | 25/12 | Avaliar outros nomes e slogans. Já existem fisguei.com.br (marketplace de pesca), o app Fisgou e a loja Beliscou (Sinop); falta busca no INPI | escolher |
-| 25/12 | Conta obrigatória, sem "Jogar sem conta"; textos e posições das telas de login revisados | 11, protótipo refeito |
+| 25/12 | Tela do nome: só o campo de texto, sem sugestões | 0.15.0, no jogo, aparece com a nuvem |
+| 25/12 | Exigências da Apple que não são urgentes: só avisar e seguir desenvolvendo | regra em `CLAUDE.md` |
+| 25/12 | Documentar tudo de conta, banco e jogo offline para o Chat Nuvem continuar | feito em `NUVEM.md` |
+| 25/12 | Conta obrigatória, sem "Jogar sem conta"; textos e posições das telas de login revisados | 0.15.0, no jogo, aparece com a nuvem |
 | 25/12 | Salvar no servidor, mas poder jogar sem internet (`NUVEM.md`) | 11 |
 | 25/12 | Telas iniciais e fluxo de login: Apple, Google e e-mail; protótipo navegável feito em 25/12, esperando a avaliação dele | 11 |
 | 25/12 | Nuvem e login práticos e seguros, com Supabase grátis no começo (`NUVEM.md`) | 11A, ramo `nuvem` |
@@ -98,5 +101,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
 | 25/12 | Pescar em dupla com um amigo | depois do lançamento (exige servidor) |
+| 25/12 | Gráficos travados num ponto: fazer as ondas de melhoria, com cara de desenho bonito, sem realismo | `VISUAL.md` |
+| 25/12 | Usar plataforma 3D externa grátis (Tripo ou outra) para o pescador e peças essenciais | `VISUAL.md`, onda 5 |
 
 Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Teste da nuvem de ponta a ponta: o jogo de verdade em dois aparelhos simulados, um Supabase de mentira e um Postgres de verdade.
-Precisa de: um banco vazio já com base.sql e a migração (PGHOST/PGPORT/PGUSER/PGDATABASE), playwright, psycopg2, npm ci em web/.
+"""Teste da nuvem de ponta a ponta: o jogo de verdade em aparelhos simulados, um Supabase de mentira e um Postgres de verdade.
+Precisa de: um banco vazio já com base.sql e as migrações (PGHOST/PGPORT/PGUSER/PGDATABASE), playwright, psycopg2, npm ci em web/.
 Uso: python3 supabase/testes/ponta_a_ponta.py [pasta para capturas]"""
 import json, os, re, shutil, subprocess, sys, tempfile, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import psycopg2
 from playwright.sync_api import sync_playwright
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FOTOS = sys.argv[1] if len(sys.argv) > 1 else None
-S = {'renova': {}, 'acesso': {}, 'fora': False, 'perde': False, 'pedidos': []}
+S = {'renova': {}, 'acesso': {}, 'fora': False, 'perde': 0, 'pedidos': []}
 def banco(sql, args=(), eu=None):
     c = psycopg2.connect('')
     try:
@@ -25,13 +25,13 @@ class H(BaseHTTPRequestHandler):
     do_OPTIONS = lambda self: self.manda(200)
     def sessao(self, u):
         a, r = uuid.uuid4().hex, uuid.uuid4().hex; S['acesso'][a] = u; S['renova'][r] = u
-        self.manda(200, {'access_token': a, 'refresh_token': r, 'expires_in': 3600, 'user': {'id': u}})
+        self.manda(200, {'access_token': a, 'refresh_token': r, 'expires_in': 3600, 'user': {'id': u, 'app_metadata': {'providers': ['apple']}}})
     def atende(self):
         corpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or '{}'); S['pedidos'].append(self.path)
-        if S['fora']: return self.manda(503, {})
+        if S['fora']: return self.connection.close() # sem internet
         if self.headers.get('apikey') != 'chave-de-teste': return self.manda(401, {})
         if 'grant_type=id_token' in self.path:
-            u = str(uuid.uuid5(uuid.NAMESPACE_DNS, corpo['id_token'])); assert corpo['nonce'] == 'segredo'
+            u = eu(corpo['id_token']); assert corpo['nonce'] == 'segredo'
             banco('insert into auth.users values (%s) on conflict do nothing', (u,)); return self.sessao(u)
         if 'grant_type=refresh_token' in self.path:
             u = S['renova'].pop(corpo['refresh_token'], None); return self.sessao(u) if u else self.manda(400, {'error_code': 'refresh_token_not_found'})
@@ -40,92 +40,102 @@ class H(BaseHTTPRequestHandler):
         try:
             if 'logout' in self.path: return self.manda(204)
             if 'guardar_progresso' in self.path:
-                r = banco('select public.guardar_progresso(%s,%s,%s,%s)', (json.dumps(corpo['p_dados']), corpo['p_base'], corpo['p_aparelho'], corpo['p_trocar']), u)[0][0]
-                if S['perde']: S['perde'] = False; return self.connection.close()
+                r = banco('select public.guardar_progresso(%s,%s,%s,%s)', (json.dumps(corpo['p_dados']), corpo['p_base'], corpo['p_aparelho'], corpo['p_copiar']), u)[0][0]
+                if S['perde']: S['perde'] -= 1; return self.connection.close() # gravou, mas a resposta não chega
                 return self.manda(200, r)
             if 'apagar_conta' in self.path: banco('select public.apagar_conta()', eu=u); return self.manda(204)
             campos = re.search(r'select=([\w,]+)', self.path)[1].split(',')
-            return self.manda(200, [{k: v.isoformat() if hasattr(v, 'isoformat') else v for k, v in zip(campos, l)} for l in banco(f"select {','.join(campos)} from public.progresso", eu=u)])
+            return self.manda(200, [dict(zip(campos, l)) for l in banco(f"select {','.join(campos)} from public.progresso", eu=u)])
         except psycopg2.Error as e: return self.manda(400, {'code': e.pgcode})
     do_GET = do_POST = atende
+eu = lambda quem: str(uuid.uuid5(uuid.NAMESPACE_DNS, quem))
 srv = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 tmp = tempfile.mkdtemp(); web = f'{tmp}/web'; shutil.copytree(f'{RAIZ}/web', web, symlinks=True)
 open(f'{web}/src/nuvem-config.js', 'w').write(f"export const URL_NUVEM = 'http://127.0.0.1:{srv.server_port}'; export const CHAVE_NUVEM = 'chave-de-teste';")
 subprocess.run(['npm', 'run', 'build'], cwd=web, check=True, capture_output=True)
 IPHONE = """window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 150); // menos quadros: a máquina de teste não tem placa de vídeo
 (() => { const L = localStorage, conta = (r) => setTimeout(() => window.fisgueiConta(r), 20);
-  if (!L.apar) L.apar = crypto.randomUUID ? crypto.randomUUID() : 'aparelho-' + Math.random(); if (L.ud) window.fisgueiSalvo = L.ud;
+  if (!L.apar) L.apar = 'aparelho-' + Math.random(); if (L.ud) window.fisgueiSalvo = L.ud; if (L.nuv) window.fisgueiNuvem = L.nuv;
   window.webkit = { messageHandlers: { fisguei: { postMessage(m) {
-    if (m.tipo === 'salvar') L.ud = m.dados; if (m.tipo === 'reabrir') { L.reabriu = +(L.reabriu || 0) + 1; location.reload(); }
+    if (m.tipo === 'salvar') L.ud = m.dados; if (m.tipo === 'nuvemGuardar') L.nuv = m.dados; if (m.tipo === 'reabrir') { L.reabriu = +(L.reabriu || 0) + 1; location.reload(); }
     if (m.tipo === 'contaLer') conta({ de: m.tipo, chave: L.chave || '', aparelho: L.apar }); if (m.tipo === 'contaGuardar') L.chave = m.dados;
     if (m.tipo === 'contaApple') conta(L.quem === 'cancela' ? { de: m.tipo, erro: 'cancelou' } : { de: m.tipo, token: L.quem || 'ana', nonce: 'segredo' });
   } } } }; })();"""
 def vale(ok, nome):
     print(('ok     ' if ok else 'FALHOU ') + nome, flush=True)
     if not ok: raise SystemExit(1)
-def espera(fn, nome, s=25):
+def espera(fn, nome, s=40):
     t = time.time()
     while time.time() - t < s:
         try:
-            if fn(): return vale(True, nome)
+            if fn(): return vale(True, nome) if nome else None
         except Exception: pass
         time.sleep(.25)
-    vale(False, nome)
+    vale(False, nome or 'espera')
 class Aparelho:
+    vez = 0
     def __init__(self, nav): self.c = nav.new_context(viewport={'width': 390, 'height': 844}); self.c.add_init_script(IPHONE); self.p = self.c.new_page(); self.erros = []; self.p.on('pageerror', lambda e: 'denied for this document' in str(e) or self.erros.append(str(e))); self.abrir()
     def abrir(self): self.p.goto(f'file://{web}/dist/index.html'); self.pronto()
-    def pronto(self): self.p.wait_for_selector('.jogar', timeout=60000); self.p.wait_for_function("!document.querySelector('#abertura').classList.contains('carregando')", timeout=60000)
-    def ud(self): return json.loads(self.p.evaluate('localStorage.ud || "{}"'))
-    def jogou(self, **m):
-        """Muda o progresso como se tivesse jogado, com o app fechado."""
-        d = self.ud(); d.update(m); self.p.goto('about:blank')
-        self.c.add_init_script(f"if (!sessionStorage.m{abs(hash(str(m)))}) {{ sessionStorage.m{abs(hash(str(m)))} = 1; localStorage.ud = {json.dumps(json.dumps(d))}; window.fisgueiSalvo = localStorage.ud; }}"); self.abrir()
-    def comecar(self): self.p.locator('.jogar').click(timeout=60000); self.p.wait_for_timeout(1200)
-    def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.p.locator('.linha', has_text='Conta e nuvem').or_(self.p.locator('.linha', has_text='Salvar na nuvem')).first.click()
-    def tocar(self, t): self.p.get_by_text(t, exact=True).first.click()
+    def fechar(self): self.u = self.ud(); self.p.goto('about:blank')
+    def pronto(self): self.p.wait_for_selector('.jogar, .forma', timeout=60000); self.p.wait_for_function("!document.querySelector('#abertura').classList.contains('carregando')", timeout=60000)
+    def ud(self): return self.u if self.p.url == 'about:blank' else json.loads(self.p.evaluate('localStorage.ud || "{}"'))
+    def nuv(self): return json.loads(self.p.evaluate('localStorage.nuv || "null"') or 'null')
+    def mexe(self, fn):
+        """Joga com o app fechado: muda o progresso guardado, reabre depois."""
+        d = self.ud(); fn(d); Aparelho.vez += 1; k = f'm{Aparelho.vez}'; self.p.goto('about:blank'); self.u = d
+        self.c.add_init_script(f"if (location.protocol === 'file:' && !localStorage.{k}) {{ localStorage.{k} = 1; localStorage.ud = {json.dumps(json.dumps(d))}; window.fisgueiSalvo = localStorage.ud; }}")
+    def entrar(self, quem='ana'): self.p.evaluate(f"localStorage.quem='{quem}'"); self.p.locator('.forma.apple').click()
+    def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.linha('Conta')
+    def linha(self, t): self.p.evaluate("(t) => [...document.querySelectorAll('button.linha')].find((e) => e.textContent.trim().startsWith(t)).click()", t)
     def foto(self, n):
         if FOTOS: self.p.wait_for_timeout(500); self.p.screenshot(path=f'{FOTOS}/{n}.png')
-linha = lambda quem='ana': (banco('select versao, dados from public.progresso where usuario=%s', (str(uuid.uuid5(uuid.NAMESPACE_DNS, quem)),)) or [(0, {})])[0]
-peixe = lambda kg: {'qtd': 1, 'recorde': kg, 'dourado': False, 'top': [{'kg': kg, 'dia': '2026-12-25', 'cm': 20}]}
-base = dict(licao=9, total=5, nivel=3, moedas=200, album={'lambari': peixe(.05), 'tilapia': peixe(1.2)}, conviteNuvem=True, brinde={'inicio': 1, 'pegos': []})
+linha = lambda quem='ana': (banco('select versao, dados from public.progresso where usuario=%s', (eu(quem),)) or [(0, {})])[0]
+def pesca(id, kg=1.0, moedas=10, xp=0):
+    def f(d):
+        q = d['album'].setdefault(id, {'qtd': 0, 'recorde': 0, 'dourado': False, 'top': []}); q['qtd'] += 1; q['recorde'] = max(q['recorde'], kg); q['top'] = sorted(q['top'] + [{'kg': kg, 'dia': '2026-12-25', 'cm': 20}], key=lambda x: -x['kg'])[:5]
+        d['total'] += 1; d['moedas'] += moedas; d['conta']['moedas'] += moedas; d['conta']['lances'] += 1; d['xp'] += xp
+    return f
+def testador(d): d.update(licao=9, total=5, nivel=3, moedas=200, nome='Kenidy', brinde={'inicio': 1, 'pegos': []}, album={'lambari': {'qtd': 5, 'recorde': .05, 'dourado': False, 'top': []}}, roupa={**d.get('roupa', {}), 'chapeu': 'palha'}); d['conta']['lances'] = 9
+soma = lambda d: (d['total'], d['moedas'], sum(q['qtd'] for q in d['album'].values()))
 with sync_playwright() as pw:
     nav = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'])
-    A = Aparelho(nav); A.foto('1-abertura-novo')
-    vale(A.p.get_by_text('Já tenho conta').count() == 1, 'jogador novo vê "Já tenho conta"'); vale(not S['pedidos'], 'visitante não fala com o servidor')
-    A.jogou(**base); A.comecar(); A.conta(); A.foto('2-conta-convite')
-    A.p.evaluate("localStorage.quem='cancela'"); A.tocar('Continuar com a Apple'); A.p.wait_for_timeout(500); vale(A.p.locator('.btApple').count() == 1 and not A.p.locator('.erroConta').count(), 'cancelar não mostra erro')
-    A.p.evaluate("localStorage.quem='ana'"); A.tocar('Continuar com a Apple'); espera(lambda: linha()[0] == 1 and linha()[1]['nivel'] == 3, 'entrar envia o progresso')
-    espera(lambda: A.p.get_by_text('Salvo na nuvem').count(), 'tela mostra que salvou'); A.foto('3-conta-salvo')
-    vale(not any(k in linha()[1] for k in ('som', 'avisos', 'nuvem', 'volEfeitos')), 'ajustes do aparelho não sobem')
-    # segundo aparelho, novo
-    B = Aparelho(nav); B.tocar('Já tenho conta'); B.foto('4-ja-tenho-conta'); B.tocar('Continuar com a Apple')
-    espera(lambda: B.ud().get('nivel') == 3 and B.ud()['nuvem']['marca'] and B.p.evaluate('localStorage.reabriu') == '1', 'aparelho novo recebe tudo e reabre'); B.pronto(); B.foto('5-aparelho-novo')
-    B.p.wait_for_timeout(2500); vale(linha()[0] == 1, 'só baixar não grava de volta')
-    # B joga; A, parado, recebe
-    B.jogou(nivel=5, moedas=900); espera(lambda: linha()[0] == 2 and linha()[1]['nivel'] == 5, 'B jogou e enviou sozinho')
-    A.abrir(); espera(lambda: A.ud()['nivel'] == 5 and A.ud()['nuvem']['versao'] == 2, 'A recebe o que B jogou')
-    # os dois jogam separados
-    A.pronto(); S['fora'] = True; A.jogou(nivel=6, moedas=1000, album={**A.ud()['album'], 'dourado': peixe(9)}); A.p.wait_for_timeout(1500); vale(A.ud()['nivel'] == 6, 'servidor fora do ar: o jogo segue')
-    A.comecar(); A.conta(); A.foto('6-servidor-fora'); A.p.goto('about:blank'); S['fora'] = False # A fechado: senão ele reenvia sozinho antes de B
-    B.jogou(nivel=7, moedas=50, album={**B.ud()['album'], 'pintado': peixe(8)}); espera(lambda: linha()[1]['nivel'] == 7, 'B envia o dele'); v = linha()[0]
-    A.abrir(); A.p.wait_for_timeout(2000); vale(linha()[1]['nivel'] == 7 and A.ud()['nivel'] == 6, 'conflito: ninguém é sobrescrito'); A.comecar()
-    espera(lambda: A.p.locator('.ladoNuvem').count() == 2, 'jogador escolhe'); A.foto('7-escolha')
-    A.p.locator('#folha .fechar').click(); A.p.wait_for_timeout(1500); vale(linha()[0] == v and A.ud()['nivel'] == 6, 'fechar sem escolher não muda nada')
-    A.conta(); A.tocar('Escolher agora'); espera(lambda: A.p.locator('.ladoNuvem').count() == 2, 'pergunta de novo pela tela da conta'); A.p.locator('.ladoNuvem').first.click()
-    espera(lambda: linha()[1]['nivel'] == 6 and {'dourado', 'pintado'} <= set(linha()[1]['album']), 'vence o escolhido, álbuns somados')
-    vale(banco('select count(*) from public.progresso_copias where (dados->>\'nivel\')=\'7\'')[0][0] == 1, 'o preterido virou cópia de segurança')
-    B.abrir(); espera(lambda: B.ud()['nivel'] == 6, 'B acompanha a escolha')
-    # resposta perdida
-    B.pronto(); S['perde'] = True; v = linha()[0]; B.jogou(nivel=8); espera(lambda: linha()[0] == v + 1, 'gravou, mas a resposta se perdeu'); B.p.wait_for_timeout(500)
-    B.abrir(); espera(lambda: B.ud()['nuvem']['versao'] == linha()[0] > v + 1, 'acerta sozinho, sem falso conflito')
-    # sessão perdida, zerar, sair, outra conta, apagar
-    A.abrir(); espera(lambda: A.ud()['nivel'] == 8, 'A atualizado'); A.pronto(); A.comecar(); A.conta(); A.p.evaluate("[...document.querySelectorAll('.linha')].find(e=>e.textContent.startsWith('Sair')).click()")
-    espera(lambda: A.p.evaluate('localStorage.chave') == '' and A.p.locator('.btApple').count() == 1, 'sair limpa a chave'); vale(A.ud()['nivel'] == 8, 'sair mantém o progresso no aparelho')
-    A.p.evaluate("localStorage.quem='bia'"); A.tocar('Continuar com a Apple'); espera(lambda: A.p.get_by_text('Conta nova').count(), 'outra conta: pergunta se leva o progresso'); vale(linha('bia')[0] == 0, 'nada foi enviado antes da resposta'); A.foto('8-outra-conta')
-    A.p.locator('.ladoNuvem').last.click(); espera(lambda: linha('bia')[0] == 1 and linha('bia')[1]['nivel'] == 1, 'conta nova começa do zero'); vale(linha()[1]['nivel'] == 8, 'a conta anterior ficou intacta')
-    S['renova'].clear(); B.abrir(); B.comecar(); B.conta(); espera(lambda: B.p.get_by_text('Entre de novo').count(), 'sessão vencida avisa'); vale(B.ud()['nivel'] == 8, 'e não perde nada')
-    B.tocar('Continuar com a Apple'); espera(lambda: B.p.get_by_text('Salvo na nuvem').count(), 'entra de novo sem perguntas')
-    B.p.evaluate("[...document.querySelectorAll('.linha')].find(e=>e.textContent.startsWith('Apagar conta')).click()"); B.foto('9-apagar'); B.p.locator('.principal').click()
-    espera(lambda: B.p.get_by_text('Conta apagada').count() and linha()[0] == 0, 'apagar remove a conta e a nuvem'); vale(B.ud()['nivel'] == 8 and B.ud()['nuvem'] is None, 'e mantém o progresso do aparelho')
+    # testador antigo, com progresso só no celular
+    A = Aparelho(nav); A.foto('1-entrada'); vale(A.p.locator('.forma').count() == 1 and not A.p.locator('.jogar').count(), 'sem conta: só a entrada, com a Apple'); vale(not S['pedidos'], 'nada vai ao servidor antes de entrar')
+    A.mexe(testador); A.abrir(); A.entrar('cancela'); A.p.wait_for_timeout(700); vale(not A.p.locator('.erroConta:visible').count(), 'cancelar não mostra erro')
+    S['fora'] = True; A.entrar(); espera(lambda: A.p.locator('.erroConta:visible').count(), 'servidor fora na primeira entrada: avisa'); vale(A.ud()['nivel'] == 3 and not (A.nuv() or {}).get('usuario'), 'e o progresso do celular fica'); S['fora'] = False
+    S['perde'] = 2; A.entrar(); espera(lambda: linha()[0] >= 1 and A.p.locator('.erroConta:visible').count(), 'primeira gravação feita, resposta perdida'); S['perde'] = 0
+    A.entrar(); espera(lambda: A.nuv()['usuario'] and A.nuv()['versao'] == linha()[0], 'tenta de novo e entra'); vale(soma(linha()[1]) == soma(A.ud()) and linha()[1]['total'] == 5, 'sem contar em dobro'); vale(not any(k in linha()[1] for k in ('som', 'avisos', 'volEfeitos')), 'ajustes do aparelho não sobem')
+    A.p.wait_for_timeout(1500); A.foto('2-jogando')
+    # segundo aparelho
+    B = Aparelho(nav); B.entrar(); espera(lambda: B.p.evaluate('localStorage.reabriu') == '1' and B.ud()['total'] == 5, 'aparelho novo traz o progresso e reabre'); B.pronto(); B.foto('3-aparelho-novo'); vale(B.ud()['nome'] == 'Kenidy' and B.ud()['roupa']['chapeu'] == 'palha', 'com nome e roupa da conta')
+    espera(lambda: B.nuv()['versao'] == linha()[0], 'e fica em dia'); vale(soma(linha()[1])[0] == 5, 'sem mudar o servidor')
+    # os dois sem internet, cada um pescando; voltam em ordens diferentes
+    S['fora'] = True; A.mexe(pesca('dourado', 9, 100)); B.mexe(lambda d: (pesca('pintado', 8, 50)(d), pesca('lambari', .09, 7)(d)))
+    A.abrir(); A.p.wait_for_timeout(1500); vale(A.p.locator('.jogar').count() == 1 and A.p.get_by_text('Salvo no celular').count() == 1, 'sem servidor: abre na capa e avisa que está no celular'); A.foto('4-sem-internet'); A.p.locator('.jogar').click(); A.p.wait_for_timeout(1500); A.conta(); A.p.wait_for_timeout(400); vale(A.p.get_by_text('1 captura espera').count() == 1, 'conta mostra a captura por subir'); A.foto('5-conta-pendente'); A.fechar()
+    S['fora'] = False; B.abrir(); espera(lambda: soma(linha()[1]) == (7, 257, 7), 'B volta primeiro e sobe o dele'); B.fechar()
+    A.abrir(); espera(lambda: soma(linha()[1]) == (8, 357, 8) and soma(A.ud()) == (8, 357, 8), 'A volta depois: tudo somado, sem perguntar'); vale({'dourado', 'pintado', 'lambari'} == set(linha()[1]['album']) and linha()[1]['album']['lambari']['recorde'] == .09, 'álbum com os peixes dos dois')
+    vale(banco('select count(*) from public.progresso_copias')[0][0] >= 1, 'antes de juntar, guardou cópia'); B.abrir(); espera(lambda: soma(B.ud()) == (8, 357, 8), 'B recebe a soma')
+    # resposta perdida, com outro aparelho gravando em seguida
+    B.pronto(); B.p.wait_for_timeout(1500); B.mexe(pesca('tilapia', 2, 5)); S['perde'] = 2; B.abrir(); espera(lambda: soma(linha()[1])[0] == 9 and S['perde'] < 2, 'B gravou, a resposta se perdeu'); B.p.wait_for_timeout(800); B.fechar(); S['perde'] = 0
+    A.pronto(); A.mexe(pesca('dourado', 11, 20)); A.abrir(); espera(lambda: soma(linha()[1])[0] == 10 and soma(A.ud())[0] == 10, 'A grava por cima'); A.fechar()
+    B.abrir(); espera(lambda: soma(B.ud()) == (10, 382, 10) and B.nuv()['versao'] == linha()[0], 'B volta: a captura dele conta uma vez só'); vale(soma(linha()[1]) == (10, 382, 10), 'e o servidor também')
+    # no meio da pesca nada reabre
+    B.p.wait_for_timeout(500); B.pronto(); B.p.locator('.jogar').click(); B.p.wait_for_timeout(1500); B.conta(); r0 = B.p.evaluate('localStorage.reabriu')
+    A.mexe(pesca('dourado', 3, 1)); A.abrir(); espera(lambda: soma(linha()[1])[0] == 11, 'A pesca mais um'); A.fechar()
+    B.p.evaluate('window.fisgueiPausa(true)'); B.p.evaluate('window.fisgueiPausa(false)'); B.p.wait_for_timeout(5000); vale(B.p.evaluate('localStorage.reabriu') == r0 and soma(B.ud())[0] == 10, 'com janela aberta, espera'); B.p.locator('#folha .fechar').click(); espera(lambda: soma(B.ud())[0] == 11, 'fechou a janela: entra o progresso novo')
+    # sessão vencida
+    B.pronto(); S['renova'].clear(); S['acesso'].clear(); B.fechar(); B.abrir(); espera(lambda: B.p.locator('.jogar').count() and B.p.get_by_text('Entre de novo').count(), 'sessão recusada: joga e avisa'); B.p.locator('.jogar').click(); B.p.wait_for_timeout(1500); B.conta(); B.p.wait_for_timeout(300); B.foto('6-expirou')
+    B.entrar('bia'); espera(lambda: B.p.get_by_text('já é de outra conta').count(), 'entrar com outra conta não mistura'); vale(linha('bia')[0] == 0 and soma(B.ud())[0] == 11, 'nada mudou')
+    B.entrar('ana'); espera(lambda: B.p.get_by_text('Tudo salvo').count() or B.p.get_by_text('Conferindo').count(), 'entra de novo na mesma conta')
+    # começar do zero vale para os dois
+    B.p.locator('#folha .fechar').click(); B.p.wait_for_timeout(1500); B.p.evaluate("document.querySelector('#btAjustes').click()"); B.linha('Começar do zero'); B.p.get_by_text('Apagar tudo', exact=True).click(); espera(lambda: linha()[1].get('recomeco') == 1 and linha()[1]['total'] == 0, 'começar do zero chega ao servidor')
+    A.mexe(pesca('dourado', 5, 5)); A.abrir(); espera(lambda: A.ud()['total'] == 0 and A.ud().get('recomeco') == 1, 'o outro aparelho recomeça também, sem ressuscitar o álbum') if A.nuv() else None
+    # sair com algo por subir, outra conta, apagar
+    A.pronto(); A.p.wait_for_timeout(1500); A.mexe(lambda d: (d.update(licao=9), pesca('tilapia', 1, 40)(d))); A.abrir(); espera(lambda: linha()[1]['total'] == 1, 'A volta a pescar'); A.p.locator('.jogar').click(); A.p.wait_for_timeout(1800); A.conta(); A.linha('Sair da conta'); A.p.wait_for_timeout(300); A.foto('7-sair'); A.p.locator('.principal', has_text='Sair').click()
+    espera(lambda: A.p.locator('.forma.apple').count() == 1 and A.ud()['total'] == 0 and not A.nuv(), 'sair limpa o aparelho e volta à entrada'); vale(A.p.evaluate('localStorage.chave') == '' and linha()[1]['total'] == 1, 'a chave some, a conta fica'); A.pronto()
+    A.entrar('bia'); espera(lambda: linha('bia')[0] >= 1 and A.p.get_by_text('Seu nome no rio').count(), 'conta nova pede o nome'); A.foto('8-nome'); A.p.locator('.campo').fill('Bia'); A.p.get_by_text('Pescar', exact=True).last.click(); espera(lambda: linha('bia')[1].get('nome') == 'Bia', 'o nome sobe'); vale(linha('bia')[1]['total'] == 0, 'conta nova começa do zero')
+    A.p.wait_for_timeout(500); A.conta(); A.linha('Apagar conta'); A.p.locator('.certeza input').check(); A.foto('9-apagar'); S['fora'] = True; A.p.locator('.perigoso').click(); espera(lambda: A.p.get_by_text('Não deu para apagar').count(), 'apagar sem servidor: avisa e nada muda'); vale(A.ud()['nome'] == 'Bia', 'o aparelho continua com a conta'); S['fora'] = False
+    A.p.locator('.certeza input').check(); A.p.locator('.perigoso').click(); espera(lambda: A.p.locator('.forma.apple').count() == 1 and linha('bia')[0] == 0, 'apagar remove tudo e volta à entrada'); A.pronto()
+    A.entrar('ana'); espera(lambda: A.ud()['total'] == 1, 'e dá para voltar com a primeira conta')
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
 shutil.rmtree(tmp)

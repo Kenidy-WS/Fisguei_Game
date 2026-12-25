@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 25/12/2026, versão 0.14.0. Análise que deu origem às ondas: `ANALISE.md`.
+Atualizado em 25/12/2026, versão 0.15.0. Análise que deu origem às ondas: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -10,7 +10,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - O que entrou no álbum nunca se perde.
 
 ## Implementado (0.14.0, ajustável após teste)
-- Tocar na água lança ali. Manter o dedo mostra o alvo: soltar com os círculos juntos é lançamento perfeito. Arrastar rápido passeia pelo mapa.
+- Tocar na água lança ali. Manter o dedo, ou arrastar a partir da água ao alcance, mostra o alvo: soltar com os círculos juntos é lançamento perfeito, soltar no chão cancela, e perto da borda a vista acompanha. O mapa anda arrastando a partir do chão, com dois dedos ou pelo mapinha (0.15.0).
 - Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
 - Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
 - O peixe aparece em 3D: salta, chega à flor d'água e sai pendurado na linha.
@@ -27,7 +27,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - 5 varas, 5 iscas (cada peixe tem a preferida, na ficha dele), roupas e conjuntos, peixe do dia.
 - Dois dedos aproximam, tocar no pescador faz acenar.
 - Som mesmo com o iPhone no silencioso, com volumes e desligar nos ajustes; vibração com teste; luz automática, dia ou noite; registro de eventos com copiar.
-- Progresso salvo no aparelho (UserDefaults).
+- Progresso salvo no aparelho (UserDefaults), que é sempre a cópia de trabalho; a nuvem é a segunda cópia (onda 11).
 
 - Varas: cada modelo tem forma própria (cabo, passadores, molinete). A pintura troca só as cores, vale para qualquer vara e não muda o desempenho.
 - Árvore e telhado são sempre sólidos; quando tapam o pescador, aparece a silhueta clara dele (`coberto` em `pescador.js`). Só na câmera de perto (captura, provador) o que passa na frente some. Nada alto nasce na frente do armazém e do trapiche. À noite, a luz dele vem da lanterna no cinto.
@@ -88,8 +88,8 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Sem energia que trava o jogo e sem punição por sumir.
 - Revisar regras de anúncio para menores antes de ligar anúncios.
 
-## Progresso entre aparelhos (proposta)
-Conta obrigatória (Apple, Google ou e-mail) com progresso no Supabase, e jogo funcionando sem internet depois da primeira entrada (decisão do Kenidy em 25/12). Detalhes em `NUVEM.md`.
+## Conta e progresso entre aparelhos (decidido, em desenvolvimento)
+Conta obrigatória (Apple, Google ou e-mail) com progresso no Supabase, e jogo funcionando sem internet depois da primeira entrada (decisão do Kenidy em 25/12). Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
 
 ## Nome
 "Fisguei: Pesca e Coleção", provisório. Marca e lojas ainda sem verificação formal.

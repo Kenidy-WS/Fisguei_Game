@@ -14,11 +14,12 @@ select falha($$select public.guardar_progresso('{"nivel":1,"album":{}}',0,'apare
 reset role; set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select vale(public.guardar_progresso('{"nivel":3,"album":{}}',0,'aparelho-1') = '{"ok":true,"versao":1}', 'primeira gravação');
 select vale(public.guardar_progresso('{"nivel":4,"album":{}}',1,'aparelho-1') = '{"ok":true,"versao":2}', 'segunda gravação');
-select vale(public.guardar_progresso('{"nivel":5,"album":{}}',1,'aparelho-1') = '{"ok":true,"versao":3}', 'mesmo aparelho, resposta perdida');
+select vale(public.guardar_progresso('{"nivel":5,"album":{}}',1,'aparelho-1') = '{"ok":false,"versao":2}', 'versão velha não grava, nem do mesmo aparelho');
+select vale(public.guardar_progresso('{"nivel":5,"album":{}}',2,'aparelho-1') = '{"ok":true,"versao":3}', 'terceira gravação');
 select vale(public.guardar_progresso('{"nivel":1,"album":{}}',1,'aparelho-2') = '{"ok":false,"versao":3}', 'outro aparelho atrasado não sobrescreve');
 select vale(public.guardar_progresso('{"nivel":1,"album":{}}',1,'aparelho-1') = '{"ok":false,"versao":3}', 'backup antigo do mesmo aparelho não sobrescreve');
 select vale((select dados->>'nivel' from public.progresso) = '5', 'continua o progresso certo');
-select vale(public.guardar_progresso('{"nivel":9,"album":{}}',3,'aparelho-2',true) = '{"ok":true,"versao":4}', 'troca escolhida');
+select vale(public.guardar_progresso('{"nivel":9,"album":{}}',3,'aparelho-2',true) = '{"ok":true,"versao":4}', 'junção com cópia');
 select falha($$select public.guardar_progresso('[]',4,'aparelho-1')$$, '22023'), falha($$select public.guardar_progresso('{"nivel":"x","album":{}}',4,'aparelho-1')$$, '22023');
 select falha($$select public.guardar_progresso(jsonb_build_object('nivel',1,'album','{}'::jsonb,'lixo',repeat('x',300000)),4,'aparelho-1')$$, '22023');
 select falha($$insert into public.progresso values (auth.uid(),'{}',1,'x')$$, '42501'), falha('update public.progresso set versao = 1', '42501'), falha('delete from public.progresso', '42501');

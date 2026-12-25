@@ -31,7 +31,6 @@ somLigado(estado.som);
 ajustarVolumes(estado.volEfeitos, estado.volAmbiente);
 estado.roupa = { ...ROUPA_PADRAO, ...estado.roupa };
 estado.equip = estado.equip || {}; // óculos polarizado e cadeirinha: ausente = não tem; true ou false = usando ou guardado
-const nuvem = criarNuvem(estado, { livre: () => !naCapa && fase === 'livre' && !provando && !parado && (!ui.aberta() || ui.naConta()), reabrir: () => naCapa || (fase === 'livre' && !provando && !parado && (!ui.aberta() || ui.naConta())), escolher: (r) => ui.escolherProgresso(r), mudou: () => ui.contaMudou() });
 iniciarRelogio(estado);
 const diario = criarProgresso(estado, () => salvar(estado));
 let evento = eventoDeHoje(), clima = 'limpo';
@@ -127,7 +126,11 @@ const ESTILOS = { calmo: { dura: 0.8, pausa: 1.3, recolhe: 1.05 }, arisco: { dur
 const origem = new THREE.Vector3(), alvo = new THREE.Vector3(), pos = new THREE.Vector3();
 vestirRegiao();
 
+// no navegador, uma conta de mentira (teste/conta-falsa.js) mostra as telas; no app, a de verdade
+const contaTeste = !window.webkit?.messageHandlers?.fisguei && window.fisgueiContaTeste;
+const nuvem = contaTeste ? contaTeste(estado, () => ui.contaMudou()) : criarNuvem(estado, { reabrir: () => naCapa || (fase === 'livre' && !provando && !parado && !ui.aberta()), mudou: () => ui.contaMudou() });
 const ui = criarUI(estado, {
+  nuvem,
   /** Uma janela fechou: a tela volta para o que está acontecendo de verdade no jogo. */
   retomar: () => telaDaFase(),
   inclinar: (v) => { inclina = v; },
@@ -144,17 +147,17 @@ const ui = criarUI(estado, {
   fotoAchado: (id) => fotoAchado(renderer, id),
   fotoVara: (i, pintura) => fotoVara(renderer, i, pintura),
   segurar: (v) => { segurando = v; },
-  nuvem, diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
+  diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(r || '', 5); ensinar(); },
   viajar: (id) => ui.viagem(id, () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(clima === 'limpo' ? '' : clima === 'chuva' ? 'Está chovendo: eles mordem mais rápido.' : 'Neblina: hora de peixe grande.', 5); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (nuvem.disponivel() && !nuvem.conectado() && !estado.conviteNuvem && estado.total >= 10 && !ui.aberta() && fase === 'livre') ui.conviteNuvem(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
+  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
   zerar: () => ui.viagem('lago', () => {
-    const { som: s, vibracao, nuvem: n, conviteNuvem } = estado;
-    Object.assign(estado, novoEstado(), { som: s, vibracao, nuvem: nuvem.conectado() ? n : null, conviteNuvem, roupa: { ...ROUPA_PADRAO } });
+    const { som: s, vibracao, recomeco } = estado;
+    Object.assign(estado, novoEstado(), { som: s, vibracao, recomeco: (recomeco || 0) + 1, roupa: { ...ROUPA_PADRAO } });
     vestirPescador(estado.roupa);
     iniciarRelogio(estado); diario.virar(); vestirRegiao(); chegando = true; ui.livre();
   }),
@@ -323,7 +326,7 @@ function conferirTela() {
   const fora = document.hidden || coberto;
   if (fora === parado) return;
   parado = fora; pausarSom(fora);
-  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado); nuvem.tela(fora);
+  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado); nuvem.tela?.(fora);
   segurando = false;
   if (!fora) { // volta com um respiro, para não perder o peixe na chegada
     if (fase === 'espera') { espera = Math.max(espera, tf + 2); beliscoes = []; }
@@ -356,7 +359,7 @@ function mudar(f) {
   fase = f; tf = 0;
 }
 anotar('--- jogo aberto ---', `${innerWidth}x${innerHeight}`, window.fisgueiRecarregado ? 'recarregado pelo iPhone (memória)' : '');
-setTimeout(() => nuvem.iniciar(), 300); // depois do primeiro quadro, para não pesar na abertura
+setTimeout(() => nuvem.iniciar?.(), 300); // depois do primeiro quadro, para não pesar na abertura
 window.fisgueiNota = (t) => anotar('iPhone:', t);
 let escorregou = 0, tremor = 0, forca = 0, perfeito = false, inclina = 0, lado = 1, energia = 1, boiaY = 0, boiaV = 0, provando = false;
 // alvo na água: círculo fixo e um aro que fecha e abre em volta dele
@@ -628,13 +631,32 @@ const noCorpo = (k) => new THREE.Vector3(BOCA.x - k * 1.3, 0, 0).applyMatrix4(pe
 /** Dedo parado na água: mostra o alvo. Soltar com o aro em cima do círculo é lançamento perfeito. */
 function mirar() {
   const p = pontoDeLance(gesto.h);
-  if (!p || p.falta > 1.5) return;
-  gesto.p = p; mudar('mirando'); ui.mirando(); vibrar('leve');
-  ui.dica('mira', 'Solte quando os círculos se encontrarem', 3);
+  if (!p || p.falta > 1.5) return false;
+  gesto.p = p; gesto.fora = false; voltando = false; mudar('mirando'); ui.mirando(); vibrar('leve');
+  ui.dica('mira', 'Arraste para mirar e solte quando os círculos se encontrarem', 3);
+  return true;
+}
+/** A cada quadro: o alvo segue o dedo, e perto da borda a vista anda junto. Dedo no chão guarda a mira: soltar ali cancela. */
+const BORDA = { lado: 46, cima: 120, baixo: 120 }, VISTA_ANDA = 7;
+function seguirMira(dt) {
+  if (gesto.arrastou) {
+    const x = gesto.tx, y = gesto.ty, puxa = (v, de, ate) => (v < de ? (v - de) / de : v > ate ? (v - ate) / (innerHeight - ate || 1) : 0);
+    const vx = x < BORDA.lado ? x / BORDA.lado - 1 : x > innerWidth - BORDA.lado ? 1 - (innerWidth - x) / BORDA.lado : 0, vz = THREE.MathUtils.clamp(puxa(y, BORDA.cima, innerHeight - BORDA.baixo), -1, 1);
+    // só até onde a linha alcança: a vista não foge do pescador
+    const dx = passeio.x + vx * VISTA_ANDA * dt, dz = passeio.z + vz * VISTA_ANDA * dt;
+    if (vx && (Math.abs(dx) < ALCANCE - 3 || Math.abs(dx) < Math.abs(passeio.x))) passeio.x = dx;
+    if (vz && (Math.abs(dz) < ALCANCE - 3 || Math.abs(dz) < Math.abs(passeio.z))) passeio.z = dz;
+  }
+  // arrastando, o alvo sobe um pouco: o dedo não esconde onde a linha vai cair
+  const h = acharPonto({ clientX: gesto.tx, clientY: gesto.ty - Math.min(38, gesto.arrastou * 0.5) }); if (!h) return;
+  const p = pontoDeLance(h), chao = mapa.d(h.x, h.z) < 0.1 || naDoca(mapa, h.x, h.z, 0);
+  gesto.fora = !p || (chao && p.falta > 0.9);
+  if (!gesto.fora) gesto.p = p;
 }
 function largarMira() { marca.visible = aro.visible = false; if (fase === 'mirando') { mudar('livre'); ui.livre(); } }
 /** Solta a linha no ponto tocado. */
 function lancarEm(h) {
+  if (fase === 'mirando' && gesto.fora) return largarMira();
   const p = fase === 'mirando' ? gesto.p : pontoDeLance(h);
   if (fase === 'livre' && (!p || p.falta > 1.5)) { // fora do alcance: chega só o necessário e lança de lá
     if (irELancar(h)) return;
@@ -749,7 +771,7 @@ tela.addEventListener('pointerdown', (e) => {
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   ui.fecharIscas();
   if (dedos.size > 1) { if (gesto) { gesto.andou = true; gesto.mira = false; largarMira(); } return; }
-  gesto = { x: e.clientX, y: e.clientY, t: tempo, andou: false, mira: false };
+  gesto = { x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, t: tempo, andou: false, mira: false, arrastou: 0 };
   if (fase !== 'livre') return;
   const h = acharPonto(e);
   if (naLoja(e)) { /* decide ao soltar */ }
@@ -764,13 +786,20 @@ tela.addEventListener('pointermove', (e) => {
   }
   if (!d || !gesto) return;
   const antesDist = dedos.size === 2 ? distancia() : 0;
-  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  let dx = e.clientX - d.x, dy = e.clientY - d.y;
   d.x = e.clientX; d.y = e.clientY;
-  if (dedos.size === 2) { zoom = THREE.MathUtils.clamp(zoom * (antesDist / Math.max(1, distancia())), 0.55, zoomMax); return; }
-  if (fase === 'mirando') { const h = acharPonto(e), p = h && pontoDeLance(h); if (p) gesto.p = p; return; }
-  if (!gesto.andou && Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) < 12) return;
+  if (dedos.size > 2) return;
+  if (dedos.size === 2) { // aproxima e, com os dois dedos juntos, passeia
+    zoom = THREE.MathUtils.clamp(zoom * (antesDist / Math.max(1, distancia())), 0.55, zoomMax); if (fase !== 'livre') return; dx /= 2; dy /= 2;
+  } else {
+    gesto.tx = e.clientX; gesto.ty = e.clientY; const andado = Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y);
+    if (fase === 'mirando') { if (andado > 8) gesto.arrastou = Math.max(gesto.arrastou, andado); return; }
+    if (!gesto.andou && andado < 10) return;
+    // começou na água ao alcance da linha: arrastar é mirar. No chão, ou longe demais, é passear
+    if (!gesto.andou && gesto.mira && fase === 'livre' && mirar()) { gesto.arrastou = andado; return; }
+  }
   if (!gesto.andou && fase === 'livre') { passeio.x += olhar.x - olharAlvo.x; passeio.z += olhar.z - olharAlvo.z; } // pega a câmera de onde ela está, sem tranco
-  gesto.andou = true; gesto.mira = false; voltando = false; // arrastou logo: está passeando
+  gesto.andou = true; gesto.mira = false; voltando = false;
   // o chão acompanha o dedo, na mesma velocidade
   const k = (camera.userData.base.y / Math.sin(0.8)) * zoom * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
   const mx = -dx * k, mz = -(dy * k) / Math.sin(0.8), q = Math.max(0.004, (e.timeStamp - (gesto.quando || e.timeStamp - 16)) / 1000); gesto.quando = e.timeStamp;
@@ -814,7 +843,7 @@ function conterVista(olha, altura) {
   const lado = Math.min(ANDAVEL.x, Math.max(0, CHAO.x - visao.lado * altura));
   const x = THREE.MathUtils.clamp(olha.x, -lado, lado);
   const z = Math.max(Math.max(ANDAVEL.z0, CHAO.z0 + visao.cima * altura), Math.min(Math.min(ANDAVEL.z1 + 3, CHAO.z1 - visao.baixo * altura), olha.z));
-  if (fase === 'livre' && passeio.lengthSq() > 0.01) { passeio.x += x - olha.x; passeio.z += z - olha.z; if (x !== olha.x) impulso.x = 0; if (z !== olha.z) impulso.z = 0; }
+  if ((fase === 'livre' || fase === 'mirando') && passeio.lengthSq() > 0.01) { passeio.x += x - olha.x; passeio.z += z - olha.z; if (x !== olha.x) impulso.x = 0; if (z !== olha.z) impulso.z = 0; }
   camAlvo.x += x - olha.x; camAlvo.z += z - olha.z; olha.x = x; olha.z = z;
 }
 addEventListener('resize', ajustar);
@@ -834,8 +863,9 @@ function passo(dt) {
   caminhar(dt); animarCardume(dt);
   pos.copy(alvo);
   if (gesto?.mira && fase === 'livre' && !provando && tempo - gesto.t > 0.2) mirar();
+  if (fase === 'mirando' && gesto && dedos.size === 1) seguirMira(dt);
   // guia da mira: pontinhos até o alvo
-  const base_ = pe, noAlvo = fase === 'mirando' ? gesto?.p : null, longe = noAlvo ? noAlvo.distanceTo(base_) : 0;
+  const base_ = pe, noAlvo = fase === 'mirando' && !gesto?.fora ? gesto?.p : null, longe = noAlvo ? noAlvo.distanceTo(base_) : 0;
   guia.forEach((d, i) => {
     const r = 1.2 + i * Math.max(0.55, (longe - 1.6) / guia.length);
     d.visible = !!noAlvo && r < longe - 0.6;
@@ -844,7 +874,7 @@ function passo(dt) {
   if (fase === 'mirando') {
     const ciclo = (tf / 1.1) % 2;
     forca = ciclo < 1 ? ciclo : 2 - ciclo;
-    marca.visible = aro.visible = true;
+    marca.visible = aro.visible = !gesto?.fora;
     marca.position.copy(gesto?.p || marca.position).setY(NIVEL_AGUA + 0.03); aro.position.copy(marca.position).y += 0.01;
     aro.scale.setScalar(1 + (0.88 - forca) * 2.6);
     marca.material.color.set(noPonto() ? '#7ee06a' : '#ffffff');

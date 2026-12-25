@@ -1,0 +1,18 @@
+// Conta de mentira, só para testar as telas no navegador. Não entra no jogo.
+// Antes de abrir a página: window.fisgueiContaTeste = contaFalsa({ ...opções }). Segue o contrato da seção 4 de docs/NUVEM.md.
+window.contaFalsa = (op = {}) => (estado, mudou) => {
+  const q = window.__conta = { net: true, dentro: !!op.dentro, antiga: !!op.antiga, situacao: 'salvo', capturas: 0, formas: { apple: !!op.dentro, google: false, email: false }, chamadas: [], ...op };
+  const espera = (v, ms = op.ms ?? 30) => { return new Promise((ok) => setTimeout(() => ok(v), ms)); };
+  const anota = (n, ...a) => q.chamadas.push([n, ...a]);
+  const entrar = (f) => { q.dentro = true; q.formas[f] = true; if (q.antiga) { estado.nome = 'Kenidy'; estado.nivel = 9; } mudou(); return { ok: true, nova: !q.antiga }; };
+  const rede = () => (q.net ? null : { erro: 'semInternet' });
+  return {
+    disponivel: () => true, precisaEntrar: () => !q.dentro, formasDisponiveis: () => q.pode || ['apple', 'google', 'email'],
+    situacao: () => (q.net ? q.situacao : 'semInternet'), pendentes: () => ({ capturas: q.capturas, algo: q.capturas > 0 }), ultimo: () => Date.now(), formas: () => ({ ...q.formas }),
+    async entrar(f) { anota('entrar', f); await espera(); return q.proximo ? { erro: q.proximo } : rede() || entrar(f); },
+    async pedirCodigo(e) { anota('pedirCodigo', e); await espera(); return rede() || { ok: true }; },
+    async confirmarCodigo(e, c) { anota('confirmarCodigo', e, c); await espera(); return rede() || (c === '000000' ? { erro: 'codigo' } : entrar('email')); },
+    async ligar(f) { await espera(); return rede() || (q.formas[f] = true, { ok: true }); }, async desligar(f) { await espera(); return rede() || (q.formas[f] = false, { ok: true }); },
+    async agora() {}, async sair() { anota('sair'); await espera(); q.saiu = true; }, async apagar() { anota('apagar'); await espera(); return q.net ? (q.apagou = true) : false; },
+  };
+};
