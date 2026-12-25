@@ -13,8 +13,8 @@
 - Versão e envio ao TestFlight continuam com o Chat Jogo.
 
 ## Telas e fluxo (proposta do Chat Jogo, esperando aprovação do Kenidy)
-Protótipo navegável: canvas "Fisguei: início e login" na conta dele (particular).
-- Primeira vez: **Começar a pescar** (visitante) ou **Já tenho conta**. Nunca exigir conta para jogar.
+Protótipo navegável: página "Fisguei: protótipo do login"; telas lado a lado no canvas "Fisguei: início e login" (particulares, na conta dele).
+- Primeira vez: **Apple, Google e e-mail já na primeira tela**, em destaque (ideia dele em 25/12: vincular desde o primeiro peixe). A mesma entrada serve a quem já tem conta. **Jogar sem conta** fica discreto embaixo, porque a Apple (regra 5.1.1v) pede acesso sem login quando o jogo não depende de conta.
 - Convite para salvar no nível 3, na capa e em Ajustes > Conta.
 - Entrar com **Apple, Google ou e-mail** (pedido dele). E-mail com código de 6 números, sem senha.
 - Conta nova sem progresso local: escolher nome de pescador. Com progresso local: sobe o que está no celular.
