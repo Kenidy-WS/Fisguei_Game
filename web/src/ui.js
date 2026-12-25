@@ -334,7 +334,7 @@ export function criarUI(estado, acoes) {
       const r = REGIOES.find((x) => x.id === estado.regiao), ev = acoes.evento(), T = estado.torneio, q = acoes.diario.pendentes(), card = el('div', 'cartaoCapa'), quem = el('div', 'quem');
       quem.append(telas.quadroDele(), html('div', '', `<b></b><span>${r.nome}</span><div class="trilho"><i style="width:${(100 * estado.xp) / xpNecessario(estado.nivel)}%"></i></div>`)); quem.querySelector('b').textContent = estado.nome || telas.titulo(); const s_ = telas.selo(); if (s_) quem.lastElementChild.append(s_);
       const nova = (ic, t) => `<div>${icone(ic, 22)}<b>${t}</b></div>`;
-      card.append(quem, html('div', 'novas', nova('album', `${Object.keys(estado.album).length} de ${PEIXES.length} peixes`) + (acoes.diario.temBrinde() ? nova('carimbo', 'Brinde esperando') : q.hoje + q.conquistas ? nova('moeda', `${q.hoje + q.conquistas} prêmios a receber`) : nova('trofeu', T.lugar ? `${T.lugar}º no torneio` : 'Torneio aberto')) + nova('estrela', ev.nome)));
+      card.append(quem, html('div', 'novas', nova('album', `${Object.keys(estado.album).length} de ${PEIXES.length} peixes`) + (acoes.diario.temBrinde() ? nova('carimbo', 'Brinde esperando') : q.hoje + q.conquistas ? nova('moeda', `${q.hoje + q.conquistas} ${q.hoje + q.conquistas === 1 ? 'prêmio' : 'prêmios'} a receber`) : nova('trofeu', T.lugar ? `${T.lugar}º no torneio` : 'Torneio aberto')) + nova('estrela', ev.nome)));
       partes.push(card);
     }
     if (!telas.entrada()) c.replaceChildren(...partes, jogar);

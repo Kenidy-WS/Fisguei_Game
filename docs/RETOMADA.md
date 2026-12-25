@@ -23,6 +23,7 @@ Atualizado em 25/12/2026.
 | Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
+0. **Kenidy confirmar a migração `0003` no Chat Nuvem.** A junção já foi ensaiada (ramo `ensaio-nuvem`) e passou; sem a `0003` no banco ninguém entra na conta.
 1. Kenidy testar a 0.17.0: briga, visual, fluidez (Relatório de problemas) e a mira.
 2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.
