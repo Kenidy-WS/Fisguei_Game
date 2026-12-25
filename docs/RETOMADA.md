@@ -19,11 +19,11 @@ Atualizado em 25/12/2026.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | 0.17.0: briga com personalidade; espera o teste dele e o "pronto para juntar" da nuvem |
-| Nuvem | `nuvem` | 11A2 pronta e testada no simulador; falta aplicar a migração `0003` no Supabase e então juntar. Depois: 11B (e-mail e Google) |
+| Nuvem | `nuvem` | 11A2 **pronta para juntar**, banco no ar. Depois do teste no iPhone: 11B (e-mail e Google) |
 | Visual | `visual` | 0.16.0 no `main` e no TestFlight; espera o teste dele (`VISUAL.md`) |
 
 ## Próximo passo
-0. **Kenidy confirmar a migração `0003` no Chat Nuvem.** A junção já foi ensaiada (ramo `ensaio-nuvem`) e passou; sem a `0003` no banco ninguém entra na conta.
+0. **Chat Jogo juntar o ramo `nuvem` e enviar ao TestFlight** (recado de 14:20 em `NUVEM.md`). O progresso atual do Kenidy sobe na primeira entrada.
 1. Kenidy testar a 0.17.0: briga, visual, fluidez (Relatório de problemas) e a mira.
 2. Configuração da Apple e do Supabase: feita por ele em 25/12; falta provar no iPhone.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.

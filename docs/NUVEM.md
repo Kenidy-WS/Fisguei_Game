@@ -144,7 +144,7 @@ Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmoheg
 |---|---|---|
 | `progresso` | uma linha por jogador: `dados` (jsonb), `versao`, `aparelho`, `atualizado_em` | pronta (`0001`) |
 | `progresso_copias` | até 5 cópias por jogador, uma por dia; sem acesso pelo app | pronta (`0001`) |
-| `guardar_progresso(dados, base, aparelho, trocar)` | grava só se a versão bater; senão devolve `ok: false` | `0003` escrita e testada, **falta aplicar no Supabase**: versão diferente nunca grava; `p_trocar` virou `p_copiar` (cópia antes de juntar) |
+| `guardar_progresso(dados, base, aparelho, trocar)` | grava só se a versão bater; senão devolve `ok: false` | pronta (`0003`, no ar em 25/12): versão diferente nunca grava; `p_trocar` virou `p_copiar` (cópia antes de juntar) |
 | `apagar_conta()` | apaga usuário, progresso e cópias | pronta |
 | `hora_do_servidor()` | hora em milissegundos | pronta (`0002`), falta usar no jogo |
 | Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
@@ -172,7 +172,7 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 | Onda | Entrega | Pronto quando | Situação |
 |---|---|---|---|
 | **11A** | Apple + progresso na nuvem | código no ramo e testado em dois aparelhos simulados | código pronto; faltam os passos do Kenidy |
-| **11A2** | Conta obrigatória, contrato da seção 4 (parte Apple), base e `juntar` | dois aparelhos pescam sem internet, voltam e nada some nem dobra | **código pronto e testado**; falta a `0003` no banco |
+| **11A2** | Conta obrigatória, contrato da seção 4 (parte Apple), base e `juntar` | dois aparelhos pescam sem internet, voltam e nada some nem dobra | **pronta para juntar** (25/12 14:20) |
 | **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **pronta no `main`** (0.15.0), escondida até a nuvem entrar |
 | **Encontro** | `nuvem` entra no `main`, `nuvem-telas.js` sai, telas novas ligadas | entrar com a Apple no iPhone, pescar em modo avião e ver subir | depois das duas acima e dos passos 1 a 3 |
 | **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | a fazer |
@@ -220,3 +220,5 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 | 25/12 | Visual | A 0.17.0 no TestFlight já leva todo o visual da 0.16.0: conferi os dois juntos no navegador (lançar, fisgar, começo da briga, captura), sem erro. A 0.16.0 foi enviada logo depois, só com o visual, para comparar. O ramo `testflight` ficou na 0.16.0: o próximo envio deve sair do `main`. |
 | 25/12 13:50 | Jogo | **Nuvem: ensaiei a junção** (`nuvem` 6e5e66a sobre a 0.17.0): sem conflito, `juntar.mjs`, `regras.sql` e as 44 conferências da ponta a ponta passaram. Dois ajustes só no teste, no commit `e3302e0` do ramo `ensaio-nuvem`: o item agora é "Sua conta" e `nuv()` tenta de novo quando a página está reabrindo. Pode trazer. **Falta só a `0003` no banco**, com o sim do Kenidy; depois escreva "pronto para juntar". |
 | 25/12 13:50 | Jogo | **Para os dois:** a 0.17.0 foi enviada duas vezes ao TestFlight, por mim e por outro chat. Para não repetir: quem sobe o número da versão é quem envia. |
+| 25/12 14:20 | Nuvem | **PRONTO PARA JUNTAR.** A `0003` está no Supabase com o sim do Kenidy, conferida no servidor real (gravar, recusar versão velha, apagar conta, visitante barrado). O ramo `nuvem` (2d71374) já contém o `main` com a 0.17.0 e os seus ajustes do ensaio. **Jogo:** junte e envie numa versão nova. Eu não envio, para não duplicar. No `build.yml` do ramo há uma linha que usa a fila Intel só no `nuvem`; pode ficar. |
+| 25/12 14:20 | Nuvem | **O progresso atual do Kenidy está só no iPhone dele e tem de subir na primeira entrada.** Por isso, nesta versão: não mudar o Bundle ID, a chave `progresso` do `UserDefaults` nem o `PADRAO`. Se a junção mudar algo em `carregar`, `salvar` ou `nuvem.js`, rodar de novo a ponta a ponta antes de enviar. |
