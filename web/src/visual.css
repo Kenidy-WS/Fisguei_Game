@@ -1,0 +1,42 @@
+/* Chat Visual: luz e bordas sobre a cena. */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 75% at 22% 0,rgba(255,226,150,.12),rgba(255,226,150,0) 55%),radial-gradient(95% 80% at 50% 46%,rgba(6,22,34,0) 62%,rgba(6,22,34,.36))}
+
+/* ----- entrada e conta: mesma madeira, papel e botões do resto do jogo ----- */
+#abertura.entrando::after{height:34%;background:linear-gradient(transparent,rgba(8,38,46,.5))}
+#capa .entrada{gap:9px;margin:0;padding:15px 14px 16px;text-align:center}
+.entrada h2{color:var(--tinta);-webkit-text-stroke:0;font-size:23px;margin:0}
+#capa .entrada p{text-wrap:balance;margin:-3px 8px 4px;color:var(--suave);font-size:14.500px;line-height:1.25;text-shadow:none}
+#capa .entrada .erroConta{margin:0 0 3px;padding:9px 12px;background:#fbdccb;color:#96240f;font-size:14px}
+.forma{height:48px;box-shadow:0 3px 0 #d3bd92;border:0}.entrada .forma,.corpo>.forma{background:#fff}.entrada .forma.apple,.corpo>.forma.apple{background:#000;box-shadow:0 3px 0 #4a4038}
+.forma:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #d3bd92}
+#capa.esperando{opacity:1}#capa.esperando .forma:not(.vez){opacity:.4}
+.boiaEspera{display:inline-block;vertical-align:-6px;margin-right:7px;transform-origin:50% 60%;animation:boiaEspera 1.1s ease-in-out infinite}.forma .boiaEspera{max-height:none;margin:0}
+@keyframes boiaEspera{0%,100%{transform:translateY(-2px) rotate(-9deg)}50%{transform:translateY(3px) rotate(9deg)}}
+/* folha solta logo abaixo da marca: cabe acima do teclado e deixa o rio aparecer quando ele fecha */
+#abertura>.folhaConta{left:16px;right:16px;top:calc(var(--topo) + 21.500vh);bottom:auto;max-width:400px;min-height:0!important;border-radius:24px;box-shadow:0 4px 0 #cfae76,0 14px 30px rgba(8,30,36,.4);animation:chegaConta .3s ease-out}
+@keyframes chegaConta{from{transform:translateY(26px);opacity:0}}
+#abertura:has(.folhaConta) #capa{opacity:0;pointer-events:none;transition:none}
+.folhaConta header{min-height:48px;background:linear-gradient(rgba(255,255,255,.12),transparent 30%,rgba(0,0,0,.16)),repeating-linear-gradient(91deg,transparent 0 46px,rgba(60,32,12,.16) 47px 48px,transparent 49px 83px,rgba(60,32,12,.1) 84px 86px),var(--madeira)}
+.folhaConta header h2{font-size:21px}.folhaConta .volta{top:1px}
+.folhaConta .corpo{padding:16px 16px 14px;overflow:visible}.folhaConta p.detalhe{margin:12px 0 0;font-size:13.500px;text-wrap:balance}
+.folhaConta .campo{height:50px;margin:0 0 11px}.folhaConta .secundario{margin-top:4px;padding:9px;font-size:15px;color:#a53d12}.folhaConta .secundario:disabled{color:var(--suave)}
+.casas{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:10px}
+.casas i{height:54px;display:grid;place-items:center;border-radius:13px;border:2px solid #d6bd8c;background:var(--creme);font:400 27px/1 Lilita;color:var(--tinta)}
+.casas i.cheia{border-color:#a8713a}.casas:focus-within i.vez{border-color:var(--laranja);background:#fff}.casas:focus-within i.vez::after{content:"";width:2px;height:24px;border-radius:2px;background:var(--laranja);animation:pisca 1s steps(2,jump-none) infinite}
+@keyframes pisca{to{opacity:0}}
+.casas.errou{animation:nega .36s}.casas.errou i{border-color:#c8472f}@keyframes nega{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.casas .campo.codigo{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;letter-spacing:0;font-size:20px;transition:background-color 9999s}
+.quemEntra{display:flex;align-items:center;gap:12px;margin-bottom:12px}.quemEntra .retrato{width:60px;height:60px;padding:4px;flex:none}.quemEntra .retrato i{display:none}.quemEntra .campo{flex:1;min-width:0;margin:0}
+/* Ajustes > Conta */
+.donoConta{display:flex;align-items:center;gap:13px;margin-bottom:12px;padding:11px 13px;border-radius:18px;background:var(--creme);box-shadow:0 3px 0 #dcc393}.donoConta .retrato{width:66px;height:66px;flex:none}
+.donoConta>div:last-child{min-width:0}.donoConta b{display:block;font:400 21px/1.1 Lilita;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.donoConta div>span{font-size:13.500px;color:var(--suave)}.donoConta .seloConta{display:flex;width:max-content;color:#35521f;font-size:12.500px}.donoConta .seloConta.so{color:#6b3a10}
+.recadoConta{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 13px;border-radius:15px;background:#fbe3b4;color:#6b3a10;font-size:14px;line-height:1.25}.recadoConta .nuvemIc{width:24px;height:24px}
+.marcaForma{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.500px #e6d2ab;color:#7d5230}.marcaForma.apple{background:#000;box-shadow:none}.marcaForma svg{max-width:18px;max-height:18px}
+.liga{display:flex;align-items:center;justify-content:center;gap:4px;min-width:82px;min-height:34px;padding:0 11px;border-radius:12px;background:var(--verde);box-shadow:0 3px 0 var(--sombraVerde);color:#fff;font:400 14px/1 Lilita}.liga.sim{background:#dcebc6;box-shadow:none;color:#35521f}.liga:disabled{opacity:.55}
+.linha:has(.liga){min-height:54px}
+.sinalConta{display:grid;place-items:center;width:62px;height:62px;margin:4px auto 10px;border-radius:50%;background:#dcebc6;color:#3f6e25}.sinalConta .nuvemIc{width:34px;height:34px}.sinalConta.alerta{background:#fbe3b4;color:#8a4a12}.sinalConta.perigo{background:#fbdccb;color:#a82a16;--furo:#fbdccb}
+.corpo>.centro>p:not([class]){margin:4px 10px 14px;font-size:15.500px;line-height:1.3;text-wrap:balance}
+.certeza{padding:4px 13px;border-radius:15px;background:var(--creme);box-shadow:0 3px 0 #dcc393;margin:0 0 14px}
+.certeza input{-webkit-appearance:none;appearance:none;display:grid;place-items:center;margin:0;width:26px;height:26px;border-radius:8px;border:2.500px solid #c2a067;background:#fff}.certeza input:checked{border-color:#a82a16;background:#a82a16}.certeza input:checked::after{content:"";width:6px;height:12px;margin-top:-3px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+@media (max-height:700px){#abertura>.folhaConta{top:calc(var(--topo) + 20vh)}.folhaConta .corpo{padding-top:12px}}
+@media (prefers-reduced-motion:reduce){.boiaEspera,.casas.errou,.casas i.vez::after,#abertura>.folhaConta{animation:none!important}}

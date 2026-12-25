@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { criarMundo, NIVEL_AGUA, furo } from './mundo.js';
+import { criarMundo, NIVEL_AGUA, furo, bruma } from './mundo.js';
 import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao, passarelas } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
-import { criarSombras, criarParticulas, criarChuva, criarNeblina } from './efeitos.js';
+import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
 import { criarProgresso } from './progresso.js';
 import { criarMapinha } from './mapinha.js';
 import { marcar as marcarAvisos } from './avisos.js';
@@ -11,6 +11,7 @@ import { criarFlutuantes } from './festas.js';
 import { iniciarRelogio, horaCerta } from './relogio.js';
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora } from './peixes.js';
 import './estilo.css';
+import './visual.css';
 import { carregar, salvar, novoEstado, vibrar, vibracaoLigada, som, iniciarSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros } from './peixe3d.js';
@@ -38,6 +39,7 @@ vibracaoLigada(estado.vibracao);
 // ---------- cena ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // a sombra é refeita a cada 2 ou 3 quadros: menos trabalho, sem diferença visível
@@ -68,7 +70,7 @@ pescador.raiz.scale.setScalar(0.76);
 const pe = new THREE.Vector3().copy(doca(mapa).ponta), praAgua = new THREE.Vector3(-0.35, 0, -0.94), chegada = new THREE.Vector3();
 let sentado = 0, caminho = null, rota = [], aoChegar = null, passada = 0, andando = 0, chaoY = 0.3, camPronta = false;
 const sombras = criarSombras(cena, mapa, pe);
-const fx = criarParticulas(cena), chuva = criarChuva(cena), nevoa = criarNeblina(cena), noAr = criarFlutuantes(cena);
+const fx = criarParticulas(cena), chuva = criarChuva(cena), nevoa = criarNeblina(cena), ar = criarAr(cena), noAr = criarFlutuantes(cena);
 
 const lampiao = new THREE.PointLight('#ffbe5e', 8.5, 9, 1.5);
 // lanterna do pescador: sem queda perto da fonte (decay 0), para nunca estourar no boné nem na folhagem
@@ -88,15 +90,15 @@ function aplicarLuz() {
   if (p === periodo && c === clima) return;
   periodo = p; clima = c;
   const L = {
-    dia: ['#f4fbff', '#7c8f4a', 2.0, '#fff2d6', 1.7, [-9, 18, 7], '#ffffff', '#98c656'],
-    tarde: ['#ffe3c2', '#7c8f4a', 2.0, '#ffb469', 2.1, [-14, 11, 5], '#ffe2cc', '#98c656'],
-    noite: ['#b4c8f4', '#3c4a68', 1.9, '#c4d6ff', 1.1, [-9, 18, 7], '#a9b8e6', '#4a7058'],
+    dia: ['#d3e6ff', '#96894c', 1.85, '#ffe3b2', 2.7, [-11, 13, 5], '#ffffff', '#98c656'],
+    tarde: ['#d6cdea', '#93704a', 1.65, '#ff9c4c', 3.6, [-14, 9, 4], '#ffe0c8', '#98c656'],
+    noite: ['#8fabe6', '#33406a', 1.75, '#b4ccff', 1.9, [8, 14, -4], '#8ea4e0', '#4a7058'],
   }[p];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2];
   sol.color.set(L[3]); sol.intensity = L[4]; luzDe.set(...L[5]);
   if (clima === 'chuva') { sol.intensity *= 0.62; hemi.intensity *= 1.02; hemi.color.lerp(CINZA, 0.28); L[6] = `#${new THREE.Color(L[6]).lerp(CINZA, 0.3).getHexString()}`; }
   if (clima === 'neblina') { sol.intensity *= 0.6; hemi.intensity *= 1.12; }
-  mundo.luz(L[6], p); cena.background.set(L[7]);
+  mundo.luz(L[6], p, c); cena.background.set(L[7]);
   if (p === 'noite') cena.add(lampiao, luzDele); else cena.remove(lampiao, luzDele);
   pescador.noite(p === 'noite');
   ambiente({ noite: p === 'noite', chuva: clima === 'chuva' });
@@ -163,7 +165,7 @@ const ui = criarUI(estado, {
 queueMicrotask(() => vestirPescador(estado.roupa));
 let vestido = estado.roupa;
 function vestirPescador(r) {
-  sombras.nitidez(!!estado.equip.polarizado);
+  sombras.nitidez(!!estado.equip.polarizado); mundo.polarizado(!!estado.equip.polarizado);
   vestido = r;
   pescador.vestir(r); pescador.vara(estado.vara, r.vara, estado.tralha.molinete || 0);
   tralha.cor(r.boia);
@@ -740,7 +742,7 @@ function irNoMapa(x, z) {
 /** Foto dele com uma roupa: só o rosto, ou de corpo inteiro. */
 function retratoDele(roupa = estado.roupa, corpo = false) {
   const r = pescador.raiz, antes_ = r.rotation.y, y_ = r.position.clone(), e_ = r.scale.x; let nova = false;
-  const f = retrato(renderer, `ele:${corpo}:${JSON.stringify(roupa)}`, () => { nova = true; pescador.vestir(roupa); pescador.aprumar(); r.rotation.y = corpo === 'costas' ? 0.9 : -1.2; r.position.set(0, corpo ? -1.5 : -2.36, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); return r; }, corpo ? 150 : 110, corpo ? 160 : 110, corpo ? 1.66 : 0.84, '#a5dad4', true);
+  const f = retrato(renderer, `ele:${corpo}:${JSON.stringify(roupa)}`, () => { nova = true; pescador.vestir(roupa); pescador.aprumar(); r.rotation.y = corpo === 'costas' ? 0.9 : -1.2; r.position.set(0, corpo ? -1.56 : -2.42, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); return r; }, corpo ? 150 : 110, corpo ? 160 : 110, corpo ? 1.72 : 0.96, '#a5dad4', true);
   if (nova) { cena.add(r); pescador.vestir(vestido); } r.rotation.y = antes_; r.position.copy(y_); r.scale.setScalar(e_); return f;
 }
 function toque(e) {
@@ -1118,7 +1120,11 @@ function passo(dt) {
   const risco = fase === 'briga' ? Math.max(0, (tensaoVista - 0.7) / 0.5) : 0;
   if (Math.abs(risco - riscoVisto) > 0.02 || (!risco && riscoVisto)) { riscoVisto = risco; elPerigo.style.display = risco ? 'block' : 'none'; elPerigo.style.opacity = risco.toFixed(2); }
   linha.material.color.set('#f8fbff').lerp(vermelho, risco);
-  noAr.animar(tempo, olhar, periodo === 'noite', pertoS < 0.5); nevoa.animar(tempo, olhar, pe, clima === 'neblina' && pertoS < 0.5 ? 1 : 0, dt); chuva.animar(tempo, olhar, clima === 'chuva' ? 1 : 0, dt); if (clima === 'chuva' && Math.random() < dt * 9) { const x = pe.x + (Math.random() - 0.5) * 13, z = pe.z + (Math.random() - 0.6) * 16; if (mapa.d(x, z) > 0.2) fx.onda({ x, z }, 0.35, 0.6); }
+  ar.animar(tempo, olhar, periodo === 'noite', clima === 'limpo' ? 1 : 0, dt, renderer.getPixelRatio()); noAr.animar(tempo, olhar, periodo === 'noite', pertoS < 0.5); nevoa.animar(tempo, olhar, pe, clima === 'neblina' && pertoS < 0.5 ? 1 : 0, dt); chuva.animar(tempo, olhar, clima === 'chuva' ? 1 : 0, dt); if (clima === 'chuva' && Math.random() < dt * 9) { const x = pe.x + (Math.random() - 0.5) * 13, z = pe.z + (Math.random() - 0.6) * 16; if (mapa.d(x, z) > 0.2) fx.onda({ x, z }, 0.35, 0.6); }
+  { const d = camera.position.distanceTo(olhar), t_ = fase === 'resultado' ? 1 : 0; brumaF += (t_ - brumaF) * (1 - Math.exp(-dt * 2)); bruma.faixa.value.set(d + 6, d + (naCapa ? 62 : 48) - brumaF * 14, 0.36 + brumaF * 0.24 + (clima === 'neblina' ? 0.2 : 0)); }
+  if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
+    gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
+  }
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
   sombras.animar(tempo, dt);
   fx.animar(dt);
@@ -1163,7 +1169,7 @@ function amortecer(v, quer, vel, s, dt) {
     vel[i] = (vel[i] - w * t) * e; v[i] = quer[i] + (dif + t) * e;
   }
 }
-let balancoS = 0, curvaS = 0, riscoVisto = 0; const elPerigo = document.getElementById('perigo');
+let brumaF = 0, gotaEm = 0; let balancoS = 0, curvaS = 0, riscoVisto = 0; const elPerigo = document.getElementById('perigo');
 const camPos = new THREE.Vector3(), camVel = new THREE.Vector3(), olharVel = new THREE.Vector3();
 const CIMA = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Vector3(), sombraEm = new THREE.Vector3(), paraLuz = new THREE.Matrix4(), deLuz = new THREE.Matrix4();
 const vistaTela = new THREE.Vector3(), vistaPe = new THREE.Vector3(), adiante = new THREE.Vector3(-0.5, 0, -1.5), rumoVista = new THREE.Vector3();

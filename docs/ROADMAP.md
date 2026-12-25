@@ -12,7 +12,7 @@ Plano aprovado pelo Kenidy em 25/12. Detalhe em `ANALISE.md`. Uma onda só fecha
 | 10 Mundo vivo (0.13.0, validar) | Chuva, neblina, lua cheia, eventos semanais e festas, viveiro, lendas, trilha por região | Dois dias seguidos são diferentes |
 | Ajustes do teste (0.14.0, validar) | Fluidez, mapinha, captura, personagem, peixes, festas, polarizado, cadeirinha, telas condensadas, textos, marcas e ícones | Ele aprovar no iPhone |
 | Mira e telas de entrada (0.15.0, validar; telas escondidas até a nuvem) | Arrastar na água mira; telas de login e conta (`telas-conta.js`) | Ele aprovar no iPhone |
-| Gráficos (ramo `visual`, 5 ondas em `VISUAL.md`) | Luz e água; peixe; vegetação e fundo; noite e clima; pescador | Bonito sem perder fluidez no iPhone |
+| Gráficos (0.16.0, validar; `VISUAL.md`) | Luz e água; peixe; vegetação e fundo; noite e clima; pescador; telas de entrada e conta | Bonito sem perder fluidez no iPhone |
 | 11 Conta e lançamento (etapas 11A a 11D em `NUVEM.md`) | Login obrigatório, nuvem, jogo sem internet, hora do servidor, monetização, ícone, loja da Apple | Aprovado pela Apple |
 | Depois | Amigos, álbum dos amigos, **pescar em dupla**, outros jogadores no mapa | A definir |
 
