@@ -89,7 +89,7 @@ export function criarPescador(cena) {
   const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
   cabeca.add(chapeu, naCara); tronco.add(noCorpo);
   let acenando = -9;
-  let pediu = false, altura = 0.3, passada = 0, andando = 0;
+  let gAng = 0.9, gVerga = 0, gPeso = 0, pediu = false, altura = 0.3, passada = 0, andando = 0;
 
   const meia = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2);
   const cil = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 24);
@@ -213,6 +213,8 @@ export function criarPescador(cena) {
     acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
     aprumar() { aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
+    /** Arremesso: ângulo da vara, quanto a ponta verga (sinal: para trás ou para a frente) e o peso do gesto. */
+    lancar(ang, verga, peso) { gAng = ang; gVerga = verga; gPeso = peso; },
     recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
     /** Passo: fase da passada (radianos), força de 0 a 1 e altura do chão. */
     andar(fase, forca, y) { passada = fase; andando = forca; altura = y; },
@@ -229,12 +231,12 @@ export function criarPescador(cena) {
       if (pediu) { pediu = false; acenando = t; }
       // levanta o braço, balança e baixa
       const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
-      aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7);
-      const balanca = Math.sin(passada) * 0.66 * andando;
-      pernas[0].rotation.z = balanca + sentado * 1.38; pernas[1].rotation.z = -balanca + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); }); cadeira.position.y = sentado * 0.5;
+      aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7 + (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
+      const balanca = Math.sin(passada) * 0.66 * andando, tras = (gAng - 0.9) * gPeso, passoG = -tras * 0.2; // tras: positivo armando, negativo no golpe
+      pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); }); cadeira.position.y = sentado * 0.5;
       raiz.position.y = altura - sentado * 0.5 + Math.abs(Math.cos(passada)) * 0.055 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
-      tronco.rotation.y = Math.sin(passada) * 0.1 * andando;
-      tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + sentado * 0.14 + Math.sin(t * 1.8) * 0.012;
+      tronco.rotation.y = Math.sin(passada) * 0.1 * andando - tras * 0.2;
+      tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + sentado * 0.14 + tras * 0.17 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
       cabeca.rotation.z = Math.sin(t * 0.9) * 0.03; for (const o of chapeu.children) if (o.userData.gira) o.rotation.y = t * 7;
       const pisca = t % 3.7; for (const o of olhos) o.scale.y = pisca < 0.14 ? 0.12 + Math.abs(pisca - 0.07) * 12 : 1; // pisca
@@ -242,7 +244,12 @@ export function criarPescador(cena) {
       const base = tronco.localToWorld(V(0.55, 0.3, 0.22));
       const frente = tronco.localToWorld(V(1.55, 1.55 - balanco * 0.2, -0.3)).sub(base).normalize();
       if (balanco < 0) frente.lerp(V(0.25, 1, 0.1), -balanco).normalize();
-      vara.posar(base, frente, alvo.clone().sub(base).normalize(), curva, V(0, 0, 1).transformDirection(tronco.matrixWorld), ponta);
+      const puxa = alvo.clone().sub(base).normalize(); let verga = curva;
+      if (gPeso > 0) { // a vara varre o arco inteiro, e a ponta chega atrasada
+        const eixo = (a) => V(Math.cos(a), Math.sin(a), -0.1).normalize().transformDirection(raiz.matrixWorld);
+        const punho = base.clone().addScaledVector(frente, 0.28); frente.lerp(eixo(gAng), gPeso).normalize(); base.copy(punho).addScaledVector(frente, -0.28); // gira no punho, sem sair da mão const lado_ = eixo(gAng + (gVerga > 0 ? 1.57 : -1.57)); lado_.y += 0.4; puxa.lerp(lado_, gPeso).normalize(); verga = curva * (1 - gPeso) + Math.abs(gVerga) * 1.15 * gPeso;
+      }
+      vara.posar(base, frente, puxa, verga, V(0, 0, 1).transformDirection(tronco.matrixWorld), ponta);
       giroM -= Math.min(0.1, Math.max(0, t - tAntes)) * recolhe * 13; tAntes = t; vara.girar(giroM); // só a manivela gira
     },
   };

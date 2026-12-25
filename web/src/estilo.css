@@ -230,7 +230,6 @@ button.linha:active:not(:disabled){transform:none;background:#f6e8c9}
 .bolha+.bolha{left:26%;width:8px;height:8px;animation-delay:-1.100s;animation-duration:3.800s}.bolha+.bolha+.bolha{left:70%;width:17px;height:17px;animation-delay:-2.300s;animation-duration:5.200s}.bolha+.bolha+.bolha+.bolha{left:74%;width:9px;height:9px;animation-delay:-3s}.bolha+.bolha+.bolha+.bolha+.bolha{left:48%;width:7px;height:7px;animation-delay:-.4s;animation-duration:4s}
 .marca{z-index:2;width:80%;max-width:330px;transition:transform .8s cubic-bezier(.3,1.1,.4,1)}.marca svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 4px 6px rgba(8,38,46,.25))}
 .carregando .marca{transform:translateY(3vh)}
-.boiaLogo{animation:balanca 2.600s ease-in-out infinite alternate}@keyframes balanca{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 .barraCarga{z-index:2;position:absolute!important;left:30px;right:30px;bottom:calc(var(--base) + 6vh);opacity:0;pointer-events:none;transition:opacity .3s;color:#fff;text-shadow:0 2px 6px rgba(4,24,34,.65)}.carregando .barraCarga{opacity:1}.barraCarga b{display:block;font:400 25px/1.1 Lilita}
 .barraCarga span{display:block;margin-top:7px;font-size:16px;line-height:1.3}
 #capa{z-index:2;width:100%;max-width:360px;transition:opacity .5s .25s,transform .6s .25s ease-out}.carregando #capa{opacity:0;transform:translateY(30px);pointer-events:none}

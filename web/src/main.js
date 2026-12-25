@@ -375,7 +375,7 @@ let gastou = false;
 function contar(e, antes_) { const p = diario.registrar(e, antes_); if (p.length && e.tipo !== 'peixe') ui.faixa(p); return p; }
 function arremessar(p) {
   if (fase !== 'livre' || provando) return;
-  iniciarSom(); som.arremesso(); vibrar('lancar');
+  iniciarSom(); setTimeout(som.arremesso, tempoVoo() * 330); vibrar('lancar');
   parar(); contarDia(); estado.conta.lances++; if (perfeito) { const m = diario.medalhasAntes(); estado.conta.perfeitos++; contar({ tipo: 'perfeito' }, m); }
   toques = 0; proximo = null; saida.copy(boia.position);
   alvo.copy(p).setY(NIVEL_AGUA);
@@ -585,7 +585,7 @@ function adiantarPeixes() {
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
 // ---------- depois da captura: girar o peixe e tirar foto ----------
 let destaque = 0, giro360 = 0, giroV = 0, giroParado = 0, zoomPeixe = 1;
-const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="860" height="518" '))}`;
+const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="1040" height="507" '))}`;
 /** Foto 4:5 da cena, do ângulo em que está, com nome, medidas e a marca do jogo. */
 function fotografar() {
   const W = 1080, H = 1920, a = camera.aspect, f = camera.fov;
@@ -672,7 +672,16 @@ function relancar(h) {
   devolverIsca(); sombras.soltar(); perfeito = false; fase = 'livre';
   arremessar(p);
 }
-const SOLTA = 0.38;
+const SOLTA = 0.42;
+/** Arremesso: ângulo da vara (0 na horizontal à frente, passa de 90 graus atrás do ombro) e a ponta como mola, que atrasa na ida, chicoteia e treme até parar. */
+const golpe = { ang: 0.9, vel: 0, verga: 0, vv: 0, peso: 0 };
+function vergar(dt, k) {
+  const suave_ = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, forca_ = perfeito ? 1.12 : 1;
+  const quer = k === null ? 0.9 : k < 0.3 ? 0.9 + 1.55 * forca_ * suave_(k / 0.3) : k < 0.35 ? 0.9 + 1.55 * forca_ : k < 0.47 ? 0.9 + 1.55 * forca_ - (1.55 * forca_ + 0.72) * Math.min(1, (k - 0.35) / 0.12) ** 1.7 : k < 0.68 ? 0.18 + 0.1 * suave_((k - 0.47) / 0.21) : 0.28 + 0.62 * suave_((k - 0.68) / 0.32);
+  const v = (quer - golpe.ang) / Math.max(dt, 1e-3), acel = Math.max(-420, Math.min(420, (v - golpe.vel) / Math.max(dt, 1e-3))); golpe.ang = quer; golpe.vel = v;
+  for (let i = 0, h = dt / 4; i < 4; i++) { golpe.vv += (-acel * 0.95 - 270 * golpe.verga - 5.5 * golpe.vv) * h; golpe.verga = Math.max(-1.25, Math.min(1.25, golpe.verga + golpe.vv * h)); }
+  golpe.peso = k === null ? Math.max(0, golpe.peso - dt * 4) : Math.min(1, golpe.peso + dt * 9); pescador.lancar(golpe.ang, golpe.verga, golpe.peso);
+}
 const tempoVoo = () => 1.1 + pe.distanceTo(alvo) * 0.03;
 const zonaDe = (p) => (mapa.d(p.x, p.z) > mapa.fundo ? 'fundo' : 'raso');
 const suave = (k) => k * k * (3 - 2 * k);
@@ -855,11 +864,8 @@ function passo(dt) {
     pos.copy(pescador.ponta).add(new THREE.Vector3(-0.1, -1.1 + Math.sin(tempo * 2) * 0.05, 0));
   } else if (fase === 'arremesso') {
     const k = Math.min(tf / tempoVoo(), 1);
-    // arma para trás, chicoteia e acompanha, tudo em curva
-    balanco = k < 0.28 ? -suave(k / 0.28) : k < 0.46 ? -1 + 2 * suave((k - 0.28) / 0.18) : 1 - suave((k - 0.46) / 0.54);
-    curva = k > 0.24 && k < 0.6 ? Math.sin(((k - 0.24) / 0.36) * Math.PI) * 0.5 : 0;
     if (k < SOLTA) {
-      const v = suave(Math.min(1, k / 0.34));
+      const v = suave(Math.min(1, k / 0.3));
       origem.copy(pescador.ponta); origem.y -= 0.6;
       pos.lerpVectors(saida, origem, v); pos.y += Math.sin(v * Math.PI) * 0.5; origem.copy(pos);
     } else {
@@ -1017,6 +1023,7 @@ function passo(dt) {
   }
   // vara e corpo nunca mudam de pose de uma vez
   balancoS += (balanco - balancoS) * (1 - Math.exp(-dt * 14)); curvaS += (curva - curvaS) * (1 - Math.exp(-dt * 9));
+  vergar(Math.min(dt, 0.034), fase === 'arremesso' ? Math.min(1, tf / tempoVoo()) : null);
   pescador.animar(tempo, balancoS, curvaS, pos);
   const fisgado = !!peixe3d?.grupo.visible && (fase === 'briga' || fase === 'puxando' || fase === 'resultado');
   anzol.visible = fisgado && !provando; tralha.solta(!fisgado); tralha.isca(fase === 'livre' || fase === 'mirando' ? estado.isca : iscaUsada);
