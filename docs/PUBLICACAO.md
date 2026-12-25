@@ -15,6 +15,10 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
+Última versão enviada: 0.7.0 (24/12/2026).
+
+Se o envio aparecer cancelado com "job was not acquired by Runner", é falta de máquina macOS no GitHub, não erro do jogo: enviar um novo commit ao ramo `testflight`.
+
 ## Pendências antes da loja
 - Conferir nome e marca (lojas e INPI).
 - Política de privacidade e suporte.

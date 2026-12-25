@@ -1,5 +1,7 @@
 # Projeto do jogo
 
+Atualizado em 24/12/2026, versão 0.7.0. Ajustes em análise: `ANALISE_0.7.0.md`.
+
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 
@@ -16,9 +18,17 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - 60 peixes em 5 regiões: Lago 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
 - Cada peixe morde mais em um horário do relógio real; é valor de jogo, não dado científico. Nunca bloqueia.
 - 5 varas, 3 iscas, roupas, missões diárias, peixe do dia.
+- Arrastar na terra passeia, dois dedos aproximam, tocar no pescador faz acenar.
+- Som mesmo com o iPhone no silencioso, com volumes e desligar nos ajustes; vibração com teste; luz automática, dia ou noite; registro de eventos com copiar.
+- Progresso salvo no aparelho (UserDefaults).
+
+## Preferências do Kenidy
+- Visual profissional, sem cara de IA nem excesso de ícones.
+- Completo e profundo, sem ser maçante nem carregado.
+- Gráfico, física e fluidez bem feitos.
 
 ## Depois
-Clima, piracema, cenário próprio por região, conquistas.
+Clima, piracema, eventos, conquistas, mais ações na pescaria.
 
 ## Direção visual
 Identidade própria: cada região com paisagem e água diferentes, ícones e desenhos próprios, sem emojis.

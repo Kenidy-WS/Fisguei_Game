@@ -6,6 +6,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 1. Ler `docs/RETOMADA.md` (onde paramos e o próximo passo).
 2. Ler `docs/PROJETO.md` (regras do jogo e decisões) e `docs/ROADMAP.md`.
 3. Para envio à Apple, ler `docs/PUBLICACAO.md`.
+4. Se `docs/RETOMADA.md` apontar uma análise pendente, ler e combinar o plano antes de implementar.
 
 ## Como trabalhar
 - Responder em português, tratando por "você", de forma direta (leitura no celular).
@@ -16,10 +17,10 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - Ao fim de cada onda, atualizar `docs/RETOMADA.md`.
 - Decisão nova ou alterada vai para `docs/PROJETO.md`.
 
-## Técnica (proposta, a validar no primeiro protótipo)
-- Jogo em Three.js (3D low poly), rodando no navegador e dentro de um app iOS (WKWebView).
+## Técnica
+- Jogo em Three.js 3D (`web/`, empacotado com esbuild), dentro de um app iOS SwiftUI + WKWebView (`App/`, `project.yml` com XcodeGen).
 - iOS primeiro. Android pode vir depois, reaproveitando o jogo.
-- Build no GitHub Actions; envio ao TestFlight com disparo manual.
+- GitHub Actions: compila a cada envio ao `main`; TestFlight com `git push -f origin main:testflight` ou disparo manual.
 - Arquivos do jogo embutidos no app (funciona offline, sem CDN).
 
 ## Segurança

@@ -12,15 +12,22 @@ Atualizado em 24/12/2026.
   - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
-## Onda atual: validação da 0.7.0 no iPhone
-**Pronto quando:** Kenidy testar e disser o que ajustar.
+## Onda atual: 3, sensação (ritmo, câmera e botões)
+**Estado:** 0.7.0 testada no iPhone em 24/12; funcionou bem, com ajustes anotados em `docs/ANALISE_0.7.0.md`. Kenidy pediu para ficar só na análise: **nada foi alterado no jogo depois do teste.**
 
-Não testado fora do aparelho: som (inclusive com o iPhone no silencioso), vibração, fluidez e o gesto de dois dedos.
+**Pronto quando:** as ações forem suaves, a câmera começar mais perto e os botões não se sobrepuserem, validado no iPhone.
 
-## Próximo
-1. Ajustes do teste.
-2. Revisar as ações da pescaria (o que mais dá para fazer com o peixe na linha).
-3. Salvar o progresso no iCloud (sem conta), antes de publicar.
+## Próximo chat
+1. Ler `docs/ANALISE_0.7.0.md` e pedir o print dos botões.
+2. Analisar, propor o plano em passos e combinar antes de implementar.
+
+## Ainda não confirmado
+Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem retorno específico.
+
+## Fila depois da onda 3
+- Mais ações na pescaria (pedido de 24/12; mira e "Dar toque" foram o primeiro passo).
+- Progresso no iCloud (sem conta), antes de publicar.
+- Monetização (proposta em `docs/PROJETO.md`, nada implementado).
 
 ## Mapa do código
 `web/src/`: `main.js` (partida, câmera, gestos), `mundo.js` e `mapas.js` (cenários), `pescador.js`, `peixes.js` (espécies, horários, desenho 2D), `peixe3d.js`, `regras.js`, `ui.js`, `sistema.js` (ponte, salvar, som), `efeitos.js`, `icones.js`, `desenhos.js`, `roupas.js`, `registro.js`.
@@ -28,12 +35,3 @@ Não testado fora do aparelho: som (inclusive com o iPhone no silencioso), vibra
 ## Comandos
 - Testar no navegador: `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
 - Enviar ao TestFlight: `git push -f origin main:testflight`.
-
-## Anotado no teste da 0.7.0 (24/12, 21h): analisar antes de mexer
-Kenidy pediu só anotar. Não implementar sem combinar.
-- Ritmo rápido demais: as ações "pulam" na tela.
-- Na fisgada, a tela dá uma piscada.
-- Na captura, há uma "explosão" na tela; muito imediato, chega a assustar. Quer transições suaves.
-- Câmera começa longe demais; pode começar mais perto (o zoom funciona bem).
-- Botões mal posicionados, um sobrepondo o outro. Ele vai mandar um print.
-- O restante funcionou bem.
