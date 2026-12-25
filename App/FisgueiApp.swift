@@ -70,8 +70,10 @@ struct JogoView: UIViewRepresentable {
 /// Recebe os pedidos do jogo: vibrar e salvar o progresso.
 final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let chave = "progresso"
+    static let chaveNuvem = "nuvem"
 
     private let vibrador = Vibrador()
+    private let conta = Conta()
     private var observador: NSObjectProtocol?
 
     /// Avisa o jogo quando ele sai da tela ou volta.
@@ -93,11 +95,13 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     /// Entrega o progresso salvo ao jogo antes de ele começar.
     static func entregarProgresso(_ controller: WKUserContentController) {
         controller.removeAllUserScripts()
-        guard let salvo = UserDefaults.standard.string(forKey: chave),
-              let json = try? JSONEncoder().encode(salvo),
-              let texto = String(data: json, encoding: .utf8) else { return }
-        controller.addUserScript(
-            WKUserScript(source: "window.fisgueiSalvo = \(texto);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        for (nome, onde) in [("fisgueiSalvo", chave), ("fisgueiNuvem", chaveNuvem)] {
+            guard let salvo = UserDefaults.standard.string(forKey: onde),
+                  let json = try? JSONEncoder().encode(salvo),
+                  let texto = String(data: json, encoding: .utf8) else { continue }
+            controller.addUserScript(
+                WKUserScript(source: "window.\(nome) = \(texto);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
     }
 
     /// Se o iOS encerrar o processo da página, recarrega com o progresso mais novo.
@@ -146,6 +150,16 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             if let dados = corpo["dados"] as? String {
                 UserDefaults.standard.set(dados, forKey: Ponte.chave)
             }
+        case "reabrir":
+            // progresso trocado pelo da nuvem: a página recomeça já com ele
+            guard let web = message.webView else { return }
+            Ponte.entregarProgresso(web.configuration.userContentController)
+            web.reload()
+        case "nuvemGuardar":
+            // o que este aparelho sabe da nuvem anda junto com o progresso: os dois no mesmo lugar
+            if let dados = corpo["dados"] as? String, !dados.isEmpty { UserDefaults.standard.set(dados, forKey: Ponte.chaveNuvem) } else { UserDefaults.standard.removeObject(forKey: Ponte.chaveNuvem) }
+        case "contaLer", "contaApple", "contaGuardar":
+            conta.atender(tipo, corpo, message.webView)
         default:
             break
         }

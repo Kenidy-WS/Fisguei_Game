@@ -9,3 +9,4 @@ build/
 .env
 App/Info.plist
 __pycache__/
+dist-teste/
