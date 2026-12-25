@@ -24,13 +24,16 @@ export function criarPescador(cena) {
   const bloco = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
   const torno = (pontos, ini = 0, arco = Math.PI * 2) => new THREE.LatheGeometry(pontos.map(([x, y]) => new THREE.Vector2(x, y)), 28, ini, arco);
   // pernas e botas
+  const pernas = [];
   for (const s of [-1, 1]) {
-    m(raiz, bloco(0.52, 0.09, 0.31, 0.04), sola, V(0.09, 0.045, s * 0.21));
-    m(raiz, bloco(0.46, 0.19, 0.29, 0.09), bota, V(0.07, 0.18, s * 0.21));
-    m(raiz, new THREE.CylinderGeometry(0.15, 0.155, 0.22, 18), bota, V(-0.03, 0.34, s * 0.21));
-    m(raiz, new THREE.TorusGeometry(0.15, 0.028, 8, 20), cinto, V(-0.03, 0.45, s * 0.21), null, [Math.PI / 2, 0, 0]);
-    membro(raiz, V(-0.03, 0.46, s * 0.2), V(-0.02, 0.96, s * 0.16), 0.145, jeans);
-    m(raiz, bloco(0.07, 0.17, 0.17, 0.02), jeans, V(0.12, 0.72, s * 0.22));
+    const quadril = new THREE.Group(), perna = new THREE.Group(); // gira no quadril para andar
+    quadril.position.y = 0.96; perna.position.y = -0.96; quadril.add(perna); raiz.add(quadril); pernas.push(quadril);
+    m(perna, bloco(0.52, 0.09, 0.31, 0.04), sola, V(0.09, 0.045, s * 0.21));
+    m(perna, bloco(0.46, 0.19, 0.29, 0.09), bota, V(0.07, 0.18, s * 0.21));
+    m(perna, new THREE.CylinderGeometry(0.15, 0.155, 0.22, 18), bota, V(-0.03, 0.34, s * 0.21));
+    m(perna, new THREE.TorusGeometry(0.15, 0.028, 8, 20), cinto, V(-0.03, 0.45, s * 0.21), null, [Math.PI / 2, 0, 0]);
+    membro(perna, V(-0.03, 0.46, s * 0.2), V(-0.02, 0.96, s * 0.16), 0.145, jeans);
+    m(perna, bloco(0.07, 0.17, 0.17, 0.02), jeans, V(0.12, 0.72, s * 0.22));
   }
   m(raiz, torno([[0.001, -0.14], [0.22, -0.11], [0.31, 0], [0.31, 0.12]]), jeans, V(-0.02, 0.96, 0), V(0.92, 1, 1.12));
   m(raiz, new THREE.CylinderGeometry(0.315, 0.315, 0.09, 28), cinto, V(-0.02, 1.08, 0), V(0.93, 1, 1.13));
@@ -65,7 +68,7 @@ export function criarPescador(cena) {
   for (const o of tronco.children.slice(antes)) { o.position.sub(ombro); aceno.add(o); }
   tronco.add(aceno);
   let acenando = -9;
-  let pediu = false;
+  let pediu = false, altura = 0.3, passada = 0, andando = 0;
 
   const cabeca = new THREE.Group(); cabeca.position.set(0.02, 1.2, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.84); tronco.add(cabeca);
   m(cabeca, bola, pele, V(0, 0, 0), V(0.46, 0.46, 0.46));
@@ -158,6 +161,8 @@ export function criarPescador(cena) {
   return {
     raiz, ponta, vestir,
     acenar() { pediu = true; },
+    /** Passo: fase da passada (radianos), força de 0 a 1 e altura do chão. */
+    andar(fase, forca, y) { passada = fase; andando = forca; altura = y; },
     mostrarVara(v) { for (const g of gomos) g.visible = v; molinete.visible = v; },
     cor(hex) { matVara.color.set(hex); },
     /** balanco: -1 para trás, +1 para a frente. curva: 0 a 1. */
@@ -166,8 +171,11 @@ export function criarPescador(cena) {
       // levanta o braço, balança e baixa
       const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
       aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7);
-      raiz.position.y = 0.3 + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
-      tronco.rotation.z = -balanco * 0.22 + curva * 0.14 + Math.sin(t * 1.8) * 0.012;
+      const balanca = Math.sin(passada) * 0.62 * andando;
+      pernas[0].rotation.z = balanca; pernas[1].rotation.z = -balanca;
+      raiz.position.y = altura + Math.abs(Math.cos(passada)) * 0.07 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
+      tronco.rotation.y = Math.sin(passada) * 0.1 * andando;
+      tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
       cabeca.rotation.z = Math.sin(t * 0.9) * 0.03;
       raiz.updateMatrixWorld(true);

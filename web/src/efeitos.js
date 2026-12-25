@@ -3,7 +3,7 @@ import { NIVEL_AGUA } from './mundo.js';
 import { pontoNaAgua } from './mapas.js';
 
 /** Sombras de peixes que nadam no lago. */
-export function criarSombras(cena, inicial) {
+export function criarSombras(cena, inicial, perto) {
   const forma = new THREE.Shape();
   forma.moveTo(0.55, 0);
   forma.bezierCurveTo(0.4, 0.22, -0.05, 0.2, -0.32, 0.04);
@@ -12,7 +12,7 @@ export function criarSombras(cena, inicial) {
   const geo = new THREE.ShapeGeometry(forma, 8);
   geo.rotateX(-Math.PI / 2);
   let mapa = inicial;
-  const ponto = () => pontoNaAgua(mapa, 0.7);
+  const ponto = () => pontoNaAgua(mapa, 0.7, perto);
   const lista = Array.from({ length: 7 }, (_, i) => {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#0b2f3d', transparent: true, opacity: 0.38, depthWrite: false }));
     const s = 0.65 + (i % 4) * 0.22;
@@ -42,6 +42,7 @@ export function criarSombras(cena, inicial) {
     animar(t, dt) {
       for (const f of lista) {
         const preso = f === atraido;
+        if (!preso && perto && f.m.position.distanceTo(perto) > 17) { f.m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012); f.destino = ponto(); }
         const d = (preso ? f.alvo : f.destino).clone().sub(f.m.position).setY(0);
         const dist = d.length();
         if (preso && dist < 0.62) continue;

@@ -20,26 +20,31 @@ export const MAPAS = {
     // córrego que desce a fazenda e se abre num poço
     d: (x, z) => Math.max(trecho(x, z, [[9, -26, 2], [4, -13, 2], [-3, -8, 2.3], [0, -2, 4.2], [0, 1, 4.4], [-4, 7, 2.6], [-6, 16, 2.4], [-5, 26, 2.4]]), oval(x, z, 1.2, -0.8, 4.6, 5)) + onda(x, z),
     doca: [1.6, 1.6], dirDoca: [0.28, 1], fundo: 2.3,
+    pontes: [[-5.2, 12, 0], [5, -14.5, 0.15]], decks: [[-6.8, -5.5, 0.15], [-8.6, 18.5, -0.1]],
   },
   jauru: {
     // rio de curvas largas com bancos de areia
     d: (x, z) => Math.max(trecho(x, z, [[-3, -28, 2.4], [6, -17, 2.6], [3, -9, 3], [-4, -5, 3.6], [-1, 1, 4.3], [6, 6, 3], [14, 8, 2.8]]), oval(x, z, -1.4, -1.6, 4.4, 4.6)) - Math.max(0, oval(x, z, -3.6, -7.2, 1.9, 1.3)) * 2 + onda(x, z),
     doca: [1.3, 1.9], dirDoca: [0.38, 1], fundo: 2.4,
+    pontes: [[5.6, -17.5, 0.2], [9.5, 6.8, 1.45]], decks: [[-8.5, -4.5, 0.1], [0.5, -24.5, 0.5]],
   },
   pantanal: {
     // baía larga ligada a um rio
     d: (x, z) => Math.max(oval(x, z, -1.6, -3.6, 6.4, 6.6), oval(x, z, 2.4, 0.6, 3.6, 3.8), trecho(x, z, [[-4, -6, 2], [3, -12, 1.8], [-1, -19, 1.8], [2, -28, 1.8]]), trecho(x, z, [[3, 1, 1.8], [10, 3, 1.6], [18, 1, 1.6]])) + onda(x, z) * 1.6,
     doca: [0.4, 1.9], dirDoca: [-0.15, 1], fundo: 2.6,
+    pontes: [[1.2, -15.5, 0.1], [9.5, 2.9, 1.5]], decks: [[-9.4, -3.5, 0], [15.5, -1.6, 1.6]],
   },
   amazonia: {
     // rio escuro em curvas, com um furo lateral
     d: (x, z) => Math.max(trecho(x, z, [[-9, -26, 3], [-2, -16, 3], [-4.5, -8, 3.2], [2, -2, 3.9], [1, 3, 3.4], [-6, 8, 3.2], [-14, 10, 3]]), trecho(x, z, [[2, -3, 1.4], [8, -8, 1.3], [15, -9, 1.3]])) + onda(x, z),
     doca: [1.2, 1.8], dirDoca: [0.55, 1], fundo: 2.0,
+    pontes: [[-3.2, -13.2, -0.1], [9.5, -8.2, 1.5], [-7, 8.4, 1.35]], decks: [[-8.8, -7.5, 0.1], [-16.5, 13.8, -1.4]],
   },
   litoral: {
     // mar em cima, areia embaixo
     d: (x, z) => 2.9 + 1.1 * Math.sin(x * 0.42 + 1.4) + 0.7 * Math.sin(x * 0.17) - z + onda(x, z) * 0.6,
     doca: [0.7, -0.1], dirDoca: [0.08, 1], fundo: 5.5, mar: true,
+    pontes: [], decks: [[-13.5, 4.5, -1.5], [13.5, 5.5, -1.65]],
   },
 };
 
@@ -51,15 +56,39 @@ export function comprimentoDoca(m) {
   while (L < 12 && m.d(ponta.x + dir.x * L, ponta.z + dir.z * L) > -0.9) L += 0.25;
   return L;
 }
-export function naDoca(m, x, z) {
-  const { ponta, dir } = doca(m);
-  const dx = x - ponta.x, dz = z - ponta.z;
-  return dx * dir.x + dz * dir.z > -0.8 && Math.abs(dz * dir.x - dx * dir.z) < 1.1;
+/** Tudo em que se pisa sobre a água: trapiche, pontes e decks. Cada um é um trecho reto. */
+export function passarelas(m) {
+  if (m.trechos) return m.trechos;
+  const { ponta, dir } = doca(m), L = comprimentoDoca(m);
+  const lista = [{ ax: ponta.x - dir.x * 0.5, az: ponta.z - dir.z * 0.5, bx: ponta.x + dir.x * L, bz: ponta.z + dir.z * L, tipo: 'doca' }];
+  // ponte: a partir do meio do rio, cresce até firmar nas duas margens
+  for (const [x, z, a] of m.pontes) {
+    const ux = Math.cos(a), uz = Math.sin(a), ate = (s) => { let r = 0; while (r < 9 && m.d(x + ux * r * s, z + uz * r * s) > -0.9) r += 0.2; return r * s; };
+    const i = ate(-1), f = ate(1);
+    lista.push({ ax: x + ux * i, az: z + uz * i, bx: x + ux * f, bz: z + uz * f, tipo: 'ponte' });
+  }
+  // deck: sai da terra e avança até a água ficar funda o bastante
+  for (const [x, z, a] of m.decks) {
+    const ux = Math.cos(a), uz = Math.sin(a);
+    let i = 0, f;
+    while (i < 8 && m.d(x + ux * i, z + uz * i) < -0.9) i += 0.2;
+    f = i; while (f < i + 5 && m.d(x + ux * f, z + uz * f) < 1.3) f += 0.2;
+    lista.push({ ax: x + ux * i, az: z + uz * i, bx: x + ux * f, bz: z + uz * f, tipo: 'deck' });
+  }
+  return (m.trechos = lista);
+}
+/** Está em cima (ou a até "folga" da borda) de alguma passarela? */
+export function naDoca(m, x, z, folga = 0.25) {
+  return passarelas(m).some((t) => {
+    const dx = t.bx - t.ax, dz = t.bz - t.az, k = Math.max(0, Math.min(1, ((x - t.ax) * dx + (z - t.az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - t.ax - dx * k, z - t.az - dz * k) < 0.85 + folga;
+  });
 }
 /** Ponto sorteado dentro da área jogável. */
-export function pontoNaAgua(m, minimo = 0.6) {
+export function pontoNaAgua(m, minimo = 0.6, perto = null) {
+  const cx = perto ? perto.x : 0, cz = perto ? perto.z - 2 : -2;
   for (let i = 0; i < 400; i++) {
-    const x = -5.2 + Math.random() * 10.4, z = -8 + Math.random() * 12;
+    const x = cx - 7 + Math.random() * 14, z = cz - 8 + Math.random() * 14;
     if (m.d(x, z) > minimo && !naDoca(m, x, z)) return new THREE.Vector3(x, 0, z);
   }
   return new THREE.Vector3(-1, 0, -3);
