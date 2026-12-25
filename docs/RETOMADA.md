@@ -24,6 +24,7 @@ Atualizado em 25/12/2026.
 3. Juntar o ramo `nuvem` e enviar ao TestFlight.
 4. Ouvir o teste da 0.14.0 e pedir o Relatório de problemas (Ajustes), que mostra os quadros por segundo.
 5. Nome e slogan: ele quer avaliar outros; falta busca no INPI (`IDEIAS.md`).
+4. Visual: em outro chat, ramo `visual`. A onda 1 (luz e água) está pronta para juntar quando ele aprovar. Ver `VISUAL.md`.
 
 ## Modelos e artes
 - Pescador: `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.

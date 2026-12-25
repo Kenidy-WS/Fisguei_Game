@@ -102,5 +102,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Ver outros jogadores no mapa | depois do lançamento (exige servidor) |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
 | 25/12 | Pescar em dupla com um amigo | depois do lançamento (exige servidor) |
+| 25/12 | Gráficos travados num ponto: fazer as ondas de melhoria, com cara de desenho bonito, sem realismo | `VISUAL.md` |
+| 25/12 | Usar plataforma 3D externa grátis (Tripo ou outra) para o pescador e peças essenciais | `VISUAL.md`, onda 5 |
 
 Plano aprovado por ele em 25/12 (`ANALISE.md`). A onda indicada é a combinada.
