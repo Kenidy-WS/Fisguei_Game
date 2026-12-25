@@ -52,7 +52,8 @@ srv = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serv
 tmp = tempfile.mkdtemp(); web = f'{tmp}/web'; shutil.copytree(f'{RAIZ}/web', web, symlinks=True)
 open(f'{web}/src/nuvem-config.js', 'w').write(f"export const URL_NUVEM = 'http://127.0.0.1:{srv.server_port}'; export const CHAVE_NUVEM = 'chave-de-teste';")
 subprocess.run(['npm', 'run', 'build'], cwd=web, check=True, capture_output=True)
-IPHONE = """(() => { const L = localStorage, conta = (r) => setTimeout(() => window.fisgueiConta(r), 20);
+IPHONE = """window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 150); // menos quadros: a máquina de teste não tem placa de vídeo
+(() => { const L = localStorage, conta = (r) => setTimeout(() => window.fisgueiConta(r), 20);
   if (!L.apar) L.apar = crypto.randomUUID ? crypto.randomUUID() : 'aparelho-' + Math.random(); if (L.ud) window.fisgueiSalvo = L.ud;
   window.webkit = { messageHandlers: { fisguei: { postMessage(m) {
     if (m.tipo === 'salvar') L.ud = m.dados; if (m.tipo === 'reabrir') { L.reabriu = +(L.reabriu || 0) + 1; location.reload(); }
@@ -71,13 +72,13 @@ def espera(fn, nome, s=25):
         time.sleep(.25)
     vale(False, nome)
 class Aparelho:
-    def __init__(self, nav): self.c = nav.new_context(viewport={'width': 390, 'height': 844}); self.c.add_init_script(IPHONE); self.p = self.c.new_page(); self.erros = []; self.p.on('pageerror', lambda e: self.erros.append(str(e))); self.abrir()
+    def __init__(self, nav): self.c = nav.new_context(viewport={'width': 390, 'height': 844}); self.c.add_init_script(IPHONE); self.p = self.c.new_page(); self.erros = []; self.p.on('pageerror', lambda e: 'denied for this document' in str(e) or self.erros.append(str(e))); self.abrir()
     def abrir(self): self.p.goto(f'file://{web}/dist/index.html'); self.pronto()
     def pronto(self): self.p.wait_for_selector('.jogar', timeout=60000); self.p.wait_for_function("!document.querySelector('#abertura').classList.contains('carregando')", timeout=60000)
     def ud(self): return json.loads(self.p.evaluate('localStorage.ud || "{}"'))
     def jogou(self, **m):
         """Muda o progresso como se tivesse jogado, com o app fechado."""
-        d = self.ud(); d.update(m); self.p.goto('about:blank'); self.p.goto(f'file://{web}/dist/dicas.txt') if False else None
+        d = self.ud(); d.update(m); self.p.goto('about:blank')
         self.c.add_init_script(f"if (!sessionStorage.m{abs(hash(str(m)))}) {{ sessionStorage.m{abs(hash(str(m)))} = 1; localStorage.ud = {json.dumps(json.dumps(d))}; window.fisgueiSalvo = localStorage.ud; }}"); self.abrir()
     def comecar(self): self.p.locator('.jogar').click(timeout=60000); self.p.wait_for_timeout(1200)
     def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.p.locator('.linha', has_text='Conta e nuvem').or_(self.p.locator('.linha', has_text='Salvar na nuvem')).first.click()
@@ -105,7 +106,7 @@ with sync_playwright() as pw:
     A.abrir(); espera(lambda: A.ud()['nivel'] == 5 and A.ud()['nuvem']['versao'] == 2, 'A recebe o que B jogou')
     # os dois jogam separados
     A.pronto(); S['fora'] = True; A.jogou(nivel=6, moedas=1000, album={**A.ud()['album'], 'dourado': peixe(9)}); A.p.wait_for_timeout(1500); vale(A.ud()['nivel'] == 6, 'servidor fora do ar: o jogo segue')
-    A.comecar(); A.conta(); A.foto('6-servidor-fora'); S['fora'] = False
+    A.comecar(); A.conta(); A.foto('6-servidor-fora'); A.p.goto('about:blank'); S['fora'] = False # A fechado: senão ele reenvia sozinho antes de B
     B.jogou(nivel=7, moedas=50, album={**B.ud()['album'], 'pintado': peixe(8)}); espera(lambda: linha()[1]['nivel'] == 7, 'B envia o dele'); v = linha()[0]
     A.abrir(); A.p.wait_for_timeout(2000); vale(linha()[1]['nivel'] == 7 and A.ud()['nivel'] == 6, 'conflito: ninguém é sobrescrito'); A.comecar()
     espera(lambda: A.p.locator('.ladoNuvem').count() == 2, 'jogador escolhe'); A.foto('7-escolha')

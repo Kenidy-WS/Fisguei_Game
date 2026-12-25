@@ -1,4 +1,4 @@
--- Uso: psql num banco vazio, com base.sql, a migração e este arquivo. Para no primeiro erro.
+-- Uso: psql num banco vazio, com base.sql, as migrações e este arquivo. Para no primeiro erro.
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
 create function falha(cmd text, codigo text) returns void language plpgsql as $$
 begin
