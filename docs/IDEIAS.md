@@ -83,6 +83,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 ## Em aberto
 | Data | Ideia | Onda |
 |---|---|---|
+| 25/12 | Tocar na água e arrastar sem soltar deve mirar, não mover o mapa. Causa: a mira só começa após 0,2 s de dedo parado; arrastar 12 px antes vira passeio (`pointermove` em `main.js`). Proposta: água ao alcance mira na hora; mapa anda ao arrastar no chão, com dois dedos ou pelo mapinha; mira perto da borda rola a tela; soltar no chão cancela | 0.15.0 |
 | 24/12 | Beta externo no TestFlight para um amigo | 4 |
 | 24/12 | Progresso no iCloud, sem conta | antes de publicar |
 | 24/12 | Monetização leve (`PROJETO.md`) | 7 |
