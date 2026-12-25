@@ -33,6 +33,8 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 Clima, piracema, eventos, conquistas, mais ações na pescaria.
 
 ## Direção visual
+**Decisão de 24/12:** manter o estilo atual (cores, formas arredondadas, câmera de cima, clima aconchegante). A modelagem nova só acrescenta detalhe e melhora as formas. Mostrar o antes e depois ao Kenidy antes de trocar qualquer modelo no jogo.
+
 Identidade própria: cada região com paisagem e água diferentes, ícones e desenhos próprios, sem emojis.
 Referência enviada em 24/12:
 - Aconchegante e colorido, formas arredondadas, câmera de cima em diagonal.
