@@ -22,5 +22,7 @@
 | Gráfico geométrico, personagem sem detalhe | Tudo é montado por código com esferas, cilindros e caixas |
 | Refazer loja, mapas, fontes e tamanhos | Mesma interface em cartões |
 
+Proposta de tela inicial e mapa (aguardando aprovação): `propostas/visual-1.jpg`.
+
 ## Ideia técnica para o visual
 Modelar personagem e cenário no Blender (`pip install bpy` baixa no ambiente do Claude; modelagem ainda não testada), exportar em glTF e carregar no Three.js.
