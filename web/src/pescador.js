@@ -1,13 +1,30 @@
 import * as THREE from 'three';
+import escultura from './modelos/pescador.bin';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lam = (o) => new THREE.MeshLambertMaterial(typeof o === 'string' ? { color: o } : o);
 
+/** Lê as peças esculpidas: cabeçalho em JSON e, em seguida, posição, normal, cor e índice de cada uma. */
+function ler(bytes) {
+  const b = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), n = new DataView(b).getUint32(0, true), base = 4 + n;
+  const quatro = (x) => (x + 3) & ~3;
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))).map(([grupo, mat, nv, ni, ini]) => {
+    let p = base + ini;
+    const pos = Float32Array.from(new Int16Array(b, p, nv * 3), (v) => v / 12000); p += quatro(nv * 6);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, p, nv * 3), 3, true)); p += quatro(nv * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(b, p, nv * 3), 3, true)); p += quatro(nv * 3);
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, p, ni), 1));
+    return [grupo, mat, g];
+  });
+}
+
 /** Pescador olhando para +X local. */
 export function criarPescador(cena) {
   const raiz = new THREE.Group(), tronco = new THREE.Group();
-  const camisa = lam('#2f7d8c'), jeans = lam('#b9a27a'), jeans2 = lam('#d9672f'), pele = lam('#f0b98d'),
+  const camisa = lam('#2f7d8c'), jeans = lam('#b9a27a'), jeans2 = lam('#d9672f'), pele = lam('#f8c49b'),
     barba = lam('#3d2417'), palha = lam('#e9663c'), fita = lam('#fbf3e2'), bota = lam('#6b4128'), preto = lam('#2a1a10'), ouro = lam('#f4cd55');
   const m = (pai, geo, mat, p, esc, rot) => {
     const o = new THREE.Mesh(geo, mat);
@@ -20,79 +37,42 @@ export function criarPescador(cena) {
     const d = b.clone().sub(a), o = m(pai, cap(r, d.length()), mat, a.clone().addScaledVector(d, 0.5));
     o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
   };
+  const pintadas = [];
   const sola = lam('#2c1c12'), cinto = lam('#4a2e1c'), camisaEsc = lam('#256a76'), botao = lam('#fbf3e2');
   const bloco = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
   const torno = (pontos, ini = 0, arco = Math.PI * 2) => new THREE.LatheGeometry(pontos.map(([x, y]) => new THREE.Vector2(x, y)), 28, ini, arco);
-  // pernas e botas
-  const pernas = [];
-  for (const s of [-1, 1]) {
-    const quadril = new THREE.Group(), perna = new THREE.Group(); // gira no quadril para andar
-    quadril.position.y = 0.96; perna.position.y = -0.96; quadril.add(perna); raiz.add(quadril); pernas.push(quadril);
-    m(perna, bloco(0.52, 0.09, 0.31, 0.04), sola, V(0.09, 0.045, s * 0.21));
-    m(perna, bloco(0.46, 0.19, 0.29, 0.09), bota, V(0.07, 0.18, s * 0.21));
-    m(perna, new THREE.CylinderGeometry(0.15, 0.155, 0.22, 18), bota, V(-0.03, 0.34, s * 0.21));
-    m(perna, new THREE.TorusGeometry(0.15, 0.028, 8, 20), cinto, V(-0.03, 0.45, s * 0.21), null, [Math.PI / 2, 0, 0]);
-    membro(perna, V(-0.03, 0.46, s * 0.2), V(-0.02, 0.96, s * 0.16), 0.145, jeans);
-    m(perna, bloco(0.07, 0.17, 0.17, 0.02), jeans, V(0.12, 0.72, s * 0.22));
-  }
-  m(raiz, torno([[0.001, -0.14], [0.22, -0.11], [0.31, 0], [0.31, 0.12]]), jeans, V(-0.02, 0.96, 0), V(0.92, 1, 1.12));
-  m(raiz, new THREE.CylinderGeometry(0.315, 0.315, 0.09, 28), cinto, V(-0.02, 1.08, 0), V(0.93, 1, 1.13));
-  m(raiz, bloco(0.05, 0.09, 0.12, 0.015), ouro, V(0.275, 1.08, 0));
-  // tronco, gola e botões
+  // corpo esculpido (arte/pescador.py): cada peça já vem com cor de sombra nas reentrâncias
+  const TINTA = { calca: jeans, bota, sola, fita, camisa, colete: jeans2, ouro, cinto, pele, barba, palha };
+  for (const k of Object.keys(TINTA)) { const c = TINTA[k].clone(); c.vertexColors = true; pintadas.push([c, TINTA[k]]); TINTA[k] = c; }
+  const pernas = [], tronco_ = tronco, aceno = new THREE.Group(), cabeca = new THREE.Group(), topete = new THREE.Group(), bone = new THREE.Group();
   tronco.position.y = 1.08; raiz.add(tronco);
-  m(tronco, torno([[0.3, 0], [0.31, 0.18], [0.36, 0.44], [0.37, 0.6], [0.3, 0.73], [0.17, 0.8], [0.001, 0.81]]), camisa, V(-0.02, 0, 0), V(0.93, 1, 1.14));
-  for (let i = 0; i < 4; i++) m(tronco, bola, botao, V(0.29 + i * 0.012, 0.13 + i * 0.15, 0), V(0.022, 0.03, 0.03));
-  for (const s of [-1, 1]) m(tronco, bloco(0.2, 0.05, 0.17, 0.02), camisaEsc, V(0.15, 0.78, s * 0.11), null, [s * 0.35, s * 0.5, -0.5]);
-  m(tronco, new THREE.CylinderGeometry(0.12, 0.13, 0.16, 16), pele, V(0, 0.83, 0));
-  // colete aberto na frente, com bolsos
-  m(tronco, torno([[0.325, 0.06], [0.335, 0.2], [0.385, 0.45], [0.395, 0.6], [0.325, 0.72], [0.22, 0.79]], Math.PI / 2 + 0.55, Math.PI * 2 - 1.1), jeans2, V(-0.02, 0, 0), V(0.95, 1, 1.15));
-  for (const s of [-1, 1]) {
-    m(tronco, bloco(0.08, 0.15, 0.16, 0.025), jeans2, V(0.31, 0.22, s * 0.24), null, [0, -s * 0.62, 0]);
-    m(tronco, bloco(0.09, 0.035, 0.17, 0.012), cinto, V(0.32, 0.3, s * 0.24), null, [0, -s * 0.62, 0]);
-    m(tronco, bloco(0.06, 0.1, 0.11, 0.02), jeans2, V(0.35, 0.51, s * 0.22), null, [0, -s * 0.55, 0]);
+  for (let k = 0; k < 2; k++) { // gira no quadril para andar
+    const quadril = new THREE.Group(), perna = new THREE.Group();
+    quadril.position.y = 0.96; perna.position.y = -0.96; quadril.add(perna); raiz.add(quadril); pernas.push(quadril); quadril.userData.dentro = perna;
   }
-  // braços: manga dobrada, antebraço e mão
-  const braco = (ombro, cotovelo, mao) => {
-    m(tronco, bola, camisa, ombro, V(0.14, 0.13, 0.14));
-    membro(tronco, ombro, cotovelo, 0.105, camisa);
-    m(tronco, bola, camisaEsc, cotovelo, V(0.118, 0.11, 0.118));
-    membro(tronco, cotovelo, mao, 0.072, pele);
-    m(tronco, bola, pele, mao, V(0.105, 0.09, 0.1));
-    m(tronco, bola, pele, mao.clone().add(V(0.02, 0.085, 0)), V(0.045, 0.055, 0.045));
-  };
-  braco(V(0, 0.64, 0.4), V(0.2, 0.3, 0.5), V(0.62, 0.38, 0.2));
   // o braço esquerdo é separado, para poder acenar
-  const ombro = V(0, 0.64, -0.4), aceno = new THREE.Group(), antes = tronco.children.length;
-  braco(ombro, V(0.36, 0.36, -0.42), V(0.86, 0.54, -0.05));
-  aceno.position.copy(ombro);
-  for (const o of tronco.children.slice(antes)) { o.position.sub(ombro); aceno.add(o); }
-  tronco.add(aceno);
+  const ombro = V(0, 0.63, -0.4), braco = new THREE.Group();
+  aceno.position.copy(ombro); braco.position.copy(ombro).negate(); aceno.add(braco); tronco.add(aceno);
+  cabeca.position.set(0.02, 1.2, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.84); tronco.add(cabeca); cabeca.add(topete);
+  const DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
+  for (const [grupo, mat, geo] of ler(escultura)) { const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); }
+
+  const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  for (const s of [-1, 1]) {
+    m(cabeca, bola, preto, V(0.438, 0.035, s * 0.152), V(0.034, 0.082, 0.056));
+    m(cabeca, bola, brilho, V(0.466, 0.068, s * 0.152 + 0.016), V(0.01, 0.022, 0.017));
+    m(cabeca, bola, brilho, V(0.468, 0.008, s * 0.152 - 0.016), V(0.006, 0.01, 0.009));
+  }
+  const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
+  cabeca.add(chapeu, naCara); tronco.add(noCorpo);
   let acenando = -9;
   let pediu = false, altura = 0.3, passada = 0, andando = 0;
 
-  const cabeca = new THREE.Group(); cabeca.position.set(0.02, 1.2, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.84); tronco.add(cabeca);
-  m(cabeca, bola, pele, V(0, 0, 0), V(0.46, 0.46, 0.46));
-  for (const s of [-1, 1]) {
-    m(cabeca, bola, preto, V(0.425, 0.04, s * 0.15), V(0.04, 0.07, 0.048));
-    m(cabeca, bola, lam('#ffffff'), V(0.462, 0.065, s * 0.158), V(0.012, 0.018, 0.016));
-    m(cabeca, bola, barba, V(0.42, 0.15, s * 0.16), V(0.04, 0.022, 0.085));
-    m(cabeca, bola, lam('#ee9379'), V(0.38, -0.09, s * 0.26), V(0.05, 0.055, 0.075));
-    m(cabeca, bola, pele, V(-0.02, -0.02, s * 0.45), V(0.09, 0.12, 0.055));
-  }
-  m(cabeca, bola, lam('#eaa57c'), V(0.465, -0.06, 0), V(0.08, 0.075, 0.08));
-  m(cabeca, new THREE.TorusGeometry(0.11, 0.022, 8, 16, Math.PI), preto, V(0.42, -0.17, 0), null, [0, Math.PI / 2, Math.PI]);
-  m(cabeca, bola, barba, V(-0.08, 0.06, 0), V(0.44, 0.45, 0.48));
-  const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
-  cabeca.add(chapeu, naCara); tronco.add(noCorpo);
   const meia = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2);
   const cil = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 24);
   const branco = lam('#f7f3e8'), escuro = lam('#22303a'), bege = lam('#e3bd6a');
   const CHAPEUS = {
-    bone() {
-      m(chapeu, meia, palha, V(-0.02, 0.17, 0), V(0.5, 0.4, 0.5), [0, 0, 0.14]);
-      m(chapeu, bola, palha, V(0.43, 0.24, 0), V(0.3, 0.04, 0.3), [0, 0, 0.16]);
-      m(chapeu, bola, fita, V(-0.07, 0.56, 0), V(0.06, 0.035, 0.06));
-    },
+    bone() { chapeu.add(bone); },
     palha() {
       m(chapeu, cil(0.84, 0.88, 0.06), bege, V(-0.03, 0.27, 0), null, [0, 0, 0.16]);
       m(chapeu, cil(0.36, 0.45, 0.34), bege, V(-0.07, 0.46, 0), null, [0, 0, 0.16]);
@@ -114,18 +94,15 @@ export function criarPescador(cena) {
       m(chapeu, bola, escuro, V(0.42, 0.25, 0), V(0.24, 0.035, 0.3), [0, 0, 0.12]);
       m(chapeu, bola, ouro, V(0.45, 0.36, 0), V(0.03, 0.07, 0.07));
     },
-    nenhum() {
-      m(chapeu, bola, barba, V(-0.05, 0.25, 0), V(0.43, 0.29, 0.45));
-      for (const [x, z] of [[0.24, -0.16], [0.3, 0.05], [0.18, 0.22]]) m(chapeu, bola, barba, V(x, 0.36, z), V(0.14, 0.11, 0.14));
-    },
+    nenhum() {},
   };
   const ACESSORIOS = {
     nenhum() {},
     oculos() {
-      for (const s of [-1, 1]) m(naCara, bola, escuro, V(0.46, 0.05, s * 0.15), V(0.035, 0.085, 0.11));
-      m(naCara, cil(0.015, 0.015, 0.1), escuro, V(0.47, 0.07, 0), null, [Math.PI / 2, 0, 0]);
+      for (const s of [-1, 1]) m(naCara, bola, escuro, V(0.475, 0.045, s * 0.155), V(0.04, 0.095, 0.115));
+      m(naCara, cil(0.015, 0.015, 0.1), escuro, V(0.485, 0.07, 0), null, [Math.PI / 2, 0, 0]);
     },
-    bigode() { for (const s of [-1, 1]) m(naCara, bola, barba, V(0.45, -0.13, s * 0.09), V(0.06, 0.05, 0.13), [s * 0.35, 0, 0]); },
+    bigode() { for (const s of [-1, 1]) m(naCara, bola, barba, V(0.485, -0.14, s * 0.085), V(0.05, 0.045, 0.115), [s * 0.35, 0, 0]); },
     barba() {
       m(naCara, bola, barba, V(0.17, -0.25, 0), V(0.35, 0.27, 0.4));
       for (const s of [-1, 1]) m(naCara, bola, barba, V(0.45, -0.13, s * 0.09), V(0.055, 0.045, 0.12), [s * 0.3, 0, 0]);
@@ -143,6 +120,8 @@ export function criarPescador(cena) {
   function vestir(r) {
     camisa.color.set(r.camisa); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu);
     for (const g of [chapeu, naCara, noCorpo]) g.clear();
+    topete.visible = r.chapeu === 'nenhum';
+    for (const [c, de] of pintadas) c.color.copy(de.color);
     CHAPEUS[r.chapeu](); ACESSORIOS[r.acessorio]();
   }
   cena.add(raiz);
@@ -154,8 +133,19 @@ export function criarPescador(cena) {
     const g = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.003, r, 1, 8), matVara);
     g.castShadow = true; cena.add(g); gomos.push(g);
   }
-  const molinete = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 16), lam('#c9d4da'));
+  // molinete: corpo, carretel com linha e manivela que gira
+  const molinete = new THREE.Group(), manivela = new THREE.Group(), prata = lam('#c9d4da'), chumbo = lam('#4d5a62');
+  const girado = [Math.PI / 2, 0, 0];
+  m(molinete, new THREE.CylinderGeometry(0.03, 0.03, 0.15, 10), chumbo, V(0, 0.09, 0));
+  m(molinete, new THREE.SphereGeometry(0.075, 18, 12), prata, V(0, 0, 0), V(1, 0.9, 0.75));
+  m(molinete, new THREE.CylinderGeometry(0.068, 0.068, 0.11, 20), lam('#f3ead6'), V(0.1, 0, 0), null, [0, 0, Math.PI / 2]);
+  for (const x of [0.05, 0.155]) m(molinete, new THREE.CylinderGeometry(0.085, 0.085, 0.018, 24), prata, V(x, 0, 0), null, [0, 0, Math.PI / 2]);
+  m(manivela, new THREE.CylinderGeometry(0.016, 0.016, 0.13, 8), chumbo, V(0, 0.055, 0));
+  m(manivela, new THREE.SphereGeometry(0.034, 12, 8), preto, V(0, 0.12, 0.03));
+  manivela.position.set(0, 0, 0.075); molinete.add(manivela);
+  m(manivela, new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), prata, V(0, 0, 0), null, girado);
   cena.add(molinete);
+  gomos[0].material = lam('#d8b27c'); // cabo de cortiça
   const ponta = V(0, 0, 0);
 
   return {
@@ -195,8 +185,12 @@ export function criarPescador(cena) {
         ant = prox;
       }
       ponta.copy(ant);
-      molinete.position.copy(base).addScaledVector(frente, 0.42).add(V(0, -0.1, 0));
-      molinete.rotation.set(Math.PI / 2, 0, t * (curva > 0.3 ? 14 : 0));
+      // pendurado sob a vara, entre as mãos
+      const baixo = V(0, -1, 0).addScaledVector(frente, frente.y).normalize(), ladoM = V(0, 0, 0).crossVectors(frente, baixo).negate();
+      molinete.position.copy(base).addScaledVector(frente, 0.24).addScaledVector(baixo, 0.13);
+      molinete.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(frente, baixo.negate(), ladoM.negate()));
+      molinete.scale.setScalar(0.95);
+      manivela.rotation.z = t * (curva > 0.3 ? 14 : 0);
     },
   };
 }

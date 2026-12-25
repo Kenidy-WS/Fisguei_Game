@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Atualizado em 24/12/2026, versão 0.9.2. Pedidos em análise: `ANALISE.md`.
+Atualizado em 24/12/2026, versão 0.10.0. Pedidos em análise: `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -9,7 +9,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Implementado (0.9.2, ajustável após teste)
+## Implementado (0.10.0, ajustável após teste)
 - Tocar na água lança ali. Manter o dedo mostra o alvo: soltar com os círculos juntos é lançamento perfeito. Arrastar rápido passeia pelo mapa.
 - Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
 - Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
@@ -18,6 +18,9 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - 60 peixes em 5 regiões: Lago 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
 - Cada peixe morde mais em um horário do relógio real; é valor de jogo, não dado científico. Nunca bloqueia.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
+- Andar: tocar no chão leva o pescador; tocar numa água distante faz ele ir à melhor margem e lançar. Cada região tem pontes, decks, trilhas, cabanas e acampamento. O caminho desvia do que é sólido (`caminho.js`).
+- Cardume: um ponto do mapa que borbulha, com mais peixe raro e mordida mais rápida; muda após 3 capturas ali.
+- Vibração: um desenho próprio e discreto por momento (`desenho` em `FisgueiApp.swift`). Só funciona com Acessibilidade > Toque > Vibração ligada no iPhone; o Kenidy prefere deixar desligada no dele.
 - Perfil (tocar no nível): nome, título, mais pescado, maior peixe, números e progresso por região. Lançamentos, fugas, dias e moedas contam a partir da 0.9.2.
 - 5 varas, 3 iscas, roupas, missões diárias, peixe do dia (dentro de Missões).
 - Dois dedos aproximam, tocar no pescador faz acenar.
@@ -37,7 +40,7 @@ Clima, piracema, eventos, conquistas, mais ações na pescaria.
 ## Direção visual
 **Ícones (24/12):** rodelas de madeira com silhueta queimada, só objetos de pescaria (`placa()` em `icones.js`). O Kenidy recusou ícones chapados com contorno e ícones 3D brilhantes ("cara de IA").
 
-**Decisão de 24/12:** manter o estilo atual (cores, formas arredondadas, câmera de cima, clima aconchegante). A modelagem nova só acrescenta detalhe e melhora as formas. Mostrar o antes e depois ao Kenidy antes de trocar qualquer modelo no jogo.
+**Decisão de 24/12:** manter o estilo atual (cores, formas arredondadas, câmera de cima, clima aconchegante). A modelagem nova só acrescenta detalhe e melhora as formas. Em 25/12 ele pediu tudo numa entrega só, sem aprovação peça a peça.
 
 Identidade própria: cada região com paisagem e água diferentes, ícones e desenhos próprios, sem emojis.
 Referência enviada em 24/12:

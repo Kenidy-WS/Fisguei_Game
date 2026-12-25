@@ -12,19 +12,20 @@ Atualizado em 24/12/2026.
   - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
   - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
-## Onda atual: 4, cara de jogo
-**Estado:** 0.9.3 (corrige travamento com janela aberta durante a pesca), com ajustes do teste da 0.9.0, perfil e ícones (telas novas, tocar e lançar, alcance, briga refeita). Testada no navegador; falta validar no iPhone.
+## Onda atual: 5, mapa vivo e remodelagem
+**Estado:** 0.10.0. Andar, pontes, mapa maior, pescador esculpido, cenário novo, cardume, vibração nova. Testada no navegador; falta validar no iPhone (fluidez, tamanho dos toques, vibração).
 
-**Pronto quando:** o Kenidy jogar uma pescaria inteira no iPhone sem nada confuso na tela.
+**Pronto quando:** o Kenidy andar e pescar em pontos diferentes, sem travar, e aprovar o visual.
 
-**Voltar atrás:** a versão estável anterior está no ramo `estavel-0.8.0`.
-
-**Em andamento:** onda 5 no ramo `mapa-vivo` (andar, pontes, cenário maior), ainda não terminada nem testada.
+**Voltar atrás:** ramos `estavel-0.8.0` e `estavel-0.9.3`.
 
 ## Próximo passo
-1. Ouvir o teste da 0.9.2 (vibração: qual tipo ele sentiu e o que o registro diz). Beta externo com um amigo em preparação.
-2. Onda 5: mapa mais completo e pescar em qualquer ponto dele, com o boneco atual andando.
-3. Onda 6: modelar o pescador e o cenário, mantendo o estilo, com antes e depois.
+1. Ouvir o teste da 0.10.0 e do amigo (beta externo).
+2. Peixes 3D com o mesmo cuidado do pescador (ainda são os antigos).
+3. Combinar a onda 6 (clima, eventos, conquistas, mais ações na pescaria).
+
+## Modelos
+O pescador é gerado por `python3 arte/pescador.py`, que grava `web/src/modelos/pescador.bin`. O cenário é montado em `mundo.js`.
 
 ## Ainda não confirmado
 Som (inclusive no silencioso), vibração e o registro com botão de copiar: sem retorno específico.

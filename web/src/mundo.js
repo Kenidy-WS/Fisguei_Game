@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAPAS, doca, naDoca, passarelas } from './mapas.js';
+import { criarCaminho } from './caminho.js';
 
 export const NIVEL_AGUA = -0.16;
 
@@ -13,6 +14,33 @@ const G = {
   pedra: new THREE.IcosahedronGeometry(1, 1),
   capsula: new THREE.CapsuleGeometry(1, 2, 3, 8),
 };
+/** Copa de árvore: bola com tufos de folha, clara em cima e escura embaixo. "tom" é a luz pintada em cada ponto. */
+function copa(semente, det = 4) {
+  let q = semente; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  const tufos = Array.from({ length: 26 }, () => { const y = r() * 2 - 1, a = r() * 6.283, h = Math.sqrt(1 - y * y); return [new THREE.Vector3(h * Math.cos(a), y, h * Math.sin(a)), 0.13 + r() * 0.12]; });
+  const cru = new THREE.IcosahedronGeometry(1, det); cru.deleteAttribute('uv'); cru.deleteAttribute('normal');
+  const g = mergeVertices(cru), p = g.attributes.position, tom = new Float32Array(p.count), v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    let alto = 0; for (const [c, k] of tufos) alto = Math.max(alto, k * Math.exp(-((v.angleTo(c) / 0.36) ** 2)));
+    tom[i] = 0.62 + 0.3 * (v.y * 0.5 + 0.5) + alto * 1.35;
+    v.multiplyScalar(0.88 + alto); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
+  return g.toNonIndexed();
+}
+/** Saia de pinheiro: cone de ponta recortada, com sombra por baixo. */
+function saia(n = 11) {
+  const g = new THREE.ConeGeometry(1, 1, n * 2, 3, false), p = g.attributes.position, tom = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 0.5 - y, dente = Math.cos(a * n);
+    const e = 1 + dente * 0.16 * k * k; p.setXYZ(i, x * e, y - (1 - dente) * -0.05 * k * k - k * k * 0.06, z * e);
+    tom[i] = 0.68 + 0.42 * k * (0.75 + dente * 0.25);
+  }
+  g.computeVertexNormals(); g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
+  return g.toNonIndexed();
+}
+G.copas = [copa(11, 3), copa(57, 3), copa(203, 3)]; G.moitas = [copa(5, 2), copa(91, 2)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 6, 3);
 const cil = (r1, r2, h, s = 10) => new THREE.CylinderGeometry(r1, r2, h, s);
 const caixa = (x, y, z, r = 0.05) => new RoundedBoxGeometry(x, y, z, 2, Math.min(r, x / 2.2, y / 2.2, z / 2.2));
 
@@ -44,8 +72,10 @@ function montar(id) {
     g.applyMatrix4(new THREE.Matrix4().compose(pos || V(0, 0, 0),
       rot instanceof THREE.Quaternion ? rot : new THREE.Quaternion().setFromEuler(rot || E(0, 0, 0)), esc || V(1, 1, 1)));
     cor.set(hex);
-    const n = g.attributes.position.count, c = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) c.set([cor.r, cor.g, cor.b], i * 3);
+    const n = g.attributes.position.count, c = new Float32Array(n * 3), tom = g.attributes.tom, nm = g.attributes.normal;
+    // luz pintada: quem olha para baixo fica mais escuro e um pouco mais frio
+    for (let i = 0; i < n; i++) { const k = tom ? tom.getX(i) : 0.88 + 0.12 * nm.getY(i); c.set([cor.r * k, cor.g * k, cor.b * (tom ? k * 0.96 : 0.5 + k * 0.5)], i * 3); }
+    if (tom) g.deleteAttribute('tom');
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     destino.push(g);
   }
@@ -68,32 +98,28 @@ function montar(id) {
   /** Objeto separado, para poder se mexer. */
   const solto = (fn) => { const l = []; fn((geo, hex, pos, rot, esc) => peca(l, geo, hex, pos, rot, esc)); return malhaDe(l); };
   const elipse = (hex, p, sx, sy, sz, g = G.bola, a = add) => a(g, hex, p, E(0, rnd(0, 6), 0), V(sx, sy, sz));
+  const folhas_ = (hex, p, sx, sy, sz) => add(um(G.copas), hex, p, E(rnd(-0.2, 0.2), rnd(0, 6), 0), V(sx, sy, sz));
   const haste = (a, b, r1, r2, hex, ad = add, s = 8) => {
     const d = b.clone().sub(a);
     ad(cil(r2, r1, d.length(), s), hex, a.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
   };
 
   // ----- terreno e água -----
-  const larg = 44, comp = 56, nx = 220, nz = 280;
+  const larg = 44, comp = 56, nx = 176, nz = 224;
   const terreno = new THREE.PlaneGeometry(larg, comp, nx, nz);
   terreno.rotateX(-Math.PI / 2); terreno.translate(0, 0, -4);
-  const p = terreno.attributes.position, cores = new Float32Array(p.count * 3), dist = new Float32Array(p.count);
+  const p = terreno.attributes.position, dist = new Float32Array(p.count);
   const paleta = solo.grama.map((h) => new THREE.Color(h)), areia = new THREE.Color(solo.areia), leito = new THREE.Color(solo.leito);
   const molhada = areia.clone().multiplyScalar(0.82);
   const margem = id === 'litoral' ? 2.6 : id === 'jauru' ? 1.25 : id === 'amazonia' ? 0.45 : 0.75;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), d = mapa.d(x, z);
     dist[i] = d;
-    const ruido = Math.sin(x * 0.9 + Math.sin(z * 0.6) * 2) + Math.cos(z * 0.8 - x * 0.3);
     p.setY(i, d > 0 ? NIVEL_AGUA - Math.min(0.5, d * 0.35) : d > -0.4 ? NIVEL_AGUA * (1 + d / 0.4) : 0);
-    cor.copy(paleta[ruido > 0.7 ? 1 : ruido < -0.7 ? 2 : 0]);
-    cor.lerp(areia, THREE.MathUtils.clamp((d + margem + 0.25) / 0.35, 0, 1));
-    if (d > -0.3) cor.lerp(d > 0.25 ? leito : molhada, THREE.MathUtils.clamp((d + 0.3) / 0.25, 0, 1));
-    cores.set([cor.r, cor.g, cor.b], i * 3);
   }
-  terreno.setAttribute('color', new THREE.BufferAttribute(cores, 3));
   terreno.computeVertexNormals();
-  const chao = new THREE.Mesh(terreno, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  terreno.setAttribute('d', new THREE.BufferAttribute(dist, 1));
+  const chao = new THREE.Mesh(terreno, materialChao(paleta, areia, molhada, leito, margem));
   chao.receiveShadow = true;
   grupo.add(chao);
 
@@ -115,27 +141,47 @@ function montar(id) {
     }
   };
   const flor = (x, y, z, hex, r, a = add) => {
-    for (let i = 0; i < 5; i++) { const g = (i / 5) * 6.283; a(G.bolinha, hex, V(x + Math.cos(g) * r, y, z + Math.sin(g) * r), null, V(r * 0.75, r * 0.4, r * 0.75)); }
-    a(G.bolinha, '#ffd447', V(x, y + r * 0.25, z), null, V(r * 0.55, r * 0.45, r * 0.55));
+    for (let i = 0; i < 5; i++) { const g = (i / 5) * 6.283; a(G.petala, hex, V(x + Math.cos(g) * r, y, z + Math.sin(g) * r), null, V(r * 0.75, r * 0.4, r * 0.75)); }
+    a(G.petala, '#ffd447', V(x, y + r * 0.25, z), null, V(r * 0.55, r * 0.45, r * 0.55));
   };
-  const tufo = (x, z, s, hex) => { for (let i = 0; i < 5; i++) add(new THREE.ConeGeometry(0.06 * s, rnd(0.3, 0.6) * s, 5), hex, V(x + rnd(-0.14, 0.14), 0.16 * s, z + rnd(-0.14, 0.14)), E(rnd(-0.4, 0.4), 0, rnd(-0.4, 0.4))); };
+  const tufo = (x, z, s, hex) => {
+    const pos = [], tom = [];
+    for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), h = rnd(0.28, 0.6) * s, l = 0.045 * s, bx = x + rnd(-0.12, 0.12), bz = z + rnd(-0.12, 0.12), ix = Math.cos(a) * h * 0.45, iz = Math.sin(a) * h * 0.45, cx = -Math.sin(a) * l, cz = Math.cos(a) * l;
+      pos.push(bx - cx, 0, bz - cz, bx + cx, 0, bz + cz, bx + ix * 0.4 + cx * 0.7, h * 0.6, bz + iz * 0.4 + cz * 0.7, bx - cx, 0, bz - cz, bx + ix * 0.4 + cx * 0.7, h * 0.6, bz + iz * 0.4 + cz * 0.7, bx + ix, h, bz + iz); tom.push(0.75, 0.75, 1.05, 0.75, 1.05, 1.35); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('tom', new THREE.Float32BufferAttribute(tom, 1));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); add(g, hex);
+  };
   const pedra = (x, z, s, y = 0.04) => elipse(um(['#a3a9a6', '#878f8c', '#b4b1a4']), V(x, y, z), s * rnd(0.8, 1.3), s * 0.65, s * rnd(0.8, 1.1), G.pedra);
   const redonda = (x, z, s, folhas) => {
     bate(x, z, 0.45 * s);
-    add(cil(0.18 * s, 0.3 * s, 1.7 * s), '#7d5232', V(x, 0.85 * s, z));
-    [[0, 2.35, 0, 1.1], [-0.75, 2.05, 0.2, 0.75], [0.75, 2.1, 0, 0.78], [0, 3.05, -0.1, 0.72]].forEach(([a, b, c, r], i) => elipse(folhas[i % folhas.length], V(x + a * s, b * s, z + c * s), r * s, r * s * 0.86, r * s));
+    // tronco com curva, galho e raízes
+    const inc = rnd(-0.12, 0.12) * s;
+    haste(V(x, 0, z), V(x + inc, 0.95 * s, z), 0.25 * s, 0.17 * s, '#7d5232'); haste(V(x + inc, 0.9 * s, z), V(x, 1.85 * s, z), 0.175 * s, 0.13 * s, '#845838');
+    haste(V(x + inc, 1.05 * s, z), V(x + 0.62 * s, 1.75 * s, z + 0.1 * s), 0.09 * s, 0.05 * s, '#845838');
+    for (let i = 0; i < 4; i++) { const a = i * 1.57 + rnd(0, 0.8); haste(V(x, 0.2 * s, z), V(x + Math.cos(a) * 0.42 * s, -0.03, z + Math.sin(a) * 0.42 * s), 0.12 * s, 0.05 * s, '#74492c', add, 6); }
+    [[0, 2.35, 0, 1.12], [-0.78, 2.02, 0.22, 0.78], [0.76, 2.08, 0.05, 0.8], [0.05, 3.0, -0.1, 0.76]].forEach(([a, b, c, r], i) => folhas_(folhas[i % folhas.length], V(x + a * s, b * s, z + c * s), r * s, r * s * 0.88, r * s));
   };
-  const pinha = (x, z, s) => { bate(x, z, 0.6 * s); add(cil(0.12 * s, 0.18 * s, 0.8 * s), '#6d4a30', V(x, 0.4 * s, z)); for (let i = 0; i < 3; i++) add(new THREE.ConeGeometry((1.0 - i * 0.22) * s, 1.1 * s, 9), ['#3f7a4a', '#478652', '#519159'][i], V(x, (1.1 + i * 0.6) * s, z), E(0, rnd(0, 6), 0)); };
+  const pinha = (x, z, s) => { bate(x, z, 0.6 * s); add(cil(0.12 * s, 0.2 * s, 0.9 * s), '#6d4a30', V(x, 0.4 * s, z)); const g0 = rnd(0, 6); for (let i = 0; i < 4; i++) { const r = (1.05 - i * 0.22) * s; add(G.saia, ['#3b7547', '#43814f', '#4d8f58', '#5b9d62'][i], V(x, (1.05 + i * 0.52) * s, z), E(0, g0 + i * 0.4, 0), V(r, (1.05 - i * 0.06) * s, r)); } };
+  /** Folha de palmeira: nervura no meio e pontas recortadas, dobrada em telhado. */
+  const palma = (curva, larg_, lado_) => {
+    const N = 11, pos = [], tom = [], pt = [];
+    for (let k = 0; k <= N; k++) { const u = k / N, w = larg_ * Math.sin(Math.PI * Math.min(1, 0.12 + u * 0.88)) ** 0.6 * (k % 2 ? 1 : 0.62), p = curva.getPoint(u); pt.push([p, p.clone().addScaledVector(lado_, w).add(V(0, -w * 0.45, 0)), p.clone().addScaledVector(lado_, -w).add(V(0, -w * 0.45, 0))]); }
+    const tri = (a, b, c, t) => { for (const q of [a, b, c]) pos.push(q.x, q.y, q.z); tom.push(...t); };
+    for (let k = 0; k < N; k++) for (const l of [1, 2]) { const A = pt[k], B = pt[k + 1]; tri(A[0], B[0], A[l], [0.78, 0.8, 1.12]); tri(B[0], B[l], A[l], [0.8, 1.12, 1.12]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('tom', new THREE.Float32BufferAttribute(tom, 1)); g.computeVertexNormals();
+    const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) if (nn.getY(i) < 0) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i));
+    return g;
+  };
   const coqueiro = (x, z, s, inclina = 0.8, leque = false) => {
     bate(x, z, 0.3 * s);
     const curva = new THREE.QuadraticBezierCurve3(V(x, 0, z), V(x + inclina * 0.1 * s, 2 * s, z), V(x + inclina * s, 3.7 * s, z));
     for (let i = 0; i < 10; i++) haste(curva.getPoint(i / 10), curva.getPoint((i + 1) / 10), (0.2 - i * 0.008) * s, (0.17 - i * 0.008) * s, i % 2 ? '#a37446' : '#8d6039');
     const topo = curva.getPoint(1);
-    if (leque) for (let i = 0; i < 16; i++) { const a = rnd(0, 6.283), e = rnd(-0.3, 1.1), d = V(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); add(G.bolinha, um(['#7ea23f', '#90b04a', '#6b9238']), topo.clone().addScaledVector(d, 0.7 * s), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), d), V(0.75 * s, 0.04, 0.2 * s)); }
+    if (leque) for (let i = 0; i < 11; i++) { const a = i * 0.571 * 1.9 + rnd(-0.2, 0.2), e = rnd(-0.25, 1.05), d = V(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)), c = new THREE.QuadraticBezierCurve3(topo, topo.clone().addScaledVector(d, 0.85 * s), topo.clone().addScaledVector(d, 1.55 * s).add(V(0, -0.25 * s, 0))); add(palma(c, 0.3 * s, V(-Math.sin(a), 0, Math.cos(a))), um(['#7ea23f', '#93b54b', '#6b9238'])); }
     else for (let i = 0; i < 8; i++) {
       const a = (i / 8) * 6.283 + 0.3, d = V(Math.cos(a), 0, Math.sin(a));
       const c = new THREE.QuadraticBezierCurve3(topo, topo.clone().addScaledVector(d, 1.1 * s).add(V(0, 0.8 * s, 0)), topo.clone().addScaledVector(d, 2.1 * s).add(V(0, -0.5 * s, 0)));
-      for (let k = 1; k < 9; k++) add(G.bolinha, i % 2 ? '#3f9a46' : '#56ab4b', c.getPoint(k / 9), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), c.getTangent(k / 9)), V(0.25 * s, 0.04 * s, (0.36 - Math.abs(k - 4) * 0.05) * s));
+      add(palma(c, 0.46 * s, V(-d.z, 0, d.x)), i % 2 ? '#3f9a46' : '#5bb04e');
       if (i < 3) elipse('#6f4524', V(topo.x + Math.cos(a) * 0.18, topo.y - 0.22 * s, topo.z + Math.sin(a) * 0.18), 0.17 * s, 0.2 * s, 0.17 * s);
     }
   };
@@ -156,7 +202,7 @@ function montar(id) {
   };
   const moitaFlor = (x, z, s, verdes, flores) => {
     bate(x, z, 0.6 * s);
-    for (let i = 0; i < 5; i++) elipse(um(verdes), V(x + rnd(-0.5, 0.5) * s, 0.25 * s, z + rnd(-0.4, 0.4) * s), 0.45 * s, 0.38 * s, 0.45 * s);
+    for (let i = 0; i < 4; i++) add(um(G.moitas), um(verdes), V(x + rnd(-0.45, 0.45) * s, 0.24 * s, z + rnd(-0.35, 0.35) * s), E(0, rnd(0, 6), 0), V(0.48 * s, 0.4 * s, 0.48 * s));
     if (flores) { const c = um(flores); for (let i = 0; i < 5; i++) flor(x + rnd(-0.5, 0.5) * s, rnd(0.55, 0.7) * s, z + rnd(-0.3, 0.4) * s, c, 0.075 * s); }
   };
 
@@ -268,7 +314,7 @@ function montar(id) {
       bate(x, z, 0.35 * s);
       haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138');
       haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138');
-      for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) elipse(um(folhas), V(x + a * s, b * s, z + c * s), 0.75 * s, 0.42 * s, 0.75 * s);
+      for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) folhas_(um(folhas), V(x + a * s, b * s, z + c * s), 0.8 * s, 0.46 * s, 0.8 * s);
     };
     espalhar(34, (x, z) => torta(x, z, rnd(0.7, 1.1), rnd() < 0.14 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34']), { x0: -12, x1: 12, z0: -23, z1: 15, folga: 2.4, espaco: 2 });
     for (let i = 0; i < 40; i++) { const x = rnd(-8, 8), z = rnd(-14, 9), d = mapa.d(x, z); if (d > -1 && d < 0.1 && !naDoca(mapa, x, z)) pedra(x, z, rnd(0.12, 0.45)); }
@@ -290,8 +336,8 @@ function montar(id) {
       haste(V(x, 0, z), V(x + 0.15, 1.7 * s, z), 0.22 * s, 0.14 * s, '#6d4c38');
       for (const [a, b, c] of [[-0.9, 2.5, 0], [0.9, 2.6, 0.2], [0, 3.0, -0.3], [0.2, 2.4, 0.8]]) {
         haste(V(x + 0.15, 1.6 * s, z), V(x + a * s, b * s, z + c * s), 0.09 * s, 0.05 * s, '#6d4c38');
-        elipse(flores[0], V(x + a * s, b * s, z + c * s), 0.72 * s, 0.55 * s, 0.72 * s);
-        for (let i = 0; i < 9; i++) elipse(um(flores), V(x + a * s + rnd(-0.7, 0.7) * s, b * s + rnd(0, 0.55) * s, z + c * s + rnd(-0.6, 0.7) * s), 0.2 * s, 0.17 * s, 0.2 * s, G.bolinha);
+        folhas_(flores[0], V(x + a * s, b * s, z + c * s), 0.8 * s, 0.62 * s, 0.8 * s);
+        for (let i = 0; i < 4; i++) elipse(um(flores), V(x + a * s + rnd(-0.7, 0.7) * s, b * s + rnd(0, 0.55) * s, z + c * s + rnd(-0.6, 0.7) * s), 0.2 * s, 0.17 * s, 0.2 * s, G.bolinha);
       }
       for (let i = 0; i < 22; i++) add(new THREE.CircleGeometry(0.08, 8), um(flores), V(x + rnd(-1.6, 1.6), 0.02, z + rnd(-1.2, 1.6)), E(-Math.PI / 2, 0, 0));
     };
@@ -328,7 +374,7 @@ function montar(id) {
       bate(x, z, 1.0 * s);
       haste(V(x, 0, z), V(x, 3.4 * s, z), 0.42 * s, 0.3 * s, '#7b6150', add, 10);
       for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + rnd(0, 0.5); add(new THREE.ConeGeometry(0.22 * s, 1.5 * s, 4), '#6f5646', V(x + Math.cos(a) * 0.55 * s, 0.6 * s, z + Math.sin(a) * 0.55 * s), E(Math.sin(a) * 0.4, -a, -Math.cos(a) * 0.4), V(1.6, 1, 0.35)); }
-      for (let i = 0; i < 9; i++) elipse(um(['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42']), V(x + rnd(-1.4, 1.4) * s, (3.5 + rnd(-0.3, 0.7)) * s, z + rnd(-1.1, 1.1) * s), rnd(0.75, 1.15) * s, 0.55 * s, rnd(0.75, 1.15) * s);
+      for (let i = 0; i < 7; i++) folhas_(um(['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42']), V(x + rnd(-1.4, 1.4) * s, (3.5 + rnd(-0.3, 0.7)) * s, z + rnd(-1.1, 1.1) * s), rnd(0.85, 1.25) * s, 0.62 * s, rnd(0.85, 1.25) * s);
     };
     const samambaia = (x, z, s) => { for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283 + rnd(0, 0.4), d = V(Math.cos(a), rnd(0.35, 0.8), Math.sin(a)).normalize(); add(G.bolinha, um(['#3f8f44', '#55a44c', '#2f7a3a']), V(x, 0.1, z).addScaledVector(d, 0.45 * s), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), d), V(0.55 * s, 0.03, 0.15 * s)); } };
     for (const [x, z, s] of [[-7.6, 1.6, 1.15], [7.2, -12.5, 1.2], [8, 6.4, 1.1], [-8.6, -13, 1.1]]) if (livre(x, z, 0.5)) gigante(x, z, s);
@@ -383,8 +429,10 @@ function montar(id) {
   }
 
   // ----- o resto do mapa: lugares para descobrir andando -----
+  const portas = [];
   const cabana = (x, z, a, parede, telha) => {
     if (!livre(x, z, 1.4)) return;
+    portas.push([x + Math.sin(a) * 2.3, z + Math.cos(a) * 2.3]);
     bate(x, z, 1.55);
     const q = new THREE.Quaternion().setFromEuler(E(0, a, 0)), em3 = (i, j, k) => V(i, j, k).applyQuaternion(q).add(V(x, 0, z));
     add(caixa(2.3, 1.5, 1.9, 0.08), parede, em3(0, 0.75, 0), q);
@@ -397,6 +445,7 @@ function montar(id) {
   };
   const acampamento = (x, z, pano) => {
     if (!livre(x, z, 1.8)) return;
+    portas.push([x + 1, z + 2.4]);
     bate(x, z, 1.1); bate(x + 2, z + 0.6, 0.45);
     add(new THREE.CylinderGeometry(1.25, 1.25, 2.1, 3), pano, V(x, 0.62, z), E(Math.PI / 2, Math.PI, 0), V(1, 1, 0.95));
     add(new THREE.CircleGeometry(0.55, 3), '#4a3a30', V(x, 0.45, z + 1.07), E(0, 0, Math.PI / 2));
@@ -418,7 +467,7 @@ function montar(id) {
     },
     jauru: () => {
       cabana(-12.5, 2, 0.5, '#e3c79a', '#8f6a3e'); acampamento(13.5, -8, '#c9a24c'); acampamento(-8, 14, '#4f8f6a');
-      const torta2 = (x, z, s, folhas) => { bate(x, z, 0.35 * s); haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138'); haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138'); for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) elipse(um(folhas), V(x + a * s, b * s, z + c * s), 0.75 * s, 0.42 * s, 0.75 * s); };
+      const torta2 = (x, z, s, folhas) => { bate(x, z, 0.35 * s); haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138'); haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138'); for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) folhas_(um(folhas), V(x + a * s, b * s, z + c * s), 0.8 * s, 0.46 * s, 0.8 * s); };
       espalhar(85, longe_((x, z) => torta2(x, z, rnd(0.75, 1.2), rnd() < 0.16 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34'])), { ...TUDO, espaco: 2.5, folga: 2.4 });
       espalhar(28, longe_((x, z) => coqueiro(x, z, rnd(0.8, 1.2), rnd(-0.2, 0.2), true)), { ...TUDO, folga: 1.4, max: 4, espaco: 2 });
       espalhar(40, longe_((x, z) => { const s = rnd(0.35, 0.95); bate(x, z, s); pedra(x, z, s, 0.1); }), { ...TUDO, espaco: 2, folga: 1.3 });
@@ -436,8 +485,8 @@ function montar(id) {
     },
     amazonia: () => {
       cabana(-14, 1, 0.5, '#a5774b', '#c9a14e'); cabana(12.5, 2, -0.3, '#b98a5c', '#8f7a3e'); acampamento(3, -17, '#c9682f');
-      espalhar(150, longe_((x, z) => redonda(x, z, rnd(0.8, 1.25), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'])), { ...TUDO, espaco: 2.1, folga: 2 });
-      espalhar(45, longe_((x, z) => coqueiro(x, z, rnd(0.7, 1), rnd(-0.4, 0.4))), { ...TUDO, espaco: 2.4, folga: 1.4 });
+      espalhar(85, longe_((x, z) => redonda(x, z, rnd(0.8, 1.25), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'])), { ...TUDO, espaco: 2.6, folga: 2.2 });
+      espalhar(38, longe_((x, z) => coqueiro(x, z, rnd(0.7, 1), rnd(-0.4, 0.4))), { ...TUDO, espaco: 2.4, folga: 1.4 });
       espalhar(26, longe_(cogumelos), { ...TUDO, folga: 1 });
     },
     litoral: () => {
@@ -445,7 +494,7 @@ function montar(id) {
       for (const [x, z, c] of [[-10, 7.5, '#e8436f'], [9.5, 7.8, '#f2b441'], [3.4, 9.8, '#57ad63'], [-15.5, 8.5, '#2f8fa3'], [16, 9, '#e9663c']]) if (livre(x, z, 0.8)) {
         bate(x, z, 0.3); add(cil(0.04, 0.04, 1.8), '#e9e2d2', V(x, 0.9, z)); for (let i = 0; i < 8; i++) add(new THREE.ConeGeometry(1.15, 0.5, 6, 1, true, (i / 8) * 6.283, 0.786), i % 2 ? '#f8f3e8' : c, V(x, 1.85, z)); add(caixa(1.3, 0.05, 0.8), c, V(x + 1.2, 0.03, z + 0.5), E(0, rnd(-0.5, 0.5), 0));
       }
-      espalhar(60, longe_((x, z) => coqueiro(x, z, rnd(0.85, 1.25), rnd(-1.1, 1.1))), { ...TUDO, z0: 6, espaco: 2.5, folga: 3 });
+      espalhar(40, longe_((x, z) => coqueiro(x, z, rnd(0.85, 1.2), rnd(-1.1, 1.1))), { ...TUDO, z0: 7, espaco: 4, folga: 4.5 });
       espalhar(55, longe_((x, z) => moitaFlor(x, z, rnd(0.7, 1.1), ['#4f9a3d', '#3f8a45'], ['#e8436f', '#ffd24d'])), { ...TUDO, z0: 10, espaco: 2, folga: 4 });
     },
   };
@@ -455,10 +504,23 @@ function montar(id) {
   espalhar(420, longe_((x, z) => tufo(x, z, rnd(0.7, 1.2), { lago: '#6c9f3c', jauru: '#a9a94a', pantanal: '#9aab48', amazonia: '#3f7a3c', litoral: '#a9b463' }[id])), { ...TUDO, folga: id === 'litoral' ? 3 : 0.9 });
   if (!mapa.mar) for (let i = 0, c = 0; i < 4000 && c < 46; i++) { const x = rnd(-21, 21), z = rnd(-31, 23), d = mapa.d(x, z); if (d > -0.45 && d < 0.1 && !naDoca(mapa, x, z, 0.5)) longe_((a, b) => { (rnd() < 0.7 ? juncos : (e, g) => pedra(e, g, rnd(0.12, 0.35)))(a, b); c++; })(x, z); }
 
+  // ----- trilhas de terra: ligam o trapiche às pontes, decks e cabanas -----
+  const caminho = criarCaminho(mapa, solidos), trilhas = [], sai = passarelas(mapa)[0];
+  const alvos = [...passarelas(mapa).slice(1).flatMap((t) => (t.tipo === 'ponte' ? [[t.ax, t.az], [t.bx, t.bz]] : [[t.ax, t.az]])), ...portas];
+  for (const [x, z] of alvos) { const r = caminho.rota({ x: sai.bx, z: sai.bz }, { x, z }); if (r) trilhas.push([[sai.bx, sai.bz], ...r]); }
+  const terra = new Float32Array(p.count).fill(9);
+  for (const t of trilhas) for (let k = 0; k < t.length - 1; k++) {
+    const [ax, az] = t[k], [bx, bz] = t[k + 1], dx = bx - ax, dz = bz - az, q = dx * dx + dz * dz || 1;
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - 1.5 + larg / 2) / 0.25)), i1 = Math.min(nx, Math.ceil((Math.max(ax, bx) + 1.5 + larg / 2) / 0.25));
+    const j0 = Math.max(0, Math.floor((Math.min(az, bz) - 1.5 + 4 + comp / 2) / 0.25)), j1 = Math.min(nz, Math.ceil((Math.max(az, bz) + 1.5 + 4 + comp / 2) / 0.25));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = j * (nx + 1) + i, x = p.getX(c), z = p.getZ(c), u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / q)); terra[c] = Math.min(terra[c], Math.hypot(x - ax - dx * u, z - az - dz * u)); }
+  }
+  terreno.setAttribute('trilha', new THREE.BufferAttribute(terra, 1));
+
   emBlocos(fixas);
 
   return {
-    grupo, vidro, poste, solidos,
+    grupo, vidro, poste, caminho,
     animar(t) {
       agua.material.uniforms.t.value = t;
       flutuam.forEach((f, i) => { f.m.position.y = f.y + Math.sin(t * 1.4 + i) * f.amp; f.m.rotation.z = Math.sin(t * 1.1 + i) * f.amp * 0.5; });
@@ -471,18 +533,44 @@ function montar(id) {
   };
 }
 
+const RUIDO = `
+  float acaso(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+  float ruido(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f); return mix(mix(acaso(i), acaso(i+vec2(1,0)), f.x), mix(acaso(i+vec2(0,1)), acaso(i+vec2(1,1)), f.x), f.y); }
+  float nuvem(vec2 q){ return ruido(q)*0.55 + ruido(q*2.1+7.0)*0.3 + ruido(q*4.3+3.0)*0.15; }`;
+/** Chão pintado ponto a ponto: grama com manchas macias, pincelada de capim, trilha de terra, areia e beira molhada. */
+function materialChao(paleta, areia, molhada, leito, margem) {
+  const m = new THREE.MeshLambertMaterial();
+  const u = { g0: { value: paleta[0] }, g1: { value: paleta[1] }, g2: { value: paleta[2] }, areia: { value: areia }, molhada: { value: molhada }, leito: { value: leito }, margem: { value: margem } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float d, trilha; varying float vd, vt; varying vec2 vxz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvd = d; vt = trilha; vxz = position.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vd, vt; varying vec2 vxz; uniform vec3 g0, g1, g2, areia, molhada, leito; uniform float margem;' + RUIDO).replace('#include <color_fragment>', `
+      float n = nuvem(vxz*0.42), fino = ruido(vxz*vec2(9.0, 5.0)), grao = ruido(vxz*21.0);
+      vec3 grama = mix(g2, g0, smoothstep(0.3, 0.46, n)); grama = mix(grama, g1, smoothstep(0.54, 0.7, n));
+      grama *= 0.93 + 0.13*fino; grama += vec3(0.035, 0.045, 0.0) * smoothstep(0.78, 0.9, ruido(vxz*vec2(15.0, 6.0)));
+      float borda = (nuvem(vxz*1.7) - 0.5);
+      vec3 terra = mix(areia, g2, 0.18) * (0.84 + 0.14*grao);
+      grama = mix(grama, terra, (1.0 - smoothstep(0.34, 0.62, vt + borda*0.55)) * 0.88);
+      vec3 praia = areia * (0.94 + 0.09*grao + 0.05*n);
+      vec3 cor = mix(grama, praia, smoothstep(-margem - 0.28, -margem + 0.12, vd + borda*0.5));
+      cor = mix(cor, molhada, smoothstep(-0.34, -0.14, vd + borda*0.12)); cor = mix(cor, leito, smoothstep(0.02, 0.4, vd));
+      diffuseColor.rgb = cor;`);
+  };
+  return m;
+}
+
 /** Abre um buraco pontilhado no que ficar entre a câmera e o pescador (copa de árvore, telhado). */
-export const furo = { value: new THREE.Vector3(0, 0, -1) };
+export const furo = { value: new THREE.Vector4(0, 0, -1, 1.6) }; // posição na vista e tamanho
 function abrirVista(material) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.furo = furo;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAlto;').replace('#include <project_vertex>', '#include <project_vertex>\nvAlto = (modelMatrix * vec4(position, 1.0)).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAlto; uniform vec3 furo;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAlto; varying vec3 vOnde;').replace('#include <project_vertex>', '#include <project_vertex>\nvOnde = (modelMatrix * vec4(position, 1.0)).xyz; vAlto = vOnde.y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAlto; varying vec3 vOnde; uniform vec4 furo;' + RUIDO).replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 q = vOnde.xz + vOnde.y*vec2(0.7, 1.3); diffuseColor.rgb *= 0.93 + 0.1*ruido(q*4.0) + 0.05*ruido(q*vec2(17.0, 9.0)); }`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       { float fz = vViewPosition.z, pz = -furo.z;
-        if (vAlto > 1.0 && fz < pz - 0.9) {
+        if (vAlto > 1.0 && fz < pz - 1.4) {
           float r = length(-vViewPosition.xy / fz - furo.xy / pz) * pz;
           float ponto = fract(sin(dot(floor(gl_FragCoord.xy / 2.0), vec2(12.9898, 78.233))) * 43758.5453);
-          if (ponto > smoothstep(1.0, 2.1, r) + 0.12) discard;
+          if (ponto > smoothstep(furo.w * 0.62, furo.w * 1.3, r) + (furo.w > 3.0 ? 0.0 : 0.12)) discard;
         } }`);
   };
 }
@@ -532,7 +620,7 @@ export function criarMundo(cena) {
   let atual = null, tom = '#ffffff';
   return {
     get lampiao() { return atual.vidro.position; },
-    get solidos() { return atual.solidos; },
+    get caminho() { return atual.caminho; },
     regiao(id) {
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }
       atual = montar(id);

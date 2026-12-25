@@ -11,7 +11,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.9.3';
+export const VERSAO = '0.10.0';
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -302,7 +302,7 @@ export function criarUI(estado, acoes) {
       const l = item({ icone: ic, titulo, texto: estado[campo] ? 'Ligado' : 'Desligado' });
       const b = el('button', 'chave' + (estado[campo] ? ' ligada' : ''));
       b.setAttribute('aria-label', titulo);
-      b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('leve'); abrirAjustes(); };
+      b.onclick = () => { estado[campo] = !estado[campo]; acoes.mudou(); som.toque(); vibrar('fisgada'); abrirAjustes(); };
       l.append(b); return l;
     };
     const volume = (titulo, campo) => {
@@ -312,12 +312,6 @@ export function criarUI(estado, acoes) {
       r.onchange = () => (campo === 'volEfeitos' ? som.agua() : som.beliscou());
       return l;
     };
-    const teste = html('div', 'item volume', '<div class="meio"><b>Tipo de vibração</b><div class="abas"></div><span>Toque nos três e deixe no que você sentir melhor.</span></div>');
-    for (const n of [1, 2, 3]) {
-      const b = html('button', (estado.tipoVibracao || 1) === n ? 'sel' : '', `Tipo ${n}`);
-      b.onclick = () => { estado.tipoVibracao = n; estado.vibracao = true; acoes.mudou(); anotar('testou vibração tipo', n); vibrar('fisgada'); abrirAjustes(); };
-      teste.querySelector('.abas').append(b);
-    }
     const cenario = html('div', 'item volume', '<div class="meio"><b>Cenário</b><div class="abas"></div></div>');
     for (const [id, nome] of [['auto', 'Automático'], ['dia', 'Sempre dia'], ['noite', 'Sempre noite']]) {
       const b = el('button', estado.luz === id ? 'sel' : '', nome);
@@ -330,7 +324,7 @@ export function criarUI(estado, acoes) {
       b.onclick = () => { estado.modo = id; acoes.mudou(); som.toque(); abrirAjustes(); };
       modo.querySelector('.abas').append(b);
     }
-    abrir('Ajustes', modo, cenario, chave('som', 'Sons', 'som'), volume('Volume dos efeitos', 'volEfeitos'), volume('Volume do ambiente e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao'), teste,
+    abrir('Ajustes', modo, cenario, chave('som', 'Sons', 'som'), volume('Volume dos efeitos', 'volEfeitos'), volume('Volume do ambiente e música', 'volAmbiente'), chave('vibrar', 'Vibração', 'vibracao'),
       el('h3', null, 'Como jogar'),
       item({ icone: 'anzol', titulo: '1. Lance', texto: 'Toque na água e a linha cai ali. Água escura tem peixe maior.' }),
       item({ icone: 'peixe', titulo: '2. Fisgue', texto: 'Beliscada é só aviso. Quando aparecer o ! e a boia sumir, aperte FISGAR antes do anel acabar.' }),
@@ -341,7 +335,9 @@ export function criarUI(estado, acoes) {
       item({ icone: 'anzol', titulo: 'Lançamento perfeito', texto: 'Mantenha o dedo na água e solte quando os círculos se encontrarem: peixe raro aparece mais. Dá para arrastar e ajustar o ponto.' }),
       item({ icone: 'peixe', titulo: 'Chamar o peixe', texto: 'Na espera, toque em Dar toque para mexer a isca, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.' }),
       item({ icone: 'raio', titulo: 'Cansar o peixe', texto: 'Na briga, arraste o dedo no botão para o lado contrário ao que o peixe corre. Ele cansa mais rápido.' }),
-      item({ icone: 'mapa', titulo: 'Explorar', texto: 'Arraste para passear, use dois dedos para aproximar e toque no pescador.' }),
+      item({ icone: 'mapa', titulo: 'Andar', texto: 'Toque no chão e o pescador vai até lá. Tocar numa água distante faz ele andar até a margem e lançar.' }),
+      item({ icone: 'peixe', titulo: 'Cardume', texto: 'Onde a água borbulha há mais peixe raro, e ele morde mais rápido. O cardume muda de lugar.' }),
+      item({ icone: 'mapa', titulo: 'Explorar', texto: 'Arraste para olhar o mapa, use dois dedos para aproximar e toque no pescador.' }),
       el('h3', null, 'Progresso'),
       item({
         icone: 'lixo', titulo: confirmar ? 'Apagar mesmo?' : 'Começar do zero', texto: confirmar ? 'Não há como desfazer.' : 'Apaga álbum, moedas e nível.',

@@ -1,4 +1,3 @@
-import AudioToolbox
 import AVFoundation
 import CoreHaptics
 import SwiftUI
@@ -109,10 +108,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         guard let corpo = message.body as? [String: Any], let tipo = corpo["tipo"] as? String else { return }
         switch tipo {
         case "vibrar":
-            vibrador.tocar(
-                corpo["forca"] as? String ?? "leve",
-                corpo["intensidade"] as? Double ?? 1,
-                metodo: corpo["metodo"] as? Int ?? 1)
+            vibrador.tocar(corpo["forca"] as? String ?? "leve", corpo["intensidade"] as? Double ?? 1)
         case "copiar":
             UIPasteboard.general.string = corpo["dados"] as? String
         case "salvar":
@@ -125,12 +121,12 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 }
 
-/// Três caminhos de vibração, porque cada um depende de ajustes diferentes do iPhone.
-/// 1: Core Haptics (padrões). 2: toque do sistema. 3: vibração clássica, a mesma de uma chamada.
+/// Vibração com Core Haptics: discreta, com um desenho próprio para cada momento da pescaria.
+/// Depende de Ajustes > Acessibilidade > Toque > Vibração, que o app não consegue ligar nem consultar.
 final class Vibrador {
     var relatar: ((String) -> Void)?
     private var motor: CHHapticEngine?
-    private let forte = UIImpactFeedbackGenerator(style: .heavy)
+    private let reserva = UIImpactFeedbackGenerator(style: .light)
     private var ultimoRelato = ""
 
     init() { preparar() }
@@ -165,55 +161,62 @@ final class Vibrador {
         }
     }
 
-    func tocar(_ nome: String, _ intensidade: Double, metodo: Int) {
-        switch metodo {
-        case 2:
-            forte.prepare()
-            forte.impactOccurred(intensity: CGFloat(max(0.6, intensidade)))
-            if nome == "fisgada" || nome == "puxao" {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { self.forte.impactOccurred(intensity: 1) }
-            }
-            anotar("vibração tipo 2 (toque do sistema) enviada")
-        case 3:
-            // é longa: só nos momentos fortes
-            guard ["fisgada", "puxao", "forte", "media"].contains(nome) else { return }
-            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
-            anotar("vibração tipo 3 (clássica) enviada")
-        default:
-            tocarPadrao(nome, intensidade)
+    /// Um toque ou um trecho contínuo. "sobe" é a força no fim, para a vibração crescer ou sumir aos poucos.
+    private struct Pulso {
+        var em: Double
+        var dura: Double = 0
+        var forca: Double
+        var nitidez: Double
+        var sobe: Double? = nil
+    }
+
+    private func desenho(_ nome: String) -> [Pulso] {
+        switch nome {
+        case "lancar": return [Pulso(em: 0, forca: 0.22, nitidez: 0.3), Pulso(em: 0.42, dura: 0.12, forca: 0.3, nitidez: 0.35, sobe: 0.05)]
+        case "agua": return [Pulso(em: 0, forca: 0.3, nitidez: 0.1), Pulso(em: 0.03, dura: 0.2, forca: 0.16, nitidez: 0.05, sobe: 0)]
+        case "beliscou": return [Pulso(em: 0, forca: 0.26, nitidez: 0.6), Pulso(em: 0.09, forca: 0.18, nitidez: 0.6)]
+        case "fisgada": return [Pulso(em: 0, forca: 0.4, nitidez: 0.5), Pulso(em: 0.13, forca: 0.5, nitidez: 0.55), Pulso(em: 0.26, forca: 0.6, nitidez: 0.6)]
+        case "fisguei": return [Pulso(em: 0, forca: 0.62, nitidez: 0.45), Pulso(em: 0.04, dura: 0.28, forca: 0.32, nitidez: 0.2, sobe: 0)]
+        case "corrida": return [Pulso(em: 0, dura: 0.35, forca: 0.14, nitidez: 0.15, sobe: 0.42), Pulso(em: 0.35, dura: 0.55, forca: 0.42, nitidez: 0.15, sobe: 0)]
+        case "linha": return [Pulso(em: 0, forca: 0.24, nitidez: 0.75)]
+        case "limite": return [Pulso(em: 0, forca: 0.5, nitidez: 0.9), Pulso(em: 0.07, forca: 0.4, nitidez: 0.9)]
+        case "saiu": return [Pulso(em: 0, dura: 0.5, forca: 0.1, nitidez: 0.2, sobe: 0.38), Pulso(em: 0.52, forca: 0.4, nitidez: 0.3)]
+        case "pegou": return [Pulso(em: 0, forca: 0.3, nitidez: 0.4), Pulso(em: 0.14, forca: 0.42, nitidez: 0.4), Pulso(em: 0.32, dura: 0.3, forca: 0.45, nitidez: 0.3, sobe: 0)]
+        case "perdeu": return [Pulso(em: 0, dura: 0.45, forca: 0.34, nitidez: 0.05, sobe: 0)]
+        case "forte": return [Pulso(em: 0, forca: 0.5, nitidez: 0.4)]
+        default: return [Pulso(em: 0, forca: 0.24, nitidez: 0.45)]
         }
     }
 
-    private func tocarPadrao(_ nome: String, _ intensidade: Double) {
-        let pulsos: [(Double, Double, Double, Double)] // início, duração, força, nitidez
-        switch nome {
-        case "fisgada": pulsos = [(0, 0.12, 1, 0.8), (0.18, 0.12, 1, 0.8), (0.36, 0.25, 1, 0.5)]
-        case "puxao": pulsos = [(0, 0.28, 1, 0.3)]
-        case "forte": pulsos = [(0, 0.1, 1, 0.6)]
-        case "rigida": pulsos = [(0, 0, 1, 1)]
-        case "media": pulsos = [(0, 0, 0.9, 0.6)]
-        case "suave": pulsos = [(0, 0, 0.7, 0.3)]
-        default: pulsos = [(0, 0, 0.8, 0.5)]
-        }
-        let eventos = pulsos.map { inicio, duracao, forca, nitidez in
-            CHHapticEvent(
-                eventType: duracao > 0 ? .hapticContinuous : .hapticTransient,
-                parameters: [
-                    CHHapticEventParameter(parameterID: .hapticIntensity, value: Float(forca * intensidade)),
-                    CHHapticEventParameter(parameterID: .hapticSharpness, value: Float(nitidez)),
-                ],
-                relativeTime: inicio, duration: duracao)
+    func tocar(_ nome: String, _ intensidade: Double) {
+        let pulsos = desenho(nome)
+        var eventos: [CHHapticEvent] = []
+        for p in pulsos {
+            // trecho contínuo em fatias curtas: a força muda sem degrau perceptível
+            let fatias = p.dura > 0 ? max(1, Int(p.dura / 0.05)) : 1
+            for i in 0..<fatias {
+                let k = fatias > 1 ? Double(i) / Double(fatias - 1) : 0
+                let forca = (p.forca + ((p.sobe ?? p.forca) - p.forca) * k) * min(1, intensidade)
+                guard forca > 0.02 else { continue }
+                let largura = p.dura / Double(fatias)
+                eventos.append(CHHapticEvent(
+                    eventType: p.dura > 0 ? .hapticContinuous : .hapticTransient,
+                    parameters: [
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: Float(forca)),
+                        CHHapticEventParameter(parameterID: .hapticSharpness, value: Float(p.nitidez)),
+                    ],
+                    relativeTime: p.em + largura * Double(i), duration: largura))
+            }
         }
         do {
             if motor == nil { preparar() }
             guard let motor else { throw CocoaError(.featureUnsupported) }
             try motor.start()
             try motor.makePlayer(with: CHHapticPattern(events: eventos, parameters: [])).start(atTime: 0)
-            anotar("vibração tipo 1 (padrões) enviada sem erro")
         } catch {
-            anotar("vibração tipo 1 falhou: \(error.localizedDescription)")
+            anotar("vibração falhou: \(error.localizedDescription)")
             motor = nil
-            forte.impactOccurred(intensity: CGFloat(intensidade))
+            reserva.impactOccurred(intensity: CGFloat(pulsos.map(\.forca).max() ?? 0.3))
         }
     }
 }

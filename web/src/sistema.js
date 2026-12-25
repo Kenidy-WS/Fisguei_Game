@@ -8,12 +8,12 @@ export function copiar(dados) {
   else navigator.clipboard?.writeText(dados);
 }
 
-let comVibracao = true, tipo_ = 1;
-export function vibracaoLigada(v, tipo = 1) { comVibracao = v; tipo_ = tipo; }
-export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade, metodo: tipo_ }); }
+let comVibracao = true;
+export function vibracaoLigada(v) { comVibracao = v; }
+export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, modo: 'tranquilo', vibracao: true, tipoVibracao: 1, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [] };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.8, volAmbiente: 0.6, modo: 'tranquilo', vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [] };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
@@ -146,5 +146,6 @@ export const som = {
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
   pegou: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.34, 'triangle', 0.18, i * 0.1)),
   perdeu: () => { tom(330, 0.22, 'triangle', 0.16, 0, -90); tom(220, 0.34, 'triangle', 0.14, 0.18, -70); },
+  passo: (madeira) => (madeira ? tom(150, 0.06, 'sine', 0.05, 0, -50) : sopro(0.09, 900, 300, 0.028, 0.01)),
   toque: () => tom(700, 0.06, 'sine', 0.08),
 };
