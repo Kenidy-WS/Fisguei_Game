@@ -177,6 +177,7 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 Enquanto `disponivel()` for falso, as telas de conta não aparecem e o jogo abre como hoje. Assim o `main` pode ir ao TestFlight sem travar ninguém.
 
 ### Passos do Kenidy (antes do encontro)
+**Feitos em 25/12**, segundo ele (Apple e Supabase configurados para o login com a Apple). Falta provar entrando de verdade no iPhone.
 **Não juntar ao `main` antes do 1:** o envio ao TestFlight pode falhar na assinatura.
 1. developer.apple.com > Identifiers > `app.fisguei` > marcar **Sign in with Apple** > Save.
 2. Supabase > Authentication > Sign In / Providers > **Apple**: ligar e pôr `app.fisguei` em Client IDs. Sem chave secreta.
