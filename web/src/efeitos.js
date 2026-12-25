@@ -22,6 +22,7 @@ export function criarSombras(cena, inicial) {
   });
   let atraido = null;
   return {
+    seguir(alvo) { if (atraido) atraido.alvo.copy(alvo); },
     atrair(alvo) {
       atraido = lista.reduce((a, b) => (a.m.position.distanceTo(alvo) < b.m.position.distanceTo(alvo) ? a : b));
       atraido.alvo = alvo.clone();

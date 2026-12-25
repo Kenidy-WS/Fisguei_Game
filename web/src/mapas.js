@@ -21,6 +21,11 @@ export const MAPAS = {
     d: (x, z) => Math.max(trecho(x, z, [[9, -26, 2], [4, -13, 2], [-3, -8, 2.3], [0, -2, 4.2], [0, 1, 4.4], [-4, 7, 2.6], [-6, 16, 2.4], [-5, 26, 2.4]]), oval(x, z, 1.2, -0.8, 4.6, 5)) + onda(x, z),
     doca: [1.6, 1.6], dirDoca: [0.28, 1], fundo: 2.3,
   },
+  jauru: {
+    // rio de curvas largas com bancos de areia
+    d: (x, z) => Math.max(trecho(x, z, [[-3, -28, 2.4], [6, -17, 2.6], [3, -9, 3], [-4, -5, 3.6], [-1, 1, 4.3], [6, 6, 3], [14, 8, 2.8]]), oval(x, z, -1.4, -1.6, 4.4, 4.6)) - Math.max(0, oval(x, z, -3.6, -7.2, 1.9, 1.3)) * 2 + onda(x, z),
+    doca: [1.3, 1.9], dirDoca: [0.38, 1], fundo: 2.4,
+  },
   pantanal: {
     // baía larga ligada a um rio
     d: (x, z) => Math.max(oval(x, z, -1.6, -3.6, 6.4, 6.6), oval(x, z, 2.4, 0.6, 3.6, 3.8), trecho(x, z, [[-4, -6, 2], [3, -12, 1.8], [-1, -19, 1.8], [2, -28, 1.8]]), trecho(x, z, [[3, 1, 1.8], [10, 3, 1.6], [18, 1, 1.6]])) + onda(x, z) * 1.6,

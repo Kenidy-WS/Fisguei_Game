@@ -1,6 +1,7 @@
 // Espécies do jogo. Pesos são valores de jogo, não referência biológica.
 export const REGIOES = [
   { id: 'lago', nome: 'Lago da Fazenda', nivel: 1, premio: 300, tinta: '#ffffff', agua: ['#1c617a', '#3395a8', '#7accc2'] },
+  { id: 'jauru', nome: 'Rio Jauru', nivel: 2, premio: 450, tinta: '#ffffff', agua: ['#3c5a3a', '#73905a', '#c3c994'] },
   { id: 'pantanal', nome: 'Pantanal', nivel: 4, premio: 600, tinta: '#fff0c4', agua: ['#2f5a48', '#5a8f66', '#a9c890'] },
   { id: 'amazonia', nome: 'Amazônia', nivel: 7, premio: 1000, tinta: '#bfe0c0', agua: ['#2a2016', '#5e4526', '#a98a54'] },
   { id: 'litoral', nome: 'Litoral', nivel: 10, premio: 1500, tinta: '#fff3d8', agua: ['#0d4f8c', '#1f8fc4', '#86e0d8'] },
@@ -55,6 +56,18 @@ export const PEIXES = [
   { id: 'xareu', nome: 'Xaréu', regiao: 'litoral', zona: 'fundo', nivel: 11, raridade: 3, min: 2, max: 30, forca: 0.85, estilo: 'pesado', noturno: false, arte: { c: '#51707a', b: '#efe2a0', n: '#d9b233', h: .46, pad: 'manchaguelra', m: '#162428' }, dica: 'Puxa sem descanso. Um teste de resistência.' },
   { id: 'garoupa', nome: 'Garoupa', regiao: 'litoral', zona: 'fundo', nivel: 12, raridade: 3, min: 3, max: 40, forca: 0.80, estilo: 'pesado', noturno: false, arte: { c: '#7a5540', b: '#c9a282', n: '#5f4030', h: .46, pad: 'manchas', m: '#3a241a', redonda: true }, dica: 'Vive em tocas de pedra e tenta se entocar.' },
   { id: 'mero', nome: 'Mero', regiao: 'litoral', zona: 'fundo', nivel: 12, raridade: 4, min: 30, max: 250, forca: 0.97, estilo: 'pesado', noturno: false, arte: { c: '#5f5a34', b: '#a89c68', n: '#4c4828', h: .48, pad: 'pintas', m: '#27240f', redonda: true }, dica: 'Gigante protegido por lei: tire a foto e solte.' },
+  { id: 'saicanga', nome: 'Saicanga', regiao: 'jauru', zona: 'raso', nivel: 2, raridade: 1, min: 0.03, max: 0.25, forca: 0.1, estilo: 'arisco', noturno: false, arte: { c: '#b9c4bd', b: '#eef1ea', n: '#d9b24a', h: 0.34, pad: 'manchaguelra', m: '#3c4a44', dentes: true }, dica: 'Pequena e de dentes à mostra, ataca quase qualquer isca.' },
+  { id: 'sairu', nome: 'Sairu', regiao: 'jauru', zona: 'ambos', nivel: 2, raridade: 1, min: 0.05, max: 0.35, forca: 0.14, estilo: 'calmo', noturno: false, arte: { c: '#aeb9c2', b: '#edf1f3', n: '#8b98a3', h: 0.4, pad: 'escamas', m: '#6c7a86' }, dica: 'Anda em cardume nas águas mais paradas.' },
+  { id: 'mandi', nome: 'Mandi-amarelo', regiao: 'jauru', zona: 'fundo', nivel: 2, raridade: 1, min: 0.1, max: 1.0, forca: 0.2, estilo: 'calmo', noturno: true, arte: { c: '#b89a3e', b: '#f1e3a3', n: '#8d7430', h: 0.3, pad: 'pintas', m: '#4a3a16', bigode: true }, dica: 'Bagre amarelo do fundo. Cuidado com o ferrão.' },
+  { id: 'ximbure', nome: 'Ximburé', regiao: 'jauru', zona: 'raso', nivel: 2, raridade: 1, min: 0.2, max: 1.2, forca: 0.22, estilo: 'arisco', noturno: false, arte: { c: '#c2b58a', b: '#f0e9cf', n: '#b5853c', h: 0.3, pad: 'barras', m: '#56492a' }, dica: 'Belisca de leve nas beiras com galhada.' },
+  { id: 'pacupeva', nome: 'Pacu-peva', regiao: 'jauru', zona: 'raso', nivel: 3, raridade: 2, min: 0.1, max: 0.8, forca: 0.3, estilo: 'arisco', noturno: false, arte: { c: '#b7bfc3', b: '#f4efd8', n: '#d98b3a', h: 0.7, pad: 'manchaguelra', m: '#4c5458', redonda: true }, dica: 'O primo pequeno e redondo do pacu.' },
+  { id: 'jeju', nome: 'Jeju', regiao: 'jauru', zona: 'raso', nivel: 3, raridade: 2, min: 0.1, max: 1.0, forca: 0.34, estilo: 'calmo', noturno: false, arte: { c: '#6d5a3c', b: '#cdbb8e', n: '#584a32', h: 0.32, pad: 'faixa', m: '#241c10', redonda: true }, dica: 'Gosta de água parada, entre o capim.' },
+  { id: 'carazao', nome: 'Cará-açu', regiao: 'jauru', zona: 'ambos', nivel: 3, raridade: 2, min: 0.3, max: 1.4, forca: 0.36, estilo: 'calmo', noturno: false, arte: { c: '#3f4a30', b: '#a9a266', n: '#4f5a38', h: 0.56, pad: 'manchas', m: '#d8702c', redonda: true, olho: true }, dica: 'Tem um olho desenhado na cauda para enganar predadores.' },
+  { id: 'tuvira', nome: 'Tuvira', regiao: 'jauru', zona: 'fundo', nivel: 3, raridade: 2, min: 0.05, max: 0.6, forca: 0.25, estilo: 'arisco', noturno: true, arte: { c: '#6a5d52', b: '#b9aa98', n: '#57493f', h: 0.18, pad: 'manchas', m: '#2e261f', longa: true }, dica: 'Peixe elétrico fraquinho, ativo à noite.' },
+  { id: 'piapara', nome: 'Piapara', regiao: 'jauru', zona: 'ambos', nivel: 4, raridade: 2, min: 0.5, max: 3.0, forca: 0.45, estilo: 'saltador', noturno: false, arte: { c: '#b8b07e', b: '#f2ecc8', n: '#e0b53a', h: 0.3, pad: 'pintas3', m: '#3d3a22' }, dica: 'Arisca e saltadora, adora ceva de milho.' },
+  { id: 'cachorra', nome: 'Peixe-cachorro', regiao: 'jauru', zona: 'fundo', nivel: 4, raridade: 3, min: 0.5, max: 4.0, forca: 0.58, estilo: 'saltador', noturno: false, arte: { c: '#9fb0b8', b: '#eef3f4', n: '#7d8f99', h: 0.24, pad: 'faixa', m: '#44555e', dentes: true, longa: true }, dica: 'As presas longas dão nome ao bicho.' },
+  { id: 'jurupoca', nome: 'Jurupoca', regiao: 'jauru', zona: 'fundo', nivel: 5, raridade: 3, min: 1.0, max: 6.0, forca: 0.62, estilo: 'pesado', noturno: true, arte: { c: '#5d5a48', b: '#d9cf9a', n: '#4b4838', h: 0.28, pad: 'manchas', m: '#e0c23c', bigode: true, longa: true }, dica: 'Bagre de manchas amareladas que sai para caçar no escuro.' },
+  { id: 'cachara', nome: 'Cachara', regiao: 'jauru', zona: 'fundo', nivel: 6, raridade: 4, min: 4.0, max: 28.0, forca: 0.82, estilo: 'pesado', noturno: true, arte: { c: '#6c7378', b: '#eceae2', n: '#8a5a4a', h: 0.26, pad: 'barrasfinas', m: '#17181a', bigode: true, longa: true }, dica: 'Parente do pintado, riscada como zebra. O troféu do Jauru.' },
 ];
 
 export const RARIDADE = ['', 'Comum', 'Incomum', 'Raro', 'Lendário'];
@@ -138,3 +151,10 @@ export function desenharPeixe(canvas, peixe, { silhueta = false, dourado = false
   }
   if (a.olho) for (const [cr, c] of [[A * 0.11, '#f4d35e'], [A * 0.075, '#15200f']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x1 - L * 0.06, cy - A * 0.03, cr, 0, 7); ctx.fill(); }
 }
+
+// Horário em que cada peixe morde mais. Valores de jogo, inspirados em hábitos gerais.
+const JANELA = { calmo: [6, 10], arisco: [15, 18], pesado: [17, 21], saltador: [5, 9] };
+const PROPRIO = { pacu: [9, 11], dourado: [5, 8], piaucu: [7, 11], matrinxa: [7, 10], piapara: [8, 11], curimbata: [10, 14], tilapia: [11, 15] };
+for (const p of PEIXES) p.horas = PROPRIO[p.id] || (p.noturno ? [18, 5] : JANELA[p.estilo]);
+export const naHora = (p, h) => (p.horas[0] <= p.horas[1] ? h >= p.horas[0] && h < p.horas[1] : h >= p.horas[0] || h < p.horas[1]);
+export const textoHora = (p) => `das ${p.horas[0]}h às ${p.horas[1]}h`;

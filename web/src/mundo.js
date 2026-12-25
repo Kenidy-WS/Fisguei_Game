@@ -18,6 +18,7 @@ const caixa = (x, y, z, r = 0.05) => new RoundedBoxGeometry(x, y, z, 2, Math.min
 
 const SOLO = {
   lago: { grama: ['#93bd55', '#a5c862', '#80ad49'], areia: '#dcc287', leito: '#8f8a5a' },
+  jauru: { grama: ['#9cb24e', '#b4bc5c', '#7f9a44'], areia: '#e6c583', leito: '#80703f' },
   pantanal: { grama: ['#a8b85a', '#bcc468', '#8ea64c'], areia: '#c9ad78', leito: '#77714a' },
   amazonia: { grama: ['#4f8a45', '#5f9a4c', '#3f7a3c'], areia: '#a87f50', leito: '#4a3822' },
   litoral: { grama: ['#f0d9a0', '#f6e2ae', '#e6cc90'], areia: '#e8cf92', leito: '#c9b177' },
@@ -27,7 +28,7 @@ const SOLO = {
 function montar(id) {
   const mapa = MAPAS[id], solo = SOLO[id];
   const grupo = new THREE.Group();
-  let semente = { lago: 7, pantanal: 99, amazonia: 431, litoral: 2024 }[id];
+  let semente = { lago: 7, jauru: 613, pantanal: 99, amazonia: 431, litoral: 2024 }[id];
   const rnd = (a = 0, b = 1) => { semente = (semente * 16807) % 2147483647; return a + (b - a) * (semente / 2147483647); };
   const um = (lista) => lista[Math.floor(rnd(0, lista.length - 0.001))];
   const cor = new THREE.Color();
@@ -67,7 +68,7 @@ function montar(id) {
   const p = terreno.attributes.position, cores = new Float32Array(p.count * 3), dist = new Float32Array(p.count);
   const paleta = solo.grama.map((h) => new THREE.Color(h)), areia = new THREE.Color(solo.areia), leito = new THREE.Color(solo.leito);
   const molhada = areia.clone().multiplyScalar(0.82);
-  const margem = id === 'litoral' ? 2.6 : id === 'amazonia' ? 0.45 : 0.75;
+  const margem = id === 'litoral' ? 2.6 : id === 'jauru' ? 1.25 : id === 'amazonia' ? 0.45 : 0.75;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), d = mapa.d(x, z);
     dist[i] = d;
@@ -185,7 +186,7 @@ function montar(id) {
 
   // ----- trapiche (comum, com cores da região) -----
   const { ponta, dir } = doca(mapa), L = comprimentoDoca(mapa), lado = V(-dir.z, 0, dir.x);
-  const madeira = { lago: ['#b97f4c', '#a96f3f', '#c78e58'], pantanal: ['#8f7a5c', '#7f6b50', '#9c876a'], amazonia: ['#7a5436', '#6b482e', '#87603e'], litoral: ['#d8c39a', '#cbb48a', '#e3d0aa'] }[id];
+  const madeira = { lago: ['#b97f4c', '#a96f3f', '#c78e58'], jauru: ['#a9774a', '#97673d', '#b98756'], pantanal: ['#8f7a5c', '#7f6b50', '#9c876a'], amazonia: ['#7a5436', '#6b482e', '#87603e'], litoral: ['#d8c39a', '#cbb48a', '#e3d0aa'] }[id];
   const ang = Math.atan2(-dir.z, dir.x);
   const em = (d, s, y) => ponta.clone().addScaledVector(dir, d).addScaledVector(lado, s).setY(y);
   for (let d = -0.55, i = 0; d < L; d += 0.45, i++) add(caixa(0.42, 0.13, 1.75), madeira[i % 3], em(d, rnd(-0.04, 0.04), 0.22), E(0, ang + rnd(-0.02, 0.02), 0));
@@ -236,6 +237,29 @@ function montar(id) {
     espalhar(260, (x, z) => tufo(x, z, rnd(0.6, 1), '#6c9f3c'), { folga: 0.9 });
     regias(5, 0.32, 0.52, false);
     ave('#ffb347', V(-3.5, 1.6, -5), 1.6); ave('#c9a4f0', V(3.5, 1.4, 5), 1.3);
+  }
+
+  if (id === 'jauru') {
+    // cerrado: buritis, ipês, árvores tortas, pedras, rancho de palha e canoa
+    const buriti = (x, z, s) => coqueiro(x, z, s, rnd(-0.2, 0.2), true);
+    espalhar(26, (x, z) => buriti(x, z, rnd(0.8, 1.15)), { x0: -10, x1: 10, z0: -18, z1: 12, folga: 1.5, max: 3.6, espaco: 1.5 });
+    const torta = (x, z, s, folhas) => {
+      haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138');
+      haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138');
+      for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) elipse(um(folhas), V(x + a * s, b * s, z + c * s), 0.75 * s, 0.42 * s, 0.75 * s);
+    };
+    espalhar(34, (x, z) => torta(x, z, rnd(0.7, 1.1), rnd() < 0.14 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34']), { x0: -12, x1: 12, z0: -23, z1: 15, folga: 2.4, espaco: 2 });
+    for (let i = 0; i < 40; i++) { const x = rnd(-8, 8), z = rnd(-14, 9), d = mapa.d(x, z); if (d > -1 && d < 0.1 && !naDoca(mapa, x, z)) pedra(x, z, rnd(0.12, 0.45)); }
+    // rancho de palha
+    const R = V(-5.6, 0, 4.6);
+    for (const [x, z] of [[-0.9, -0.7], [0.9, -0.7], [-0.9, 0.7], [0.9, 0.7]]) add(cil(0.08, 0.09, 1.5), '#6b4a2e', R.clone().add(V(x, 0.75, z)));
+    add(new THREE.ConeGeometry(1.75, 0.95, 4), '#c9a352', R.clone().add(V(0, 1.95, 0)), E(0, Math.PI / 4, 0));
+    add(caixa(0.9, 0.45, 0.5), '#8a5f3a', R.clone().add(V(0.1, 0.22, 0)));
+    barco(-3.3, 0.2, 1.35, '#9a5b34', '#d9a86c');
+    naBeira(12, juncos);
+    espalhar(20, (x, z) => moitaFlor(x, z, rnd(0.5, 0.85), ['#6f9438', '#84a640'], rnd() < 0.4 ? ['#ffffff', '#c98be0'] : null), { x0: -8, x1: 8, z0: -10, z1: 11, espaco: 1.2 });
+    espalhar(300, (x, z) => tufo(x, z, rnd(0.7, 1.3), um(['#a9a94a', '#8a9c3e'])), { folga: 1.1 });
+    ave('#2f7fd6', V(-2, 3.8, -8), 3.2, 0.26); ave('#f2b441', V(-2.8, 3.5, -7.4), 3.2, 0.24); ave('#ffffff', V(2.5, 1.8, 3), 1.6);
   }
 
   if (id === 'pantanal') {
@@ -351,7 +375,7 @@ function montar(id) {
 
 function materialAgua(mapa) {
   const CORES = {
-    lago: ['#1d5f6b', '#3b98a0', '#8fd0bf'], pantanal: ['#2c5744', '#4f8a68', '#a6c99a'],
+    lago: ['#1d5f6b', '#3b98a0', '#8fd0bf'], jauru: ['#2e5236', '#628a52', '#c9cf98'], pantanal: ['#2c5744', '#4f8a68', '#a6c99a'],
     amazonia: ['#24190e', '#543a1e', '#9a7342'], litoral: ['#0b4784', '#1688c2', '#7fe0d6'],
   };
   const id = Object.keys(MAPAS).find((k) => MAPAS[k] === mapa);

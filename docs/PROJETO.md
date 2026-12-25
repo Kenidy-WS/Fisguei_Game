@@ -7,17 +7,22 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
 
-## Implementado na 0.2.0 (ajustável após teste)
-- Toque na água (ou botão) arremessa; toque quando a boia afundar; antes disso espanta o peixe.
-- Briga: segurar recolhe, soltar quando puxar. Quatro jeitos de brigar: calmo, arisco, pesado, saltador.
-- 48 peixes em 4 regiões (Lago nível 1, Pantanal 4, Amazônia 7, Litoral 10), com prêmio por região completa.
-- Variedade sem ser maçante: peso e recorde, versão dourada (4%), peixes noturnos, favorecimento do que falta no álbum.
-- 3 varas, 3 iscas, 3 missões diárias e peixe do dia.
+## Implementado (0.7.0, ajustável após teste)
+- Mirar tocando ou arrastando na água; segurar o botão define a força (soltar na faixa certa é lançamento perfeito). Nunca para trás.
+- Na espera, "Dar toque" mexe a isca e adianta a mordida; rápido demais assusta.
+- Fisgar no sinal; na briga, segurar recolhe, soltar quando puxar e arrastar para o lado contrário cansa o peixe.
+- O peixe aparece em 3D: salta, chega à flor d'água e sai pendurado na linha.
+- Dois modos: Relaxante (linha não arrebenta) e Desafio (mais difícil, 1,5x moedas e XP).
+- 60 peixes em 5 regiões: Lago 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
+- Cada peixe morde mais em um horário do relógio real; é valor de jogo, não dado científico. Nunca bloqueia.
+- 5 varas, 3 iscas, roupas, missões diárias, peixe do dia.
 
 ## Depois
 Clima, piracema, cenário próprio por região, conquistas.
 
-## Direção visual (referência enviada em 24/12)
+## Direção visual
+Identidade própria: cada região com paisagem e água diferentes, ícones e desenhos próprios, sem emojis.
+Referência enviada em 24/12:
 - Aconchegante e colorido, formas arredondadas, câmera de cima em diagonal.
 - Lago com juncos, vitórias-régias, trapiche, barco e sombras de peixes.
 - Cartão inferior com silhuetas dos peixes, álbum e botão grande "Jogar a linha".
@@ -32,6 +37,9 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Sem caixa de recompensa paga (ECA Digital, Lei 15.211/2025).
 - Sem energia que trava o jogo e sem punição por sumir.
 - Revisar regras de anúncio para menores antes de ligar anúncios.
+
+## Progresso entre aparelhos (proposta)
+Primeiro iCloud (chave e valor), sem cadastro. Conta e banco de dados só se entrar compra ou ranking.
 
 ## Nome
 "Fisguei: Pesca e Coleção", provisório. Marca e lojas ainda sem verificação formal.

@@ -4,22 +4,27 @@ Atualizado em 24/12/2026.
 
 ## Feito
 - Onda 1: conexão com a Apple e app no TestFlight.
-- Versão 0.2.0 (onda 2): cenário novo, pescador, pesca completa, 48 peixes em 4 regiões, álbum, níveis, loja, iscas, missões, som, vibração e progresso salvo no aparelho.
+- 0.2.0 a 0.4.0: cenários próprios, 48 peixes, álbum, níveis, loja, visual, modos Relaxante e Desafio.
+- 0.7.0 (feedback dos testes da 0.4.0):
+  - Peixe 3D: salta na fisgada e na briga e sai da água pendurado na linha.
+  - Mira (toque ou arraste na água, ou deslize segurando Lançar), "Dar toque" na espera.
+  - Rio Jauru (região nova, 60 peixes no total), horário em que cada peixe morde mais.
+  - Arrastar na terra passeia, dois dedos aproximam, toque no pescador acena.
+  - Botão único de ação, dicas que somem, álbum e loja refeitos, pescador com roupa, volume, registro com copiar.
 
-## Onda atual: 2, em validação
-**Pronto quando:** Kenidy testar a 0.2.0 no iPhone e disser o que ajustar.
+## Onda atual: validação da 0.7.0 no iPhone
+**Pronto quando:** Kenidy testar e disser o que ajustar.
 
-A conferir no aparelho: fluidez, som (a chave de silêncio pode calar), vibração, enquadramento, progresso após fechar o app.
+Não testado fora do aparelho: som (inclusive com o iPhone no silencioso), vibração, fluidez e o gesto de dois dedos.
 
 ## Próximo
-Onda 3 (ver `docs/ROADMAP.md`).
+1. Ajustes do teste.
+2. Revisar as ações da pescaria (o que mais dá para fazer com o peixe na linha).
+3. Salvar o progresso no iCloud (sem conta), antes de publicar.
 
 ## Mapa do código
-`web/src/`: `main.js` (regras da partida), `mundo.js` (cenário e água), `pescador.js`, `peixes.js` (espécies e desenho), `regras.js` (varas, iscas, missões), `ui.js`, `sistema.js` (ponte, salvar, som), `efeitos.js`.
-
-## Referência
-O envio ao TestFlight segue o mesmo modelo do app Limiar (`.github/workflows/testflight.yml` em LimiarI/limiar_IOS).
+`web/src/`: `main.js` (partida, câmera, gestos), `mundo.js` e `mapas.js` (cenários), `pescador.js`, `peixes.js` (espécies, horários, desenho 2D), `peixe3d.js`, `regras.js`, `ui.js`, `sistema.js` (ponte, salvar, som), `efeitos.js`, `icones.js`, `desenhos.js`, `roupas.js`, `registro.js`.
 
 ## Comandos
-- Testar o jogo no navegador: `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
-- Enviar ao TestFlight: Actions > Enviar ao TestFlight, ou `git push -f origin main:testflight`.
+- Testar no navegador: `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
+- Enviar ao TestFlight: `git push -f origin main:testflight`.
