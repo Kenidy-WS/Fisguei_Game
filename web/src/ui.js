@@ -247,7 +247,7 @@ export function criarUI(estado, acoes) {
   const GUIA = {
     lancar: ['Lançar', [['anzol', 'Toque na água', 'A linha cai ali. Água escura é funda: peixe maior e mais arisco.'], ['peixe', 'Mire nas sombras', 'As sombras na água são peixes de verdade. Lance perto e a mordida é certa; em cima, ele se assusta. Sombra grande, peixe grande.'], ['anzol', 'Lançamento perfeito', 'Toque na água, arraste até o ponto e solte quando os círculos se encontrarem: peixe raro aparece mais. Para desistir, solte no chão.'], ['peixe', 'Cardume', 'Onde a água borbulha há mais peixe raro, e ele morde mais rápido.']]],
     fisgar: ['Fisgar', [['peixe', 'Espere o !', 'Beliscada é só aviso. Quando a boia sumir, aperte FISGAR antes do anel acabar.'], ['boia', 'Dar toque', 'Mexe a isca e pode convencer um peixe indeciso.'], ['iscas', 'Isca certa', 'Cada peixe tem uma isca preferida, que aparece na ficha dele no álbum.'], ['iscas', 'Nem sempre vem peixe', 'Longe das sombras, a isca pode voltar vazia, ou trazer um achado. O arremesso seguinte sempre rende.'], ['ajuda', 'Horários', 'Cada peixe morde mais em certas horas do relógio. A ficha do álbum mostra quando.']]],
-    brigar: ['Brigar', [['molinete', 'Segure para puxar', 'Quando o botão ficar vermelho, solte. O anel mostra a linha esticando.'], ['peixe', 'Não deixe a linha frouxa', 'Se você deixar de puxar, o anzol escorrega e ele escapa.'], ['raio', 'Raso perdoa, fundo não', 'No raso a linha escorrega duas vezes antes de arrebentar. No fundo arrebenta logo, mas paga 25% a mais.'], ['raio', 'Canse o peixe', 'Arraste o dedo no botão para o lado contrário ao que ele corre.'], ['folha', 'Pesca assistida', 'Nos Ajustes: linha mais forte e mais tempo para reagir.']]],
+    brigar: ['Brigar', [['molinete', 'Segure para puxar', 'Quando o botão ficar vermelho, solte. O anel mostra a linha esticando.'], ['peixe', 'Não deixe a linha frouxa', 'Se você deixar de puxar, o anzol escorrega e ele escapa.'], ['raio', 'Raso perdoa, fundo não', 'No raso a linha escorrega duas vezes antes de arrebentar. No fundo arrebenta logo, mas paga 25% a mais.'], ['raio', 'Canse o peixe', 'Arraste o dedo no botão para o lado contrário ao que ele corre.'], ['peixe', 'Cada peixe, um truque', 'Saltou: solte. Cabeçadas: segure firme. Travou no fundo: dê toques. Correu para a galhada: arraste para o outro lado. Acertar cansa o peixe.'], ['trofeu', 'Lendários', 'Brigam em três etapas e mudam de jeito a cada uma.'], ['folha', 'Pesca assistida', 'Nos Ajustes: linha mais forte e mais tempo para reagir.']]],
     explorar: ['Explorar', [['mapa', 'Andar', 'Toque no chão e o pescador vai até lá. Tocar numa água distante faz ele ir até a margem e lançar.'], ['mapa', 'Olhar em volta', 'Arraste a partir do chão, ou com dois dedos, para ver o mapa. Afaste ou junte os dedos para aproximar.'], ['mapa', 'Mapinha', 'Arraste para espiar em volta. Toque para abrir o mapa inteiro e ir a qualquer lugar.'], ['loja', 'Armazém', 'Toque na casa e ele vai até lá. No balcão há oferta do dia que o botão Loja não mostra.'], ['chuva', 'Tempo', 'Na chuva eles mordem mais rápido e saem os de couro. Na neblina, peixe grande perde o medo.'], ['estrela', 'Festas', 'Natal, Carnaval, Páscoa, São João e outras chegam sozinhas pela data do aparelho, com enfeite no mapa e um chapéu que só sai nelas.']]],
   };
   function abrirGuia(qual = 'lancar') {
@@ -393,21 +393,28 @@ export function criarUI(estado, acoes) {
       $('#alerta').style.transform = `translate(${x}px, ${y}px)`;
       anel(resta, '#f2b441');
     },
-    briga() { mostrar('#luta'); falar(''); botao.classList.remove('segurando', 'solte', 'correndo', 'puxe'); lutaAntes = ''; },
+    briga(etapas = 0) { mostrar('#luta'); falar(''); $('#etapas').innerHTML = '<i></i>'.repeat(etapas); $('#etapas').hidden = !etapas; botao.classList.remove('segurando', 'solte', 'correndo', 'puxe', 'toques', 'firme', 'praEsquerda', 'praDireita'); lutaAntes = ''; },
     /** Um só medidor: o anel do botão é a linha esticando. O número é a distância do peixe. */
-    luta(t, metros, como) {
+    /** Lendário: acende a etapa e conta o que ele fez. */
+    etapa(n, texto) { [...$('#etapas').children].forEach((q, i) => { q.className = i < n ? 'foi' : i === n ? 'agora' : ''; }); falar(texto, false, 2.6); },
+    luta(t, metros, como, toques) {
+      if (toques && como === lutaAntes) $('#dica').textContent = `Travou! Toques: ${toques[0]} de ${toques[1]}`;
       anel(Math.min(1, t), t > 0.78 ? '#e5402d' : t > 0.5 ? '#f2a52e' : '#6cc04a');
       const m = `${metros} m`;
       if ($('#metros').textContent !== m) $('#metros').textContent = m;
       if (como === lutaAntes) return;
       lutaAntes = como;
-      const solte = como === 'puxando' || como === 'esticada';
-      $('#dica').textContent = { calma: 'Segure para puxar', aviso: 'Ele vai puxar...', puxando: 'Solte!', correndo: 'Deixe ele correr...', esticada: 'Linha no limite, solte!', cansado: 'Ele cansou, puxe!', soltando: 'Linha frouxa, puxe!', tomou: 'Ele tomou linha!' }[como];
-      $('#luta').classList.toggle('perigo', solte || como === 'soltando');
+      const solte = como === 'puxando' || como === 'esticada' || como === 'pulou', vira = como === 'esquerda' || como === 'direita', toca = como === 'travou';
+      $('#dica').textContent = { calma: 'Segure para puxar', aviso: 'Ele vai puxar...', puxando: 'Solte!', correndo: 'Deixe ele correr...', esticada: 'Linha no limite, solte!', cansado: 'Ele cansou, puxe!', soltando: 'Linha frouxa, puxe!', tomou: 'Ele tomou linha!',
+        vaiSaltar: 'Vai saltar...', vaiSacudir: 'Vai sacudir a cabeça...', vaiDescer: 'Está descendo...', vaiEnroscar: 'Correu para a galhada...',
+        pulou: 'Saltou! Solte!', noAr: 'Isso, deixe ele no ar', firme: 'Cabeçadas! Segure firme', travou: 'Travou! Dê toques', esquerda: 'Arraste para a esquerda', direita: 'Arraste para a direita',
+        boa: 'Boa! Ele cansou um pouco', errou_salta: 'A linha sofreu no salto', errou_cabeceia: 'O anzol afrouxou', errou_trava: 'Ele descansou no fundo', errou_enrosca: 'Raspou na galhada!' }[como];
+      $('#luta').classList.toggle('perigo', solte || como === 'soltando' || vira || toca || como === 'firme');
+      botao.classList.toggle('toques', toca); botao.classList.toggle('firme', como === 'firme'); botao.classList.toggle('praEsquerda', como === 'esquerda'); botao.classList.toggle('praDireita', como === 'direita');
       botao.classList.toggle('puxe', como === 'soltando');
       botao.classList.toggle('solte', solte);
-      botao.classList.toggle('correndo', como === 'correndo');
-      botao.querySelector('b').textContent = solte ? 'Solte' : como === 'soltando' ? 'Puxe!' : como === 'correndo' ? 'Espere' : 'Segure';
+      botao.classList.toggle('correndo', como === 'correndo' || como === 'noAr');
+      botao.querySelector('b').textContent = solte ? 'Solte' : como === 'soltando' ? 'Puxe!' : como === 'correndo' || como === 'noAr' ? 'Espere' : toca ? 'Toques!' : vira ? 'Arraste' : como === 'firme' ? 'Firme!' : 'Segure';
     },
     convite, contaMudou: telas.contaMudou,
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
