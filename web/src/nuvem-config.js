@@ -1,0 +1,5 @@
+// Endereço do projeto no Supabase e a chave PUBLICÁVEL (sb_publishable_...). As duas são públicas por natureza:
+// quem protege os dados são as regras do banco (supabase/migrations). NUNCA colocar aqui a chave secreta (sb_secret_ ou service_role).
+// Vazio = nuvem desligada: o jogo fica como antes e nenhuma tela de conta aparece.
+export const URL_NUVEM = 'https://iqjdnyvpzhzsglmohegr.supabase.co';
+export const CHAVE_NUVEM = 'sb_publishable_SlOogbfQv5Ui1QXOMbp6OQ_GkCJcCqA';

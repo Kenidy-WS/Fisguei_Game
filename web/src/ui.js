@@ -241,7 +241,7 @@ export function criarUI(estado, acoes) {
   function confirmarZero() {
     const b = el('button', 'principal', 'Apagar tudo'), n = el('button', 'secundario', 'Manter meu progresso');
     b.onclick = () => { som.toque(); acoes.zerar(); }; n.onclick = () => { som.toque(); abrirAjustes(); };
-    const c = el('div', 'centro'); c.append(el('h2', null, 'Apagar todo o progresso?'), el('p', null, `Você perderá o nível ${estado.nivel}, ${Object.keys(estado.album).length} espécies do álbum e ${estado.moedas} moedas. Esta ação não pode ser desfeita.`), b, n);
+    const c = el('div', 'centro'); c.append(el('h2', null, 'Apagar todo o progresso?'), el('p', null, `Você perderá o nível ${estado.nivel}, ${Object.keys(estado.album).length} espécies do álbum e ${estado.moedas} moedas. ${acoes.nuvem?.disponivel() ? 'Vale para todos os seus aparelhos. ' : ''}Esta ação não pode ser desfeita.`), b, n);
     abrir('Começar do zero', c);
   }
   const GUIA = {

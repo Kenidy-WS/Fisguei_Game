@@ -15,6 +15,7 @@ import './visual.css';
 import { jeitoDe, sortearLance, abrirLance, passoDoLance, AVISO, VIRADAS } from './briga.js';
 import { carregar, salvar, novoEstado, vibrar, vibracaoLigada, som, iniciarSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
+import { criarNuvem } from './nuvem.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros } from './peixe3d.js';
 import { criarVitrine } from './vitrine.js';
 import logoSvg from './logo.svg';
@@ -128,8 +129,9 @@ let lance = null, proxLance = 'corre', etapa = 0, sobraAviso = 0; // o lance que
 const origem = new THREE.Vector3(), alvo = new THREE.Vector3(), pos = new THREE.Vector3();
 vestirRegiao();
 
-// a conta entra aqui quando o ramo nuvem for juntado; no navegador, uma conta de mentira (teste/conta-falsa.js) mostra as telas
-const nuvem = (!window.webkit?.messageHandlers?.fisguei && window.fisgueiContaTeste?.(estado, () => ui.contaMudou())) || null;
+// no navegador, uma conta de mentira (teste/conta-falsa.js) mostra as telas; no app, a de verdade
+const contaTeste = !window.webkit?.messageHandlers?.fisguei && window.fisgueiContaTeste;
+const nuvem = contaTeste ? contaTeste(estado, () => ui.contaMudou()) : criarNuvem(estado, { reabrir: () => naCapa || (fase === 'livre' && !provando && !parado && !ui.aberta()), mudou: () => ui.contaMudou() });
 const ui = criarUI(estado, {
   nuvem,
   /** Uma janela fechou: a tela volta para o que está acontecendo de verdade no jogo. */
@@ -157,8 +159,8 @@ const ui = criarUI(estado, {
   comecarSom: () => iniciarSom(),
   comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
   zerar: () => ui.viagem('lago', () => {
-    const { som: s, vibracao } = estado;
-    Object.assign(estado, novoEstado(), { som: s, vibracao, roupa: { ...ROUPA_PADRAO } });
+    const { som: s, vibracao, recomeco } = estado;
+    Object.assign(estado, novoEstado(), { som: s, vibracao, recomeco: (recomeco || 0) + 1, roupa: { ...ROUPA_PADRAO } });
     vestirPescador(estado.roupa);
     iniciarRelogio(estado); diario.virar(); vestirRegiao(); chegando = true; ui.livre();
   }),
@@ -327,7 +329,7 @@ function conferirTela() {
   const fora = document.hidden || coberto;
   if (fora === parado) return;
   parado = fora; pausarSom(fora);
-  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado);
+  anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) marcarAvisos(estado); nuvem.tela?.(fora);
   segurando = false;
   if (!fora) { // volta com um respiro, para não perder o peixe na chegada
     if (fase === 'espera') { espera = Math.max(espera, tf + 2); beliscoes = []; }
@@ -360,6 +362,7 @@ function mudar(f) {
   fase = f; tf = 0;
 }
 anotar('--- jogo aberto ---', `${innerWidth}x${innerHeight}`, window.fisgueiRecarregado ? 'recarregado pelo iPhone (memória)' : '');
+setTimeout(() => nuvem.iniciar?.(), 300); // depois do primeiro quadro, para não pesar na abertura
 window.fisgueiNota = (t) => anotar('iPhone:', t);
 let ultimo = null, escorregou = 0, tremor = 0, forca = 0, perfeito = false, inclina = 0, lado = 1, energia = 1, boiaY = 0, boiaV = 0, provando = false;
 // alvo na água: círculo fixo e um aro que fecha e abre em volta dele
