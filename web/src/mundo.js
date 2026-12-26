@@ -127,16 +127,17 @@ function montar(id, festa) {
   const altos = [];
   const inteira = (h, r, fn) => (x, z, s, ...mais) => { mudo = tapa(x, z); inteiro = [x, h * s, z, r * s]; if (!mudo) altos.push(inteiro); const v = fn(x, z, s, ...mais); inteiro = null; mudo = false; return v; };
   const add = (geo, hex, pos, rot, esc) => peca(fixas, geo, hex, pos, rot, esc);
-  /** Junta tudo em blocos do mapa: o que está fora da tela não é desenhado. */
+  /** Junta tudo em blocos do mapa: o que está fora da tela não é desenhado. A tela mostra uns 6 de largura: bloco maior que LADO desenha à toa. */
+  const LADO = 4;
   const emBlocos = (lista) => {
     const blocos = new Map();
     for (const g of lista) {
-      g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere, k = `${Math.round(c.x / 11)},${Math.round(c.z / 11)},${radius > 0.3 && !g.userData.quieta ? 1 : 0}`;
+      g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere, k = `${Math.round(c.x / LADO)},${Math.round(c.z / LADO)},${radius > 0.3 && !g.userData.quieta ? 1 : 0}`;
       if (!blocos.has(k)) blocos.set(k, []); blocos.get(k).push(g);
     }
-    for (const [k, l] of blocos) { const [x, z, sombra] = k.split(',').map(Number), m = malhaDe(l, !!sombra); partes.push({ m, x: x * 11, z: z * 11 }); }
+    for (const [k, l] of blocos) { const [x, z, sombra] = k.split(',').map(Number), m = malhaDe(l, !!sombra); partes.push({ m, x: x * LADO, z: z * LADO }); m.matrixAutoUpdate = false; if (sombra) { m.geometry.computeBoundingSphere(); fazSombra.push(m); } }
   };
-  const partes = [];
+  const partes = [], fazSombra = [];
   const malhaDe = (lista, sombra = true) => { // miudeza (flor, capim) recebe sombra, mas não faz: metade do trabalho
     const m = new THREE.Mesh(mergeGeometries(lista), material);
     m.castShadow = sombra; m.receiveShadow = true;
@@ -632,6 +633,7 @@ function montar(id, festa) {
     /** Distância até a margem, já calculada na montagem (vale também na mata em volta). */
     dist(x, z) { const f = (v, l, ini, n) => (v < ini ? v - l[0] : v > ini + n * 0.25 ? FAIXA + n + (v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
     vista(tudo) { for (const b of partes) b.m.material = tudo ? material : firme; },
+    fazSombra,
     /** Há algo alto entre a câmera e o ponto? (então aparece a silhueta do pescador) */
     tapado(de, p) { const dx = p.x - de.x, dy = p.y - de.y, dz = p.z - de.z, L = Math.hypot(dx, dy, dz); for (const [x, y, z, r] of altos) { if (Math.abs(x - p.x) > 9 || Math.abs(z - p.z) > 11) continue; const k = ((x - de.x) * dx + (y - de.y) * dy + (z - de.z) * dz) / (L * L); if (k > 0.98) continue; if (Math.hypot(de.x + dx * k - x, de.y + dy * k - y, de.z + dz * k - z) < r * 0.95) return true; } return false; },
     animar(t, perto) {
@@ -644,6 +646,7 @@ function montar(id, festa) {
     polarizado(v) { aguaMat.uniforms.pol.value = v ? 1 : 0; },
     lampiaoAceso(v) { aguaMat.uniforms.lamp.value.set(vidro.position.x, vidro.position.z, v ? 1 : 0); },
     descartar() {
+      for (const m of fazSombra) if (m.userData.magra) m.geometry.setAttribute('magra', m.userData.magra); // some junto com a geometria
       grupo.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
     },
   };
@@ -834,7 +837,7 @@ export function criarMundo(cena) {
   const horizonte = criarHorizonte(cena);
   return {
     get lampiao() { return atual.vidro.position; },
-    get caminho() { return atual.caminho; },
+    get caminho() { return atual.caminho; }, get fazSombra() { return atual.fazSombra; },
     get trilhas() { return atual.trilhas; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {
       if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;

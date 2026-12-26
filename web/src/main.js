@@ -6,6 +6,7 @@ import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
 import { criarProgresso } from './progresso.js';
 import { criarMapinha } from './mapinha.js';
+import { emagrecerSombras, escolherSombras } from './leveza.js';
 import { marcar as marcarAvisos } from './avisos.js';
 import { criarFlutuantes } from './festas.js';
 import { iniciarRelogio, horaCerta } from './relogio.js';
@@ -640,7 +641,7 @@ function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.se
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   const faltam = PEIXES.filter((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
-  renderer.compile(cena, camera); await folga(); const vistas = new Set();
+  await emagrecerSombras(() => mundo.fazSombra, folga); renderer.compile(cena, camera); await folga(); const vistas = new Set();
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
   for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
   passo_(1); await folga();
@@ -655,7 +656,7 @@ function fotografar() {
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   camera.clearViewOffset(); camera.aspect = W / H; camera.fov = 30; camera.updateProjectionMatrix();
   const olho = camera.position.clone(), comp = tam(), c = pos.clone().lerp(pescador.raiz.position, 0.16); c.y = pos.y - 0.62 - comp * 0.44; camera.lookAt(c); camera.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+  escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
   const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0);
   camera.aspect = a; camera.fov = f; camera.position.copy(olho); camera.lookAt(olhar); renderer.setPixelRatio(NITIDEZ[nivelN]); ajustar(); renderer.render(cena, camera);
   // feita para stories: nada importante nas faixas de cima e de baixo, onde os aplicativos põem botões
@@ -1336,6 +1337,7 @@ function abrir() { preparando = false; aquecendo = 0; setTimeout(() => ui.pronto
 // materiais compilados em paralelo, antes do primeiro quadro: desenhar logo travava o aparelho inteiro, com a tela de carregar junto
 let compilando = true; const compilou = () => { compilando = false; }; renderer.compileAsync(cena, camera).then(compilou, compilou); setTimeout(compilou, 5000);
 /** Resolve quando a cena roda alguns quadros seguidos sem engasgo: só então a viagem descobre a tela. */
+let ultimoDesenho = 0, ultimoToque = performance.now(); for (const e of ['pointerdown', 'pointermove', 'pointerup']) addEventListener(e, () => { ultimoToque = performance.now(); }, { passive: true, capture: true });
 let assentando = null; const assentar = () => new Promise((ok) => { assentando = { firmes: 0, n: 0, ok }; });
 renderer.setAnimationLoop(() => {
   const agora = performance.now();
@@ -1349,7 +1351,12 @@ renderer.setAnimationLoop(() => {
   antes = agora;
   if (!parado && !esperando) adiantarPeixes();
   if (vitrine.ativa) { if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
+  // atrás de uma janela, ou com o jogo largado há um tempo, 30 quadros bastam; com a cena parada, 4
+  const calma = esperando || parado ? 240 : ui.aberta() || agora - ultimoToque > 25000 ? 30 : 0;
+  if (calma && agora - ultimoDesenho < calma && desenhados > 60 && !aquecendo && !assentando && !preparando) { quadroAntes = agora; return; }
+  ultimoDesenho = agora;
   renderer.shadowMap.needsUpdate = ++quadro % (fase === 'livre' || fase === 'espera' ? 3 : 2) === 0;
+  if (renderer.shadowMap.needsUpdate) escolherSombras(mundo.fazSombra, camera, luzDe);
   if (compilando) { quadroAntes = agora; return; }
   if (!window.__semDesenho && !preparando) renderer.render(cena, camera); // enquanto prepara, a tela de carregar fica com a máquina só para ela
   if (++desenhados === 3) { preparando = true; setTimeout(abrir, 12000); prepararTudo().catch((e) => anotar('preparo falhou:', String(e))).then(() => { preparando = false; aquecendo = 1; }); } // nunca fica preso no carregamento

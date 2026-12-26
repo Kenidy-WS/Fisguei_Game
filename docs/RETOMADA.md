@@ -1,13 +1,13 @@
 # Retomada
 
-Atualizado em 26/12/2026, 13:10. Documentos revisados contra o código nesta data.
+Atualizado em 26/12/2026, 15:20. Documentos revisados contra o código nesta data.
 
 ## Onde paramos
 **0.22.0 enviada ao TestFlight** (resultado em `PUBLICACAO.md`): progressão nova, maestria, itens de colecionador, 27 peixes, som do peixe trocado, recolher sem som, telas de amigos (escondidas até o servidor responder).
 
 **Testado no navegador:** junção de progresso, simulação da economia, telas novas, captura de 10 peixes novos, amigos com conta de mentira. **Falta no iPhone:** tudo da 0.22.0 e a abertura da 0.21.3.
 
-**No `main`, para a próxima versão:** ícone de Presentes no padrão e código de amigo embaixo do nome no Perfil. **Espera resposta dele:** aviso de presente no Diário.
+**0.22.1 enviada:** menos calor (sem mudar a imagem), aviso de presente no Diário, ícone de Presentes, código de amigo no Perfil e o ramo `nuvem` com os amigos. **Falta no iPhone:** calor e fluidez.
 
 ## Próximo passo
 1. Ele avalia o som do peixe e diz se a abertura ficou fluida.
@@ -28,7 +28,7 @@ Atualizado em 26/12/2026, 13:10. Documentos revisados contra o código nesta dat
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.3. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

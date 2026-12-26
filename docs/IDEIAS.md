@@ -248,10 +248,10 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 | Ideia | Situação |
 |---|---|
 | Código de amigo: manter 8 caracteres | decidido |
-| Mostrar o código também embaixo do nome, no Perfil | no `main`, para a próxima versão; aparece quando o servidor existir |
-| Ícone de Presentes nos Ajustes está fora do padrão | no `main`, para a próxima versão |
+| Mostrar o código também embaixo do nome, no Perfil | 0.22.1; aparece quando o servidor existir |
+| Ícone de Presentes nos Ajustes está fora do padrão | 0.22.1 |
 | Ajustes é o melhor lugar para Presentes? Ele não tem certeza | sugerido: aviso no Diário quando houver presente, e o código fica nos Ajustes; **aprovado, 14:39**: 0.22.1 |
-| Jogo "um pouco lagado" e esquentando bastante o celular; revisar **sem perder qualidade gráfica** (14:39) | 0.22.1 |
+| Jogo "um pouco lagado" e esquentando bastante o celular; revisar **sem perder qualidade gráfica** (14:39) | 0.22.1; confirmar no iPhone. Se ainda esquentar: propor opção de 30 quadros |
 
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.

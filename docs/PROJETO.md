@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 26/12/2026, versão 0.22.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
+Regras em vigor. Atualizado em 26/12/2026, versão 0.22.1. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -105,6 +105,7 @@ Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. 
 
 ## Regras técnicas de fluidez e cena
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
+- **Calor (0.22.1):** o cenário é cortado em blocos de 4 x 4 (`LADO`, em `mundo.js`); bloco maior desenha à toa fora da tela. A sombra usa uma versão magra e só de quem a tela alcança (`leveza.js`). Atrás de janela, ou sem toque há 25 s, 30 quadros por segundo; com a pescaria em pausa, 4. Medir com `ferramentas/robo/calor.py`.
 - Se o aparelho não acompanhar, a nitidez baixa sozinha (`NITIDEZ`). O relatório registra "quadros lentos" e a fase.
 - Árvore e telhado são sempre sólidos; quando tapam o pescador, aparece a silhueta clara dele. Nada alto nasce na frente do armazém e do trapiche.
 - Fotos das telas saem de um desenhista próprio, sempre em 3x. O mapa é desenhado uma vez e só deslizado.
