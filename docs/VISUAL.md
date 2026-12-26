@@ -60,6 +60,23 @@ No ar desde a 0.16.0. Falta em todas: a aprovação dele e a medida de fluidez n
 ### Testado na 0.16.0 (navegador)
 Cinco regiões, dia, tarde, noite e chuva, quatro festas, lançar, fisgar e brigar, captura, foto, loja, brindes e as telas de conta, sem erros. **Não testado:** iPhone, as outras cinco festas, todas as roupas.
 
+### Cor trocável por peça de roupa: em pausa
+Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais tarde, só a cor de acessório. O estudo funcionou e saiu do código; está guardado no commit `23108ea`, caso ele retome.
+
+### Ícone, marca e céu (26/12, ramo `visual`, pronto para juntar)
+- **Ícone `iscas`:** anzol com linha, escolhido por ele. Penas, pote e caixa ficaram de fora.
+- **Marca:** o slogan passou de 50% para 73% da largura do nome (`logo.svg`, agora `780x422`). Vale na abertura e na foto da captura.
+- **Tarde:** sol no horizonte e caminho de luz na água; a água deixou de ficar cor de areia (`CEU_AGUA`, `poente`). A emenda das nuvens foi para trás da câmera.
+- **Foto da captura:** corrigido o defeito da 0.20.0 (`let tam` escondia a função `tam()` em `fotografar`).
+- **Testado no navegador:** abertura, pesca no Jauru, foto. **Não testado:** iPhone.
+
+### Telas de carregamento e início: protótipo, espera a escolha dele (26/12)
+Pedido dele: sem cartão de perfil, com identidade rústica, slogan maior. O início usa a cena do próprio jogo ao pôr do sol, com a placa de madeira "Pescar".
+- **1. Fundo do rio:** o carregamento é debaixo d'água; a câmera sobe pela linha até a boia.
+- **2. Trapiche:** o carregamento é o trapiche visto de cima; depois abre o pôr do sol, com a placa presa em dois postes.
+- Fontes em `arte/telas/` (cenas, filmagem e página). Os caminhos são os do ambiente do Chat Visual.
+- **No jogo:** o carregamento seria um vídeo curto (0,3 a 1,4 MB), que segue liso enquanto o jogo monta; o início seria a cena ao vivo. **Não ligado no jogo ainda.**
+
 ## Recados
 - **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
 - Recados novos ficam na seção 9 de `NUVEM.md`.

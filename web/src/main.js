@@ -633,7 +633,7 @@ async function prepararTudo(passo_ = (k) => ui.carga(k)) {
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
 // ---------- depois da captura: girar o peixe e tirar foto ----------
 let destaque = 0, giro360 = 0, giroV = 0, giroParado = 0, zoomPeixe = 1;
-const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="1040" height="549" '))}`;
+const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="1040" height="563" '))}`;
 /** Foto 4:5 da cena, do ângulo em que está, com nome, medidas e a marca do jogo. */
 function fotografar() {
   const W = 1080, H = 1920, a = camera.aspect, f = camera.fov;
@@ -648,7 +648,7 @@ function fotografar() {
   const g = x.createLinearGradient(0, H * 0.64, 0, H); g.addColorStop(0, 'rgba(8,38,46,0)'); g.addColorStop(0.6, 'rgba(8,38,46,.82)'); g.addColorStop(1, 'rgba(8,38,46,.94)'); x.fillStyle = g; x.fillRect(0, H * 0.64, W, H * 0.36);
   const y = H - 400, reg = estado.album[peixe.id], selo = [RARIDADE[peixe.raridade], ...(porteDe(peixe, peso) === 2 ? ['Troféu'] : []), ...(reg && reg.recorde <= peso && reg.qtd > 1 ? ['Recorde'] : [])]; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   let bx = 64; x.font = '34px Lilita'; selo.forEach((q, i) => { const w = x.measureText(q).width + 48; x.fillStyle = i === 0 ? COR_RARIDADE[peixe.raridade] : i === 1 && q === 'Troféu' ? '#7d4fb8' : '#2b7f9c'; x.beginPath(); x.roundRect(bx, y - 66, w, 60, 30); x.fill(); x.fillStyle = '#fffaf0'; x.fillText(q, bx + 24, y - 24); bx += w + 14; });
-  let tam = 112; x.font = `${tam}px Lilita`; while (x.measureText(peixe.nome).width > W - 128) x.font = `${--tam}px Lilita`; x.fillStyle = '#fffaf0'; x.fillText(peixe.nome, 64, y + 98);
+  let corpoNome = 112; x.font = `${corpoNome}px Lilita`; while (x.measureText(peixe.nome).width > W - 128) x.font = `${--corpoNome}px Lilita`; x.fillStyle = '#fffaf0'; x.fillText(peixe.nome, 64, y + 98);
   x.fillStyle = '#ffd34d'; x.font = '70px Lilita'; x.fillText(`${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`}  ·  ${centimetros(peixe, peso)} cm`, 64, y + 186);
   x.fillStyle = 'rgba(255,250,240,.88)'; x.font = '600 38px Baloo'; x.fillText(`${estado.nome ? `${estado.nome} · ` : ''}${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}`, 64, y + 246);
   if (marcaImg.complete && marcaImg.naturalWidth) { const w = 430; x.drawImage(marcaImg, (W - w) / 2, 118, w, (w * marcaImg.naturalHeight) / marcaImg.naturalWidth); }
