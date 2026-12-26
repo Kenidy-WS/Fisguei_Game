@@ -20,7 +20,8 @@ import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros } from './pei
 import { abrirEspera, esperar, tocar, chanceDe, apelo, melhorIsca, tecnicaDe, TECNICAS, CHANCE } from './isca.js';
 import { criarVitrine } from './vitrine.js';
 import logoSvg from './logo.svg';
-import { criarAnzol, criarBoia } from './tralha.js';
+import { criarBoia } from './tralha.js';
+import { criarPlaca } from './placa.js';
 import { ACHADOS, PREMIO_ACHADOS, sortearAchado, criarAchado, fotoAchado } from './achados.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
@@ -111,6 +112,7 @@ aplicarLuz();
 // boia e linha
 const tralha = criarBoia(), boia = tralha.grupo;
 cena.add(boia, tralha.chicote);
+let placa = criarPlaca(); placa.grupo.visible = false; cena.add(placa.grupo); // botão da tela de início
 const PONTOS = 24;
 // linha com espessura na tela: a de 1 pixel sumia no iPhone
 const linhaGeo = new LineGeometry().setPositions(new Array(PONTOS * 3).fill(0));
@@ -158,7 +160,8 @@ const ui = criarUI(estado, {
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 2, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 1500); },
+  comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
+  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 2600); },
 });
 queueMicrotask(() => vestirPescador(estado.roupa));
 let vestido = estado.roupa;
@@ -923,6 +926,8 @@ addEventListener('resize', ajustar);
 ajustar();
 
 // ---------- laço ----------
+/** De onde a tela de início olha o pescador, em cada região: sempre com a água à vista e a placa livre. */
+const VISTA_CAPA = { lago: [11.2, 6.5], jauru: [7, 11], pantanal: [4.5, 12], outra: [9.5, 8.8] }, PERTO = camera.near; let placaEm = '';
 let naCapa = true, suaveAte = 0, chegando = false, pertoS = 1, naAguaCapa = null;
 /** Na capa, a isca já está na água, do lado direito. */
 function aguaDaCapa() {
@@ -1160,8 +1165,8 @@ function passo(dt) {
       camAlvo.set(Math.sin(poseCam) * d, d * 0.1 + 0.4, Math.cos(poseCam) * d).add(olharAlvo);
     }
   } else if (naCapa) {
-    olharAlvo.set(pe.x + 1.05, 1.5, pe.z); const g_ = Math.sin(tempo * 0.13) * 0.2;
-    camAlvo.set(olharAlvo.x + Math.sin(g_) * 17, 4.6 + Math.sin(tempo * 0.19) * 0.4, olharAlvo.z + Math.cos(g_) * 17);
+    const [x_, z_] = VISTA_CAPA[estado.regiao] || VISTA_CAPA.outra;
+    olharAlvo.set(pe.x + 0.95, 1.98, pe.z); camAlvo.set(olharAlvo.x + (x_ - 0.95) * 1.133, 1.549, olharAlvo.z + z_ * 1.133);
   } else if (!perto) conterVista(olharAlvo, camAlvo.y);
   // acelera e freia, em vez de arrancar; com o dedo na tela, responde na hora
   const calma = !camPronta ? 0 : dedos.size && gesto?.andou ? (fase === 'livre' ? 0 : 0.09) : fase === 'livre' && impulso.lengthSq() > 0.01 ? 0 : tempo < suaveAte ? 1.15 : fase === 'puxando' || fase === 'resultado' ? 0.7 : fase === 'livre' ? 0.36 : 0.45;
@@ -1170,6 +1175,13 @@ function passo(dt) {
   }
   amortecer(camPos, camAlvo, camVel, calma, dt); amortecer(olhar, olharAlvo, olharVel, calma, dt); camPronta = true;
   camera.position.copy(camPos); camera.lookAt(olhar);
+  if (naCapa || camera.near !== PERTO) { // no início, nada fica entre a câmera e a placa: cerca, milho e folhas de perto são cortados
+    const quer = naCapa ? 5.3 : PERTO, n_ = naCapa ? quer : camera.near + (quer - camera.near) * (1 - Math.exp(-dt * 7)); camera.near = Math.abs(n_ - quer) < 0.02 ? quer : n_; camera.updateProjectionMatrix();
+  }
+  if (placa) {
+    if (naCapa) { if (placaEm !== `${innerWidth}x${innerHeight}${estado.regiao}`) { placaEm = `${innerWidth}x${innerHeight}${estado.regiao}`; placa.fincar(camAlvo, olharAlvo); camera.position.copy(camAlvo); camera.lookAt(olharAlvo); camera.updateMatrixWorld(); ui.lugarDaPlaca(placa.naTela(camera)); } placa.animar(tempo, dt); }
+    else if (placa.afundar(dt)) { cena.remove(placa.grupo); placa.descartar(); placa = null; }
+  }
   // a sombra acompanha a vista
   // em passos do tamanho de um ponto do mapa de sombras: assim ela não treme enquanto a câmera anda
   const ponto = 28 / 2048; paraLuz.lookAt(luzDe, ZERO, CIMA); deLuz.copy(paraLuz).invert();
@@ -1269,7 +1281,7 @@ function medir(dt) {
   if (!primeiro || media > 0.0215) { primeiro = 1; anotar('quadros por segundo:', Math.round(1 / media), 'nitidez', NITIDEZ[nivelN].toFixed(2)); }
 }
 let desenhados = 0, quadro = 0, preparando = false, aquecendo = 0, firmes = 0, quadroAntes = 0;
-function abrir() { preparando = false; aquecendo = 0; ui.pronto(); }
+function abrir() { preparando = false; aquecendo = 0; setTimeout(() => ui.pronto(), Math.max(0, 1900 - performance.now())); } // dá tempo de ler a frase
 renderer.setAnimationLoop(() => {
   const agora = performance.now();
   medir((agora - antes) / 1000);

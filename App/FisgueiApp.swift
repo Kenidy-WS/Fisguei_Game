@@ -44,6 +44,9 @@ struct JogoView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         // é um jogo: sem seleção de texto nem lupa ao segurar o dedo
         config.preferences.isTextInteractionEnabled = false
+        // a arte do carregamento é um vídeo mudo, dentro da página
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(context.coordinator, name: "fisguei")
 
         Ponte.entregarProgresso(config.userContentController)
@@ -52,7 +55,7 @@ struct JogoView: UIViewRepresentable {
         web.navigationDelegate = context.coordinator
         context.coordinator.observarTela(web)
         web.isOpaque = false
-        web.backgroundColor = UIColor(red: 0.11, green: 0.37, blue: 0.42, alpha: 1)
+        web.backgroundColor = UIColor(red: 0.79, green: 0.63, blue: 0.66, alpha: 1)
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
         web.allowsLinkPreview = false
