@@ -1,9 +1,9 @@
 // Sons gravados (CC0), num arquivo à parte que só carrega depois da abertura.
-// Volumes escolhidos pelo Kenidy em 25/12 e corrigidos por ele em 26/12, depois de ouvir no iPhone.
+// Volumes escolhidos pelo Kenidy em 25/12 e corrigidos por ele em 26/12, depois de ouvir no iPhone. Os de 26/12 (12:30) saem de arte/sons/gravados.py.
 // Para voltar um som ao antigo, feito por código, basta tirar a linha dele de MESA.
 export const MESA = {
   passoMadeira: [16, 'passo_wood_1', 'passo_wood_2', 'passo_wood_3'], passoGrama: [8, 'passo_grass_1', 'passo_grass_2', 'passo_grass_3'],
-  arremesso: [6, 'vara3'], molinete: [5.5, 'clique1'], beliscou: [8, 'belisca3'], salto: [4, 'salto1'], perdeu: [10, 'arrebenta1'],
+  arremesso: [6, 'vara3'], molinete: [5.5, 'clique1'], beliscou: [8, 'belisca3'], salto: [8, 'peixe1'], perdeu: [10, 'arrebenta1'],
   rio: [2, 'rio1'], passaro: [2, 'passaro3', 'passaro5'], noite: [1.3, 'noite1'], sapo: [1.3, 'sapo3'], chuva: [4, 'chuva2'], onda: [2, 'onda1', 'onda4'], gaivota: [8, 'gaivota1'],
 };
 const ganho = (v) => (v / 100) ** 1.5;
@@ -40,4 +40,13 @@ export function fundo(ctx, saida, id, forca) {
     s.connect(g).connect(f.g); s.start(t); f.fim = t + b.duration;
   }
   return true;
+}
+
+/** Laço que liga e desliga na hora, com o esforço (0 a 1) no volume e na velocidade. */
+const lacos = {};
+export function laco(ctx, saida, id, forca) {
+  let f = lacos[id]; if (f && f.ctx !== ctx) f = lacos[id] = null;
+  if (!f) { const m = MESA[id], b = forca && m && ler(ctx, m[1]); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(saida); s.start(); f = lacos[id] = { ctx, s, g, v: 0 }; }
+  if (Math.abs(f.v - forca) < 0.03 && !(forca === 0 && f.v)) return; f.v = forca;
+  f.g.gain.setTargetAtTime(ganho(MESA[id][0]) * forca, ctx.currentTime, 0.1); if (forca) f.s.playbackRate.setTargetAtTime(0.85 + forca * 0.25, ctx.currentTime, 0.2);
 }

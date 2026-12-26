@@ -12,13 +12,13 @@ export const JEITOS = {
   bruta: { nome: 'Forte', texto: 'Arrancadas longas', dura: 1.5, pausa: 1.2, recolhe: 0.88, lances: { corre: 1 } },
 };
 const DE = {
-  mansa: 'tilapia cara curimbata piavucu palmito curvina sairu mandi carazao pacuborracha baiacu carapeba bagre armau acari matrinxa',
-  ligeira: 'lambari piau saua saicanga ximbure pacupeva tuvira jaraqui sardinha pampo piranha tainha',
-  saltadora: 'piraputanga aruana piapara bicuda dourado cachorra anchova',
-  fundeira: 'barbado pintado jurupensem jurupoca surubim pirarara linguado corvinamar',
-  galheira: 'traira jeju robalo garoupa',
-  brava: 'blackbass tucunare',
-  bruta: 'carpa pacu tambacu tambaqui xareu',
+  mansa: 'tilapia cara curimbata piavucu palmito curvina sairu mandi carazao pacuborracha baiacu carapeba bagre armau acari matrinxa jundia mucum viola tamoata pargo',
+  ligeira: 'lambari piau saua saicanga ximbure pacupeva tuvira jaraqui sardinha pampo piranha tainha papuda joaninha pirambeba espada',
+  saltadora: 'piraputanga aruana piapara bicuda dourado cachorra anchova piracanjuba apapa cachorralarga cavala douradomar camurupim',
+  fundeira: 'barbado pintado jurupensem jurupoca surubim pirarara linguado corvinamar arraia douradabagre poraque olhodeboi',
+  galheira: 'traira jeju robalo garoupa piranhapreta trairao',
+  brava: 'blackbass tucunare tucunareazul borboleta',
+  bruta: 'carpa pacu tambacu tambaqui xareu pirapitinga bijupira atum',
 };
 /** Lendários: três etapas, cada uma com um lance que manda. Entram quando o peixe chega a estas distâncias do fim. */
 export const VIRADAS = [0.46, 0.72];
@@ -29,6 +29,7 @@ export const LENDARIOS = {
   piraiba: { nome: 'Lendária', texto: 'Arrancadas longas e travadas no fundo', ...ritmo(1.7, 0.95, 0.9), etapas: [['Etapa 1 de 3', { corre: 1 }], ['Etapa 2: ela desce', { trava: 2, corre: 2 }], ['Etapa final', { corre: 1 }]] },
   pirarucu: { nome: 'Lendária', texto: 'Sobe para respirar e salta', ...ritmo(1.2, 0.95, 0.92), etapas: [['Etapa 1 de 3', { corre: 1 }], ['Etapa 2: ele sobe', { salta: 2, corre: 1 }], ['Etapa final', { salta: 2, corre: 2 }]] },
   mero: { nome: 'Lendária', texto: 'Tenta voltar para a toca', ...ritmo(1.45, 1, 0.9), etapas: [['Etapa 1 de 3', { enrosca: 2, corre: 2 }], ['Etapa 2: ele entra na toca', { trava: 3, corre: 1 }], ['Etapa final', { enrosca: 1, corre: 2 }]] },
+  marlim: { nome: 'Lendária', texto: 'Dispara e salta sem parar', ...ritmo(1.6, 0.9, 0.9), etapas: [['Etapa 1 de 3', { corre: 1 }], ['Etapa 2: ele salta', { salta: 3, corre: 1 }], ['Etapa final', { salta: 2, corre: 3 }]] },
 };
 function ritmo(dura, pausa, recolhe) { return { dura, pausa, recolhe }; }
 const JEITO = Object.fromEntries(Object.entries(DE).flatMap(([j, ids]) => ids.split(' ').map((id) => [id, JEITOS[j]])));

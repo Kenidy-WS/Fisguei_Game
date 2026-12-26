@@ -13,6 +13,7 @@ import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
 import { acertarHora, semHora, sairDoRelogio, voltarAoRelogio, hoje } from './relogio.js';
 import { criarPresentes } from './nuvem-presentes.js';
+import { criarAmigos } from './nuvem-amigos.js';
 
 const ESPERA = 8e3, copia = (v) => JSON.parse(JSON.stringify(v));
 /** Mudanças que valem o aviso ao sair da conta. Passo dado, relógio e missão nova do dia não contam. */
@@ -187,6 +188,7 @@ export function criarNuvem(estado, jogo) {
   const trocarFormas = (s) => { if (guarda) guardar({ ...guarda, formas: s.formas }); abrirSessao(s); jogo.mudou?.(); return { ok: true }; };
 
   const presentes = criarPresentes(estado, { pedir: async (nome, corpo = {}) => { const r = await comSessao(`/rest/v1/rpc/${nome}`, { corpo }); if (['semInternet', 'erro'].includes(situacao)) conferir(); return r; }, pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
+  const amigos = criarAmigos({ pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base, mudou: () => jogo.mudou?.() });
   return {
     disponivel, precisaEntrar: () => disponivel() && !guarda?.usuario, formasDisponiveis: () => [...aceitas],
     situacao: () => (situacao === 'salvo' && importa(estado) !== importa(guarda.base) ? 'conferindo' : situacao), ultimo: () => ultimo,
@@ -199,9 +201,9 @@ export function criarNuvem(estado, jogo) {
       if (!guarda?.usuario) { if (r.chave) guardarChave(''); return; } // jogo reinstalado: as Chaves do iPhone sobrevivem, a conta entra de novo
       if (!aparelho) { anotar('nuvem: o iPhone não respondeu', r.erro || ''); return por('erro'); }
       if (!r.chave) return por('expirou');
-      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); presentes.buscar();
+      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); presentes.buscar(); amigos.buscar();
     },
-    presentes,
+    presentes, amigos,
     /** { ok, nova } ou { erro }. Só responde com o progresso resolvido. */
     async entrar(forma) {
       const p = await provar(forma); if (p.erro) return p;
@@ -245,6 +247,6 @@ export function criarNuvem(estado, jogo) {
       limpar(); return true;
     },
     /** Saiu da tela: manda já, antes de o iPhone congelar o app. Voltou: vê se outro aparelho jogou. */
-    tela(fora) { if (!disponivel()) return; if (!fora) { voltarAoRelogio(); pegarHora(); conferir().then(() => presentes.buscar()); return; } sairDoRelogio(); if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
+    tela(fora) { if (!disponivel()) return; if (!fora) { voltarAoRelogio(); pegarHora(); conferir().then(() => { presentes.buscar(); amigos.buscar(); }); return; } sairDoRelogio(); if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
   };
 }

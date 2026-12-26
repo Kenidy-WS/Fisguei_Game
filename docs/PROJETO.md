@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 26/12/2026, versão 0.21.2. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
+Regras em vigor. Atualizado em 26/12/2026, versão 0.22.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -11,7 +11,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - O jogo inteiro funciona sem internet depois da primeira entrada.
 
 ## Regiões e peixes
-60 espécies, 12 por região. Níveis para abrir: Lago da Fazenda 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
+87 espécies: Lago 16, Jauru 15, Pantanal 15, Amazônia 20, Litoral 21. O marlim e o mero, lendários do Litoral, voltam para a água. Níveis para abrir: Lago da Fazenda 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
 - Cada peixe morde mais em um horário do relógio real, e tem uma isca preferida. Nunca bloqueia. É valor de jogo, não dado científico.
 - **Cardume:** ponto que borbulha, com mais peixe raro e mordida mais rápida; muda após 3 capturas ali.
 - **Peixe do dia** paga em dobro; nunca é lendário. **Lendário** só no fundo.
@@ -66,7 +66,10 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre no Armário > Aparência.
 - **Peixes em mais de uma região** (`tambem` em `peixes.js`): dourado, pintado, piraputanga e pacu também vivem no Jauru; cachara e pacu, também no Pantanal. Contam no álbum da região de origem.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
-- **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita em 26/12): Pantanal no 2º dia, Amazônia no 8º, Litoral no 17º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 17 mil. O fim está curto: proposta de mudança em `ROADMAP.md`, seção 4, à espera dele.
+- **Curva:** `xpNecessario` é reta até o nível 4 e depois sobe mais. Tralha graus 3 a 5: 1.100, 3.400 e 8.500.
+- **Maestria por peixe** (`METAS_MAESTRIA`): bronze, prata e ouro por quantidade; o ouro pede um troféu. Sai do álbum, sem campo novo. Paga moedas e XP, libera molduras e títulos (`TITULOS_MAESTRIA`, escolhido em `estado.titulo`).
+- **De colecionador:** duas varas, três pinturas e cinco roupas, de 3.500 a 22.000. Nunca mais fortes que a vara de carbono.
+- **Economia** (`ferramentas/economia.js`, refeita em 26/12 com 87 peixes; 15 min por dia, entre parênteses 45): Amazônia no dia 8 (3), Litoral no 22 (8), 87 espécies perto do 52 (19), tralha no máximo no 49 (21).
 
 ## Voltar todo dia
 - **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio contra pescadores do jogo; 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
@@ -87,16 +90,18 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 
 ## Som e vibração
 - O som toca mesmo com o iPhone no silencioso e só com o jogo na tela.
-- **Sons gravados** (`sons.js`, arquivos em `src/sons/`), com os volumes que o Kenidy escolheu em 25/12 e corrigiu em 26/12, depois de ouvir no iPhone: grilo e sapo quase sumidos, conquista grave e curta, molinete mais baixo, arremesso mais alto. A isca na água e as moedas seguem feitas por código. Sem som, por escolha dele: mordida, peixe se debatendo e batida da briga.
+- **Sons gravados** (`sons.js`, arquivos em `src/sons/`), com os volumes que o Kenidy escolheu em 25/12 e corrigiu em 26/12, depois de ouvir no iPhone: grilo e sapo quase sumidos, conquista grave e curta, molinete mais baixo, arremesso mais alto. A isca na água e as moedas seguem feitas por código. Sem som, por escolha dele: recolher a linha, mordida, peixe se debatendo e batida da briga.
 - **Mira:** estalo baixo do molinete a cada trecho de linha e um toque macio no ponto certo.
 - **Música por mapa** (`trilha.js`, `src/musicas/`, composta em `arte/musica/temas.py`): Lago, viola e assobio; Jauru, xote; Pantanal, chamamé; Amazônia, carimbó; Litoral, tambor de aço. Toca o tema, 12 s de respiro, 1 minuto da música calma e volta. **A calma é de todos os mapas** e, à noite, toca quase o tempo todo. Aprovadas por ele em 26/12, com menos agudos e bem sutis; volume próprio nos Ajustes.
-- **Molinete:** recolher é um chiado baixo e contínuo (`som.recolhe`). Os estalos só tocam quando o peixe leva linha, e na mira, mais baixos.
+- **Molinete:** recolher não tem som (decisão dele, 26/12). Os estalos só tocam quando o peixe leva linha, e na mira, mais baixos.
 - **O som entra aos poucos:** 9 s ao abrir (água, depois bichos, depois música), 5 s ao voltar para o jogo, 6 s ao viajar.
 - Nos Ajustes, o meio do controle é o volume aprovado. Som novo só entra com aprovação dele.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.
 
 ## Conta e progresso
 Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. Hoje só pela Apple; Google e e-mail estão prontos no código e aparecem quando forem configurados (`CONFIGURAR-LOGIN.md`). Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
+
+**Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Fica escondido até o servidor ter as funções.
 
 ## Regras técnicas de fluidez e cena
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
