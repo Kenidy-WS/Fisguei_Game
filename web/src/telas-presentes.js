@@ -9,7 +9,7 @@ const ERRO = {
 const LACO = '<svg class="laco" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22h32v20H8z" fill="#c8472f"/><path d="M5 14h38v9H5z" fill="#e0593c"/><path d="M20 14h8v28h-8z" fill="#f2b441"/><path d="M24 14c-3-10-15-12-14-5 .4 4 7 5 14 5zm0 0c3-10 15-12 14-5-.4 4-7 5-14 5z" fill="none" stroke="#f2b441" stroke-width="3.500" stroke-linejoin="round"/><path d="M5 14h38v9H40v19H8V23H5z" fill="none" stroke="#5b2a18" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 export function telasDePresentes(kit) {
-  const { el, html, grupo, acoes, abrir, som, vibrar, topo, folha, janela, comVolta, abrirAjustes } = kit, P = () => acoes.nuvem?.presentes;
+  const { el, html, icone, grupo, acoes, abrir, som, vibrar, topo, folha, janela, comVolta, abrirAjustes } = kit, P = () => acoes.nuvem?.presentes;
   const tem = () => !!acoes.nuvem?.disponivel() && !!P();
   const aberta = () => !janela.hidden && folha.querySelector('h2')?.textContent === 'Presentes';
   const data = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -46,7 +46,7 @@ export function telasDePresentes(kit) {
     presentes: abrirPresentes,
     /** Linha pronta para os Ajustes, com a marca de quantos esperam. Vazio fora do app ou sem nuvem. */
     atalhoPresentes() {
-      if (!tem()) return []; const n = P().lista().length, b = html('button', 'linha portaPresentes', `${LACO}<b>Presentes<small>${n ? `${n} para receber` : 'Resgatar código'}</small></b>${n ? `<em>${n}</em>` : ''}<i class="seta"></i>`);
+      if (!tem()) return []; const n = P().lista().length, b = html('button', 'linha portaPresentes', `${icone('presente', 24)}<b>Presentes<small>${n ? `${n} para receber` : 'Resgatar código'}</small></b>${n ? `<em>${n}</em>` : ''}<i class="seta"></i>`);
       b.onclick = () => { som.toque(); abrirPresentes(); }; return [grupo('Recompensas', b)];
     },
   };

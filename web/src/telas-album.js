@@ -108,7 +108,7 @@ export function telasDoAlbum(kit, telas) {
     const alto = el('div', 'ficha'), meio = html('div', 'meio', `<input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false"><button class="tituloDele"><b>${titulo()}</b></button><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP</span>`);
     const r_ = el('button', 'semfundo'); r_.append(quadroDele(), el('small', null, 'Moldura')); r_.onclick = () => { som.toque(); perfil(!trocando); }; alto.append(r_, meio);
     meio.querySelector('.tituloDele').onclick = () => { som.toque(); titulos(); };
-    const nome = meio.querySelector('input'); nome.value = estado.nome || ''; nome.onchange = () => { estado.nome = nome.value.trim(); acoes.mudou(); }; nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
+    const nome = meio.querySelector('input'); nome.after(...telas.codigoNoPerfil()); nome.value = estado.nome || ''; nome.onchange = () => { estado.nome = nome.value.trim(); acoes.mudou(); }; nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
     const partes = [alto];
     if (trocando) { const g = el('div', 'molduras'); for (const m of MOLDURAS) { const b = el('button', estado.moldura === m.id ? 'sel' : ''); b.append(quadroDele(m.id), el('b', null, m.nome), el('span', null, temMoldura(m, estado, med) ? '' : m.ouros ? `Ouro em ${m.ouros} peixes` : `${m.pede} medalhas`)); b.disabled = !temMoldura(m, estado, med); b.onclick = () => { som.toque(); estado.moldura = m.id; acoes.mudou(); perfil(true); }; g.append(b); } partes.push(g); }
     const num = (v, x) => `<div><b>${v}</b><span>${x}</span></div>`, tem = ACHADOS.filter((a) => estado.achados[a.id]).length;

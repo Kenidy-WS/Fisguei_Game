@@ -156,6 +156,7 @@ Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmoheg
 | `hora_do_servidor()` | hora em milissegundos | pronta (`0002`), no ar desde a 0.21.0 |
 | `presentes`, `codigos`, `resgates`, `codigos_errados` | presentes e códigos; sem acesso direto pelo app | pronta (`0004`, no ar em 25/12) |
 | `meus_presentes()`, `receber_presente(id)`, `resgatar_codigo(codigo)` | o que espera por mim; resgate uma vez por conta, com prazo e limite | pronta (`0004`, no ar em 25/12) |
+| `jogadores`, `amizades`, `bloqueios`, `denuncias`, `amigos_errados`, `palavras_vetadas` e as sete funções da seção 10 | amigos; sem acesso direto pelo app | **escrita e testada (`0005`), ainda NÃO aplicada** |
 | Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
 
 **Não é preciso tabela nova para o jogo offline:** a junção acontece no aparelho e o controle por `versao` já evita sobrescrever.
@@ -188,6 +189,7 @@ Os botões aparecem sozinhos quando a forma é ligada no Supabase (o jogo lê `/
 | **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | código no `main` desde a 0.21.0; falta configurar e provar no iPhone |
 | **11C** | Hora do servidor | mudar a data do iPhone não rende prêmio com internet | **no ar na 0.21.0**; falta provar no iPhone |
 | **Presentes** | Presentes e códigos pelo painel do Supabase | um item criado no painel chega uma vez só | **no ar na 0.21.0**; falta criar um presente no painel e provar no iPhone |
+| **Amigos** | Funções da seção 10 | duas contas se adicionam, veem o álbum, bloqueiam e apagam | testado fora do banco real (26/12); falta aplicar a `0005` e conferir no servidor |
 | **11D** | Loja: revogar a Apple ao apagar, política de privacidade, revisão do login obrigatório | pronto para publicar | a fazer |
 
 ### Configuração feita pelo Kenidy (25/12)
@@ -200,7 +202,7 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 - Banco: permissões e versões num Postgres real (`supabase/testes/regras.sql`).
 - Ponta a ponta, com as telas e dois aparelhos simulados: 43 conferências (`supabase/testes/ponta_a_ponta.py`), cobrindo a lista acima.
 
-A cada mudança na conta, rodar as três de novo. Última completa: 25/12, sobre a 0.21.0. Na 0.21.2 rodou só a junção.
+A cada mudança na conta, rodar as três de novo. Última: 26/12, sobre a 0.22.0 (43 + 43 + 23 ok).
 
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
@@ -216,6 +218,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 11:10 | Jogo | **Nuvem, em aberto com o Kenidy:** configurar Google e e-mail (`CONFIGURAR-LOGIN.md`), provar um presente de verdade e o modo avião no iPhone. Depois: perfil público e amigos (`ROADMAP.md`). |
 | 26/12 11:50 | Jogo | **0.21.3.** **Visual:** mexi, por pedido do Kenidy, no carregamento: `index.html` (`.arte` agora é uma caixa com imagem embutida e vídeo por cima), `visual.css` (`puxaCorda`, `.chegando`), `pronto()` e a tela nativa (`LaunchScreen.storyboard`). E em `simularLinha`: a linha desenhada é `traco`. Traga o `main`. **Nuvem:** o Kenidy liberou perfil e amigos; Google, e-mail e a prova do presente ficam parados. |
 | 26/12 13:10 | Jogo | **0.22.0: progressão, 27 peixes e amigos.** **Nuvem:** criar as funções da seção 10; arquivo novo `nuvem-amigos.js` e 4 linhas em `nuvem.js` (importar, criar, buscar ao abrir e ao voltar). São seus daqui em diante. `xpNecessario` mudou: a junção usa a mesma função, então segue valendo. **Visual:** formatos novos em `peixe3d.js`, duas varas e três pinturas em `varas3d.js`, cinco roupas em `roupas.js`. Traga o `main`. |
+| 26/12 14:20 | Nuvem | **Amigos: `0005_amigos.sql` pronta e testada, ainda NÃO aplicada no Supabase** (a confirmação do painel expirou). Até lá o recurso segue escondido. **Jogo:** pode trazer o ramo `nuvem`; mudei só três linhas: `nuvem.js` busca os amigos logo depois de entrar (conta nova só via o botão ao reabrir) e envia `titulo` como envia `moldura`; `nuvem-amigos.js` tira da lista quem desfez a amizade. Pedidos (recebidos e enviados) trazem só nome, nível, moldura e roupa; `titulo`, `especies` e `total` vêm vazios até aceitar. Botão de jogar agora é `.naPlaca`: atualizei `ponta_a_ponta.py`. |
 | 26/12 14:45 | Visual | **PRONTO PARA JUNTAR: ramo `visual`**, com o `main` 0.22.0 dentro. Aprovado pelo Kenidy: foto da captura nova com três molduras e sete acessórios refeitos. **Jogo:** arquivos novos `molduras.js` e `acessorios.js`; mexi em `main.js` (`fotografar`, agora com a moldura, e `soltarFoto`), `telas-captura.js` (`abrirFoto`), `sistema.js` e o estilo de `#foto` (saiu de `estilo.css` para `visual.css`). Número da versão sem mudança. Não testado no iPhone. **Nuvem:** campo novo só do aparelho, `molduraFoto`, já em `DAQUI`. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
@@ -241,3 +244,13 @@ O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **E
 **Campo novo em `estado`:** `titulo` (texto, `''` por padrão), com a regra "escolha". Maestria não tem campo: sai de `album`.
 
 **Pronto quando:** duas contas de teste se adicionam pelo código, uma vê o álbum da outra, bloquear e apagar a conta funcionam, e quem não é amigo recebe `recusou`. Exemplo que segue o contrato: `amigos` em `web/teste/conta-falsa.js`; teste das telas: `ferramentas/robo/amigos.py`.
+
+### Como ficou no servidor (Chat Nuvem, 26/12)
+- **Quem ainda não aceitou** aparece só com nome, nível, moldura e roupa. Os outros campos vêm vazios.
+- **Bloquear e denunciar** só valem para quem é amigo, tem pedido em aberto ou já foi bloqueado por mim; fora disso, `recusou`. Não há tela para desbloquear: apaga-se a linha em `bloqueios`, no painel.
+- **`cheio`** vale para os dois lados: 50 amigos, 30 pedidos enviados e 30 recebidos.
+- **Nomes:** a lista fica em `palavras_vetadas`, editável no painel. `solta` ligada: só a palavra inteira (não pega "Araputanga"). O nome guardado do jogador não muda, só o que os outros veem.
+- **Denúncias:** tabela `denuncias`, com o nome como estava no dia e a coluna `resolvida`.
+- O progresso vem do aparelho e pode ser adulterado: tudo o que vai para outra pessoa é limpo e tem teto. Nível e álbum de amigo não provam nada.
+
+**Testes:** `supabase/testes/amigos.sql` (depois de `regras.sql`, 44 conferências), `amigos_ao_mesmo_tempo.py` (pedidos no mesmo instante) e `PARTE=3` de `ponta_a_ponta.py` (o jogo com dois aparelhos). Rodar as partes uma de cada vez: juntas, a máquina atrasa e dá falha falsa.
