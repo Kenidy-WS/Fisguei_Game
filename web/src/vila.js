@@ -40,7 +40,7 @@ export function erguerArmazem({ add, V, E, caixa, cil, bate, haste, G, inteiro, 
     ad(caixa(1.5, 0.72, 0.1, 0.1), '#8a5530', V(0, -0.42, 0)); ad(caixa(1.36, 0.58, 0.12, 0.08), '#fbe9c6', V(0, -0.42, 0));
     ad(G.bola, cor, V(-0.06, -0.42, 0.05), null, V(0.38, 0.19, 0.06)); ad(new G.cone(0.2, 0.26, 4), cor, V(0.4, -0.42, 0.05), E(0, 0, Math.PI / 2), V(1, 1, 0.3)); ad(G.bola, '#fffaf0', V(-0.27, -0.38, 0.1), null, V(0.05, 0.05, 0.02)); ad(G.bola, '#1c120b', V(-0.28, -0.38, 0.115), null, V(0.025, 0.025, 0.015));
     for (const l of [-0.55, 0.55]) ad(cil(0.015, 0.015, 0.16, 6), '#5b6a70', V(l, 0, 0));
-  });
+  }, [0, -1.88, -0.62, 2.5]); // some junto com o armazém
   placa.position.copy(em(0, 3.38, 0.62)); placa.rotation.y = a; giram.push((t) => { placa.rotation.z = Math.sin(t * 1.1) * 0.03; });
   for (const l of [-0.62, 0.62]) add(cil(0.05, 0.05, 1.05), '#6f4c30', em(l, 2.95, 0.56), rot);
 }

@@ -191,7 +191,7 @@ export function criarPescador(cena) {
   };
   function vestir(r) {
     const [base_, tipo_, cor2_] = r.camisa.split('|'); camisa.color.set(base_); camisaEsc.color.set(base_).multiplyScalar(0.8); estampa.tipo.value = { listra: 1, xadrez: 2, flor: 3 }[tipo_] || 0; estampa.cor2.value.set(cor2_ || '#ffffff');
-    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(COR_CHAPEU[r.chapeu] || '#e9663c');
+    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu?.[0] === '#' ? r.corChapeu : COR_CHAPEU[r.chapeu] || '#e9663c');
     for (const g of [chapeu, naCara, noCorpo, pelo]) g.clear();
     topete.visible = false; CABELOS[r.cabelo](['nenhum', 'viseira', 'flores', 'ipe'].includes(r.chapeu));
     const ela = r.corpo === 'ela'; for (const c of cilios) c.visible = ela; if (ela) brincos(ouro);

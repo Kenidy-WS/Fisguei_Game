@@ -237,7 +237,7 @@ export function criarUI(estado, acoes) {
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
     if (v) { const r = await perguntar(true); if (r === 'nao') { estado.avisos.ligado = false; acoes.mudou(); return abrirAvisos(true); } }
-    estado.avisos.ligado = v; acoes.mudou(); marcar(estado); abrirAvisos();
+    estado.avisos.ligado = v; if (v) estado.avisos.convidado = true; acoes.mudou(); marcar(estado); abrirAvisos();
   }
   function abrirAvisos(recusado = false) {
     const liga = (titulo, texto, valor, fn, apagada) => { const l = html('div', 'linha' + (apagada ? ' apagada' : ''), `<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b>`), b = el('button', 'chave' + (valor ? ' ligada' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-label', titulo); b.setAttribute('aria-checked', !!valor); b.disabled = !!apagada; b.onclick = () => { som.toque(); fn(!valor); }; l.append(b); return l; };
@@ -247,8 +247,13 @@ export function criarUI(estado, acoes) {
     if (A.ligado && !recusado) perguntar(false).then((r) => { if (r === 'nao' && folha.querySelector('h2')?.textContent === 'Notificações') abrirAvisos(true); });
   }
   /** Convite único, depois do primeiro brinde ou no segundo dia. Só quem aceita vê a pergunta do iPhone. */
-  function convite() {
-    if (estado.avisos.convidado) return; estado.avisos.convidado = true; acoes.mudou();
+  /** Convite para ligar as notificações, uma vez só. Quem já ligou (ou já recusou no iPhone) não vê. */
+  async function convite() {
+    if (estado.avisos.convidado) return;
+    const estava = folha.querySelector('h2')?.textContent, r = await perguntar(false); if (estado.avisos.convidado) return;
+    if ((estado.avisos.ligado && r === 'sim') || r === 'nao') { estado.avisos.convidado = true; return acoes.mudou(); }
+    if (folha.querySelector('h2')?.textContent !== estava) return; // mudou de tela enquanto perguntava: fica para outra hora
+    estado.avisos.convidado = true; acoes.mudou();
     const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Ativar notificações'), nao = el('button', 'secundario', 'Agora não');
     sim.onclick = async () => { som.toque(); const r = await perguntar(true); estado.avisos.ligado = r !== 'nao'; acoes.mudou(); marcar(estado); fechar(); }; nao.onclick = () => { som.toque(); fechar(); };
     c.append(html('div', 'selo', icone('sino', 40)), el('h2', null, 'Ativar notificações?'), el('p', null, 'Avisamos sobre o prêmio diário, o torneio e os eventos. No máximo uma por dia. Você pode mudar isso nos Ajustes.'), sim, nao);

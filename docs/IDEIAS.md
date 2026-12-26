@@ -137,6 +137,34 @@ Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
 | 25/12 21:32 | Ter como liberar itens também nos próximos desenvolvimentos | a planejar, junto dos presentes |
 | 25/12 21:59 | Dicas na tela: não é contra cartão, a forma antiga é que estava ruim; posição e uso melhores, com cara profissional | **0.20.0** (falta ele validar) |
 
+## Teste da 0.20.0 e pedidos de 25/12, 23:26 a 26/12, 00:13
+Todos do Kenidy. "0.21.0" quer dizer feito, falta ele validar no iPhone.
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Briga fácil, curta e sem emoção: "é o ponto que mais me incomoda" | 0.21.0 |
+| Selo da captura cortado no canto; pescador dando pulinhos | 0.21.0 |
+| Carregamento trava e volta | 0.21.0 |
+| Tirar a saudação do início; tirar o ícone de som; slogan maior | 0.21.0 |
+| **Detesta a tela de início**: quer uma nova, feita pelo chat Visual | Chat Visual |
+| Dicas repetitivas e mal colocadas; "Arraste para girar" só 2 ou 3 vezes | 0.21.0 |
+| Peixe invisível à noite; tamanho na captura igual ao informado | 0.21.0 |
+| Peixe deve começar com a barriga para dentro, virada para o pescador | 0.21.0 |
+| Óculos escuros quadrados, pretos, sem marca | 0.21.0 |
+| Cadeirinha montada no cenário; recolhe ao andar | 0.21.0 |
+| Loja e Visual confusos e carregados; melhorar a navegação | 0.21.0 |
+| Roupa com cor fixa; cor livre só onde é pertinente (acessórios lisos) | 0.21.0 |
+| Quando criar o personagem | 0.21.0 |
+| Linha de pesca mais fina | 0.21.0 |
+| Aprovar os sons e volumes antes de entrar no jogo; passos bem sutis | feito em 25/12, 23:48; 0.21.0 |
+| Som e música entrando aos poucos, "alguns bons segundos" | 0.21.0 |
+| Mais opções de cada som, para alternar | melhoria |
+| Som de moeda melhor, "mais moeda mesmo": o atual é o que menos gostou | a procurar |
+| Se os sons gravados não mantiverem o nível do cenário, voltar aos antigos e só completar o que faltava | ele decide na 0.21.0; volta tirando a linha em `MESA` (`sons.js`) |
+| Tuiuiú sem o corpo na captura | 0.21.0 |
+| Convite de notificações aparecia para quem já tinha ativado | 0.21.0 |
+| Notificações: nem maçante, nem poucas demais | 0.21.0, até duas por dia |
+
 ## Sugestões do Duet, não são pedidos dele
 Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 

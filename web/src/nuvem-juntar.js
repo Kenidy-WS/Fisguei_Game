@@ -3,7 +3,7 @@
 import { xpNecessario } from './regras.js';
 
 /** Ajustes de cada aparelho: não sobem nem descem. */
-export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida'];
+export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'mesa', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida'];
 const ordenado = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? v.map(ordenado) : Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] != null).map((k) => [k, ordenado(v[k])]))) : v);
 /** Texto que só muda se o progresso mudou: não liga para ordem dos campos, relógio nem ajustes do aparelho. */
 export const retrato = (p) => { const d = { ...p }; for (const k of [...DAQUI, 'relogio', 'relogioDia', 'recebidos']) delete d[k]; return JSON.stringify(ordenado(d)); };

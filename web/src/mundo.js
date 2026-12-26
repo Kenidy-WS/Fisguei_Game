@@ -143,8 +143,13 @@ function montar(id, festa) {
     grupo.add(m);
     return m;
   };
-  /** Objeto separado, para poder se mexer. */
-  const solto = (fn) => { const l = []; fn((geo, hex, pos, rot, esc) => peca(l, geo, hex, pos, rot, esc)); return malhaDe(l); };
+  /** Objeto separado, para poder se mexer. Ele some por inteiro ou não some: nunca só um pedaço. esfera: [x, y, z, raio], para partes que somem juntas. */
+  const solto = (fn, esfera = null) => {
+    const l = []; fn((geo, hex, pos, rot, esc) => peca(l, geo, hex, pos, rot, esc));
+    if (!esfera && !inteiro) { const b = new THREE.Box3(); for (const g of l) { g.computeBoundingBox(); b.union(g.boundingBox); } const q = b.getBoundingSphere(new THREE.Sphere()); if (q.radius < 2.5) esfera = festivo || b.max.y > 1.15 ? [...q.center.toArray(), q.radius] : [0, 0, 0, 0]; }
+    if (esfera) for (const g of l) { const a = g.attributes.inteiro.array; for (let i = 0; i < a.length; i++) a[i] = Math.round((esfera[i % 4] / 40) * 32767); }
+    return malhaDe(l);
+  };
   const elipse = (hex, p, sx, sy, sz, g = G.bola, a = add) => a(g, hex, p, E(0, rnd(0, 6), 0), V(sx, sy, sz));
   const folhas_ = (hex, p, sx, sy, sz) => { const [massa, folha] = um(G.copas), giro = E(rnd(-0.2, 0.2), rnd(0, 6), 0), t = V(sx, sy, sz); add(massa, hex, p, giro, t); const q = quieta; quieta = true; add(folha, hex, p, giro, t); quieta = q; };
   const haste = (a, b, r1, r2, hex, ad = add, s = 8) => {

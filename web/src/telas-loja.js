@@ -1,9 +1,9 @@
 import { VARAS, ISCAS, TRALHA, GRAUS, EQUIPAMENTO } from './regras.js';
-import { CATEGORIAS, ROUPA_PADRAO, chaveItem, com, emUso, temItem } from './roupas.js';
+import { CATEGORIAS, ROUPA_PADRAO, chaveItem, com, COR_CHAPEU, emUso, temItem } from './roupas.js';
 import { ISCA } from './desenhos.js';
 import { sorte, hoje } from './relogio.js';
 
-const COR = ['pele', 'corCabelo', 'boia'];
+const COR = ['pele', 'corCabelo', 'corChapeu', 'boia'];
 const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda a diferença.', 'Linha boa segura peixe grande.', 'Para dourado e tucunaré, leve uma artificial.', 'Dizem que há peixe grande na água funda.', 'Leve umas iscas extras, sempre ajuda.', 'Com chuva, os bagres aparecem mais.'];
 const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['artificial', 1, 90], amazonia: ['fruta', 9, 75], litoral: ['artificial', 1, 90] };
 
@@ -76,7 +76,7 @@ export function telasDaLoja(kit, telas) {
   function ligar(id, v) { estado.equip[id] = v; if (id === 'polarizado') estado.roupa.polarizado = v; acoes.mudou(); }
 
   // ---------- provador: a Loja vende, o Armário veste o que já é seu. As duas mostram o próprio boneco ----------
-  const GRUPOS = [['Roupa', 'Roupa'], ['Pessoa', 'Aparência'], ['Pesca', 'Pesca']], NA_LOJA = ['traje', 'chapeu', 'acessorio', 'vara', 'boia'], dela = (g) => CATEGORIAS.filter((c) => c[3] === g);
+  const GRUPOS = [['Roupa', 'Roupa'], ['Pessoa', 'Aparência'], ['Pesca', 'Pesca']], NA_LOJA = ['traje', 'chapeu', 'corChapeu', 'acessorio', 'vara', 'boia'], dela = (g) => CATEGORIAS.filter((c) => c[3] === g);
   let naLoja = 'traje', noArmario = 'traje';
   function provador(modo, cat = modo === 'loja' ? naLoja : noArmario, escolhido = null) {
     const loja_ = modo === 'loja'; if (loja_) naLoja = cat; else noArmario = cat;
@@ -92,11 +92,12 @@ export function telasDaLoja(kit, telas) {
       const atual = escolhido ?? (loja_ ? null : usa), grade = el('div', 'roupas' + (COR.includes(cat) ? ' cores' : '')); acoes.vestir(atual ? com(estado.roupa, cat, atual) : estado.roupa);
       for (const i of itens) {
         const [v, nome, preco, nivel] = i, b = el('button', 'roupa' + (atual === v ? ' sel' : '') + (loja_ && meu(i) ? ' meu' : ''));
-        if (COR.includes(cat)) b.append(html('i', '', '')), (b.firstChild.style.background = v); else b.append(figura(() => (cat === 'vara' ? acoes.fotoVara(estado.vara, v) : acoes.retratoDele(com(estado.roupa, cat, v), ['chapeu', 'cabelo', 'corpo'].includes(cat) ? false : v === 'mochila' || v === 'remo' ? 'costas' : !['bigode', 'barba', 'oculos', 'nenhum'].includes(v)))));
+        if (COR.includes(cat)) b.append(html('i', '', '')), (b.firstChild.style.background = v === 'propria' ? COR_CHAPEU[estado.roupa.chapeu] || '#cbb992' : v); else b.append(figura(() => (cat === 'vara' ? acoes.fotoVara(estado.vara, v) : acoes.retratoDele(com(estado.roupa, cat, v), ['chapeu', 'cabelo', 'corpo'].includes(cat) ? false : v === 'mochila' || v === 'remo' ? 'costas' : !['bigode', 'barba', 'oculos', 'nenhum'].includes(v)))));
         b.append(el('b', null, nome)); if (loja_) b.append(html('span', '', meu(i) ? 'É seu' : nivel > estado.nivel ? `Nível ${nivel}` : moedaTxt(preco))); else if (usa === v) b.append(el('span', null, 'Em uso'));
         b.onclick = () => { som.toque(); if (!loja_) { estado.roupa = com(estado.roupa, cat, v); acoes.mudou(); } provador(modo, cat, loja_ ? v : null); };
         grade.append(b);
       }
+      if (cat === 'corChapeu' && !COR_CHAPEU[estado.roupa.chapeu]) partes.push(el('p', 'detalhe centro', 'O chapéu em uso tem cor fixa. A cor aparece no boné e nos outros chapéus lisos.'));
       partes.push(grade); const it = loja_ && atual && todos.find((i) => i[0] === atual);
       if (it) {
         const dono = meu(it), falta = it[2] - estado.moedas, b = html('button', 'principal comprar', dono ? 'Vestir' : it[3] > estado.nivel ? `Disponível no nível ${it[3]}` : falta > 0 ? `Faltam ${falta} moedas` : `Comprar por ${it[2]} moedas`);
