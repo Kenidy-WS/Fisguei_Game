@@ -21,7 +21,7 @@ Atualizado em 26/12/2026, 11:10. Documentos revisados contra o código nesta dat
 |---|---|---|
 | Jogo | `main` | espera a decisão da progressão e o teste da 0.21.2 |
 | Nuvem | `nuvem` | tudo no `main`; falta configurar o login (`CONFIGURAR-LOGIN.md`) |
-| Visual | `visual` | tudo no `main`; sem entrega pendente |
+| Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
@@ -42,7 +42,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.2. Os ramo
 - **Pescador:** `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
 - **Peixes:** `peixe3d.js`. Cada espécie aponta para um formato (`FORMAS`, `DE`).
 - **Marca e ícone aprovados:** em uso em `web/src/logo.svg` e `App/Assets.xcassets/AppIcon.appiconset/icone.png`. Logo em PNG e ícone em vetor em `arte/marca/final/`. O desenho sai de `fina.py` e `icone_final.py`, com a base em `letras.py`, `nova.py` e `icones2.py`.
-- **Carregamento e início:** `arte/telas/`. **Tela do mapa:** `arte/mapa/gerar.py`.
+- **Carregamento e início:** `arte/telas/`. **Fala e bilhete:** `arte/avisos/`. **Tela do mapa:** `arte/mapa/gerar.py`.
 
 ## Armadilhas conhecidas
 - **Nada montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()`. Era a causa das quedas de fluidez.
@@ -59,6 +59,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.2. Os ramo
   - `pescar.py REGIAO`: pesca sozinho e acusa travas e erros. `tutorial.py`: conta nova.
   - `telas.py`: todas as abas e itens. `inicio.py`: abertura, captura e foto.
   - `avisos.py`: quantas vezes cada aviso aparece. `som.py`: volume que sai. `desenho.py`: peso de cada região.
+- **Capturas para avaliar o visual** (`ferramentas/visual/LEIAME.md`): qualquer região, hora e ângulo; peixe quadro a quadro; confere se a fala cobre a ação.
 - **Economia e pescaria:** topo de `ferramentas/economia.js` e de `ferramentas/pesca.js`.
 - **Músicas:** `arte/musica/temas.py`, tocadas por `tocar.py`; o resultado vai para `web/src/musicas/`.
 - **Enviar ao TestFlight:** subir o número nos três lugares (`CLAUDE.md`), criar `estavel-<versão no ar>`, `git push origin main` e `git push -f origin main:testflight`. Conferir o resultado em Actions e anotar em `PUBLICACAO.md`.
