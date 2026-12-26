@@ -55,6 +55,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
 - **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): senta ao lançar, 10% a mais de XP.
 - **5 iscas**, roupas, conjuntos e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
+- **Cor das roupas é fixa** (decisão de 25/12). Trocar cor por peça está em pausa.
 - **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita na 0.20.0): Pantanal no 2º dia, Amazônia no 8º, Litoral no 18º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
 
 ## Voltar todo dia

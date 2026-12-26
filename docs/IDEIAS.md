@@ -128,6 +128,8 @@ Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
 | 25/12 | Frases da briga embaixo, perto do botão, e rápidas demais | **0.20.0** (falta ele validar) |
 | 25/12 | Barra "Linha" com visual fraco | **0.20.0** (falta ele validar) |
 | 25/12 | Ícone de iscas confuso | Chat Visual |
+| 25/12 | Ícone de iscas: não gostou do pote nem da caixa; quer anzol, sem a minhoca atravessada, e sente que "falta algo" | Chat Visual, em escolha |
+| 25/12 | Roupas com cor fixa por enquanto; talvez trocar só a cor de acessório, mais tarde | em pausa |
 | 25/12 | Tamanho e peso dos peixes fora do real (ex.: mandi) e tamanho do peixe na captura | **0.20.0** (falta ele validar) |
 | 25/12 | Sons sutis de arremesso, recolhimento e passos | junto da onda de som |
 | 25/12 | Trocar peças dos conjuntos uma a uma (já dá) e mudar a cor delas (só o chapéu tem) | a decidir |
