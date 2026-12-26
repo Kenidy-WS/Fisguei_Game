@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 26/12/2026, na 0.21.2 (pronta, ainda não enviada). Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 26/12/2026, na 0.21.2. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -18,6 +18,7 @@ Atualizado em 26/12/2026, na 0.21.2 (pronta, ainda não enviada). Plano aprovado
 | Emoção | Briga em três atos, Loja e Armário, sons gravados | 0.21.0 |
 | N2 e N3 | Hora do servidor; presentes e códigos | 0.21.0 |
 | Correções | Botão único, acessórios combinados, abas | 0.21.1 |
+| Som e início | Telas de início, captura e recados do Visual, música por mapa, pescadora, cadeirinha no cenário | 0.21.2 |
 
 ### Ondas propostas em `PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -35,8 +36,8 @@ Atualizado em 26/12/2026, na 0.21.2 (pronta, ainda não enviada). Plano aprovado
 | Social. Perfil público, amigos, dupla | não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Agora: 0.21.2, à espera do Chat Visual
-Pronta no `main`: telas de início e captura do Visual, cadeirinha no cenário, pescadora própria, avisos uma vez, som de mira, música por mapa. **Não enviar** antes de o Visual escrever "pronto para juntar" (pedido dele em 26/12).
+## 2. Agora: 0.21.2 no TestFlight
+Kenidy testa e manda o relatório.
 
 ## 3. Próximas ondas
 | Ordem | Onda | Entrega | Quem | Pronto quando |
@@ -45,7 +46,7 @@ Pronta no `main`: telas de início e captura do Visual, cadeirinha no cenário, 
 | 2 | Entrar com e-mail e Google | Configurar (`CONFIGURAR-LOGIN.md`) | Kenidy e Nuvem | Três formas funcionando |
 | 3 | Provar um presente | Criar um presente e resgatar | Kenidy e Nuvem | Chega uma vez só |
 | 4 | Perfil e amigos, 1ª parte | Perfil público e amigos por código, com álbum do amigo | Nuvem e Jogo | Duas contas se veem |
-| 5 | Mapas maiores | Jauru, Pantanal, Amazônia e Litoral do tamanho do Lago | Jogo | Cada um com dois ou mais pontos de pesca próprios |
+| 5 | Mapas maiores | Litoral primeiro (pedido dele), depois Jauru, Pantanal e Amazônia, do tamanho do Lago | Jogo | Cada um com dois ou mais pontos de pesca próprios |
 | 6 | Monetização | Anúncio opcional com recompensa e compra para remover anúncios (a confirmar) | Jogo | Testados no TestFlight |
 | 7 | Nome e beta externo | INPI; grupo de testadores | Kenidy | Um amigo jogando |
 | 8 | 11D, Loja | Exigências da Apple, ficha, capturas (`PUBLICACAO.md`) | todos | Aprovado pela Apple |

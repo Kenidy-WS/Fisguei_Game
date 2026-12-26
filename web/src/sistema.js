@@ -20,13 +20,13 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
   let bruto = window.fisgueiSalvo;
   if (!bruto) try { bruto = localStorage.getItem(CHAVE); } catch {}
-  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; if (lido.mesa !== 2) { delete lido.volEfeitos; delete lido.volAmbiente; delete lido.mesa; } return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, avisos: { ...p.avisos, ...lido.avisos }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
+  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; if (lido.mesa !== 2) { delete lido.volEfeitos; delete lido.volAmbiente; delete lido.mesa; } lido.volMusica ??= lido.volAmbiente ?? 0.5; return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, avisos: { ...p.avisos, ...lido.avisos }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
 }
 let avisarNuvem = () => {}, trocando = false;
 export const aoSalvar = (fn) => { avisarNuvem = fn; };
@@ -39,13 +39,13 @@ export function salvar(estado, quieto = false) {
 }
 /** Troca todo o progresso (veio da nuvem) e reabre o jogo. Sem "novo", começa do zero e mantém os ajustes do aparelho. */
 export function trocarProgresso(novo, atual) {
-  if (!novo) { novo = novoEstado(); for (const k of ['som', 'volEfeitos', 'volAmbiente', 'mesa', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida', 'relogio']) novo[k] = atual[k]; }
+  if (!novo) { novo = novoEstado(); for (const k of ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida', 'relogio']) novo[k] = atual[k]; }
   salvar(novo, true); trocando = true;
   if (nativo()) nativo().postMessage({ tipo: 'reabrir' }); else location.reload();
 }
 
 let ctx = null, ligado = true, pausado = false, saidaEfeitos = null, saidaAmbiente = null;
-const volumes = { efeitos: 0.5, ambiente: 0.5 };
+const volumes = { efeitos: 0.5, ambiente: 0.5, musica: 0.5 };
 const nivel = (v) => (v * 2) ** 1.5; // o meio do controle é o volume aprovado
 let entradaAmb = null, entradaEf = null;
 /** O som nunca entra de uma vez: o ambiente cresce do silêncio e os efeitos chegam um pouco antes. */
@@ -53,13 +53,13 @@ function crescer(amb = 9, efeitos = 3) {
   if (!ctx) return; const t = ctx.currentTime;
   for (const [g, s, de] of [[entradaAmb.gain, amb, 0.004], [entradaEf.gain, efeitos, 0.12]]) { g.cancelScheduledValues(t); g.setValueAtTime(de, t); g.exponentialRampToValueAtTime(1, t + s); }
 }
-let feitos = null, musicaSai = null; // sons feitos por código passam por aqui, para combinar com os gravados
+let feitos = null, musicaSai = null, saidaMusica = null, giro = null; // sons feitos por código passam por aqui, para combinar com os gravados
 function aplicarVolumes() {
   if (!ctx) return;
   saidaEfeitos.gain.value = nivel(volumes.efeitos);
-  saidaAmbiente.gain.value = nivel(volumes.ambiente);
+  saidaAmbiente.gain.value = nivel(volumes.ambiente); saidaMusica.gain.value = nivel(volumes.musica);
 }
-export function ajustarVolumes(efeitos, amb) { volumes.efeitos = efeitos; volumes.ambiente = amb; aplicarVolumes(); }
+export function ajustarVolumes(efeitos, amb, mus) { volumes.efeitos = efeitos; volumes.ambiente = amb; volumes.musica = mus; aplicarVolumes(); }
 export function somLigado(v) { ligado = v; if (!ctx) return; if (!v || pausado) ctx.suspend(); else if (ctx.state !== 'running') ctx.resume().then(() => crescer(5, 1), () => {}); }
 /** O som só toca com o jogo na tela: para ao minimizar, trocar de app ou bloquear. */
 export function pausarSom(v) {
@@ -77,7 +77,7 @@ export function iniciarSom() {
   ctx = new C();
   entradaEf = ctx.createGain(); entradaEf.connect(ctx.destination); saidaEfeitos = ctx.createGain(); saidaEfeitos.connect(entradaEf);
   entradaAmb = ctx.createGain(); entradaAmb.connect(ctx.destination); saidaAmbiente = ctx.createGain(); saidaAmbiente.connect(entradaAmb);
-  feitos = ctx.createGain(); feitos.gain.value = 0.3; feitos.connect(saidaEfeitos); musicaSai = ctx.createGain(); musicaSai.gain.value = 0.06; musicaSai.connect(saidaAmbiente);
+  feitos = ctx.createGain(); feitos.gain.value = 0.3; feitos.connect(saidaEfeitos); musicaSai = ctx.createGain(); musicaSai.gain.value = 0.06; saidaMusica = ctx.createGain(); saidaMusica.connect(entradaAmb); musicaSai.connect(saidaMusica); giro = null;
   aplicarVolumes();
   ctx.onstatechange = () => anotar('som:', ctx.state);
   anotar('som: criado', ctx.state);
@@ -125,7 +125,7 @@ function iniciarAmbiente() {
   const TEMA = { lago: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], jauru: [[196, 247, 294], [165, 196, 247], [262, 330, 392], [147, 185, 220]], pantanal: [[220, 277, 330], [147, 185, 220], [165, 208, 247], [220, 277, 330]], amazonia: [[165, 196, 247], [131, 165, 196], [147, 185, 220], [165, 196, 247]], litoral: [[175, 220, 262], [233, 294, 349], [131, 165, 196], [196, 233, 294]] };
   let passo = 0;
   const musica = () => {
-    if (ctx?.state === 'running' && ligado && !trilha(ctx, saidaAmbiente, cena.regiao)) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
+    if (ctx?.state === 'running' && ligado && !trilha(ctx, saidaMusica, cena.regiao, cena.noite)) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
     setTimeout(musica, 5200);
   };
   pedirSons();
@@ -174,8 +174,18 @@ export const som = {
   puxao: () => { tom(170, 0.28, 'sine', 0.2, 0, -70); sopro(0.4, 600, 220, 0.06, 0.12); },
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
   /** Mirando: estalo baixo do molinete, mais grave quanto mais longe. No ponto certo, um toque macio. */
-  mira: (longe = 5) => grava('molinete', 0.7, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
+  mira: (longe = 5) => grava('molinete', 0.45, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
   noPonto: () => tom(392, 0.09, 'sine', 0.05),
+  /** Recolhendo: um chiado baixo e contínuo, da família do arremesso. Os estalos ficam para quando o peixe leva a linha. */
+  recolhe(v) {
+    if (!ctx || !ligado || pausado) return;
+    if (!giro) {
+      if (!v) return; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), q = b.getChannelData(0); let x = 0;
+      for (let i = 0; i < n; i++) { x += ((Math.random() * 2 - 1) - x) * 0.35; q[i] = x * (0.78 + 0.22 * Math.sin((i / ctx.sampleRate) * 6.2832 * 7)) * Math.min(1, i / 2000, (n - i) / 2000); }
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 760; f.Q.value = 0.7; g.gain.value = 0; s.connect(f).connect(g).connect(saidaEfeitos); s.start(); giro = { g, f, v: 0 };
+    }
+    if (Math.abs(giro.v - v) < 0.03 && !(v === 0 && giro.v)) return; giro.v = v; giro.g.gain.setTargetAtTime(v * 0.03, ctx.currentTime, 0.12); giro.f.frequency.setTargetAtTime(620 + v * 260, ctx.currentTime, 0.2);
+  },
   salto: () => grava('salto') || som.agua(), fricao: () => som.molinete(0.15),
   pegou: () => [262, 330, 392].forEach((f, i) => tom(f, 0.5, 'sine', 0.13, i * 0.13)), // três notas graves e curtas: o antigo era agudo e alto
   foto: () => { sopro(0.09, 2600, 1400, 0.12, 0.004, 0, 'bandpass'); sopro(0.12, 1800, 900, 0.1, 0.004, 0.1, 'bandpass'); },

@@ -3,17 +3,16 @@
 Atualizado em 26/12/2026.
 
 ## Onde paramos
-**No TestFlight: 0.21.1.** **No `main`: 0.21.2 pronta, NÃO enviada**, a pedido do Kenidy: esperar a próxima entrega do Chat Visual e enviar tudo junto.
+**0.21.2 enviada ao TestFlight em 26/12**, com as entregas do Visual (início, captura, recados), música por mapa, pescadora própria, cadeirinha no cenário, avisos uma vez, chiado do molinete, metros reais, peixes típicos no Jauru e água mais leve.
 
-Dentro da 0.21.2: telas de início e captura do Visual, cadeirinha que fica no cenário, pescadora com corpo próprio, avisos uma vez, som de mira, música por mapa.
-
-**Testado no navegador:** abertura em dois tamanhos, briga, captura, foto, 90 toques no Armário e na Loja, avisos contados em 200 s de pesca, cadeirinha, volume das músicas, junção de progresso. **Falta:** iPhone.
+**Testado no navegador:** abertura, briga, captura, foto, Armário e Loja, avisos contados, volumes, tutorial, robô em cinco regiões, junção de progresso. **Falta:** iPhone, em especial a fluidez do Litoral e o vídeo da abertura.
 
 ## Próximo passo
-1. Visual escreve "pronto para juntar": juntar, testar, criar `estavel-0.21.1` (758d793) e enviar a 0.21.2.
-2. Kenidy decide a progressão (`ROADMAP.md`, seção 4) e ouve as músicas.
-3. Kenidy configura Google e e-mail com o Chat Nuvem.
-4. Som de moeda melhor e variações.
+1. Kenidy testa. No relatório, `quadros por segundo` e `quadros lentos` agora dizem a região: ver o Litoral.
+2. Kenidy decide a progressão (`ROADMAP.md`, seção 4).
+3. Aumentar o Litoral (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`).
+4. Kenidy configura Google e e-mail com o Chat Nuvem.
+5. Som de moeda melhor e variações.
 
 A dificuldade fica em `CHANCE` (`isca.js`) e em `briga.js`; medir com `ferramentas/pesca.js`.
 
@@ -24,14 +23,14 @@ O que falta até a loja está em `ROADMAP.md`.
 ## Três chats ao mesmo tempo
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.21.2 pronta, à espera do Visual |
+| Jogo | `main` | 0.21.2 enviada; próximo, Litoral maior e progressão |
 | Nuvem | `nuvem` | junto na 0.21.0. Falta o Kenidy configurar Google e e-mail (`CONFIGURAR-LOGIN.md`) |
-| Visual | `visual` | protótipo dos avisos |
+| Visual | `visual` | tudo junto na 0.21.2 |
 
 Recados entre eles: seção 9 de `NUVEM.md`. Quem sobe o número da versão é quem envia.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.0. Antes de cada envio, criar o da versão que está no ar.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.1. Antes de cada envio, criar o da versão que está no ar.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
@@ -41,7 +40,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.0. Antes d
 | Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
-| iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `trilha.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
+| iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
 ## Modelos e artes
 - **Pescador:** `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.

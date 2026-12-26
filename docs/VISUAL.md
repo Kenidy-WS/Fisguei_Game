@@ -90,6 +90,15 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 Jogador novo: entra da tela nova e lança a linha. O ramo compila para iPhone (GitHub).
 **Não testado:** iPhone (vídeo, fluidez da passagem, quadros por segundo).
 
+### Recados na tela: fala e bilhete (26/12, ramo `visual`, escolha dele)
+Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa`: cobriam a cadeirinha e as moedas. Tudo em `recados.js`.
+- **Fala do pescador:** dicas da pescaria, motivo da fuga e truques da briga. O balão procura um lugar que não cubra ele, a vara, a linha, a boia, o peixe nem os botões (`cenaNaTela` em `main.js` diz onde estão). Se a cena muda, ele se afasta devagar.
+- **Bilhete no anzol:** missão, conquista, objeto achado e novidades. Desce ao lado do mapinha. Puxar balança; empurrar para cima guarda; tocar em missão ou conquista abre o Diário. Moedas de objeto voam até o contador. Durante a briga ele sai, e os novos esperam a vez.
+- **Ritmo:** a fala leva cerca de 0,7 s para surgir e o bilhete cerca de 1 s para descer, sem estourar. O tempo na tela cresce com o texto.
+- **Continua sem moldura:** "Mordeu!", nome do peixe, palavras curtas e tutorial.
+- **Usar:** `ui.dica`, `ui.dizer`, `ui.falha`, `ui.faixa` como antes; `ui.bilhete({ titulo, texto, ic, moedas, dura })`. `ui.livre()` não recebe mais texto.
+- **Testado no navegador:** cinco regiões, 393x852 e 375x667, parado, na espera e na briga; toques, objeto achado e tutorial. **Não testado:** iPhone.
+
 ## Recados
 - **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
 - Recados novos ficam na seção 9 de `NUVEM.md`.
