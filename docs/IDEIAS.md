@@ -267,6 +267,15 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 | Login com Google e e-mail, e prova do presente | parados, a pedido dele |
 | Trabalhar em ondas, respostas curtas, sem perder qualidade nem esquentar mais; som novo só com amostra aprovada | em vigor |
 
+## Pedido de 26/12, 17:19
+| Ideia | Situação |
+|---|---|
+| Chat de design: revisão completa, com tela de desbloquear jogador e todo o fluxo de amizade, telas prontas | com o Chat Visual |
+| Mapas maiores (Litoral e demais), com a qualidade gráfica de hoje | em andamento |
+| Barco para testar, numa versão separada, para poder separar se der erro | depois dos mapas, em versão própria |
+| Sons de moeda (ao coletar etc.) para ele escolher e incluir nesta versão | seis amostras enviadas; esperando a escolha |
+| Ele testou a 0.23.0: "até agora tá funcionando bem" | teste em curso |
+
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 
