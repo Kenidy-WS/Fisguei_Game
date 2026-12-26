@@ -72,9 +72,12 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 
 ### Telas de carregamento e início: protótipo, espera a escolha dele (26/12)
 Pedido dele: sem cartão de perfil, com identidade rústica, slogan maior. O início usa a cena do próprio jogo ao pôr do sol, com a placa de madeira "Pescar".
-- **Escolhido:** carregamento no fundo do rio; a câmera sobe pela linha e chega no pescador ao pôr do sol. Barra de corda com a boia.
-- **Recusado:** faixa de água embaixo do início, placa desenhada por cima, saudação ("Boa noite"), botão de som. O trapiche visto de cima ficou de reserva.
-- **2ª rodada:** placa "Pescar" em 3D dentro da cena (`placa.js`: tábua entalhada, postes, corda e martim-pescador) e frases curtas de pesca no carregamento. Espera a aprovação dele.
+- **Direção dele (26/12, 01:47):** as duas telas na mesma linhagem. O carregamento é uma arte fixa de pôr do sol; o início é a cena ao vivo, no mapa e na hora do jogo; "Pescar" leva a câmera direto para o mapa.
+- **Arte do carregamento:** curva do rio no Jauru, sol, ipês, pássaros, proa da canoa e um dourado saltando. Barra de corda com a boia e uma frase curta de pesca.
+- **Início:** dissolve da arte para a cena, com o horizonte na mesma altura. Placa "Pescar" em 3D (`placa.js`), letras de borda limpa. Um ângulo de câmera por região e corte de perto em 5,45, para nada cobrir a placa: tabela em `filma.py`.
+- **Recusado:** carregamento debaixo d'água (destoava do início), faixa de água embaixo, placa desenhada por cima, saudação, botão de som.
+- **3ª rodada no protótipo:** Lago de dia, Jauru à tarde e Pantanal à noite. Espera a aprovação dele.
+- As estrelas da noite deixaram de sair achatadas (`mundo.js`, no ramo `visual`).
 - Fontes em `arte/telas/` (cenas, filmagem e página). Os caminhos são os do ambiente do Chat Visual.
 - **No jogo:** o carregamento seria um vídeo curto (0,3 a 1,4 MB), que segue liso enquanto o jogo monta; o início seria a cena ao vivo. **Não ligado no jogo ainda.**
 

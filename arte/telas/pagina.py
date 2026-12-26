@@ -24,7 +24,7 @@ barra='<div class="carga"><b class="frase" aria-live="polite"></b><div class="co
 vid=lambda n:f'<video class="{n}" src="{n}.mp4" poster="{n}.jpg" muted loop playsinline autoplay preload="auto"></video>'
 onda='<div class="onda"><svg viewBox="0 0 800 150" preserveAspectRatio="none"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset=".36" stop-color="#4fb7ae" stop-opacity=".55"/><stop offset="1" stop-color="#4fb7ae" stop-opacity="0"/></linearGradient><linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="150"><stop offset=".42" stop-color="#a5efdd"/><stop offset="1" stop-color="#a5efdd" stop-opacity="0"/></linearGradient></defs><path d="M0 150V22q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v128z" fill="url(#gA)"/></svg><svg viewBox="0 0 800 150" preserveAspectRatio="none"><path d="M0 150V34q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v116z" fill="url(#gB)"/><path d="M0 34q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0" fill="none" stroke="#fbfff5" stroke-width="5"/></svg></div>'
 html=f'''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Fisguei: telas de início</title>
-<meta name="claude:search" content="Protótipo em movimento das telas de carregamento e de início do jogo de pesca Fisguei. O carregamento acontece no fundo do rio, a câmera sobe até o pescador no pôr do sol e a pessoa toca na placa de madeira Pescar.">
+<meta name="claude:search" content="Protótipo em movimento das telas de carregamento e de início do jogo de pesca Fisguei. O carregamento é um pôr do sol no rio com um peixe saltando; depois aparece o pescador no mapa e na hora escolhidos, e a placa de madeira Pescar leva a câmera até o jogo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{{font-family:Lilita;src:url(data:font/woff2;base64,{f("lilita-one/files/lilita-one-latin-400-normal.woff2")})}}
@@ -41,31 +41,35 @@ button{{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poi
 .corda{{position:relative;height:5cqw;border-radius:9cqw;background:#2a1508;box-shadow:inset 0 1cqw 0 #170a03,0 0 0 1.100cqw #8a5a2e,0 0 0 1.900cqw #3d2110,0 2.600cqw 0 .6cqw rgba(30,14,5,.55);--p:0}}
 .corda i{{position:absolute;left:0;top:.7cqw;bottom:.7cqw;width:max(5cqw,calc(var(--p)*1%));border-radius:9cqw;background:repeating-linear-gradient(115deg,#f0d8a4 0 1.900cqw,#b98a4c 1.900cqw 2.500cqw);box-shadow:inset 0 -.8cqw 0 rgba(90,50,15,.35)}}
 .corda svg{{position:absolute;width:11cqw;left:calc(2.500cqw + (100% - 5cqw)*var(--p)/100);top:50%;margin:-7.400cqw 0 0 -5.500cqw;animation:bo 1.5s ease-in-out infinite}}@keyframes bo{{0%,100%{{transform:rotate(-9deg)}}50%{{transform:translateY(-.8cqw) rotate(9deg)}}}}
-/* a câmera sobe do fundo do rio, atravessa a tona e chega no pescador */
-.rio{{position:absolute;inset:0;transition:transform 2.300s cubic-bezier(.5,.02,.2,1)}}.cena{{position:absolute;inset:0;transition:transform 1.300s cubic-bezier(.5,0,.3,1),filter 1.200s}}.tela .fundo{{top:101cqh}}
-.onda{{position:absolute;left:0;right:0;top:97.500cqh;height:10cqh;overflow:hidden;transform:translateY(3.500cqh);transition:transform .9s 1.500s ease-in-out}}.carregando .onda{{transform:none}}.onda svg{{position:absolute;left:0;bottom:-1px;width:200%;height:100%;animation:on 7s linear infinite}}.onda svg:first-child{{animation-duration:11s;animation-direction:reverse}}@keyframes on{{to{{transform:translateX(-50%)}}}}
-.carregando .rio{{transform:translateY(-101cqh)}}
-.pescar{{position:absolute;left:10.180cqw;top:81.920cqh;width:79.390cqw;height:11.030cqh}}.pescar img{{display:block;width:100%;height:100%;transition:transform .12s,filter .12s}}.pescar:active img{{transform:translateY(.7cqw) scale(.988);filter:brightness(.82)}}
+/* a arte do pôr do sol se dissolve na cena ao vivo; a placa leva a câmera até o mapa */
+.jogo{{position:absolute;inset:0;transform:scale(1);transition:transform 1.800s cubic-bezier(.2,.6,.2,1)}}.carregando .jogo{{transform:scale(1.070)}}
+.arte{{opacity:0;transform:scale(1.060);transition:opacity 1.100s ease-in-out,transform 1.400s ease-in}}.carregando .arte{{opacity:1;transform:none}}.tela:not(.carregando) .arte{{pointer-events:none}}
+.entrada,.mapa{{opacity:0;transition:opacity .18s}}.entrando .entrada{{opacity:1}}.mapa{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}}.jogando .mapa{{opacity:1}}
+.pescar{{position:absolute;left:10.180cqw;top:81.920cqh;width:79.390cqw;height:11.030cqh}}.pescar img{{display:block;width:100%;height:100%;transition:transform .12s,filter .12s}}.pescar:active img{{transform:translateY(.7cqw) scale(.988);filter:brightness(.82)}}.carregando .pescar{{visibility:hidden;transform:scale(1.070)}}.pescar{{transition:transform 1.800s cubic-bezier(.2,.6,.2,1)}}.entrando .pescar{{visibility:hidden}}
 .zera,.zera *{{transition:none!important}}.tela:not(.carregando) .carga{{opacity:0}}
-.saindo .logo{{transform:translateY(-36cqh);transition-duration:.6s}}.saindo .cena{{transform:translate(14cqw,3cqh) scale(1.450);transform-origin:32% 40%}}
-.rever{{min-height:48px;padding:0 30px;border-radius:14px;background:#4a2a14;color:#f1d9ae;font:400 17px/1 Lilita}}
+.entrando .logo{{transform:translateY(-38cqh);transition:transform .7s cubic-bezier(.6,0,.9,.4)}}
+nav{{display:flex;gap:7px;width:min(100%,430px)}}nav button{{flex:1;min-height:48px;border-radius:13px;background:#4a2a14;color:#f1d9ae;font:400 15px/1.1 Lilita;padding:5px 6px}}nav button[aria-pressed=true]{{background:#ddab6b;color:#3b200e}}
 [hidden]{{display:none!important}}
 @media (prefers-reduced-motion:reduce){{*,*::before,*::after{{animation:none!important;transition:none!important}}}}
 </style></head><body>
-<main class="tela um carregando" id="um"><div class="rio"><div class="cena">{vid("inicio")}<button class="pescar" aria-label="Pescar"><img src="tabua.webp" alt=""></button></div>{vid("fundo")}{onda}</div><div class="logo">{logo}</div>{barra}</main>
-<button class="rever">Rever</button>
+<main class="tela carregando" id="um"><div class="jogo"><video class="inicio" muted loop playsinline preload="auto"></video><video class="entrada" muted playsinline preload="auto"></video><img class="mapa" alt="Jogo aberto no mapa"></div><button class="pescar" aria-label="Pescar"><img alt=""></button><video class="arte" src="arte.mp4" poster="arte.jpg" muted loop playsinline autoplay preload="auto"></video><div class="logo">{logo}</div>{barra}</main>
+<nav aria-label="Onde e quando você parou"><button data-r="lago" aria-pressed="false">Lago, de dia</button><button data-r="jauru" aria-pressed="true">Jauru, à tarde</button><button data-r="pantanal" aria-pressed="false">Pantanal, à noite</button></nav>
 <script>{{
 const $=(q)=>document.querySelector(q),t=$('#um'),c=$('.corda'),fr=$('.frase'),espera=(ms)=>new Promise(r=>setTimeout(r,ms));let vez=0,n=Math.random()*9|0;
 const FRASES=['O pintado sai para caçar à noite','Lambari nada em cardume, perto da margem','O dourado gosta de água corrente','Sombra na água: tem peixe por perto','Na piracema, o peixe sobe o rio para desovar','O pirarucu sobe à tona para respirar','O tucunaré caça durante o dia','Pise leve: o peixe sente a vibração na margem','Galhada na água é abrigo de peixe'];
+let onde='jauru';const ini_=$('.inicio'),ent=$('.entrada');
 async function tocar(){{
   const m=++vez;fr.textContent=FRASES[n++%FRASES.length];
-  t.classList.add('zera','carregando');t.classList.remove('saindo');c.style.setProperty('--p',0);void t.offsetWidth;t.classList.remove('zera');document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{{}}));
+  t.classList.add('zera','carregando');t.classList.remove('entrando','jogando');c.style.setProperty('--p',0);
+  if(ini_.dataset.r!==onde){{ini_.dataset.r=onde;ini_.poster=onde+'.jpg';ini_.src=onde+'.mp4';ent.src=onde+'-entrada.mp4';$('.pescar img').src='tabua-'+onde+'.webp';$('.mapa').src=onde+'-mapa.jpg';}}
+  ent.pause();ent.currentTime=0;void t.offsetWidth;t.classList.remove('zera');[ini_,$('.arte')].forEach(v=>v.play().catch(()=>{{}}));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===onde));
   const ini=performance.now(),dura=4600,anda=(p)=>p<.35?p*1.25:p<.6?.4375+(p-.35)*.45:.55+(p-.6)*1.125; // andar desigual, como um carregamento de verdade
   await new Promise(r=>{{const f=(a)=>{{if(m!==vez)return;const p=Math.min(1,Math.max(0,(a-ini)/dura));c.style.setProperty('--p',anda(p)*100);c.setAttribute('aria-valuenow',Math.round(anda(p)*100));p<1?requestAnimationFrame(f):r();}};requestAnimationFrame(f);}});
   await espera(250);if(m===vez)t.classList.remove('carregando');
 }}
-$('.rever').onclick=tocar;
-$('.pescar').onclick=async()=>{{const m=vez;await espera(140);t.classList.add('saindo');await espera(1900);if(m===vez)t.classList.remove('saindo');}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{{onde=b.dataset.r;tocar();}});
+$('.pescar').onclick=async()=>{{if(t.classList.contains('entrando'))return;const m=vez;await espera(130);if(m!==vez)return;t.classList.add('entrando');ent.play().catch(()=>{{}});await espera(1950);if(m===vez)t.classList.add('jogando');}};
 tocar();
 }}</script></body></html>'''
 open('site/index.html','w').write(html);print(len(html))

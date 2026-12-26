@@ -8,9 +8,9 @@ window.montarPlaca = async () => {
   const letras = (x, dx, dy, cor) => { x.save(); x.translate(dx, dy); x.fillStyle = x.strokeStyle = cor; x.font = '232px Lilita'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('Pescar', 768, 278);
     x.translate(196, 108); x.scale(2.75, 2.75); x.fill(new Path2D('M39.5 14V42C39.5 64 6.5 64 6.5 42V33C6.5 27 8 22 11.5 16 14.5 21 15.6 25 15.8 29.5L24.5 40 15 37.2V42C15 53 32.5 53 32.5 42V14z')); x.lineWidth = 4.4; x.beginPath(); x.arc(36, 8.5, 4.8, 0, 7); x.stroke(); x.lineWidth = 3.8; x.lineCap = 'round'; x.stroke(new Path2D('M41 7C50 1 60 6 58.5 16c-1.5 8-10 10-9 19 .8 7 8 8 7 18')); x.restore(); };
   const cor = tela(PX, PY, (x) => { const g = x.createLinearGradient(0, 0, 0, PY); g.addColorStop(0, '#e2b277'); g.addColorStop(1, '#c98f52'); x.fillStyle = g; x.fillRect(0, 0, PX, PY); veios(x);
-    x.shadowColor = 'rgba(60,22,4,.9)'; x.shadowBlur = 26; if (window.__creme) { letras(x, 0, 0, '#3a1a08'); letras(x, 0, -5, '#3a1a08'); x.shadowBlur = 0; letras(x, 0, 3, '#fff4da'); } else { letras(x, 0, 0, '#5a2c10'); x.shadowBlur = 0; letras(x, 0, 5, '#ffe3b0'); letras(x, 0, 0, '#35160a'); } });
+    letras(x, 0, 4, '#f3c98a'); letras(x, 0, -3, '#1f0b03'); letras(x, 0, 0, '#43200d'); });
   cor.colorSpace = T.SRGBColorSpace;
-  const rel = tela(PX, PY, (x) => { x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, PX, PY); veios(x, true); x.filter = 'blur(3px)'; letras(x, 0, 0, '#000'); });
+  const rel = tela(PX, PY, (x) => { x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, PX, PY); veios(x, true); });
   for (const t of [cor, rel]) { t.repeat.set(1 / LARG, 1 / ALT); t.offset.set(.5, .5); }
   const frente = new T.MeshPhongMaterial({ map: cor, bumpMap: rel, bumpScale: 5, emissive: '#ffb068', emissiveMap: cor, emissiveIntensity: window.__creme ? .30 : .52, shininess: 14, specular: '#6b4a2c' }), lado = new T.MeshLambertMaterial({ color: '#9a6236', emissive: '#4a230c' });
   const grupo = new T.Group(), tab = new T.Group(); grupo.add(tab); F.cena.add(grupo);
