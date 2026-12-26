@@ -10,3 +10,4 @@ build/
 App/Info.plist
 __pycache__/
 dist-teste/
+ferramentas/robo/saida/

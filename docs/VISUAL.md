@@ -31,7 +31,9 @@
 | 5 | Pescador refeito | na 0.16.0 |
 | 6 | Telas de entrada e conta | na 0.16.0; no ar desde a 0.18.0, textos e Ajustes revistos na 0.19.0 |
 
-No ar desde a 0.16.0. Falta em todas: a aprovação dele e a medida de fluidez no iPhone.
+No ar desde a 0.16.0. No iPhone, a 0.21.0 rodou a 55 a 57 quadros por segundo. Falta medir a 0.21.2, em especial o Litoral.
+
+**Tudo do ramo `visual` está no `main`, na 0.21.2.** Sem entrega pendente. O tamanho dos mapas é do Chat Jogo.
 
 ## O que mudou
 ### Onda 1 (25/12, 0.16.0)
@@ -63,14 +65,14 @@ Cinco regiões, dia, tarde, noite e chuva, quatro festas, lançar, fisgar e brig
 ### Cor trocável por peça de roupa: em pausa
 Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais tarde, só a cor de acessório. O estudo funcionou e saiu do código; está guardado no commit `23108ea`, caso ele retome.
 
-### Ícone, marca e céu (26/12, ramo `visual`, pronto para juntar)
+### Ícone, marca e céu (26/12, na 0.21.0)
 - **Ícone `iscas`:** anzol com linha, escolhido por ele. Penas, pote e caixa ficaram de fora.
 - **Marca:** o slogan passou de 50% para 73% da largura do nome (`logo.svg`, agora `780x422`). Vale na abertura e na foto da captura.
 - **Tarde:** sol no horizonte e caminho de luz na água; a água deixou de ficar cor de areia (`CEU_AGUA`, `poente`). A emenda das nuvens foi para trás da câmera.
 - **Foto da captura:** corrigido o defeito da 0.20.0 (`let tam` escondia a função `tam()` em `fotografar`).
 - **Testado no navegador:** abertura, pesca no Jauru, foto. **Não testado:** iPhone.
 
-### Telas de carregamento e início (26/12, ramo `visual`, aprovadas por ele)
+### Telas de carregamento e início (26/12, na 0.21.2, aprovadas por ele)
 - **Carregamento:** arte fixa de pôr do sol (`img/abertura.mp4`, 2,3 MB, com `abertura.webp` de reserva), barra de corda com a boia e uma frase de pesca por vez, em ordem. Fica no mínimo 1,9 s.
 - **Início:** dissolve para a cena ao vivo, no mapa e na hora do jogo. Placa "Pescar" em 3D (`placa.js`), que também recebe o toque (`.naPlaca`). Sem cartão de perfil, saudação ou botão de som.
 - **Entrada:** a placa afunda e a câmera segue até o pescador, sem corte. O prêmio diário espera 2,6 s.
@@ -80,7 +82,7 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 - **Recusado:** carregamento debaixo d'água, faixa de água embaixo, placa desenhada por cima, saudação, botão de som.
 - Fontes da arte em `arte/telas/`.
 
-### Captura alinhada (26/12, ramo `visual`, pedido dele)
+### Captura alinhada (26/12, na 0.21.2, pedido dele)
 - Ponta da vara, linha, boia, anzol com isca, boca e corpo formam uma corrente só. Cada peixe informa a própria boca (`peixe3d.js`).
 - O anzol acompanha o tamanho do peixe, e a isca fica nele. A boia inclina com a linha.
 - Com peixe, a linha fica reta; o peixe gira em torno da boca (`porPeixe` em `main.js`).
@@ -90,7 +92,7 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 Jogador novo: entra da tela nova e lança a linha. O ramo compila para iPhone (GitHub).
 **Não testado:** iPhone (vídeo, fluidez da passagem, quadros por segundo).
 
-### Recados na tela: fala e bilhete (26/12, ramo `visual`, escolha dele)
+### Recados na tela: fala e bilhete (26/12, na 0.21.2, escolha dele)
 Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa`: cobriam a cadeirinha e as moedas. Tudo em `recados.js`.
 - **Fala do pescador:** dicas da pescaria, motivo da fuga e truques da briga. O balão procura um lugar que não cubra ele, a vara, a linha, a boia, o peixe nem os botões (`cenaNaTela` em `main.js` diz onde estão). Se a cena muda, ele se afasta devagar.
 - **Bilhete no anzol:** missão, conquista, objeto achado e novidades. Desce ao lado do mapinha. Puxar balança; empurrar para cima guarda; tocar em missão ou conquista abre o Diário. Moedas de objeto voam até o contador. Durante a briga ele sai, e os novos esperam a vez.
@@ -100,5 +102,4 @@ Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa
 - **Testado no navegador:** cinco regiões, 393x852 e 375x667, parado, na espera e na briga; toques, objeto achado e tutorial. **Não testado:** iPhone.
 
 ## Recados
-- **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
-- Recados novos ficam na seção 9 de `NUVEM.md`.
+Ficam na seção 9 de `NUVEM.md`.

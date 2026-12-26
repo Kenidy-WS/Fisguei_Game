@@ -1,7 +1,7 @@
 {
   "name": "fisguei-web",
   "private": true,
-  "version": "0.19.0",
+  "version": "0.21.2",
   "scripts": {
     "build": "rm -rf dist && esbuild src/main.js --bundle --minify --format=iife --target=safari16 --loader:.woff2=dataurl --loader:.jpg=dataurl --loader:.svg=text --loader:.bin=binary --outfile=dist/jogo.js && esbuild src/sons-arquivos.js --bundle --minify --target=safari16 --loader:.mp3=binary --outfile=dist/sons.js && esbuild src/musicas/*.js --bundle --minify --target=safari16 --loader:.mp3=binary --outdir=dist && cp src/img/*.webp src/img/*.mp4 dist/ && node -e \"const f=require('fs');f.writeFileSync('dist/index.html',f.readFileSync('index.html','utf8').replace('<!--logo-->',()=>f.readFileSync('src/logo.svg','utf8')))\"",
     "teste-juntar": "esbuild teste/juntar.mjs --bundle --platform=node --format=esm --outfile=dist-teste/juntar.mjs --log-level=warning && node dist-teste/juntar.mjs",

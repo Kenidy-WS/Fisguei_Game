@@ -393,7 +393,7 @@ export function criarUI(estado, acoes) {
     /** Recolhendo a linha com o botão seguro: metros que faltam, ou null quando soltou. */
     recolhendo(m) { if (modoBotao !== 'esperar') return; const sim = m != null; $('#metros').hidden = !sim; if (sim) { botao.classList.remove('parado'); $('#metros').textContent = `${m.toFixed(1).replace('.', ',')} m`; } rotular('molinete', sim ? 'Recolhendo' : 'Mexer'); },
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
-    fisgada() { acao('fisgar'); falar('Mordeu!', true); $('#alerta').hidden = false; },
+    fisgada() { acao('fisgar'); $('#breve').classList.add('fora'); falar('Mordeu!', true); $('#alerta').hidden = false; },
     esperando(comArtificial = false) { artificial = !!comArtificial; acao('esperar'); if (!artificial && estado.licao && !this.dica('toque', 'Dê um toque de vez em quando para chamar o peixe')) this.dica('segure', 'Quer trazer a linha de volta? Segure o botão.'); },
     /** Nome e peso do peixe, com destaque, enquanto ele é mostrado. */
     trofeu(nome, peso) { mostrar(null, true); falar(nome); aviso.classList.add('trofeu'); aviso.append(el('small', null, peso)); },
