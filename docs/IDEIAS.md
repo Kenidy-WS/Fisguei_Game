@@ -232,6 +232,13 @@ A briga "até que tá interessante".
 | Progressão: **aprovou as quatro partes** da proposta | 0.22.0 |
 | Perfil e amigos: já pode desenvolver | 0.22.0; servidor no ar em 26/12, e ele viu a aba no jogo (16:04) |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
+| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro) |
+| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções |
+| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | no ramo `visual`, pronto para juntar |
+| Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47) |
+| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | no ramo `visual`, pronto para juntar |
+| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos, aprovados por ele em 26/12, 14:26; no ramo `visual`, pronto para juntar |
+| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | no ramo `visual`, pronto para juntar |
 
 ## Pedidos de 26/12, 11:52 a 11:54
 Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
@@ -252,6 +259,13 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 | Ícone de Presentes nos Ajustes está fora do padrão | 0.22.1 |
 | Ajustes é o melhor lugar para Presentes? Ele não tem certeza | sugerido: aviso no Diário quando houver presente, e o código fica nos Ajustes; **aprovado, 14:39**: 0.22.1 |
 | Jogo "um pouco lagado" e esquentando bastante o celular; revisar **sem perder qualidade gráfica** (14:39) | 0.22.1; confirmar no iPhone. Se ainda esquentar: propor opção de 30 quadros |
+
+## Pedido de 26/12, 16:06 (Chat Jogo novo)
+| Ideia | Situação |
+|---|---|
+| Ordem: 1. juntar o Visual; 2. mapas maiores, Litoral primeiro; 3. barco | 1 na 0.23.0; 2 é a próxima |
+| Login com Google e e-mail, e prova do presente | parados, a pedido dele |
+| Trabalhar em ondas, respostas curtas, sem perder qualidade nem esquentar mais; som novo só com amostra aprovada | em vigor |
 
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.

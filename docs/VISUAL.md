@@ -9,7 +9,7 @@
 | Nuvem | `nuvem` | servidor e login (`NUVEM.md`) |
 | Visual | `visual` | luz, água, materiais, cenário, peixes, pescador e marca |
 
-**Arquivos do Chat Visual:** `mundo.js`, `peixe3d.js`, `pescador.js`, `animais.js`, `vila.js`, `efeitos.js`, `varas3d.js`, `placa.js`, `recados.js`, `icones.js`, `logo.svg`, `visual.css`, `img/abertura.*`, `arte/` (menos `musica`), `ferramentas/visual/` e este arquivo. Nos arquivos divididos, só estes trechos:
+**Arquivos do Chat Visual:** `mundo.js`, `peixe3d.js`, `pescador.js`, `animais.js`, `vila.js`, `efeitos.js`, `varas3d.js`, `placa.js`, `recados.js`, `acessorios.js`, `molduras.js`, `icones.js`, `logo.svg`, `visual.css`, `img/abertura.*`, `arte/` (menos `musica`), `ferramentas/visual/` e este arquivo. Nos arquivos divididos, só estes trechos:
 - `main.js`: criação do `renderer`, luzes, `aplicarLuz()`, câmera do início (`VISTA_CAPA`), posição do peixe e da linha (`porPeixe`, `tralha.js`) e `cenaNaTela()`.
 - `ui.js` e `index.html`: `#abertura`, `capa()`, `pronto()` e a aparência dos recados. A regra de quantas vezes um aviso aparece (`dica()`) é do Chat Jogo.
 - `telas-conta.js`: a aparência. O fluxo e o contrato com a nuvem são do Chat Jogo.
@@ -26,7 +26,9 @@
 4. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
 5. Quadros por segundo, em especial no Litoral.
 
-**Sem pedido aberto.** Em pausa: cor trocável de roupa. O próximo trabalho sai do teste dele.
+**Na 0.23.0 (aprovado por ele em 26/12): foto da captura e acessórios.** Falta ver no iPhone: tempo para abrir a foto, deslizar entre as molduras, Salvar e Enviar, e quadros por segundo com mochila e barba.
+
+Em pausa: cor trocável de roupa.
 
 ## Direção (decisão do Kenidy, 25/12)
 - Desenho bonito, **não realismo**, inclusive no pescador e nos peixes. Colorido e aconchegante.
@@ -117,6 +119,20 @@ Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa
 - **Continua sem moldura:** "Mordeu!", nome do peixe, palavras curtas e tutorial.
 - **Quantas vezes:** uma, com 20 s de folga (regra de `dica()`, do Chat Jogo). **Usar:** `ui.dica`, `ui.dizer`, `ui.falha`, `ui.faixa` como antes; `ui.bilhete({ titulo, texto, ic, moedas, dura })`. `ui.livre()` não recebe mais texto.
 - **Testado no navegador:** cinco regiões, 393x852 e 375x667, parado, na espera e na briga; toques, objeto achado e tutorial. **Não testado:** iPhone.
+
+### Foto da captura (26/12, pedido dele)
+- **Cena** (`cenaDaFoto` em `main.js`): a câmera escolhe o ângulo (`melhorGiro`), o peixe vem para a frente e o rosto fica livre. O cenário é inteiro e nítido; a distância ganha ar pela `bruma`. Some o que passa na frente ou fica colado atrás dos dois (`naFoto` em `mundo.js`); as lâmpadas das festas diminuem. Usa os mesmos materiais do jogo: nada novo para compilar.
+- **Molduras** (`molduras.js`): Retrato, com a marca no alto e a vara abaixo dela; Varal, com corda de sisal e galho rachado; Quadro, com letra clara de contorno escuro.
+- **Tela** (`abrirFoto` em `telas-captura.js`, estilo em `visual.css`): as três lado a lado, para deslizar; boinhas pequenas; Fechar e Enviar iguais, Salvar maior no meio. Abre na última usada (`molduraFoto`, só do aparelho).
+- **Recusado por ele:** fundo desfocado, texto queimado na madeira, corda e pregador lisos, tela com fundo liso e miniaturas.
+
+### Acessórios (26/12, pedido dele)
+- `acessorios.js`: mochila, remo, colar, lenço, óculos, bigode e barba refeitos. Cada um tem de uma a três malhas, com a cor nos pontos. Triângulos: mochila 27 mil, barba 21 mil, lenço 17 mil, óculos 9 mil, colar 8 mil, remo 6 mil, bigode 3 mil. Se pesar no iPhone, reduzir primeiro mochila e barba.
+- Sentado, a mochila e o remo ficam pendurados atrás do encosto; antes atravessavam a cadeira.
+- Lâmpadas das festas sem facetas, com o mesmo número de triângulos.
+
+### Testado e não testado (foto e acessórios)
+**No navegador, sem erros:** cinco regiões, dia, tarde, noite, chuva e neblina; trapiche e margem; pescador e pescadora; sentado; salvar, fechar e reabrir; 393x852 e 375x667; robôs `telas.py` e `pescar.py jauru`. **Não testado:** iPhone.
 
 ## Como testar
 Capturas no navegador para avaliar o visual: `ferramentas/visual/LEIAME.md`. Robô do Chat Jogo, que pesca e abre todas as telas: `ferramentas/robo/`. Não medem fluidez; isso só no iPhone. Compilação do app a partir do ramo: `gh workflow run build.yml --ref visual`.

@@ -22,6 +22,7 @@ Atualizado em 26/12/2026, na 0.22.1. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Fluidez da abertura | Imagem desde o toque no ícone, barra sem salto, viagem só abre com a cena firme, linha em curva | 0.21.3 |
 | Progressão, peixes e amigos | Curva mais longa, maestria, colecionador; 27 peixes; amigos por código, com servidor no ar em 26/12 | 0.22.0 |
 | Calor | Um terço a menos de triângulos com a mesma imagem, 30 quadros atrás das telas; aviso de presente no Diário | 0.22.1 |
+| Foto e acessórios | Foto da captura com três molduras e sete acessórios refeitos | 0.23.0 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -39,15 +40,14 @@ Atualizado em 26/12/2026, na 0.22.1. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Social. Perfil público, amigos, dupla | perfil e amigos feitos na 0.22.0; dupla não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Agora: 0.22.1 no TestFlight
-Kenidy testa no iPhone. O Chat Jogo junta o ramo `visual` (foto e acessórios), com os cuidados em `RETOMADA.md`.
+## 2. Agora: 0.23.0 no TestFlight
+Kenidy testa no iPhone. Próxima onda: mapas maiores, Litoral primeiro.
 
 **Ordem aprovada por ele em 26/12, 12:25:** 1. sons e progressão, 2. peixes novos, 3. perfil e amigos (feitas); **4. mapas maiores, 5. barco**. Login com Google e e-mail e a prova do presente ficam parados.
 
 ## 3. Próximas ondas
 | Ordem | Onda | Entrega | Quem | Pronto quando |
 |---|---|---|---|---|
-| 1 | Juntar o Visual | Foto com três molduras e sete acessórios | Jogo | Sem conflito, sem perder a redução de calor, no TestFlight |
 | 2 | Mapas maiores | Litoral primeiro (pedido dele), depois Jauru, Pantanal e Amazônia, do tamanho do Lago | Jogo | Cada um com dois ou mais pontos de pesca próprios, sem esquentar mais |
 | 3 | Barco | Pescar embarcado, guiando o barco (partes abaixo) | Jogo e Visual | Ele validar no iPhone |
 | Parado | Entrar com e-mail e Google | Configurar (`CONFIGURAR-LOGIN.md`) | Kenidy e Nuvem | Três formas funcionando |
@@ -81,6 +81,7 @@ Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda d
 4. Destino para as moedas: varas e roupas de colecionador.
 
 ## 5. Validar no iPhone
+- **0.23.0:** foto da captura (abrir, deslizar, Salvar, Enviar), mochila e barba, calor.
 - **0.22.1:** calor, fluidez, faixa de presente no Diário.
 - **0.22.0:** progressão, maestria, títulos, 27 peixes, som do peixe, amigos com duas contas.
 - **0.21.3:** abertura sem piscar, viagem sem travar, linha em curva.

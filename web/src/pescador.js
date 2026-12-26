@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import escultura from './modelos/pescador.bin';
 import { criarVara } from './varas3d.js';
 import { COR_CHAPEU, acessoriosDe } from './roupas.js';
+import { criarAcessorios } from './acessorios.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -174,37 +175,7 @@ export function criarPescador(cena) {
         else if (tipo < 2.5) k = 0.42 * step(0.5, fract(q.y * 5.5)) + 0.42 * step(0.5, fract(gira * 5.5));
         else { vec2 g = vec2(gira * 6.0, q.y * 6.0), c = fract(g + vec2(step(1.0, mod(g.y, 2.0)) * 0.5, 0.0)) - 0.5; float a = atan(c.y, c.x); k = 1.0 - smoothstep(0.24, 0.3, length(c) * (1.15 - 0.3 * cos(a * 5.0))); }
         diffuseColor.rgb = mix(diffuseColor.rgb, cor2 * vColor.rgb, k); }`); }; q.customProgramCacheKey = () => 'camisa'; }
-  const ACESSORIOS = {
-    nenhum() {},
-    oculos() { // armação grossa e quadrada, mais larga em cima, lente escura
-      const preto_ = new THREE.MeshPhongMaterial({ color: '#131416', shininess: 90, specular: '#8a8f94' }), lente = new THREE.MeshPhongMaterial({ color: '#1b2226', emissive: '#0a0d0f', shininess: 140, specular: '#ffffff' });
-      const contornoDe = (e) => { const s = new THREE.Shape(), w = 0.133 * e, h = 0.098 * e, c = 0.03; s.moveTo(-w + c, h); s.lineTo(w * 1.02, h * 1.1); s.quadraticCurveTo(w * 1.16, h * 1.08, w * 1.1, h * 0.7); s.lineTo(w * 0.86, -h * 0.72); s.quadraticCurveTo(w * 0.8, -h, w * 0.5, -h); s.lineTo(-w * 0.52, -h); s.quadraticCurveTo(-w * 0.86, -h, -w * 0.9, -h * 0.6); s.lineTo(-w, h - c); s.quadraticCurveTo(-w, h, -w + c, h); return s; };
-      const fora = new THREE.ExtrudeGeometry(contornoDe(1), { depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 6 }), dentro = new THREE.ShapeGeometry(contornoDe(0.76), 6);
-      for (const s of [-1, 1]) {
-        const g = new THREE.Group(); g.position.set(0.438, 0.04, s * 0.158); g.rotation.y = Math.PI / 2 - s * 0.24; g.scale.x = -s; naCara.add(g); // a parte larga fica para fora
-        m(g, fora, preto_, V(0, 0, 0)); preto_.side = lente.side = THREE.DoubleSide; m(g, dentro, lente, V(0, 0, 0.0395)).castShadow = false;
-        m(naCara, caixinha(0.44, 0.034, 0.02), preto_, V(0.215, 0.105, s * 0.4), null, [0, s * 0.27, 0]); // haste
-      }
-      m(naCara, caixinha(0.03, 0.034, 0.08), preto_, V(0.476, 0.078, 0));
-    },
-    bigode() { for (const s of [-1, 1]) m(naCara, bola, barba, V(0.485, -0.14, s * 0.085), V(0.05, 0.045, 0.115), [s * 0.35, 0, 0]); },
-    barba() {
-      m(naCara, bola, barba, V(0.17, -0.25, 0), V(0.35, 0.27, 0.4));
-      for (const s of [-1, 1]) m(naCara, bola, barba, V(0.45, -0.13, s * 0.09), V(0.055, 0.045, 0.12), [s * 0.3, 0, 0]);
-    },
-    mochila() {
-      m(noCorpo, new RoundedBoxGeometry(0.34, 0.62, 0.66, 4, 0.14), lam('#8a5a33'), V(-0.5, 0.36, 0));
-      m(noCorpo, new RoundedBoxGeometry(0.12, 0.26, 0.46, 3, 0.05), lam('#a9754a'), V(-0.69, 0.24, 0));
-      m(noCorpo, cil(0.12, 0.12, 0.7), lam('#3f8a45'), V(-0.5, 0.74, 0), null, [Math.PI / 2, 0, 0]);
-    },
-    colar() { for (let i = 0; i < 13; i++) { const a = -1.5 + (i / 12) * 3; m(noCorpo, bola, i === 6 ? branco : lam(i % 2 ? '#c9543a' : '#e9c26a'), V(0.1 + Math.cos(a) * 0.24, 0.72 - Math.cos(a) * 0.12, Math.sin(a) * 0.24), i === 6 ? V(0.035, 0.08, 0.035) : V(0.036, 0.036, 0.036)); } },
-    remo() { m(noCorpo, cil(0.035, 0.035, 1.6), bege, V(-0.42, 0.4, 0), null, [0.5, 0, 0]); m(noCorpo, bola, lam('#c98f52'), V(-0.42, 1.18, 0.43), V(0.04, 0.28, 0.15), [0.5, 0, 0]); },
-    polarizado() { ACESSORIOS.oculos(); },
-    lenco() {
-      m(noCorpo, new THREE.TorusGeometry(0.17, 0.055, 8, 24), lam('#c23b3b'), V(0.01, 0.8, 0), null, [Math.PI / 2, 0, 0]);
-      m(noCorpo, new THREE.ConeGeometry(0.15, 0.3, 4), lam('#c23b3b'), V(0.3, 0.66, 0), V(0.4, 1, 1), [Math.PI, 0, 0]);
-    },
-  };
+  const acessorios = criarAcessorios(lam), NO_CORPO = ['mochila', 'remo', 'colar', 'lenco'];
   function vestir(r) {
     const [base_, tipo_, cor2_] = r.camisa.split('|'); camisa.color.set(base_); camisaEsc.color.set(base_).multiplyScalar(0.8); estampa.tipo.value = { listra: 1, xadrez: 2, flor: 3 }[tipo_] || 0; estampa.cor2.value.set(cor2_ || '#ffffff');
     pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu?.[0] === '#' ? r.corChapeu : COR_CHAPEU[r.chapeu] || '#e9663c');
@@ -216,7 +187,7 @@ export function criarPescador(cena) {
     if (ela) { TINTA.boca.color.set('#c4465a'); boca_.set('#c4465a'); for (const s of [-1, 1]) m(naCara, bola, corado, V(0.405, -0.105, s * 0.232), V(0.03, 0.042, 0.062), [0, -s * 0.5, 0]).castShadow = false; }
     if (ela && r.cabelo === 'longo') for (const s of [-1, 1]) { m(pelo, bola, fio, V(0.13, -0.36, s * 0.4), V(0.12, 0.4, 0.1), [s * -0.06, 0, 0.1]); m(pelo, bola, fio, V(0.17, -0.72, s * 0.37), V(0.1, 0.17, 0.09)); }
     for (const [c, de] of pintadas) c.color.copy(de.color); if (ela) TINTA.boca.color.copy(boca_);
-    CHAPEUS[r.chapeu](); const usa = acessoriosDe(r); for (const a of usa) ACESSORIOS[a]?.(); if (r.polarizado && !usa.includes('oculos')) ACESSORIOS.polarizado(); fazerVultos();
+    CHAPEUS[r.chapeu](); const usa = acessoriosDe(r); for (const a of r.polarizado && !usa.includes('oculos') ? [...usa, 'oculos'] : usa) acessorios[a]?.(NO_CORPO.includes(a) ? noCorpo : naCara, r.corCabelo); fazerVultos();
   }
   cena.add(raiz);
 
@@ -249,6 +220,7 @@ export function criarPescador(cena) {
     recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
     /** Passo: fase da passada (radianos), força de 0 a 1 e altura do chão. */
     andar(fase, forca, y) { passada = fase; andando = forca; altura = y; },
+    get aVara() { return vara?.grupo; }, get cabeca() { return cabeca; },
     mostrarVara(v) { varaVe = v; if (vara) vara.grupo.visible = v; },
     /** Troca a vara da mão: modelo e pintura. */
     vara(indice, pintura, grau = 0) {
@@ -269,6 +241,7 @@ export function criarPescador(cena) {
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando - tras * 0.2;
       tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + sentado * 0.14 + tras * 0.17 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
+      for (const o of noCorpo.children) if (o.userData.costas) { o.position.set(-0.34 * sentado, 0.02 * sentado, 0); o.rotation.z = 0.2 * sentado; } // sentado, a mochila e o remo ficam pendurados atrás do encosto
       cabeca.rotation.z = Math.sin(t * 0.9) * 0.03; for (const o of chapeu.children) if (o.userData.gira) o.rotation.y = t * 7;
       const pisca = t % 3.7; for (const o of olhos) o.scale.y = (pisca < 0.14 ? 0.12 + Math.abs(pisca - 0.07) * 12 : 1) * (o.userData.tam || 1); // pisca
       raiz.updateMatrixWorld(true);

@@ -1,24 +1,22 @@
 # Retomada
 
-Atualizado em 26/12/2026, 16:15. Documentos revisados contra o código nesta data.
+Atualizado em 26/12/2026, na 0.23.0.
 
 ## Onde paramos
-**0.22.1 está no TestFlight.** Desde a 0.21.2 entraram: abertura sem piscar e linha em curva (0.21.3); progressão nova, maestria, itens de colecionador, 27 peixes e telas de amigos (0.22.0); menos calor sem mudar a imagem, aviso de presente no Diário e código de amigo no Perfil (0.22.1).
+**0.23.0: foto da captura (três molduras) e sete acessórios** (ramo `visual` junto no `main`), com envio ao TestFlight em 26/12. Barba e bigode deixaram de fazer sombra própria, para não esquentar.
 
-**Amigos no ar no servidor** desde 26/12, 15:52. O Kenidy abriu o jogo e viu a aba (16:04). Falta provar com duas contas em dois iPhones.
+**Testado no navegador:** abertura, telas do Armário e da Loja, foto nas três molduras (dia, tarde e noite), 200 s de pesca no Litoral, peso de cada região e desenhos por segundo, junção de progresso e hora. **Não testado:** iPhone (tempo para abrir a foto, deslizar, Salvar, Enviar, temperatura).
 
-**Ele ainda não testou com calma** a 0.21.3, a 0.22.0 e a 0.22.1. Falta dele, no iPhone: abertura, linha, som do peixe (amostra F), calor e fluidez no Lago e no Litoral, peixes novos, briga do marlim e do atum.
+**Peso:** sem acessórios, igual ou menor que na 0.22.1. Com mochila e barba, cerca de 48 mil triângulos a mais que sem nada (antes, 26 mil).
+
+**Amigos no ar** desde 26/12. Falta provar com duas contas em dois iPhones.
+
+**Ele ainda não testou com calma** a 0.21.3 em diante.
 
 ## Próximo passo
-1. **Juntar o ramo `visual`** (foto da captura com três molduras e sete acessórios, já aprovados por ele). Está pronto desde 26/12, 14:45, mas **conflita com a 0.22.1** em `main.js` e `mundo.js`. Ao resolver:
-   - manter `LADO = 4`, `fazSombra` e a chamada a `escolherSombras` antes de refazer a sombra, também na cena da foto (`cenaDaFoto`);
-   - conferir `naFoto` (`mundo.js`): os blocos do cenário ficaram menores;
-   - manter as pausas de desenho do `setAnimationLoop`; a tela da foto não pode cair no ritmo de janela aberta se a cena estiver se mexendo;
-   - a mochila tem 27 mil triângulos e a barba 21 mil: medir antes e depois com `desenho.py` e `calor.py`;
-   - rodar `telas.py`, `inicio.py`, `pescar.py` e `captura.py` e olhar as fotos. Depois, enviar.
-2. **Mapas maiores**, Litoral primeiro (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`). Aprovado por ele em 26/12.
-3. **Barco** (partes em `ROADMAP.md`, seção 3). Aprovado por ele em 26/12.
-4. O que vier do teste dele passa na frente.
+1. **Mapas maiores**, Litoral primeiro (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`). Aprovado por ele em 26/12.
+2. **Barco** (partes em `ROADMAP.md`, seção 3). Aprovado por ele em 26/12.
+3. O que vier do teste dele passa na frente.
 
 **Pequeno, em aberto:** não há tela para desbloquear um jogador (hoje, só pelo painel do Supabase). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
 
@@ -27,22 +25,22 @@ Atualizado em 26/12/2026, 16:15. Documentos revisados contra o código nesta dat
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | juntar o `visual`; depois, mapas maiores e barco |
+| Jogo | `main` | mapas maiores e barco |
 | Nuvem | `nuvem` | amigos no ar no servidor; sem entrega pendente |
-| Visual | `visual` | foto e acessórios prontos, à espera do Chat Jogo. Situação: topo de `VISUAL.md` no ramo |
+| Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.1. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
 |---|---|
 | Partida, câmera, gestos | `main.js`, `isca.js`, `briga.js` |
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
-| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
-| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
+| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `acessorios.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
+| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `molduras.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
