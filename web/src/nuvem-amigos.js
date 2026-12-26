@@ -44,6 +44,6 @@ export function criarAmigos(rede) {
     bloquear: (id) => { fichas.delete(id); return agir('bloquear_jogador', { p_id: id }); },
     denunciar: (id, motivo) => agir('denunciar_jogador', { p_id: id, p_motivo: motivo }),
     /** Perfil e álbum de um amigo. Sem internet, vale o último visto com o jogo aberto. */
-    async ver(id) { try { const r = await rede.pedir('perfil_do_amigo', { p_id: id }); if (!r?.ok) return { erro: r?.erro || 'recusou' }; const p = perfil(r.perfil); fichas.set(id, p); return { ok: true, perfil: p }; } catch (e) { const f = falha(e); return fichas.has(id) ? { ok: true, perfil: fichas.get(id), antigo: true } : f; } },
+    async ver(id) { try { const r = await rede.pedir('perfil_do_amigo', { p_id: id }); if (!r?.ok) { fichas.delete(id); this.buscar(true); return { erro: r?.erro || 'recusou' }; } const p = perfil(r.perfil); fichas.set(id, p); return { ok: true, perfil: p }; } catch (e) { const f = falha(e); return fichas.has(id) ? { ok: true, perfil: fichas.get(id), antigo: true } : f; } },
   };
 }
