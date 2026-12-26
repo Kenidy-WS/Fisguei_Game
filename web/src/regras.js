@@ -25,7 +25,7 @@ export const TRALHA = [
 /** Compra única: liga e desliga quando quiser. */
 export const EQUIPAMENTO = [
   { id: 'polarizado', nome: 'Óculos polarizado', icone: 'oculos', preco: 650, nivel: 3, texto: 'Deixa as sombras dos peixes mais nítidas e as mostra no minimapa.' },
-  { id: 'cadeira', nome: 'Cadeirinha de praia', icone: 'cadeira', preco: 380, nivel: 2, texto: 'Fica montada onde ele para, e ele senta para pescar. 10% a mais de XP.' },
+  { id: 'cadeira', nome: 'Cadeirinha de praia', icone: 'cadeira', preco: 380, nivel: 2, texto: 'Abre quando ele lança a linha e fecha quando ele anda. 10% a mais de XP.' },
 ];
 /** Quanto a peça ajuda no grau dado, de 0 a 0,45. */
 export const efeito = (estado, id) => ((estado.tralha?.[id] || 0) * TRALHA.find((t) => t.id === id).por) / 100;

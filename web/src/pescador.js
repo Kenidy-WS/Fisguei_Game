@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import escultura from './modelos/pescador.bin';
 import { criarVara } from './varas3d.js';
-import { COR_CHAPEU } from './roupas.js';
+import { COR_CHAPEU, acessoriosDe } from './roupas.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -197,7 +197,7 @@ export function criarPescador(cena) {
     const ela = r.corpo === 'ela'; for (const c of cilios) c.visible = ela; if (ela) brincos(ouro);
     for (const o of tronco.children) if (o.isMesh) o.scale.set(ela ? 0.93 : 1, 1, ela ? 0.88 : 1); aceno.position.z = ela ? -0.35 : -0.4; pernas.forEach((q) => { q.scale.z = ela ? 0.92 : 1; });
     for (const [c, de] of pintadas) c.color.copy(de.color);
-    CHAPEUS[r.chapeu](); ACESSORIOS[r.acessorio](); if (r.polarizado && r.acessorio !== 'oculos') ACESSORIOS.polarizado(); fazerVultos();
+    CHAPEUS[r.chapeu](); const usa = acessoriosDe(r); for (const a of usa) ACESSORIOS[a]?.(); if (r.polarizado && !usa.includes('oculos')) ACESSORIOS.polarizado(); fazerVultos();
   }
   cena.add(raiz);
 
@@ -216,8 +216,8 @@ export function criarPescador(cena) {
     coberto(v) { if (v === cobertoV) return; cobertoV = v; for (const o of vultos) o.visible = v; },
     /** Senta na cadeirinha (0 em pé, 1 sentado). */
     sentar(v) { sentado = v; },
-    /** A cadeirinha fica montada atrás dele onde ele para, e é recolhida quando ele anda. */
-    montarCadeira(v, dt) { montada += ((v ? 1 : 0) - montada) * (1 - Math.exp(-dt * (v ? 7 : 16))); cadeira.visible = montada > 0.03; const k = montada * 1.22; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k); },
+    /** A cadeirinha abre quando ele vai pescar e some na hora em que ele anda: nunca o acompanha. */
+    montarCadeira(v, dt) { montada += ((v ? 1 : 0) - montada) * (1 - Math.exp(-dt * (v ? 7 : 45))); cadeira.visible = montada > 0.03; const k = montada * 1.22; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k); },
     acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
     aprumar() { cadeira.visible = false; aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },

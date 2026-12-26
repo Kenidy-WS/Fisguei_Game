@@ -143,7 +143,8 @@ const ui = criarUI(estado, {
   toquinho: () => toquinho(),
   acharPescador: () => enquadrar(),
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
-  desistir: () => { if (fase === 'espera' || fase === 'arremesso') recolherLinha(); },
+  /** Botão da cadeirinha: guarda, ou abre ali mesmo. */
+  cadeira: () => { const v = estado.equip.cadeira = !estado.equip.cadeira; montada = v ? { x: pe.x, z: pe.z } : null; vibrar('leve'); salvar(estado); ui.livre(); ui.breve(v ? 'Cadeirinha aberta' : 'Cadeirinha guardada'); },
   vestir: (r) => { vestirPescador(r); },
   provador: (v, comVara) => provar(v, comVara),
   fotoPeixe: (p, opc) => fotoPeixe(renderer, p, opc),
@@ -236,7 +237,7 @@ function irELancar(h) {
   const m = margemPara(h, Math.min(ANDA_MAX, 8 + Math.hypot(h.x - pe.x, h.z - pe.z)));
   return !!m && irPara(m.x, m.z, () => { const p = pontoDeLance(h); if (p) { perfeito = false; arremessar(p); } });
 }
-let paradoHa = 0;
+let montada = null; // onde a cadeirinha foi aberta
 function caminhar(dt) {
   const anda = rota.length && fase === 'livre' && !provando && !ui.aberta();
   andando += ((anda ? Math.min(1.15, 0.3 + passoV / 5) : 0) - andando) * (1 - Math.exp(-dt * 10));
@@ -258,7 +259,10 @@ function caminhar(dt) {
     }
     if (!rota.length) { const f = aoChegar; parar(); f?.(); }
   }
-  paradoHa = rota.length || naCapa || provando ? 0 : paradoHa + dt; pescador.montarCadeira(!!estado.equip.cadeira && paradoHa > 0.35, dt); const senta = estado.equip.cadeira && ['espera', 'fisgada', 'briga'].includes(fase) ? 1 : 0; sentado += (senta - sentado) * (1 - Math.exp(-dt * (senta ? 5 : 12))); if (Math.abs(senta - sentado) < 0.004) sentado = senta; pescador.sentar(sentado);
+  if (['arremesso', 'espera', 'fisgada', 'briga'].includes(fase)) montada ||= { x: pe.x, z: pe.z };
+  if (montada && (naCapa || rota.length || Math.hypot(pe.x - montada.x, pe.z - montada.z) > 0.05)) montada = null; // andou: fecha na hora
+  pescador.montarCadeira(!!estado.equip.cadeira && !!montada && !provando, dt);
+  const senta = estado.equip.cadeira && ['espera', 'fisgada', 'briga'].includes(fase) ? 1 : 0; sentado += (senta - sentado) * (1 - Math.exp(-dt * (senta ? 5 : 12))); if (Math.abs(senta - sentado) < 0.004) sentado = senta; pescador.sentar(sentado);
   const alto = naDoca(mapa, pe.x, pe.z, -0.1) ? 0.3 : Math.min(0.02, mapa.d(pe.x, pe.z) > -0.4 ? -0.1 : 0.02);
   chaoY += (alto - chaoY) * (1 - Math.exp(-dt * 10));
   pescador.raiz.position.x = pe.x; pescador.raiz.position.z = pe.z;
@@ -407,11 +411,13 @@ function peixesDaqui() {
   const daqui = PEIXES.filter((p) => p.regiao === estado.regiao && p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
   return ok.length ? ok : daqui;
 }
+let ultimos = [];
 function sortear() {
   const noite = hora >= 18 || hora < 6, ok = peixesDaqui();
   const pesos = ok.map((p) => {
     let w = [0, 100, 45, 18, 4][p.raridade];
     if (!estado.album[p.id]) w *= 1.6; // favorece completar o álbum
+    if (p.id === ultimos[0]) w *= 0.3; else if (p.id === ultimos[1]) w *= 0.6; // menos repetição seguida
     if (perfeito && p.raridade >= 2) w *= 1.35;
     if (sombra === 2) w *= [0, 0.15, 1, 4, 5][p.raridade]; // sombra grande, peixe grande
     if (sombra === 0) w *= [0, 1.6, 0.7, 0.2, 0][p.raridade];
@@ -594,7 +600,7 @@ function capturar() {
   const novaRegiao = subiu ? REGIOES.find((r) => r.nivel === subiu) : null;
   salvar(estado);
   anotar('pegou', peixe.id, { zona, vara: estado.vara });
-  som.pegou(); setTimeout(som.moeda, 520); vibrar('pegou');
+  vibrar('pegou'); ultimos = [peixe.id, ultimos[0]]; // o som já tocou quando o anel fechou
   sombras.trocar();
   if (!estado.licao) { estado.licao = 1; salvar(estado); }
   mudar('resultado');
@@ -753,7 +759,18 @@ function puxarArtificial(dt) {
   }
   return true;
 }
-let andaIsca = 0, rastro = 0;
+/** Com boia: segurar o botão recolhe a linha aos poucos, como no molinete. Devolve true enquanto recolhe. */
+function recolherBoia(dt) {
+  if (!segurando || !estado.licao) { if (puxaHa > 0.3) ui.recolhendo(null); puxaHa = 0; return false; }
+  const antes_ = puxaHa; puxaHa += dt; if (puxaHa <= 0.3) return false;
+  if (antes_ <= 0.3) { recolheV = Math.max(2.6, alvo.distanceTo(pe) / 2.6); if (vez.belisca > 0) { vez.belisca = 0; vez.interesse = Math.max(0.1, vez.interesse - 0.3); ui.breve('Cedo demais!'); } }
+  const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(recolheV * Math.min(1, (puxaHa - 0.3) * 4) * dt)); vez.interesse = Math.max(0, vez.interesse - dt * 0.12);
+  if (!podeAndar(novo, 1.9)) { puxaHa = 0; segurando = false; fx.onda(alvo, 0.9); vibrar('leve'); recolherLinha(); return true; }
+  iscaVai.copy(novo); ui.recolhendo(Math.hypot(novo.x - pe.x, novo.z - pe.z) - 1.5); boiaV -= dt * 2;
+  if ((rastro -= dt * recolheV) < 0) { rastro = 0.5; fx.onda(alvo, 0.5, 0.7); } if ((estalo -= dt) <= 0) { som.molinete(0.05); estalo = 0.11; }
+  return true;
+}
+let andaIsca = 0, rastro = 0, puxaHa = 0, recolheV = 3;
 const sortearPeso = () => { const g = Math.random(); return peixe.min + (peixe.max - peixe.min) * (sombra === 2 ? 0.35 + 0.65 * g : g ** ((sombra === 0 ? 3 : 2) - (clima === 'neblina' ? 0.8 : 0))); }; // sombra grande puxa o peso para cima; pequena, para baixo
 const iscaVai = new THREE.Vector3(), saida = new THREE.Vector3();
 /** Tocar em outro ponto com a linha na água: recolhe e lança lá, sem voltar ao menu. */
@@ -1000,10 +1017,11 @@ function passo(dt) {
     sombras.rodear(alvo, vez.interesse * (vez.vem ? 1 : 0.6), vez.belisca > 0, tempo);
     if (!peixe3d && tf > 0.55) mostrarPeixe(); // longe do respingo
     if (vez.artificial && !puxarArtificial(dt)) { if (vez.vem && vez.interesse > 0.7) vez.interesse = 1; else return veioNada('margem'); }
-    const q = esperar(vez, dt, segurando);
+    const puxou = !vez.artificial && recolherBoia(dt); if (fase !== 'espera') return;
+    const q = puxou ? '' : esperar(vez, dt, segurando);
     if (q === 'beliscou') { boiaV -= 1.1; ui.dica('belisca', 'Beliscou. Não mexa: espere a boia afundar.', 3); som.beliscou(); vibrar('beliscou'); fx.onda(alvo, 0.55, 0.8); }
     if (vez.belisca > 0 && Math.random() < dt * 7) { boiaV -= 0.7; fx.onda(alvo, 0.4, 0.6); } // a boia treme enquanto ele prova
-    ui.espera(vez.belisca > 0 ? 'belisca' : '');
+    if (!puxou) ui.espera(vez.belisca > 0 ? 'belisca' : '');
     // boia: mola na água, com o balanço das ondas
     boiaV += (-70 * boiaY - 5 * boiaV) * dt; boiaY += boiaV * dt;
     pos.y += (boiaY + Math.sin(tempo * 2.4) * 0.025) * (vez.artificial ? 0.35 : 1);
@@ -1127,7 +1145,7 @@ function passo(dt) {
   pescador.animar(tempo, balancoS, curvaS, pos);
   const fisgado = !!peixe3d?.grupo.visible && (fase === 'briga' || fase === 'puxando' || fase === 'resultado');
   tralha.isca(naCapa || fase === 'livre' || fase === 'mirando' ? estado.isca : iscaUsada);
-  pescador.recolhendo(segurando && (fase === 'briga' || (fase === 'espera' && vez?.artificial)) ? 1 : fase === 'puxando' && tf < RETIRADA ? 0.8 : 0);
+  pescador.recolhendo(segurando && (fase === 'briga' || (fase === 'espera' && (vez?.artificial || puxaHa > 0.3))) ? 1 : fase === 'puxando' && tf < RETIRADA ? 0.8 : 0);
   if (peixe3d && !['briga', 'puxando', 'resultado'].includes(fase)) peixe3d.grupo.visible = false;
   const folga = naCapa ? 0.05 : fase === 'espera' ? 0.07 : fase === 'briga' ? Math.max(0, 0.6 - tensao) * 0.08 * (1 - puxada) : fase === 'arremesso' ? 0.07 : 0.004;
   // a linha termina na argola do anzol, na boca do peixe; sem peixe, na haste da boia

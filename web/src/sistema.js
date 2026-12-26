@@ -118,7 +118,7 @@ function iniciarAmbiente() {
       else if (cena.noite || cena.chuva) { if (!mar) tocar(ctx, saidaAmbiente, 'sapo', 0.6 + Math.random() * 0.4); }
       else tocar(ctx, saidaAmbiente, mar ? 'gaivota' : 'passaro', 0.6 + Math.random() * 0.4, cena.regiao === 'amazonia' ? 0.8 : 1);
     }
-    setTimeout(bichos, cena.regiao === 'litoral' ? 3000 + Math.random() * 3500 : 3500 + Math.random() * 6000);
+    setTimeout(bichos, cena.regiao === 'litoral' ? 3000 + Math.random() * 3500 : cena.noite ? 11000 + Math.random() * 14000 : 3500 + Math.random() * 6000);
   };
   // cada região tem os seus acordes e uma melodia dedilhada, sorteada sobre eles, que nunca se repete igual
   const TEMA = { lago: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], jauru: [[196, 247, 294], [165, 196, 247], [262, 330, 392], [147, 185, 220]], pantanal: [[220, 277, 330], [147, 185, 220], [165, 208, 247], [220, 277, 330]], amazonia: [[165, 196, 247], [131, 165, 196], [147, 185, 220], [165, 196, 247]], litoral: [[175, 220, 262], [233, 294, 349], [131, 165, 196], [196, 233, 294]] };
@@ -169,13 +169,13 @@ export const som = {
   agua: () => { tom(330, 0.2, 'sine', 0.46, 0, -200); tom(520, 0.1, 'sine', 0.18, 0.11, -230); tom(700, 0.07, 'sine', 0.09, 0.2, -250); sopro(0.4, 600, 220, 0.09, 0.12); },
   beliscou: () => grava('beliscou') || tom(520, 0.11, 'sine', 0.16, 0, -230),
   fisgou: () => som.salto(), // a mordida é só visual e vibração, por escolha dele; quem fisga ouve a água
-  molinete: (tensao = 0) => grava('molinete', 1 + tensao * 0.4, 0.94 + tensao * 0.3) || tom(300 + tensao * 420, 0.035, 'triangle', 0.045 + tensao * 0.03),
+  molinete: (tensao = 0) => grava('molinete', 1 + tensao * 0.25, 0.94 + tensao * 0.3) || tom(300 + tensao * 420, 0.035, 'triangle', 0.045 + tensao * 0.03),
   puxao: () => { tom(170, 0.28, 'sine', 0.2, 0, -70); sopro(0.4, 600, 220, 0.06, 0.12); },
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
   salto: () => grava('salto') || som.agua(), fricao: () => som.molinete(0.15),
-  pegou: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.34, 'triangle', 0.18, i * 0.1)),
+  pegou: () => [262, 330, 392].forEach((f, i) => tom(f, 0.5, 'sine', 0.13, i * 0.13)), // três notas graves e curtas: o antigo era agudo e alto
   foto: () => { sopro(0.09, 2600, 1400, 0.12, 0.004, 0, 'bandpass'); sopro(0.12, 1800, 900, 0.1, 0.004, 0.1, 'bandpass'); },
-  moeda: () => { tom(988, 0.1, 'triangle', 0.16); tom(1319, 0.24, 'triangle', 0.16, 0.08); },
+  moeda: () => { tom(740, 0.09, 'triangle', 0.09); tom(988, 0.2, 'triangle', 0.08, 0.08); },
   perdeu: () => { if (!grava('perdeu')) { tom(330, 0.22, 'triangle', 0.16, 0, -90); tom(220, 0.34, 'triangle', 0.14, 0.18, -70); } },
   passo: (madeira) => grava(madeira ? 'passoMadeira' : 'passoGrama') || (madeira ? tom(150, 0.06, 'sine', 0.05, 0, -50) : sopro(0.09, 900, 300, 0.028, 0.01)),
   toque: () => tom(700, 0.06, 'sine', 0.08),
