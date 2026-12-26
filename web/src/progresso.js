@@ -3,14 +3,14 @@ import { PEIXES } from './peixes.js';
 import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, eventoDeHoje, hoje } from './regras.js';
 import { numeroDoDia, numeroDaSemana } from './relogio.js';
 
+/** Dá um prêmio: { moedas, isca e qtd, item: [categoria, valor] }. Usado pelas regras do jogo e pelos presentes do servidor. */
+export function darPremio(estado, b) {
+  if (b.moedas) { estado.moedas += b.moedas; estado.conta.moedas += b.moedas; }
+  if (b.isca) estado.iscas[b.isca] = (estado.iscas[b.isca] || 0) + b.qtd;
+  if (b.item) { const k = `${b.item[0]}:${b.item[1]}`; if (!estado.guardaRoupa.includes(k)) estado.guardaRoupa.push(k); }
+}
 export function criarProgresso(estado, salvar) {
-  const pagar = (n) => { estado.moedas += n; estado.conta.moedas += n; };
-  /** Dá um prêmio descrito em regras.js. */
-  function dar(b) {
-    if (b.moedas) pagar(b.moedas);
-    if (b.isca) estado.iscas[b.isca] = (estado.iscas[b.isca] || 0) + b.qtd;
-    if (b.item) { const k = `${b.item[0]}:${b.item[1]}`; if (!estado.guardaRoupa.includes(k)) estado.guardaRoupa.push(k); }
-  }
+  const pagar = (n) => darPremio(estado, { moedas: n }), dar = (b) => darPremio(estado, b);
   /** Vira o dia e a semana. O que ficou por receber é pago, nunca se perde. Devolve o recado, se houver. */
   function virar() {
     const avisos = [];

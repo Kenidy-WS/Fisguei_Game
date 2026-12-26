@@ -12,6 +12,8 @@ window.contaFalsa = (op = {}) => (estado, mudou) => {
     async entrar(f) { anota('entrar', f); await espera(); return q.proximo ? { erro: q.proximo } : rede() || entrar(f); },
     async pedirCodigo(e) { anota('pedirCodigo', e); await espera(); return rede() || { ok: true }; },
     async confirmarCodigo(e, c) { anota('confirmarCodigo', e, c); await espera(); return rede() || (c === '000000' ? { erro: 'codigo' } : entrar('email')); },
+    async ligarEmail(e) { anota('ligarEmail', e); await espera(); return rede() || { ok: true }; }, async confirmarEmail(e, c) { anota('confirmarEmail', e, c); await espera(); return rede() || (c === '000000' ? { erro: 'codigo' } : (q.formas.email = true, mudou(), { ok: true })); },
+    presentes: { lista: () => q.presentes || [], buscar: async () => true, async receber(id) { await espera(); const p = (q.presentes || []).find((x) => x.id === id); q.presentes = q.presentes.filter((x) => x !== p); return rede() || { ok: true, presente: p }; }, async resgatar(c) { anota('resgatar', c); await espera(); return rede() || (q.codigo?.[c.toUpperCase()] ? { ok: true, presente: q.codigo[c.toUpperCase()] } : { erro: 'codigo' }); } },
     async ligar(f) { await espera(); return rede() || (q.formas[f] = true, { ok: true }); }, async desligar(f) { await espera(); return rede() || (q.formas[f] = false, { ok: true }); },
     async agora() {}, async sair() { anota('sair'); await espera(); q.saiu = true; }, async apagar() { anota('apagar'); await espera(); return q.net ? (q.apagou = true) : false; },
   };
