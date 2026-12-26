@@ -1,59 +1,91 @@
 # Ondas até o lançamento
 
-Atualizado em 26/12/2026, na 0.21.1. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 26/12/2026, na 0.21.2 (pronta, ainda não enviada). Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
-## Feito
+## 1. Feito
 | Onda | Entrega | Versão |
 |---|---|---|
 | 1 a 5 | Base, jogo jogável, cara de jogo, mapa vivo, remodelagem | até 0.11.0 |
-| 6 | Pesca com risco: modo único, peixe que escapa, achados, tutorial | 0.12.0 |
+| 6 | Pesca com risco, peixe que escapa, achados, tutorial | 0.12.0 |
 | 7 a 10 | Peixe em destaque, volta diária, armazém e personagem, clima, eventos e viveiro | 0.13.0 |
-| Ajustes | Fluidez, festas, óculos, cadeirinha, notificações, foto em pé, marca e ícone | 0.14.0 |
+| Ajustes | Fluidez, festas, óculos, cadeirinha, notificações, foto, marca e ícone | 0.14.0 |
 | Mira | Arrastar na água mira; telas de conta | 0.15.0 |
-| Gráficos | Luz, água, peixes, vegetação, noite, pescador (`VISUAL.md`) | 0.16.0 |
-| Briga | Um jeito por espécie, lendários em três etapas | 0.17.0 |
-| 11A | Conta obrigatória com a Apple, nuvem e jogo sem internet (`NUVEM.md`) | 0.18.0 |
-| Revisão | Briga legível, início, Ajustes, textos, transições, fluidez | 0.19.0 |
-| Pescaria | Mordida menos garantida, trabalhar a isca, artificial, modos, botão e avisos novos, tamanho dos peixes | 0.20.0 |
-| Emoção | Briga em três atos, Loja e Armário, sons gravados, presentes, hora do servidor, e-mail e Google prontos para configurar | 0.21.0 |
+| Gráficos | Luz, água, peixes, vegetação, noite, pescador | 0.16.0 |
+| Briga | Um jeito por espécie, lendários em etapas | 0.17.0 |
+| 11A | Conta com a Apple, nuvem e jogo sem internet | 0.18.0 |
+| Revisão | Briga legível, início, Ajustes, textos | 0.19.0 |
+| Pescaria | Mordida menos garantida, trabalhar a isca, artificial, tamanhos | 0.20.0 |
+| Emoção | Briga em três atos, Loja e Armário, sons gravados | 0.21.0 |
+| N2 e N3 | Hora do servidor; presentes e códigos | 0.21.0 |
+| Correções | Botão único, acessórios combinados, abas | 0.21.1 |
 
-## Validar no iPhone (0.21.1)
-Botão único de mexer e recolher, cadeirinha, acessórios combinados, volumes novos.
+### Ondas propostas em `PLANO-IDEIAS.md`
+| Onda | Situação |
+|---|---|
+| 1. Briga e captura legíveis | feita |
+| 2. Medir antes de mexer | feita (`ferramentas/`) |
+| 3. Peixe que nem sempre vem | feita |
+| 4. Trabalhar a isca | feita |
+| 5. Iscas e modos | feita |
+| 6. Som | feita na 0.21.2; faltam moeda melhor e variações |
+| N1. E-mail e Google | código pronto; falta configurar |
+| N2. Hora do servidor | feita |
+| N3. Presentes e códigos | feita; falta provar com um presente de verdade |
+| N4. Eventos pelo servidor | não começou |
+| Social. Perfil público, amigos, dupla | não começou |
+| Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-Da 0.21.0:
-Emoção e duração da briga, abertura sem travar, sons e entrada gradativa, Loja e Armário, presentes nos Ajustes.
+## 2. Agora: 0.21.2, à espera do Chat Visual
+Pronta no `main`: telas de início e captura do Visual, cadeirinha no cenário, pescadora própria, avisos uma vez, som de mira, música por mapa. **Não enviar** antes de o Visual escrever "pronto para juntar" (pedido dele em 26/12).
 
-Da 0.20.0:
-Dificuldade da mordida, leitura do botão, artificial, avisos.
+## 3. Próximas ondas
+| Ordem | Onda | Entrega | Quem | Pronto quando |
+|---|---|---|---|---|
+| 1 | Progressão | Curva mais longa depois da Amazônia e metas depois do álbum (seção 4) | Jogo | Simulação nos marcos novos e ele aprovar |
+| 2 | Entrar com e-mail e Google | Configurar (`CONFIGURAR-LOGIN.md`) | Kenidy e Nuvem | Três formas funcionando |
+| 3 | Provar um presente | Criar um presente e resgatar | Kenidy e Nuvem | Chega uma vez só |
+| 4 | Perfil e amigos, 1ª parte | Perfil público e amigos por código, com álbum do amigo | Nuvem e Jogo | Duas contas se veem |
+| 5 | Mapas maiores | Jauru, Pantanal, Amazônia e Litoral do tamanho do Lago | Jogo | Cada um com dois ou mais pontos de pesca próprios |
+| 6 | Monetização | Anúncio opcional com recompensa e compra para remover anúncios (a confirmar) | Jogo | Testados no TestFlight |
+| 7 | Nome e beta externo | INPI; grupo de testadores | Kenidy | Um amigo jogando |
+| 8 | 11D, Loja | Exigências da Apple, ficha, capturas (`PUBLICACAO.md`) | todos | Aprovado pela Apple |
 
-Da 0.19.0:
-Fluidez, tempo de reação na briga, arrasto no botão, transições, teclado nas telas de conta, modo avião, apagar e reinstalar.
+A onda 4 estava para depois do lançamento. Pode continuar lá: não trava a loja. Se entrar antes, exige bloquear, denunciar e filtro de nome.
 
-## Falta para lançar
-| Onda | Entrega | Quem | Pronto quando |
-|---|---|---|---|
-| Início | Tela de início nova | Visual | Ele aprovar |
-| Trilha | Música por região; mais variações dos sons e moeda melhor. Cada som passa pela aprovação dele | Jogo | Cada região reconhecível de olhos fechados |
-| 11B | Entrar com e-mail e Google: código pronto, falta configurar (`CONFIGURAR-LOGIN.md`) | Kenidy | Três formas funcionando |
-| Presentes | No app desde a 0.21.0; falta provar com um presente de verdade | Kenidy e Nuvem | Um presente chega a uma conta uma vez só |
-| Monetização | Anúncio opcional com recompensa e compra para remover anúncios (proposta em `PROJETO.md`, a confirmar) | Jogo | Compra e anúncio testados no TestFlight |
-| Nome | Busca no INPI; decidir nome e slogan | Kenidy | Nome confirmado |
-| Beta externo | Grupo de testadores de fora (`PUBLICACAO.md`) | Kenidy e Jogo | Um amigo jogando |
-| 11D | Loja: exigências da Apple, ficha, capturas de tela (`PUBLICACAO.md`) | todos | Aprovado pela Apple |
+Depois do lançamento: amigo online, pescar em dupla, torneio entre amigos, eventos pelo servidor, Android. Adiado por ele: soltar ou vender o peixe.
 
-## Melhorias, sem travar o lançamento
-- Crescer Rio Jauru, Pantanal, Amazônia e Litoral: só o Lago tem mapa ampliado.
-- Mais varas, pinturas e roupas, para dar destino às moedas depois da Amazônia.
-- Outros prédios, como oficina e roupeiro.
-- Sugestões à espera do Kenidy: opção de qualidade gráfica ou economia de bateria; vibração própria para cada truque da briga.
+## 4. Progressão: avaliação de 26/12
+Simulação de `ferramentas/economia.js`, sem ajuda de compra ou presente.
 
-## Depois do lançamento
-Exigem servidor: amigos, álbum dos amigos, pescar em dupla, outros jogadores no mapa. Também: Android.
+| Marco | 15 min por dia | 45 min por dia |
+|---|---|---|
+| Pantanal | dia 2 | dia 1 |
+| Amazônia | dia 8 | dia 3 |
+| Litoral | dia 17 | dia 6 |
+| 60 espécies | dia 28 | dia 10 |
+| Tralha no máximo | dia 31 | dia 14 |
+| Moedas paradas no dia 60 | 43 mil | 161 mil |
 
-Adiado por decisão dele: soltar ou vender o peixe.
+**Conclusão:** começo bom, fim curto. Quem joga muito acaba em duas semanas e as moedas perdem a função.
 
-## O que o código já deixa preparado
-- **Hora:** vem só de `relogio.js`. Trocar pela do servidor é mexer num arquivo.
+**Proposta, à espera do Kenidy:**
+1. Manter a primeira semana como está, com os prêmios de chegada.
+2. Esticar só depois do nível 5: níveis, graus 3 a 5 da tralha e varas de topo. Primeira conta testada: XP `120 + 420(n-1) + 85·max(0, n-4)²`, graus 90, 300, 1.100, 3.400 e 8.500, carbono 4.800, carretilha 2.200. Resultado: 60 espécies no dia 40 (15 min) e 14 (45 min); tralha no dia 51 e 22.
+3. Só preço não basta para quem joga muito. Criar **maestria por peixe** (bronze, prata e ouro, por quantidade e troféu), com molduras e títulos. São 180 metas com os mesmos 60 peixes.
+4. Destino para as moedas: varas e roupas de colecionador.
+
+## 5. Validar no iPhone
+- **0.21.2:** abertura com vídeo, cadeirinha, pescadora, músicas, som de mira, avisos.
+- **0.21.1:** botão único, acessórios combinados, volumes.
+- **0.21.0:** emoção e duração da briga, sons, presentes nos Ajustes.
+- **Antes:** modo avião, apagar e reinstalar.
+
+## 6. Melhorias, sem travar o lançamento
+- Mais varas, pinturas e roupas. Outros prédios, como oficina e roupeiro.
+- À espera do Kenidy: opção de qualidade gráfica ou economia de bateria; vibração própria para cada truque da briga.
+
+## 7. O que o código já deixa preparado
+- **Hora:** vem só de `relogio.js`.
 - **Dupla e amigos:** pescador, vara, linha e peixe são criados por função, então cabem dois na cena. O torneio separa placar e rivais (`torneio` em `regras.js`).
 - **Mapas maiores:** o tamanho é de cada mapa (`ext` em `mapas.js`). Para crescer outro: `ext`, o desenho da água, pontes e decks.
 - **Outros prédios:** `vila.js` ergue o armazém a partir de uma posição.

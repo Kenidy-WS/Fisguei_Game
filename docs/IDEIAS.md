@@ -186,6 +186,18 @@ A briga "até que tá interessante".
 | Tela desliza e volta ao trocar de aba | 0.21.1, em todas as janelas |
 | Mais músicas de fundo, uma mais animada, talvez uma por mapa; gosta da atual, "reflexiva" | amostras para ele escolher; entra depois da aprovação |
 
+## Pedidos de 26/12, 09:38 a 10:00
+| Ideia ou defeito | Situação |
+|---|---|
+| Som na hora de mirar | 0.21.2 |
+| Cadeirinha: não sumir com qualquer passo; continuar sentado depois de recolher; vir para o lugar novo ao lançar; ícone só com ela aberta | 0.21.2 |
+| Pescadora idêntica ao pescador | 0.21.2 |
+| "Segure para recolher" e outros avisos aparecendo sempre: revisar todos, no máximo 1 ou 2 vezes | 0.21.2 |
+| Músicas por mapa, mais alegres e variadas | 0.21.2, falta ele ouvir |
+| Só enviar ao TestFlight junto com a próxima entrega do Chat Visual | em espera |
+| Amigos e perfil: como está? | nada feito; ver `ROADMAP.md` |
+| Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | avaliada em 26/12; proposta em `ROADMAP.md`, à espera dele |
+
 ## Pedidos ao Chat Visual, 26/12
 | Ideia ou defeito | Situação |
 |---|---|

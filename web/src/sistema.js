@@ -1,5 +1,6 @@
 // Ponte com o iPhone, salvamento e sons (sintetizados, sem arquivos).
 import { anotar } from './registro.js';
+import { trilha } from './trilha.js';
 import { tocar, fundo, preparar, pedirSons } from './sons.js';
 
 export const nativo = () => window.webkit?.messageHandlers?.fisguei;
@@ -124,7 +125,7 @@ function iniciarAmbiente() {
   const TEMA = { lago: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], jauru: [[196, 247, 294], [165, 196, 247], [262, 330, 392], [147, 185, 220]], pantanal: [[220, 277, 330], [147, 185, 220], [165, 208, 247], [220, 277, 330]], amazonia: [[165, 196, 247], [131, 165, 196], [147, 185, 220], [165, 196, 247]], litoral: [[175, 220, 262], [233, 294, 349], [131, 165, 196], [196, 233, 294]] };
   let passo = 0;
   const musica = () => {
-    if (ctx?.state === 'running' && ligado) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
+    if (ctx?.state === 'running' && ligado && !trilha(ctx, saidaAmbiente, cena.regiao)) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
     setTimeout(musica, 5200);
   };
   pedirSons();
@@ -172,6 +173,9 @@ export const som = {
   molinete: (tensao = 0) => grava('molinete', 1 + tensao * 0.25, 0.94 + tensao * 0.3) || tom(300 + tensao * 420, 0.035, 'triangle', 0.045 + tensao * 0.03),
   puxao: () => { tom(170, 0.28, 'sine', 0.2, 0, -70); sopro(0.4, 600, 220, 0.06, 0.12); },
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
+  /** Mirando: estalo baixo do molinete, mais grave quanto mais longe. No ponto certo, um toque macio. */
+  mira: (longe = 5) => grava('molinete', 0.7, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
+  noPonto: () => tom(392, 0.09, 'sine', 0.05),
   salto: () => grava('salto') || som.agua(), fricao: () => som.molinete(0.15),
   pegou: () => [262, 330, 392].forEach((f, i) => tom(f, 0.5, 'sine', 0.13, i * 0.13)), // três notas graves e curtas: o antigo era agudo e alto
   foto: () => { sopro(0.09, 2600, 1400, 0.12, 0.004, 0, 'bandpass'); sopro(0.12, 1800, 900, 0.1, 0.004, 0.1, 'bandpass'); },

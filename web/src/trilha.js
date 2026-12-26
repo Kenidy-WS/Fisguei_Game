@@ -1,0 +1,22 @@
+// Música de cada mapa: toca o tema gravado, dá um respiro, passa pela música calma (sistema.js) e volta.
+// Só a do mapa atual fica na memória, e nada disso segura a abertura.
+const GANHO = 0.012, SILENCIO = 12, CALMA = 62; // no meio do controle; segundos
+let toca = null, pronto = null, pedido = '', espera = 0, calmaAte = 0;
+function pedir(ctx, id) {
+  if (pedido === id) return; pedido = id; pronto = null;
+  const s = document.createElement('script'); s.src = `musica-${id}.js`; s.async = true;
+  s.onload = () => { const b = window.FISGUEI_MUSICA?.[id]; s.remove(); if (!b) return; delete window.FISGUEI_MUSICA[id]; if (pedido === id) ctx.decodeAudioData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)).then((x) => { if (pedido === id) pronto = x; }, () => {}); };
+  s.onerror = () => { s.remove(); }; document.head.append(s);
+}
+/** Chamado de tempos em tempos. Devolve true quando o tema (ou o respiro) está no ar; false abre espaço para a música calma. */
+export function trilha(ctx, saida, id) {
+  const t = ctx.currentTime;
+  if (toca && toca.ctx !== ctx) { toca = null; espera = calmaAte = 0; } // o áudio foi refeito
+  if (toca && toca.id !== id) { toca.g.gain.setTargetAtTime(0, t, 0.6); toca.s.stop(t + 3); toca = null; espera = t + 2; calmaAte = 0; }
+  pedir(ctx, id);
+  if (toca) { if (t < toca.fim) return true; toca = null; espera = t + SILENCIO; calmaAte = espera + CALMA; }
+  if (t < espera) return true;
+  if (t < calmaAte || !pronto) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = pronto; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(GANHO, t + 3);
+  s.connect(g).connect(saida); s.start(t + 0.05); toca = { ctx, id, s, g, fim: t + pronto.duration }; return true;
+}

@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 26/12/2026, versão 0.21.1. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
+Regras em vigor. Atualizado em 26/12/2026, versão 0.21.2. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -57,10 +57,11 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 ## Progressão
 - **Varas:** 5 modelos, cada um com forma própria. A pintura muda só as cores.
 - **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
-- **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): abre quando ele lança e fecha na hora em que anda, nunca o acompanha; botão próprio embaixo do minimapa para guardar ou abrir; 10% a mais de XP.
+- **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): 10% a mais de XP. Abre onde ele lança e fica no cenário. Ele continua sentado depois de recolher; só levanta para andar ou mostrar o peixe. Andar até 5 unidades não mexe nela; mais que isso, ela é recolhida. Novo lançamento: ela vem para onde ele está. O botão embaixo do minimapa só existe com ela aberta e serve para guardar; volta em Armário > Pesca > Equipamento.
 - **Loja vende, Armário veste o que já é seu.** Loja: Varas, Equipamento, Iscas, Roupas. Armário: Roupa, Aparência, Pesca.
 - **Roupa é um conjunto de cor fixa: outra cor é outra roupa** (decisão dele, 25/12). Trocam de cor só as peças lisas: chapéu, pintura da vara e boia. Pele, cabelo e cor do cabelo são livres.
 - **Acessórios se combinam por lugar:** rosto, olhos, pescoço e costas (`LUGAR` em `roupas.js`). Tocar de novo tira. O polarizado conta como óculos. Toda marca de "Em uso" sai de `usando()`.
+- **Pescadora:** corpo e rosto próprios, remodelados das mesmas peças (`feminina` em `pescador.js`), com cabelo longo ao escolher. Toda roupa serve nos dois.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre no Armário > Aparência.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
 - **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita na 0.21.0, porque a briga ficou mais longa): Pantanal no 2º dia, Amazônia no 8º, Litoral no 18º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
@@ -79,11 +80,14 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta, a pedido dele; apagar precisa voltar antes da loja (`PUBLICACAO.md`).
 - **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
+- **Avisos de ensino aparecem uma vez** (pedido dele, reforçado em 26/12), com 20 s entre um e outro. Duas vezes só: "Beliscou" e "Arraste para girar". Depois do primeiro aviso, o mesmo acontecimento mostra só uma ou duas palavras. Novo aviso segue `dica()` em `ui.js`.
 - **Perfil** (tocar no nível) cabe numa tela; Objetos encontrados e Estatísticas são páginas à parte.
 
 ## Som e vibração
 - O som toca mesmo com o iPhone no silencioso e só com o jogo na tela.
 - **Sons gravados** (`sons.js`, arquivos em `src/sons/`), com os volumes que o Kenidy escolheu em 25/12 e corrigiu em 26/12, depois de ouvir no iPhone: grilo e sapo quase sumidos, conquista grave e curta, molinete mais baixo, arremesso mais alto. A isca na água e as moedas seguem feitas por código. Sem som, por escolha dele: mordida, peixe se debatendo e batida da briga.
+- **Mira:** estalo baixo do molinete a cada trecho de linha e um toque macio no ponto certo.
+- **Música por mapa** (`trilha.js`, `src/musicas/`, composta em `arte/musica/temas.py`): Lago, viola e assobio; Jauru, xote; Pantanal, chamamé; Amazônia, carimbó; Litoral, tambor de aço. Toca o tema, 12 s de respiro, 1 minuto da música calma e volta. Pedido dele em 26/12: alegres e variadas.
 - **O som entra aos poucos:** 9 s ao abrir (água, depois bichos, depois música), 5 s ao voltar para o jogo, 6 s ao viajar.
 - Nos Ajustes, o meio do controle é o volume aprovado. Som novo só entra com aprovação dele.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.

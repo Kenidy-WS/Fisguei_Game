@@ -144,7 +144,7 @@ const ui = criarUI(estado, {
   acharPescador: () => enquadrar(),
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
   /** Botão da cadeirinha: guarda, ou abre ali mesmo. */
-  cadeira: () => { const v = estado.equip.cadeira = !estado.equip.cadeira; montada = v ? { x: pe.x, z: pe.z } : null; vibrar('leve'); salvar(estado); ui.livre(); ui.breve(v ? 'Cadeirinha aberta' : 'Cadeirinha guardada'); },
+  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Armário, Pesca, Equipamento.', 1, 5)) ui.breve('Cadeirinha guardada'); },
   vestir: (r) => { vestirPescador(r); },
   provador: (v, comVara) => provar(v, comVara),
   fotoPeixe: (p, opc) => fotoPeixe(renderer, p, opc),
@@ -158,7 +158,7 @@ const ui = criarUI(estado, {
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
-  viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 2, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); }),
+  viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
@@ -259,10 +259,14 @@ function caminhar(dt) {
     }
     if (!rota.length) { const f = aoChegar; parar(); f?.(); }
   }
-  if (['arremesso', 'espera', 'fisgada', 'briga'].includes(fase)) montada ||= { x: pe.x, z: pe.z };
-  if (montada && (naCapa || rota.length || Math.hypot(pe.x - montada.x, pe.z - montada.z) > 0.05)) montada = null; // andou: fecha na hora
-  pescador.montarCadeira(!!estado.equip.cadeira && !!montada && !provando, dt);
-  const senta = estado.equip.cadeira && ['espera', 'fisgada', 'briga'].includes(fase) ? 1 : 0; sentado += (senta - sentado) * (1 - Math.exp(-dt * (senta ? 5 : 12))); if (Math.abs(senta - sentado) < 0.004) sentado = senta; pescador.sentar(sentado);
+  // a cadeirinha: vem para onde ele lança; andar um pouco não mexe nela; longe demais, ela é recolhida
+  const longeDela = montada ? Math.hypot(pe.x - montada.x, pe.z - montada.z) : 9; let nova = false;
+  if (!estado.equip.cadeira || naCapa || (longeDela > 5 && montada)) montada = null;
+  if (estado.equip.cadeira && ['arremesso', 'espera', 'fisgada', 'briga'].includes(fase) && (!montada || longeDela > 0.05)) { montada = { x: pe.x, z: pe.z }; nova = true; }
+  const noLugar = !!montada && !rota.length && Math.hypot(pe.x - montada.x, pe.z - montada.z) < 0.05;
+  ui.cadeira(!!montada);
+  const senta = noLugar && !provando && fase !== 'puxando' && fase !== 'resultado' ? 1 : 0; // só levanta para andar ou mostrar o peixe
+  sentado += (senta - sentado) * (1 - Math.exp(-dt * (senta ? 5 : 12))); if (Math.abs(senta - sentado) < 0.004) sentado = senta; pescador.sentar(sentado); pescador.cadeirinha(!!montada && !provando, noLugar, nova, dt);
   const alto = naDoca(mapa, pe.x, pe.z, -0.1) ? 0.3 : Math.min(0.02, mapa.d(pe.x, pe.z) > -0.4 ? -0.1 : 0.02);
   chaoY += (alto - chaoY) * (1 - Math.exp(-dt * 10));
   pescador.raiz.position.x = pe.x; pescador.raiz.position.z = pe.z;
@@ -403,7 +407,7 @@ function arremessar(p) {
   mudar('arremesso'); origem.copy(pescador.ponta);
   ui.pescando('');
   if (noCardume() || perfeito) ui.breve(noCardume() ? 'Cardume!' : 'Perfeito!');
-  else if (estado.licao) ui.dica('zona', zona === 'fundo' ? 'Água funda: peixes maiores, linha mais exigida' : 'Água rasa: peixes menores e mais fáceis');
+  else if (estado.licao) ui.dica(`zona_${zona}`, zona === 'fundo' ? 'Água funda: peixes maiores, linha mais exigida' : 'Água rasa: peixes menores e mais fáceis');
   farol.visible = false;
   enquadrar();
 }
@@ -524,7 +528,7 @@ function veioNada(porque = '') {
   if (sorte !== 'roubo') devolverIsca(); else { boiaV -= 1.2; vibrar('beliscou'); }
   som.beliscou(); fx.onda(alvo, 0.8); sombras.soltar(); anotar('vazio:', nome);
   mudar('livre'); ui.livre(); // o motivo é explicado nas primeiras vezes; depois, só o nome do que houve
-  if (!ui.dica(`v_${nome}`, txt, nome === 'margem' ? 3 : 2, 4.5)) ui.breve({ nada: 'Nada desta vez', roubo: 'Levou a isca!', cedo: 'Cedo demais!', pressa: 'Assustou!', susto: 'Assustou!', margem: 'Sem mordida' }[nome] || 'Nada desta vez');
+  if (!ui.dica(`v_${nome}`, txt, 1, 4.5)) ui.breve({ nada: 'Nada desta vez', roubo: 'Levou a isca!', cedo: 'Cedo demais!', pressa: 'Assustou!', susto: 'Assustou!', margem: 'Sem mordida' }[nome] || 'Nada desta vez');
 }
 
 // ---------- primeira pescaria: aprende fazendo ----------
@@ -557,7 +561,7 @@ function falhar(msg, titulo = 'O peixe escapou') {
   som.perdeu(); vibrar('perdeu');
   fx.onda(alvo, 1.2); sombras.soltar(); sombras.esconder(false);
   const k = `f_${titulo.replace(/\W/g, '').slice(0, 12)}`, n = estado.dicas[k] = (estado.dicas[k] || 0) + 1;
-  mudar('livre'); ui.livre(); ui.falha(titulo, n <= 3 ? msg : '');
+  mudar('livre'); ui.livre(); ui.falha(titulo, n <= 1 ? msg : '');
 }
 /** A linha arrebentou: a artificial fica com o peixe, a não ser que a caixa de iscas salve. */
 function arrebentar() {
@@ -743,7 +747,7 @@ function toquinho() {
   if (podeAndar(novo)) iscaVai.copy(novo);
   if (!estado.licao) return;
   const q = tocar(vez);
-  if (q === 'pressa') ui.dica('pressa', 'Devagar: muito movimento assusta o peixe');
+  if (q === 'pressa' && !ui.dica('pressa', 'Devagar: muito movimento assusta o peixe')) ui.breve('Devagar!');
   if (q === 'cedo' && !ui.dica('cedo_', 'Cedo demais. Espere a boia afundar.')) ui.breve('Cedo demais!');
   if (q === 'fugiu') { sorte = 'nada'; motivo = vez.motivo; }
 }
@@ -771,7 +775,7 @@ function recolherBoia(dt) {
   if ((rastro -= dt * recolheV) < 0) { rastro = 0.5; fx.onda(alvo, 0.5, 0.7); } if ((estalo -= dt) <= 0) { som.molinete(0.05); estalo = 0.11; }
   return true;
 }
-let andaIsca = 0, rastro = 0, puxaHa = 0, recolheV = 3;
+let miraPasso = -1, miraCerta = false, andaIsca = 0, rastro = 0, puxaHa = 0, recolheV = 3;
 const sortearPeso = () => { const g = Math.random(); return peixe.min + (peixe.max - peixe.min) * (sombra === 2 ? 0.35 + 0.65 * g : g ** ((sombra === 0 ? 3 : 2) - (clima === 'neblina' ? 0.8 : 0))); }; // sombra grande puxa o peso para cima; pequena, para baixo
 const iscaVai = new THREE.Vector3(), saida = new THREE.Vector3();
 /** Tocar em outro ponto com a linha na água: recolhe e lança lá, sem voltar ao menu. */
@@ -978,6 +982,8 @@ function passo(dt) {
     if (d.visible) d.position.lerpVectors(base_, noAlvo, r / longe).setY(NIVEL_AGUA + 0.03);
   });
   if (fase === 'mirando') {
+    const passo_ = Math.round(longe / 0.8); if (noAlvo && passo_ !== miraPasso) { miraPasso = passo_; som.mira(longe); } // um estalo a cada trecho de linha
+    const certo = !gesto?.fora && noPonto(); if (certo && !miraCerta) som.noPonto(); miraCerta = certo;
     const ciclo = (tf / 1.1) % 2;
     forca = ciclo < 1 ? ciclo : 2 - ciclo;
     marca.visible = aro.visible = !gesto?.fora;
@@ -1030,7 +1036,7 @@ function passo(dt) {
     if (vez.artificial && !puxarArtificial(dt)) { if (vez.vem && vez.interesse > 0.7) vez.interesse = 1; else return veioNada('margem'); }
     const puxou = !vez.artificial && recolherBoia(dt); if (fase !== 'espera') return;
     const q = puxou ? '' : esperar(vez, dt, segurando);
-    if (q === 'beliscou') { boiaV -= 1.1; ui.dica('belisca', 'Beliscou. Não mexa: espere a boia afundar.', 3); som.beliscou(); vibrar('beliscou'); fx.onda(alvo, 0.55, 0.8); }
+    if (q === 'beliscou') { boiaV -= 1.1; ui.dica('belisca', 'Beliscou. Não mexa: espere a boia afundar.', 2); som.beliscou(); vibrar('beliscou'); fx.onda(alvo, 0.55, 0.8); }
     if (vez.belisca > 0 && Math.random() < dt * 7) { boiaV -= 0.7; fx.onda(alvo, 0.4, 0.6); } // a boia treme enquanto ele prova
     if (!puxou) ui.espera(vez.belisca > 0 ? 'belisca' : '');
     // boia: mola na água, com o balanço das ondas
@@ -1040,7 +1046,7 @@ function passo(dt) {
     if (q === 'vazio') return veioNada();
     if (q === 'mordeu') {
       conta.mordidas++;
-      if (sorte === 'mordida' && vez.bons >= (vez.artificial ? 1.5 : 2) && vez.cedo + vez.pressa < 1) { peso = Math.max(peso, sortearPeso()); ui.dica('capricho', 'Boa técnica: atrai peixes maiores', 2); }
+      if (sorte === 'mordida' && vez.bons >= (vez.artificial ? 1.5 : 2) && vez.cedo + vez.pressa < 1) { peso = Math.max(peso, sortearPeso()); ui.dica('capricho', 'Boa técnica: atrai peixes maiores'); }
       sombras.tamanho(sorte === 'achado' ? 0.6 : 0.7 + peixe.raridade * 0.32); segurando = false;
       vibrar('fisgada'); fx.respingo(alvo, 8, 0.7); fx.onda(alvo, 1.3);
       mudar('fisgada'); ui.fisgada();
@@ -1064,8 +1070,8 @@ function passo(dt) {
     if (tem('truque')) {
       vibrar('corrida'); som.puxao(); tremor = 0.08 + peixe.forca * 0.1;
       if (truque === 'salta') { salto = SALTO; saltoEm = 0; som.salto(); fx.respingo(pos, 12, 1); }
-      const chaveDica = `t_${truque}`, vezes = estado.dicas[chaveDica] || 0; // nas duas primeiras vezes, o tempo anda devagar e a tela explica
-      if (vezes < 2) { estado.dicas[chaveDica] = vezes + 1; lento = 2.4; ui.truque(lance); }
+      const chaveDica = `t_${truque}`, vezes = estado.dicas[chaveDica] || 0; // na primeira vez, o tempo anda devagar e a tela explica
+      if (vezes < 1) { estado.dicas[chaveDica] = vezes + 1; lento = 2.4; ui.truque(lance); }
     }
     sobraAviso = Math.max(0, sobraAviso - dt);
     if (tem('toque')) { vibrar('linha', 0.9); fx.onda(pos, 0.7, 0.8); som.beliscou(); }
