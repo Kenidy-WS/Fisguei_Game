@@ -14,11 +14,11 @@ export function telasDoDiario(kit, telas) {
   let aba = 'hoje';
   function diario(qual = aba) {
     aba = qual; const p = D.pendentes(), marca = (n) => (n ? `<i>${n}</i>` : ''), t = abas([['hoje', 'Hoje'], ['semana', 'Semana'], ['conquistas', 'Conquistas'], ['evento', 'Evento']], aba, diario); t.classList.add('comMarca');
-    [p.hoje, 0, p.conquistas, p.evento].forEach((n, i) => t.children[i].insertAdjacentHTML('beforeend', marca(n)));
+    [p.hoje + telas.presentesEsperando(), 0, p.conquistas, p.evento].forEach((n, i) => t.children[i].insertAdjacentHTML('beforeend', marca(n)));
     abrir('Diário', t, ...{ hoje, semana, conquistas, evento }[aba]());
   }
   function hoje() {
-    const dia = peixeDoDia(estado.nivel, estado.regiao), h = horaCerta(), agora = PEIXES.filter((p) => moraEm(p, estado.regiao) && p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, h)).slice(0, 4), partes = [];
+    const dia = peixeDoDia(estado.nivel, estado.regiao), h = horaCerta(), agora = PEIXES.filter((p) => moraEm(p, estado.regiao) && p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, h)).slice(0, 4), partes = telas.faixaPresentes(() => diario('hoje'));
     if (D.diaDoBrinde() !== null) { const b = html('button', 'faixaBrinde' + (D.temBrinde() ? ' tem' : ''), `${icone('carimbo', 30)}<div><b>${D.temBrinde() ? 'Prêmio diário disponível' : 'Prêmio de hoje recebido'}</b><span>Dia ${D.diaDoBrinde() + 1} de 7</span></div><i class="seta"></i>`); b.onclick = () => { som.toque(); brindes(); }; partes.push(b); }
     const c = html('button', 'peixeDia', ''); c.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] })), html('div', '', `<span>Peixe do dia: moedas em dobro</span><b>${dia.nome}</b><small>${agora.length ? `No horário: ${agora.map((p) => p.nome).join(', ')}` : 'Nenhum peixe no horário preferido agora'}</small>`)); c.onclick = () => { som.toque(); telas.ficha(dia, () => diario('hoje')); };
     partes.push(c, el('h3', null, 'Missões de hoje'), ...estado.missoes.lista.map((m) => missao({ titulo: m.texto, feito: m.feito, total: m.total, premio: moedaTxt(m.premio), pago: m.pago, fn: () => { D.receber.missao(m); diario(); } })));

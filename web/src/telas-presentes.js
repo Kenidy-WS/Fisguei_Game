@@ -14,6 +14,7 @@ export function telasDePresentes(kit) {
   const aberta = () => !janela.hidden && folha.querySelector('h2')?.textContent === 'Presentes';
   const data = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
+  let volta = abrirAjustes; // para onde a seta leva: a tela de onde se veio
   function presentes(recado = '') {
     const lista = P().lista(), partes = [];
     if (recado) { const r = el('p', 'erroConta', recado); r.setAttribute('role', 'alert'); partes.push(r); }
@@ -33,7 +34,7 @@ export function telasDePresentes(kit) {
       if (!f.isConnected) return; b.disabled = false; b.textContent = 'Resgatar'; e.textContent = ERRO[r.erro] || ERRO.recusou; e.hidden = false;
     };
     f.append(el('h3', null, 'Resgatar código'), i, e, b); partes.push(f);
-    abrir('Presentes', comVolta(abrirAjustes), ...partes);
+    abrir('Presentes', comVolta(volta), ...partes);
   }
   function ganhou(p) {
     som.pegou(); vibrar('forte'); topo(); const c = el('div', 'centro ganhouPresente'), l = el('ul'), b = el('button', 'principal', 'Continuar');
@@ -47,7 +48,14 @@ export function telasDePresentes(kit) {
     /** Linha pronta para os Ajustes, com a marca de quantos esperam. Vazio fora do app ou sem nuvem. */
     atalhoPresentes() {
       if (!tem()) return []; const n = P().lista().length, b = html('button', 'linha portaPresentes', `${icone('presente', 24)}<b>Presentes<small>${n ? `${n} para receber` : 'Resgatar código'}</small></b>${n ? `<em>${n}</em>` : ''}<i class="seta"></i>`);
-      b.onclick = () => { som.toque(); abrirPresentes(); }; return [grupo('Recompensas', b)];
+      b.onclick = () => { som.toque(); volta = abrirAjustes; abrirPresentes(); }; return [grupo('Recompensas', b)];
+    },
+    presentesEsperando: () => (tem() ? P().lista().length : 0),
+    /** Faixa no alto do Diário, só quando há presente para receber. */
+    faixaPresentes(voltar) {
+      const l = tem() ? P().lista() : []; if (!l.length) return [];
+      const b = html('button', 'faixaBrinde tem', `${icone('presente', 30)}<div><b>${l.length === 1 ? 'Presente para você' : `${l.length} presentes para você`}</b><span></span></div><i class="seta"></i>`); b.querySelector('span').textContent = l.length === 1 ? l[0].titulo : 'Toque para receber';
+      b.onclick = () => { som.toque(); volta = voltar; abrirPresentes(); }; return [b];
     },
   };
 }
