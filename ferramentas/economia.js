@@ -4,7 +4,7 @@ import { PEIXES, REGIOES, naHora } from '../web/src/peixes.js';
 import { VARAS, ISCAS, TRALHA, GRAUS, RISCO, xpNecessario, valorDe, porteDe, iscaDe, CONQUISTAS, PREMIO_MEDALHA } from '../web/src/regras.js';
 import { CATEGORIAS } from '../web/src/roupas.js';
 
-const BRIGA = [0, 8, 12, 19, 22], FUGA = { raso: 0.04, fundo: 0.12 }, MIN = 15;
+const BRIGA = [0, 8, 12, 19, 22], FUGA = { raso: 0.04, fundo: 0.12 }, MIN = 15, MORDE = 0.7;
 function vida(dias) {
   const e = { nivel: 1, xp: 0, moedas: 50, album: {}, tralha: {}, varas: [0], total: 0, regiao: 'lago', premios: [] }, marcos = {}, foto = {}; let ganho = 0, gasto = 0;
   const paga = (n) => { e.moedas += n; ganho += n; }, marca = (k, d) => { marcos[k] ??= d; };
@@ -13,14 +13,14 @@ function vida(dias) {
     while (t < MIN * 60) {
       const falta = (r) => PEIXES.filter((p) => p.regiao === r.id && p.nivel <= e.nivel && !e.album[p.id]).length;
       if (!falta(REGIOES.find((r) => r.id === e.regiao)) || Math.random() < 0.02) e.regiao = REGIOES.filter((r) => r.nivel <= e.nivel).sort((a, b) => falta(b) - falta(a))[0].id;
-      const zona = Math.random() < 0.5 ? 'fundo' : 'raso', r0 = Math.random(); t += 1.6 + 3.2 * (1 - 0.06 * (e.tralha.boia || 0));
-      if (r0 > RISCO.mordida + 0.08) { t += 1.2; continue; }
+      const zona = Math.random() < 0.5 ? 'fundo' : 'raso'; t += 2.5 + 5.3 * (1 - 0.06 * (e.tralha.boia || 0)); // espera e mordida medidas por pesca.js, jogador entre atento e comum
+      if (Math.random() > MORDE) continue;
       let isca = 'minhoca'; if (e.moedas > 150 && Math.random() < 0.35) { isca = e.nivel >= 3 && Math.random() < 0.5 ? 'especial' : 'massa'; const c = ISCAS[isca].preco / 5 * (1 - 0.09 * (e.tralha.caixa || 0)); e.moedas -= c; gasto += c; }
       const ok = PEIXES.filter((p) => p.regiao === e.regiao && p.nivel <= e.nivel && (zona === 'fundo' || p.raridade < 4) && (p.zona === zona || p.zona === 'ambos')); if (!ok.length) continue;
       const w = ok.map((p) => [0, 100, 45, 18, 4][p.raridade] * (e.album[p.id] ? 1 : 1.6) * (naHora(p, hora) ? 2.5 : 1) * (iscaDe(p) === isca ? (isca === 'minhoca' ? 1.5 : 2.8) : 1) * (isca === 'especial' ? (p.raridade >= 3 ? 4 : p.raridade === 1 ? 0.3 : 1) : 1));
       let r = Math.random() * w.reduce((a, b) => a + b), i = 0; while ((r -= w[i]) > 0) i++; const p = ok[Math.min(i, ok.length - 1)];
       t += BRIGA[p.raridade] * (1 - 0.05 * (e.tralha.molinete || 0)) + 9; if (Math.random() < FUGA[zona] * p.raridade * 0.7 * (1 - 0.1 * (e.tralha.linha || 0))) continue;
-      const kg = p.min + (p.max - p.min) * Math.random() ** 1.8, novo = !e.album[p.id]; let m = valorDe(p, kg), x = 10 + p.raridade * 8 + (novo ? 20 : 0);
+      const kg = p.min + (p.max - p.min) * Math.random() ** 1.8, novo = !e.album[p.id]; let m = valorDe(p, kg), x = 12 + p.raridade * 9 + (novo ? 22 : 0);
       if (porteDe(p, kg) === 2) m *= 1.4; if (Math.random() < 0.04) m *= 5; if (zona === 'fundo') { m *= RISCO.fundo; x *= RISCO.fundo; }
       paga(m); e.xp += x; e.total++; e.album[p.id] = 1;
       while (e.xp >= xpNecessario(e.nivel)) { e.xp -= xpNecessario(e.nivel); e.nivel++; const q = REGIOES.find((z) => z.nivel === e.nivel); if (q) marca(q.nome, dia); }

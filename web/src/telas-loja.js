@@ -4,8 +4,8 @@ import { ISCA } from './desenhos.js';
 import { sorte, hoje } from './relogio.js';
 
 const COR = ['pele', 'corCabelo', 'corChapeu', 'boia'];
-const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda a diferença.', 'Linha boa segura peixe grande.', 'Dizem que há peixe grande na água funda.', 'Leve umas iscas extras, sempre ajuda.', 'Com chuva, os bagres aparecem mais.'];
-const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['artificial', 6, 80], amazonia: ['fruta', 9, 75], litoral: ['artificial', 8, 95] };
+const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda a diferença.', 'Linha boa segura peixe grande.', 'Para dourado e tucunaré, leve uma artificial.', 'Dizem que há peixe grande na água funda.', 'Leve umas iscas extras, sempre ajuda.', 'Com chuva, os bagres aparecem mais.'];
+const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['artificial', 1, 90], amazonia: ['fruta', 9, 75], litoral: ['artificial', 1, 90] };
 
 export function telasDaLoja(kit, telas) {
   const { el, html, icone, moedaTxt, estado, acoes, abrir, abas, topo, som, vibrar, folha, janela, figura } = kit;
@@ -70,7 +70,7 @@ export function telasDaLoja(kit, telas) {
     });
   }
   function iscas() {
-    const l = Object.entries(ISCAS).filter(([, i]) => i.preco).map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, pacote com ${i.pacote}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
+    const l = Object.entries(ISCAS).filter(([, i]) => i.preco).map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, ${i.pacote > 1 ? `pacote com ${i.pacote}` : 'vendida por unidade'}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
     return [...l, el('p', 'detalhe centro', 'A isca preferida de cada peixe aparece na ficha dele, no álbum.')];
   }
   function roupas() {

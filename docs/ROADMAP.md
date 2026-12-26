@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 25/12/2026, na 0.19.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 25/12/2026, na 0.20.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## Feito
 | Onda | Entrega | Versão |
@@ -14,16 +14,21 @@ Atualizado em 25/12/2026, na 0.19.0. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Briga | Um jeito por espécie, lendários em três etapas | 0.17.0 |
 | 11A | Conta obrigatória com a Apple, nuvem e jogo sem internet (`NUVEM.md`) | 0.18.0 |
 | Revisão | Briga legível, início, Ajustes, textos, transições, fluidez | 0.19.0 |
+| Pescaria | Mordida menos garantida, trabalhar a isca, artificial, modos, botão e avisos novos, tamanho dos peixes | 0.20.0 |
 
-## Validar no iPhone (0.19.0)
+## Validar no iPhone (0.20.0)
+Dificuldade da mordida, leitura do botão, artificial, avisos.
+
+Da 0.19.0:
 Fluidez, tempo de reação na briga, arrasto no botão, transições, teclado nas telas de conta, modo avião, apagar e reinstalar.
 
 ## Falta para lançar
 | Onda | Entrega | Quem | Pronto quando |
 |---|---|---|---|
-| Som | Sons gravados e trilha por região (aprovado em 25/12) | Jogo | Cada região reconhecível de olhos fechados |
+| Som | Sons gravados e trilha por região (aprovado em 25/12; depende de liberar o site ou anexar os arquivos) | Jogo | Cada região reconhecível de olhos fechados |
 | 11B | Entrar com e-mail e Google, ligar e desligar formas | Nuvem | Três formas funcionando |
 | 11C | Hora do servidor | Nuvem | Mudar a data do iPhone não rende prêmio com internet |
+| Presentes | Caixa de presentes e códigos de resgate | Nuvem | Um presente chega a uma conta uma vez só |
 | Monetização | Anúncio opcional com recompensa e compra para remover anúncios (proposta em `PROJETO.md`, a confirmar) | Jogo | Compra e anúncio testados no TestFlight |
 | Nome | Busca no INPI; decidir nome e slogan | Kenidy | Nome confirmado |
 | Beta externo | Grupo de testadores de fora (`PUBLICACAO.md`) | Kenidy e Jogo | Um amigo jogando |

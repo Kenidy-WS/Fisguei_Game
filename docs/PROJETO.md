@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 25/12/2026, versão 0.19.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
+Regras em vigor. Atualizado em 25/12/2026, versão 0.20.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -22,12 +22,17 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Alcance de 15, por cima de ponte e de até 7 de terra. Lançar tem prioridade sobre andar.
 - **Mapa:** anda arrastando a partir do chão, com dois dedos ou pelo minimapa. Dois dedos aproximam.
 - **Andar:** tocar no chão leva o pescador; tocar numa água distante faz ele ir à melhor margem e lançar. O caminho desvia do que é sólido (`caminho.js`).
-- **Espera:** "Dar toque" mexe a isca e adianta a mordida. Tocar em outro ponto lança de novo.
-- **Resultado do arremesso** fora das sombras: 75% mordida, 10% achado, 15% vazio, nunca dois vazios seguidos. Perto de sombra ou cardume, mordida garantida; em cima da sombra, assusta. Sombra grande, peixe grande.
+- **Espera** (`isca.js`): cada lançamento tem um interesse do peixe, visto na sombra que rodeia e encosta.
+  - **Com boia:** um toque a cada 1,2 s ou mais chama; muitos seguidos assustam. Beliscou (a boia treme, botão cinza): mexer é erro, dois erros espantam. Afundou: fisgar.
+  - **Artificial:** sem boia. Segurar recolhe. Cada predador prefere um jeito: toques curtos, contínua ou puxa e para (`tecnicaDe`), que aparece na ficha depois de pescar. Não gasta; perde-se quando a linha arrebenta, e a caixa de iscas pode salvar.
+  - Boa técnica, sem erro, sorteia o peso duas vezes e fica com o maior.
+  - Tocar em outro ponto lança de novo.
+- **Chance de vir peixe** (`CHANCE` em `isca.js`): perto da sombra 86%, no cardume 92%, longe 36% a 68% conforme a isca e a hora. Nunca três vazios seguidos (antes, dois). Em cima da sombra, assusta. Sombra grande, peixe grande. Todo vazio diz o motivo e só o "levou a isca" gasta. Meta aprovada por ele: 7 a 8 em 10 jogando bem, metade no automático.
+- Iscas sem limite no modo principal: minhoca infinita (decisão dele).
 
 ## Briga (`briga.js`, números em `RISCO` de `regras.js`)
 - **O anel do botão é o quanto do peixe já é seu.** Ele só sai da água com o anel cheio.
-- **A barra "Linha" é a tensão.** Se encher: no raso a linha escorrega duas vezes antes de arrebentar; no fundo arrebenta logo, e a captura paga 25% a mais.
+- **O arco acima do botão é a tensão.** Se encher: no raso a linha escorrega duas vezes antes de arrebentar; no fundo arrebenta logo, e a captura paga 25% a mais.
 - Segurar puxa, soltar alivia. Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
 - **Peixe comum só corre.** Os outros têm no máximo dois truques: salta, trava no fundo ou enrosca. Nunca o mesmo duas vezes seguidas. Acertar cansa o peixe; errar aperta a linha, mas o truque sozinho nunca arrebenta.
 - Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
@@ -36,10 +41,11 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Linha frouxa por 2 a 3 s avisa e, 2,2 s depois, o peixe escapa.
 - **Lendários:** três etapas, com nome na tela e três bolinhas.
 - O jeito de brigar de cada espécie aparece na ficha do álbum depois de pescar.
-- **Pesca assistida** (Ajustes) alivia a linha, dá mais tempo e reduz a cobrança do erro, sem tirar conteúdo. No tutorial não há truques.
+- **Modo de pesca** (Ajustes > Jogo): **Esportiva**, a padrão, e **Tranquila** (campo `assistida`): peixe quase sempre, linha que não arrebenta, sem erro na espera, com os mesmos peixes, moedas e prêmios. No tutorial não há truques.
 
 ## Captura e álbum
 - O peixe fica na cena: arrastar gira, pinça aproxima. Foto em pé, 1080x1920, para salvar ou compartilhar.
+- **Tamanho:** centímetros pelo peso e pela espécie (`CM` em `peixe3d.js`); mandi, jaú, piraíba e tuvira conferidos em FishBase, Embrapa e Wikipédia, os outros são estimativa. Na cena o peixe segue os centímetros, com o pescador de régua.
 - Porte pequeno, bom ou troféu, e dourado. Ficam guardados os 5 maiores de cada espécie.
 - Sem soltar ou vender (decisão dele).
 - **Viveiro:** peixes do álbum num aquário, com moedas por dia.
@@ -49,7 +55,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
 - **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): senta ao lançar, 10% a mais de XP.
 - **5 iscas**, roupas, conjuntos e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
-- **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, feita na 0.13.0): Pantanal no 2º dia, Amazônia no 8º, Litoral no 17º, 60 espécies perto do 27º. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
+- **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita na 0.20.0): Pantanal no 2º dia, Amazônia no 8º, Litoral no 18º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
 
 ## Voltar todo dia
 - **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio contra pescadores do jogo; 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
@@ -60,6 +66,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Notificações** (`avisos.js`): locais, sem servidor. No máximo uma por dia, entre 9h e 20h, nenhuma no dia em que já jogou. Quem some é lembrado cada vez menos. Convite dentro do jogo antes da pergunta do iPhone.
 
 ## Telas
+- **Avisos, três níveis:** o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica numa faixa no alto, poucas vezes. Peixe perdido: cartão no alto com motivo e conselho, até o próximo lançamento. Nada fixo no canto.
 - **Início:** carregamento debaixo d'água com barra real; capa só com o jogador e "Pescar".
 - **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta, a pedido dele; apagar precisa voltar antes da loja (`PUBLICACAO.md`).
 - **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.

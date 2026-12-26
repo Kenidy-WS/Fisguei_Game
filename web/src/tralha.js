@@ -15,6 +15,17 @@ export function criarAnzol(tam = 0.3) {
   return g;
 }
 
+/** Artificial de meia-água: corpo de peixinho, barbela e duas garateias. */
+function criarPlug() {
+  const g = new THREE.Group(), brilho = (c) => new THREE.MeshPhongMaterial({ color: c, shininess: 110, specular: '#ffffff' }), aco = brilho('#b9c4ca');
+  const parte = (c, y, r, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), brilho(c)); m.scale.set(0.62, k, 0.78); m.position.y = y; g.add(m); };
+  parte('#e9453a', -0.04, 0.1, 1.15); parte('#f7f2e2', -0.18, 0.105, 1.7); parte('#2f8fb0', -0.33, 0.075, 1.25);
+  for (const x of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), brilho('#fff6da')), p = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), lam('#1d1d1d')); o.position.set(x * 0.056, -0.03, 0.03); p.position.set(x * 0.076, -0.03, 0.034); g.add(o, p); }
+  const barbela = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), new THREE.MeshPhongMaterial({ color: '#dff4f6', transparent: true, opacity: 0.75, side: THREE.DoubleSide, shininess: 120 })); barbela.position.set(0, 0.04, 0.09); barbela.rotation.x = -0.7; g.add(barbela);
+  const rabo = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.13, 4), brilho('#2f8fb0')); rabo.scale.x = 0.25; rabo.position.y = -0.45; g.add(rabo);
+  for (const [y, z] of [[-0.2, 0.09], [-0.42, 0.05]]) for (let i = 0; i < 3; i++) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 6, 12, 4), aco); a.position.set(Math.sin(i * 2.1) * 0.028, y - 0.05, z + Math.cos(i * 2.1) * 0.028); a.rotation.y = i * 2.1; g.add(a); }
+  return g;
+}
 /** Boia com chicote, anzol e a isca escolhida. */
 export function criarBoia() {
   const boia = new THREE.Group(), corpo = new THREE.Group();
@@ -28,7 +39,7 @@ export function criarBoia() {
   const anzol = criarAnzol(0.26); anzol.position.y = -0.48; chicote.add(fio, anzol); boia.add(chicote);
   const iscas = { minhoca: new THREE.Group(), massa: new THREE.Group(), especial: new THREE.Group(), fruta: new THREE.Group(), artificial: new THREE.Group() };
   for (const [x, y, r, c] of [[0.04, -0.16, 0.085, '#c9352f'], [-0.06, -0.12, 0.06, '#e2574a']]) { const f = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshPhongMaterial({ color: c, shininess: 80 })); f.position.set(x, y, 0); iscas.fruta.add(f); } { const f = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 4), lam('#4f9a3d')); f.scale.z = 0.3; f.rotation.z = 0.9; f.position.set(-0.02, -0.05, 0); iscas.fruta.add(f); }
-  for (const [y, r, c] of [[0, 0.07, '#2f8fb0'], [-0.1, 0.075, '#e9eef0'], [-0.2, 0.055, '#e9453a']]) { const f = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshPhongMaterial({ color: c, shininess: 90 })); f.scale.set(0.75, 1.1, 0.6); f.position.y = y; iscas.artificial.add(f); }
+  const plug = criarPlug(); iscas.artificial.add(plug);
   const verme = new THREE.CatmullRomCurve3([V(-0.1, -0.13), V(-0.03, -0.2), V(0.02, -0.11), V(0.07, -0.21, 0.02), V(0.12, -0.14, 0.02), V(0.16, -0.2, 0)]);
   iscas.minhoca.add(new THREE.Mesh(new THREE.TubeGeometry(verme, 26, 0.024, 8), lam('#e58a78')));
   const bolinha = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), lam('#e8c67a')); bolinha.position.set(0.05, -0.2, 0); iscas.massa.add(bolinha);
@@ -36,9 +47,15 @@ export function criarBoia() {
   const r = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.09, 4), lam('#e9663c')); r.position.y = 0.09; r.rotation.x = Math.PI; iscas.especial.add(r);
   for (const k of Object.keys(iscas)) { iscas[k].position.y = -0.48; chicote.add(iscas[k]); }
   boia.traverse((o) => { o.castShadow = true; });
+  let semBoia = false;
   return {
     grupo: boia, cor: (hex) => cor.material.color.set(hex),
-    isca(id) { for (const k of Object.keys(iscas)) iscas[k].visible = k === id; },
+    isca(id) {
+      for (const k of Object.keys(iscas)) iscas[k].visible = k === id;
+      semBoia = id === 'artificial'; corpo.visible = fio.visible = anzol.visible = !semBoia; chicote.position.y = semBoia ? 0.5 : 0;
+    },
+    /** A artificial vai direto na linha. */
+    semBoia: () => semBoia,
     /** Com o peixe fisgado, a boia corre na linha e o anzol está na boca dele. */
     solta(v) { chicote.visible = v; },
   };
