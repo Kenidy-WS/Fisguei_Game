@@ -9,7 +9,7 @@ import { criarMapinha } from './mapinha.js';
 import { marcar as marcarAvisos } from './avisos.js';
 import { criarFlutuantes } from './festas.js';
 import { iniciarRelogio, horaCerta } from './relogio.js';
-import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora } from './peixes.js';
+import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, moraEm } from './peixes.js';
 import './estilo.css';
 import './visual.css';
 import { jeitoDe, abrirBriga, passoDaBriga, BRIGA } from './briga.js';
@@ -32,7 +32,7 @@ import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, peixeDoDia, hoje, valorDe, p
 
 const estado = carregar();
 somLigado(estado.som);
-ajustarVolumes(estado.volEfeitos, estado.volAmbiente);
+ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica);
 estado.roupa = { ...ROUPA_PADRAO, ...estado.roupa };
 estado.equip = estado.equip || {}; // óculos polarizado e cadeirinha: ausente = não tem; true ou false = usando ou guardado
 iniciarRelogio(estado);
@@ -159,7 +159,7 @@ const ui = criarUI(estado, {
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); }),
-  mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
+  mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
   comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') novidade(r); }, 2600); },
@@ -413,7 +413,7 @@ function arremessar(p) {
 }
 /** Quem pode morder neste ponto. */
 function peixesDaqui() {
-  const daqui = PEIXES.filter((p) => p.regiao === estado.regiao && p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
+  const daqui = PEIXES.filter((p) => moraEm(p, estado.regiao) && p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
   return ok.length ? ok : daqui;
 }
 let ultimos = [];
@@ -464,7 +464,7 @@ function fisgar() {
   fx.respingo(alvo, 10, 0.8); fx.onda(alvo, 1.6);
   br = abrirBriga({ peixe, kg: peso, rel: THREE.MathUtils.clamp((peso - peixe.min) / (peixe.max - peixe.min), 0, 1), zona, vara: VARAS[estado.vara], linha: efeito(estado, 'linha'), molinete: efeito(estado, 'molinete'), anzol: efeito(estado, 'anzol'), dureza: DUREZA[estado.regiao], calmo: estado.assistida || !estado.licao, licao: !!estado.licao, ajuda: ajuda(), risco: RISCO });
   tensao = tensaoVista = br.tensao; progresso = progressoVisto = trazido = INICIO; sobra = aguaAlem(); salto = 0; saltoEm = 0; escorregou = sobraAviso = cheio = 0; puxada = rumo = corrida = 0; naFlor = false; inclina = 0;
-  metros = 4 + alvo.distanceTo(pe) * 1.3; lento = estado.licao ? 0.45 : 0; tremor = 0.12 + peixe.forca * 0.12;
+  metros = metrosAte(alvo); lento = estado.licao ? 0.45 : 0; tremor = 0.12 + peixe.forca * 0.12;
   const lenda = br.jeito.etapas;
   mudar('briga'); ui.briga(lenda ? lenda.length : 0); if (lenda) ui.etapa(0, lenda[0][0]); else if (!estado.licao) ui.ensinar('Encha o anel amarelo para pegar o peixe'); else if (!ui.dica('ouro', 'Arco no amarelo: você puxa mais forte. No vermelho, solte.')) ui.dica('corrida', 'Ele vai correr: solte e deixe levar linha.');
 }
@@ -632,16 +632,16 @@ function adiantarPeixes() {
   // só quem apareceu ao subir de nível, e enquanto ele olha a captura: durante a pescaria nada é montado
   if (fase !== 'resultado' || tf < 1 || tempo < proxPronto) return;
   proxPronto = tempo + 0.5;
-  const p = PEIXES.find((q) => q.regiao === estado.regiao && q.nivel <= estado.nivel && !prontos.has(q.id)); if (!p) { proxPronto = tempo + 4; return; }
+  const p = PEIXES.find((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)); if (!p) { proxPronto = tempo + 4; return; }
   montarPeixe(p);
 }
 function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.set(p.id, m); m.grupo.traverse((o) => { if (o.material?.map) renderer.initTexture(o.material.map); }); renderer.compile(m.grupo, camera, cena); }
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
-  const faltam = PEIXES.filter((q) => q.regiao === estado.regiao && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
+  const faltam = PEIXES.filter((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
   renderer.compile(cena, camera); await folga(); const vistas = new Set();
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
-  for (const [i, p] of faltam.entries()) { await folga(); if (p.regiao !== estado.regiao) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
+  for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
   passo_(1); await folga();
 }
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
@@ -760,7 +760,6 @@ function puxarArtificial(dt) {
     const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(andaIsca * dt));
     if (!podeAndar(novo, 1.7)) return false;
     iscaVai.copy(novo); if ((rastro -= dt * andaIsca) < 0) { rastro = 0.34; fx.onda(alvo, 0.5, 0.8); }
-    if (segurando && (estalo -= dt) <= 0) { som.molinete(0.05); estalo = 0.13; }
   }
   return true;
 }
@@ -771,10 +770,12 @@ function recolherBoia(dt) {
   if (antes_ <= 0.3) { recolheV = Math.max(2.6, alvo.distanceTo(pe) / 2.6); if (vez.belisca > 0) { vez.belisca = 0; vez.interesse = Math.max(0.1, vez.interesse - 0.3); ui.breve('Cedo demais!'); } }
   const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(recolheV * Math.min(1, (puxaHa - 0.3) * 4) * dt)); vez.interesse = Math.max(0, vez.interesse - dt * 0.12);
   if (!podeAndar(novo, 1.9)) { puxaHa = 0; segurando = false; fx.onda(alvo, 0.9); vibrar('leve'); recolherLinha(); return true; }
-  iscaVai.copy(novo); ui.recolhendo(Math.hypot(novo.x - pe.x, novo.z - pe.z) - 1.5); boiaV -= dt * 2;
-  if ((rastro -= dt * recolheV) < 0) { rastro = 0.5; fx.onda(alvo, 0.5, 0.7); } if ((estalo -= dt) <= 0) { som.molinete(0.05); estalo = 0.11; }
+  iscaVai.copy(novo); ui.recolhendo(metrosAte(novo)); boiaV -= dt * 2;
+  if ((rastro -= dt * recolheV) < 0) { rastro = 0.5; fx.onda(alvo, 0.5, 0.7); }
   return true;
 }
+/** Linha na água, em metros: a distância que se vê na tela. Ele tem 1,75 na cena, então uma unidade é um metro. */
+const metrosAte = (p) => Math.max(0.3, Math.hypot(p.x - pe.x, p.z - pe.z) - 0.9);
 let miraPasso = -1, miraCerta = false, andaIsca = 0, rastro = 0, puxaHa = 0, recolheV = 3;
 const sortearPeso = () => { const g = Math.random(); return peixe.min + (peixe.max - peixe.min) * (sombra === 2 ? 0.35 + 0.65 * g : g ** ((sombra === 0 ? 3 : 2) - (clima === 'neblina' ? 0.8 : 0))); }; // sombra grande puxa o peso para cima; pequena, para baixo
 const iscaVai = new THREE.Vector3(), saida = new THREE.Vector3();
@@ -1079,8 +1080,7 @@ function passo(dt) {
     if (tem('perdeu')) { vibrar('limite'); fx.onda(pos, 1.2); sobraAviso = 0.9; }
     if (tem('etapa')) { tremor = 0.2; fx.respingo(pos, 14, 1); fx.onda(pos, 1.8); som.salto(); vibrar('forte'); lento = 0.5; ui.etapa(br.etapa, br.jeito.etapas[br.etapa][0]); }
     if (tem('escorregou')) { escorregou = 1.3; vibrar('limite'); som.puxao(); tremor = 0.14; }
-    if (segurando) { estalo -= dt; if (estalo <= 0) { som.molinete(tensao); estalo = 0.12 - tensao * 0.06; } }
-    else if (puxada > 0.35) { estalo -= dt; if (estalo <= 0) { som.fricao(peixe.forca); estalo = 0.042; } } // a linha saindo do carretel
+    if (puxada > 0.35) { estalo -= dt; if (estalo <= 0) { som.fricao(peixe.forca); estalo = 0.085 - Math.min(1, puxada) * 0.035; } } // a linha saindo do carretel
     // vibração acompanha a linha: quanto mais esticada, mais rápida e firme
     pulso -= dt;
     if (pulso <= 0 && segurando && !puxando) { // cliques do molinete, mais juntos e firmes com a linha esticada
@@ -1118,7 +1118,7 @@ function passo(dt) {
     curva = 0.25 + tensao * 0.75;
     tensaoVista += (tensao - tensaoVista) * (1 - Math.exp(-dt * 7));
     progressoVisto += (progresso - progressoVisto) * (1 - Math.exp(-dt * 12));
-    ui.luta(tensaoVista, cheio || progresso >= 1 ? 1 : Math.max(0, progressoVisto), cheio || progresso >= 1 ? 'pego' : soltando ? 'soltando' : escorregou > 0 ? 'tomou' : lance ? { salta: segurando ? 'pulou' : 'noAr', trava: 'travou', enrosca: lance.lado > 0 ? 'esquerda' : 'direita' }[lance.tipo] : sobraAviso > 0 && br.ultimo ? br.ultimo[1] : puxando ? (segurando ? 'puxando' : 'correndo') : br.proxArranco < 0.6 ? 'aviso' : tensao > BRIGA.limite - 0.02 ? 'esticada' : segurando && tensao > BRIGA.ouro ? 'forte' : br.energia < 0.35 ? 'cansado' : 'calma', preso ? [lance.certo, lance.pede] : null, Math.max(0, metros * (1 - trazido) / (1 - INICIO)));
+    ui.luta(tensaoVista, cheio || progresso >= 1 ? 1 : Math.max(0, progressoVisto), cheio || progresso >= 1 ? 'pego' : soltando ? 'soltando' : escorregou > 0 ? 'tomou' : lance ? { salta: segurando ? 'pulou' : 'noAr', trava: 'travou', enrosca: lance.lado > 0 ? 'esquerda' : 'direita' }[lance.tipo] : sobraAviso > 0 && br.ultimo ? br.ultimo[1] : puxando ? (segurando ? 'puxando' : 'correndo') : br.proxArranco < 0.6 ? 'aviso' : tensao > BRIGA.limite - 0.02 ? 'esticada' : segurando && tensao > BRIGA.ouro ? 'forte' : br.energia < 0.35 ? 'cansado' : 'calma', preso ? [lance.certo, lance.pede] : null, (metros += (metrosAte(pos) - metros) * (1 - Math.exp(-dt * 5))));
     if (cheio || tem('pego')) { // o anel fecha por inteiro à vista, e só então o peixe sai da água
       if (!cheio) { vibrar('fisguei'); som.pegou(); } cheio += dt; progresso = 1; tensao = Math.min(tensao, 0.6);
       if (cheio > 0.35) {
@@ -1162,6 +1162,7 @@ function passo(dt) {
   pescador.animar(tempo, balancoS, curvaS, pos);
   const fisgado = !!peixe3d?.grupo.visible && (fase === 'briga' || fase === 'puxando' || fase === 'resultado');
   tralha.isca(naCapa || fase === 'livre' || fase === 'mirando' ? estado.isca : iscaUsada);
+  som.recolhe(segurando && ((fase === 'briga' && puxada < 0.35) || (fase === 'espera' && (vez?.artificial || puxaHa > 0.3))) ? (fase === 'briga' ? 0.6 + Math.min(1, tensao) * 0.4 : 0.6) : fase === 'puxando' && tf < RETIRADA ? 0.5 : 0);
   pescador.recolhendo(segurando && (fase === 'briga' || (fase === 'espera' && (vez?.artificial || puxaHa > 0.3))) ? 1 : fase === 'puxando' && tf < RETIRADA ? 0.8 : 0);
   if (peixe3d && !['briga', 'puxando', 'resultado'].includes(fase)) peixe3d.grupo.visible = false;
   const folga = naCapa ? 0.05 : fase === 'espera' ? 0.07 : fase === 'briga' ? Math.max(0, 0.6 - tensao) * 0.08 * (1 - puxada) : fase === 'arremesso' ? 0.07 : 0.004;
@@ -1308,12 +1309,12 @@ let vistos = 0, travas = 0, pior = 0, ondeTravou = {}, nivelN = 0, soma = 0, qua
 function medir(dt) {
   if (dt > 1 || document.hidden) return;
   if (dt > 0.034 && desenhados > 60) { travas++; pior = Math.max(pior, dt); ondeTravou[fase] = (ondeTravou[fase] || 0) + 1; }
-  if (++vistos === 1200) { if (travas > 6) anotar('quadros lentos:', travas, 'em 1200, pior', Math.round(pior * 1000), 'ms', ondeTravou); vistos = travas = pior = 0; ondeTravou = {}; }
+  if (++vistos === 1200) { if (travas > 6) anotar('quadros lentos:', estado.regiao, travas, 'em 1200, pior', Math.round(pior * 1000), 'ms', ondeTravou); vistos = travas = pior = 0; ondeTravou = {}; }
   if (dt > 0.2) return;
   soma += dt; if (++quadros < 150) return;
   const media = soma / quadros; soma = quadros = 0;
   if (media > 0.0215 && nivelN < NITIDEZ.length - 1) { renderer.setPixelRatio(NITIDEZ[++nivelN]); ajustar(); }
-  if (!primeiro || media > 0.0215) { primeiro = 1; anotar('quadros por segundo:', Math.round(1 / media), 'nitidez', NITIDEZ[nivelN].toFixed(2)); }
+  if (!primeiro || media > 0.0215) { primeiro = 1; anotar('quadros por segundo:', estado.regiao, Math.round(1 / media), 'nitidez', NITIDEZ[nivelN].toFixed(2)); }
 }
 let desenhados = 0, quadro = 0, preparando = false, aquecendo = 0, firmes = 0, quadroAntes = 0;
 function abrir() { preparando = false; aquecendo = 0; setTimeout(() => ui.pronto(), Math.max(0, 1900 - performance.now())); } // dá tempo de ler a frase
@@ -1338,5 +1339,5 @@ renderer.setAnimationLoop(() => {
 });
 
 // usado nos testes automáticos
-window.__fisguei = { nuvem, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
+window.__fisguei = { nuvem, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
   lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: tecnicaDe(peixe), ritmo: 2 }); largarPeixe(); } };

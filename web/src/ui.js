@@ -90,7 +90,7 @@ export function criarUI(estado, acoes) {
   };
   /** Dica na fala do pescador. r: { txt, titulo, ic, dura, ja }. */
   const dizer = (r) => { aviso.classList.add('fora'); recados.dizer(r); };
-  const IC_DICA = { toque: 'dedo', segure: 'molinete', mira: 'arrasta', andar: 'dedo', ouro: 'molinete', corrida: 'molinete', belisca: 'boia', pressa: 'relogio', cedo_: 'relogio', curto: 'vara', zona_raso: 'linha', zona_fundo: 'linha', guardou: 'cadeira', artificial: 'artificial', capricho: 'estrela', c_chuva: 'chuva', c_neblina: 'neblina', v_roubo: 'iscas' };
+  const IC_DICA = { toque: 'dedo', segure: 'molinete', mira: 'arrasta', andar: 'dedo', ouro: 'molinete', corrida: 'molinete', belisca: 'boia', guardou: 'cadeira', pressa: 'relogio', cedo_: 'relogio', curto: 'vara', zona: 'linha', artificial: 'artificial', capricho: 'estrela', c_chuva: 'chuva', c_neblina: 'neblina', v_roubo: 'iscas' };
 
   function livre() {
     topo(); mostrar('#menu'); isca(); falar('');
@@ -212,7 +212,7 @@ export function criarUI(estado, acoes) {
     const l = html('label', 'linha' + (estado.som ? '' : ' apagada'), `<span>${titulo}</span><input type="range" min="0" max="100" value="${Math.round(estado[campo] * 100)}">`), r = l.querySelector('input');
     r.disabled = !estado.som;
     r.oninput = () => { estado[campo] = r.value / 100; acoes.mudou(); };
-    r.onchange = () => (campo === 'volEfeitos' ? som.agua() : som.beliscou());
+    r.onchange = () => (campo === 'volEfeitos' && som.agua());
     return l;
   }
   function porta(ic, titulo, texto, fn, perigo) {
@@ -236,7 +236,7 @@ export function criarUI(estado, acoes) {
         escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.')));
   }
   function ajustesSom() {
-    abrir('Som e vibração', comVolta(abrirAjustes), grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente')), grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga')));
+    abrir('Som e vibração', comVolta(abrirAjustes), grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica')), grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga')));
   }
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
@@ -391,7 +391,7 @@ export function criarUI(estado, acoes) {
     /** Na espera: com o peixe provando a isca, o botão manda parar. */
     espera(como) { if (modoBotao !== 'esperar' || artificial) return; const b = como === 'belisca'; if (botao.classList.contains('parado') === b) return; botao.classList.toggle('parado', b); rotular(...(b ? ['relogio', 'Espere'] : ROTULO.esperar)); },
     /** Recolhendo a linha com o botão seguro: metros que faltam, ou null quando soltou. */
-    recolhendo(m) { if (modoBotao !== 'esperar') return; const sim = m != null; $('#metros').hidden = !sim; if (sim) { botao.classList.remove('parado'); $('#metros').textContent = `${Math.max(1, Math.round(m * 1.6))} m`; } rotular('molinete', sim ? 'Recolhendo' : 'Mexer'); },
+    recolhendo(m) { if (modoBotao !== 'esperar') return; const sim = m != null; $('#metros').hidden = !sim; if (sim) { botao.classList.remove('parado'); $('#metros').textContent = `${m.toFixed(1).replace('.', ',')} m`; } rotular('molinete', sim ? 'Recolhendo' : 'Mexer'); },
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
     fisgada() { acao('fisgar'); $('#breve').classList.add('fora'); falar('Mordeu!', true); $('#alerta').hidden = false; },
     esperando(comArtificial = false) { artificial = !!comArtificial; acao('esperar'); if (!artificial && estado.licao && !this.dica('toque', 'Dê um toque de vez em quando para chamar o peixe')) this.dica('segure', 'Quer trazer a linha de volta? Segure o botão.'); },
@@ -404,7 +404,7 @@ export function criarUI(estado, acoes) {
     dica(chave, txt, vezes = 1, tempo = true) {
       const n = estado.dicas[chave] || 0, agora = performance.now();
       if (n >= vezes || (agora - ultimaDica < 20000 && !/^(belisca|cedo_|v_|guardou)/.test(chave))) return false; // uma por vez, com folga; o que explica um erro na hora passa
-      ultimaDica = agora; estado.dicas[chave] = n + 1; dizer({ txt, ic: IC_DICA[chave] || (chave.startsWith('v_') ? 'peixe' : 'ajuda'), dura: tempo === true ? 3.2 : tempo, ja: chave === 'belisca' }); return true;
+      ultimaDica = agora; estado.dicas[chave] = n + 1; dizer({ txt, ic: IC_DICA[chave] || (chave.startsWith('v_') ? 'peixe' : chave.startsWith('zona') ? 'linha' : 'ajuda'), dura: tempo === true ? 3.2 : tempo, ja: chave === 'belisca' }); return true;
     },
     /** Uma ou duas palavras sobre o que acabou de acontecer. Não é dica: some em um segundo. */
     breve(txt) { const b = $('#breve'); b.textContent = txt; b.classList.remove('fora'); clearTimeout(breveSome); breveSome = setTimeout(() => b.classList.add('fora'), 1200); },

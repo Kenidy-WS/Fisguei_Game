@@ -36,6 +36,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **O arco acima do botão é a tensão.** Se encher: no raso a linha escorrega duas vezes antes de arrebentar; no fundo arrebenta logo, e a captura paga 25% a mais.
 - **Três atos** (`passoDaBriga`): primeira corrida, cabo de guerra e última arrancada, com câmera baixa e perto. Comum perto de 13 s, incomum 25, raro 40, lendário 60. Os metros de linha aparecem no arco.
 - **Zona amarela do arco:** puxa 1,55 vez mais. Recompensa quem trabalha perto do limite.
+- **Metros da linha:** a distância que se vê na tela, uma unidade por metro (`metrosAte`).
 - Segurar puxa, soltar alivia. Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
 - **Peixe comum só corre.** Os outros têm no máximo dois truques: salta, trava no fundo ou enrosca. Nunca o mesmo duas vezes seguidas. Acertar cansa o peixe; errar aperta a linha, mas o truque sozinho nunca arrebenta.
 - Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
@@ -63,6 +64,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Acessórios se combinam por lugar:** rosto, olhos, pescoço e costas (`LUGAR` em `roupas.js`). Tocar de novo tira. O polarizado conta como óculos. Toda marca de "Em uso" sai de `usando()`.
 - **Pescadora:** corpo e rosto próprios, remodelados das mesmas peças (`feminina` em `pescador.js`), com cabelo longo ao escolher. Toda roupa serve nos dois.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre no Armário > Aparência.
+- **Peixes em mais de uma região** (`tambem` em `peixes.js`): dourado, pintado, piraputanga e pacu também vivem no Jauru; cachara e pacu, também no Pantanal. Contam no álbum da região de origem.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
 - **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita na 0.21.0, porque a briga ficou mais longa): Pantanal no 2º dia, Amazônia no 8º, Litoral no 18º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
 
@@ -75,8 +77,8 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Notificações** (`avisos.js`): locais, sem servidor. Até duas por dia, de assuntos diferentes e com pelo menos 4 horas entre elas, das 9h às 20h; nenhuma no dia em que já jogou. Quem some é lembrado cada vez menos. O convite aparece uma vez, ao receber o prêmio diário, e só para quem ainda não ativou.
 
 ## Telas
-- **Avisos, três níveis:** o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica numa faixa no alto, poucas vezes. Peixe perdido: cartão no alto com motivo e conselho, até o próximo lançamento. Nada fixo no canto.
-- **Início:** carregamento debaixo d'água com barra real; capa só com o jogador e "Pescar".
+- **Avisos, quatro níveis** (26/12, escolha dele): o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica e motivo da fuga na **fala do pescador**, que nunca cobre ele nem a ação; missão, conquista e objeto no **bilhete preso no anzol**, ao lado do mapinha e fora da briga. Nada fixo no canto. Detalhe em `VISUAL.md`.
+- **Início** (26/12, aprovado): carregamento com arte fixa de pôr do sol, barra de corda e frases de pesca; dissolve para a cena ao vivo, no mapa e na hora do jogo, com a placa "Pescar" em 3D; tocar leva direto ao mapa.
 - **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta, a pedido dele; apagar precisa voltar antes da loja (`PUBLICACAO.md`).
 - **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
@@ -87,7 +89,8 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - O som toca mesmo com o iPhone no silencioso e só com o jogo na tela.
 - **Sons gravados** (`sons.js`, arquivos em `src/sons/`), com os volumes que o Kenidy escolheu em 25/12 e corrigiu em 26/12, depois de ouvir no iPhone: grilo e sapo quase sumidos, conquista grave e curta, molinete mais baixo, arremesso mais alto. A isca na água e as moedas seguem feitas por código. Sem som, por escolha dele: mordida, peixe se debatendo e batida da briga.
 - **Mira:** estalo baixo do molinete a cada trecho de linha e um toque macio no ponto certo.
-- **Música por mapa** (`trilha.js`, `src/musicas/`, composta em `arte/musica/temas.py`): Lago, viola e assobio; Jauru, xote; Pantanal, chamamé; Amazônia, carimbó; Litoral, tambor de aço. Toca o tema, 12 s de respiro, 1 minuto da música calma e volta. Pedido dele em 26/12: alegres e variadas.
+- **Música por mapa** (`trilha.js`, `src/musicas/`, composta em `arte/musica/temas.py`): Lago, viola e assobio; Jauru, xote; Pantanal, chamamé; Amazônia, carimbó; Litoral, tambor de aço. Toca o tema, 12 s de respiro, 1 minuto da música calma e volta. **A calma é de todos os mapas** e, à noite, toca quase o tempo todo. Aprovadas por ele em 26/12, com menos agudos e bem sutis; volume próprio nos Ajustes.
+- **Molinete:** recolher é um chiado baixo e contínuo (`som.recolhe`). Os estalos só tocam quando o peixe leva linha, e na mira, mais baixos.
 - **O som entra aos poucos:** 9 s ao abrir (água, depois bichos, depois música), 5 s ao voltar para o jogo, 6 s ao viajar.
 - Nos Ajustes, o meio do controle é o volume aprovado. Som novo só entra com aprovação dele.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.

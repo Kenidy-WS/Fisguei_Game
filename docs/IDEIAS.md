@@ -193,18 +193,25 @@ A briga "até que tá interessante".
 | Cadeirinha: não sumir com qualquer passo; continuar sentado depois de recolher; vir para o lugar novo ao lançar; ícone só com ela aberta | 0.21.2 |
 | Pescadora idêntica ao pescador | 0.21.2 |
 | "Segure para recolher" e outros avisos aparecendo sempre: revisar todos, no máximo 1 ou 2 vezes | 0.21.2 |
-| Músicas por mapa, mais alegres e variadas | 0.21.2, falta ele ouvir |
-| Só enviar ao TestFlight junto com a próxima entrega do Chat Visual | em espera |
+| Músicas por mapa, mais alegres e variadas | 0.21.2; ele gostou de todas |
+| Músicas com menos agudos, entrando bem sutis, com volume próprio | 0.21.2 |
+| Manter a música reflexiva: em todos os mapas e à noite | 0.21.2 |
+| Recolher com som sutil; estalos só quando o peixe toma linha | 0.21.2 |
+| Metros da briga maiores do que a distância na tela | 0.21.2 |
+| Litoral lento ao arrastar o mapa | água aliviada na 0.21.2; confirmar no iPhone |
+| Litoral pequeno | onda "Mapas maiores", começando por ele; é do Chat Jogo |
+| Dourado, pintado e cachara no Rio Jauru | 0.21.2 (a cachara já era a lendária de lá) |
+| Só enviar ao TestFlight junto com a próxima entrega do Chat Visual | feito, com os recados novos |
 | Amigos e perfil: como está? | nada feito; ver `ROADMAP.md` |
 | Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | avaliada em 26/12; proposta em `ROADMAP.md`, à espera dele |
 
 ## Pedidos ao Chat Visual, 26/12
 | Ideia ou defeito | Situação |
 |---|---|
-| Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | aprovado; pronto no ramo `visual` |
-| Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | pronto no ramo `visual` |
-| Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | escolha dele: fala do pescador para dicas, bilhete no anzol para novidades; pronto no ramo `visual` |
-| Avisos não podem cobrir o pescador nem a ação, e devem surgir com transição mais lenta (26/12, 09:58) | pronto no ramo `visual` |
+| Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | aprovado; 0.21.2 |
+| Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | 0.21.2 |
+| Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | escolha dele: fala do pescador para dicas, bilhete no anzol para novidades; 0.21.2 |
+| Avisos não podem cobrir o pescador nem a ação, e devem surgir com transição mais lenta (26/12, 09:58) | 0.21.2 |
 
 ## Sugestões do Duet, não são pedidos dele
 Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.

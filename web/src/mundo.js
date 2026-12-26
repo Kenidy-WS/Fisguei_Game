@@ -807,19 +807,20 @@ function materialAgua(mapa) {
         if (k < 0.5) c += rede(p*1.25 + dz)*vec3(.95, 1.0, .82)*mix(.20, .015, smoothstep(0.0, .5, k));
         float fr = .03 + .97*pow(1.0 - max(dot(n, v), 0.0), 4.0);
         vec3 r = reflect(-v, n); float sobe = clamp(r.y, 0.0, 1.0);
-        float orla = 1.0 - smoothstep(0.15, 1.9 + (nuvem(p*1.3 + dz*3.0) - .5)*1.6, vd); // a mata espelhada junto da margem
+        bool beira = vd < 4.2; // longe da margem estes efeitos valem zero: não calcular alivia o mar aberto, que enche a tela
+        float orla = !beira ? 0.0 : 1.0 - smoothstep(0.15, 1.9 + (nuvem(p*1.3 + dz*3.0) - .5)*1.6, vd); // a mata espelhada junto da margem
         vec3 reflexo = mix(ceu, zenite, smoothstep(0.05, .85, sobe)); reflexo = mix(reflexo, mata, orla*.72*(1.0 - mar));
         c *= tom; c = mix(c, reflexo, clamp(fr*1.5 + .05, 0.0, .7)*smoothstep(0.0, .25, vd)*(1.0 - .85*pol));
         vec3 hh = normalize(v + solDir); float lar = pow(max(dot(n, hh), 0.0), 60.0); c += brilho*lar*.17*forca;
-        vec2 g = p*vec2(2.1,3.4) + n.xz*4.0, cel = floor(g); float a0 = acaso(cel), b0 = acaso(cel+17.0); vec2 qf = (fract(g) - vec2(.25+.5*a0,.25+.5*b0))*vec2(1.0,2.4); // faíscas só no caminho do sol
-        c += brilho*forca*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95;
+        if (lar > .25) { vec2 g = p*vec2(2.1,3.4) + n.xz*4.0, cel = floor(g); float a0 = acaso(cel), b0 = acaso(cel+17.0); vec2 qf = (fract(g) - vec2(.25+.5*a0,.25+.5*b0))*vec2(1.0,2.4); // faíscas só no caminho do sol
+        c += brilho*forca*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95; }
         if (poente > 0.0) { vec2 rh = normalize(-v.xz); float az = max(0.0, dot(rh, vec2(-0.406, -0.914))), faixa = pow(az, 260.0), onda_ = smoothstep(.56, .74, ruido(vec2(dot(p, vec2(.914, -.406))*1.5, dot(p, vec2(.406, .914))*4.6 + t*.45) + n.xz*3.0)); c += vec3(1.0,.62,.28)*poente*faixa*(.12 + onda_*.70)*smoothstep(.2, 1.2, vd)*(1.0 - sobe)*(1.0 - .7*pol); }
         if (lamp.z > 0.5) { vec2 l = p - lamp.xy; float q_ = exp(-dot(l, l)*0.13), risca = exp(-l.x*l.x*0.9)*smoothstep(6.5, 0.0, abs(l.y)); c += vec3(1.0,.62,.25)*(q_*.10 + risca*smoothstep(.45,.8,ruido(p*vec2(1.3,3.6) + vec2(0., t*.5)))*.30*q_)*(1.0 - .8*pol); }
-        float onda = vd + (nuvem(p*2.1 + vec2(t*.10, 0.)) - .5)*.34 + sin(t*1.1 + p.x*.8)*.035;
+        if (beira) { float onda = vd + (nuvem(p*2.1 + vec2(t*.10, 0.)) - .5)*.34 + sin(t*1.1 + p.x*.8)*.035;
         c = mix(c, c*vec3(.72,.76,.74), (1.0 - smoothstep(.0, .5, vd))*.35);
         float espuma = (1.0 - smoothstep(0.02, 0.10, onda))*.75 + (1.0 - smoothstep(0.0, .035, abs(onda - .27)))*.28*step(.42, ruido(p*3.0));
         c = mix(c, vec3(0.95, 0.99, 0.95)*tom, clamp(espuma, 0.0, 1.0));
-        if (mar > 0.5) { float o = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3 + nuvem(p)*1.5); c = mix(c, tom, smoothstep(0.80,1.0,o)*(1.0-smoothstep(0.3,3.2,vd))*0.7*smoothstep(.3,.6,ruido(p*2.4))); }
+        if (mar > 0.5) { float o = sin(vd*4.2 + t*2.1 + sin(p.x*0.9)*1.3 + nuvem(p)*1.5); c = mix(c, tom, smoothstep(0.80,1.0,o)*(1.0-smoothstep(0.3,3.2,vd))*0.7*smoothstep(.3,.6,ruido(p*2.4))); } }
         c = mix(c, brumaCor, naBruma(distance(cameraPosition, w))*.8);
         gl_FragColor = vec4(c, mix(0.55, 1.0, smoothstep(0.0, 0.7, vd)));
         #include <tonemapping_fragment>
