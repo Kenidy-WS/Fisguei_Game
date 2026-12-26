@@ -34,6 +34,11 @@
 - **Para entrar no jogo:** trocar `fotografar()` (`main.js`) por `foto-nova.js`; levar para `mundo.js`, `festas.js` e `pescador.js` as mudanças que `preparar-foto.sh` faz na cópia de teste (`fotoLigada`, lampião, lâmpada redonda); compilar em `prepararTudo()`; medir no iPhone o tempo da foto e a memória.
 - **Testado no navegador:** cinco regiões, dia, tarde e noite, cinco peixes, pescador e pescadora. **Não testado:** iPhone, chuva, neblina, objeto achado e sentado. Em terra, só no Pantanal.
 
+**Pedido aberto: acessórios com pouco detalhe** (26/12, 13:46). Mochila, remo, colar, lenço, óculos, bigode e barba refeitos em `arte/acessorios/acessorios.js`, com giro antes e depois no artefato "Fisguei: acessórios". **Espera a aprovação dele.**
+- Cada acessório vira de uma a três malhas, com a cor nos pontos. Triângulos: mochila 27 mil, barba 21 mil, lenço 17 mil, óculos 9 mil, colar 8 mil, remo 6 mil, bigode 3 mil. Medir no iPhone com tudo vestido; se pesar, reduzir primeiro barba e mochila.
+- **Para entrar no jogo:** copiar para `web/src/`, trocar o objeto `ACESSORIOS` de `pescador.js` (o que `preparar.sh` faz na cópia) e refazer as fotos da loja.
+- **Não testado:** pescadora, sentado com mochila, cabelos compridos com lenço e óculos, iPhone.
+
 Em pausa: cor trocável de roupa.
 
 ## Direção (decisão do Kenidy, 25/12)

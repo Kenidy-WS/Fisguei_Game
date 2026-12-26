@@ -237,7 +237,7 @@ A briga "até que tá interessante".
 | Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | em aberto: falta o jeito de escolher |
 | Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47) |
 | Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | feito no protótipo; entra no jogo na próxima onda |
-| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | em andamento: protótipo dos sete |
+| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos no protótipo (`arte/acessorios/`); **falta ele aprovar** |
 | Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | refeitos no protótipo; **falta ele aprovar** |
 
 ## Pedidos de 26/12, 11:52 a 11:54

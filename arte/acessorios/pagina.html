@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Fisguei: acessórios</title>
+<meta name="claude:search" content="Antes e depois dos sete acessórios do pescador no jogo de pesca Fisguei: mochila, remo, colar, lenço, óculos, bigode e barba. A pessoa gira o personagem com o dedo e alterna entre a versão de hoje e a nova.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Lilita;src:url(lilita.woff2)}@font-face{font-family:Baloo;font-weight:600;src:url(baloo.woff2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#a9c4c0;color:#33200f;font:600 17px/1.4 Baloo,sans-serif;-webkit-user-select:none;user-select:none;overflow-x:clip}
+main{max-width:520px;margin:auto;min-height:100svh;display:flex;flex-direction:column}
+#v{width:100%;aspect-ratio:1;background-size:600% 400%;touch-action:pan-y;cursor:grab}#v:active{cursor:grabbing}
+.p{background:#2a180d;color:#fdf1da;padding:14px 14px calc(20px + env(safe-area-inset-bottom));flex:1}
+button{font:400 17px/1 Lilita,sans-serif;color:#fdf1da;background:#4a2d1a;border:0;border-radius:11px;min-height:46px;padding:4px 6px;cursor:pointer}button[aria-pressed=true]{background:#e2562b;color:#fff}button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.a{display:grid;grid-template-columns:1fr 1fr;gap:7px}.i{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}.i button{font-size:15.500px;background:#3a2314}.i button[aria-pressed=true]{background:#d6a05a;color:#33200f}
+#d{margin:14px 2px 0;min-height:4.3em}
+</style></head><body><main><div id="v" role="img" tabindex="0"></div><div class="p"><div class="a"><button id="t0">Hoje</button><button id="t1">Novo</button></div><div class="i" id="i"></div><p id="d"></p></div></main>
+<script>{
+const A=[['mochila','Mochila','Lona com base e tampa de couro, costura, fivelas, bolso, manta enrolada, cantil, corda e caneca. As alças agora passam pelos ombros.'],['remo','Remo','Pá com nervura e faixa pintada, empunhadura com corda, cabo em T e correia atravessada no peito.'],['colar','Colar','Sementes de tamanhos e cores diferentes, argolas de latão, peixe entalhado e penas.'],['lenco','Lenço','Pano dobrado de verdade, com bolinhas, barra clara e nó atrás com as duas pontas.'],['oculos','Óculos','Lente em degradê com reflexo, armação arredondada, detalhe em latão e cordão atrás.'],['bigode','Bigode','Feito de mechas, com as pontas viradas para cima.'],['barba','Barba','Mechas em camadas, do rosto até o queixo. Segue a cor do cabelo.']],$=q=>document.getElementById(q),N=24;let a=0,n=1,k=0,x0=null,k0=0,parado=0;
+$('i').innerHTML=A.map((q,i)=>`<button id="a${i}">${q[1]}</button>`).join('');A.forEach(q=>[0,1].forEach(v=>{new Image().src=`${q[0]}-${v}.jpg`}));
+const quadro=()=>{const f=((Math.round(k)%N)+N)%N;$('v').style.backgroundPosition=`${f%6*20}% ${Math.floor(f/6)*100/3}%`},mostra=()=>{$('v').style.backgroundImage=`url(${A[a][0]}-${n}.jpg)`;$('v').setAttribute('aria-label',`${A[a][1]}, versão ${n?'nova':'de hoje'}`);$('t0').setAttribute('aria-pressed',!n);$('t1').setAttribute('aria-pressed',!!n);A.forEach((_,i)=>$('a'+i).setAttribute('aria-pressed',i===a));$('d').textContent=n?A[a][2]:'Como está hoje no jogo. Toque em Novo para comparar no mesmo ângulo.';quadro()};
+$('t0').onclick=()=>{n=0;mostra()};$('t1').onclick=()=>{n=1;mostra()};A.forEach((_,i)=>$('a'+i).onclick=()=>{a=i;k=0;mostra()});
+const v=$('v');v.onpointerdown=e=>{x0=e.clientX;k0=k;v.setPointerCapture(e.pointerId)};v.onpointermove=e=>{if(x0!==null){k=k0+(e.clientX-x0)/v.clientWidth*N*.9;quadro()}};v.onpointerup=v.onpointercancel=()=>{x0=null;parado=performance.now()+2500};v.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){k+=e.key==='ArrowLeft'?-1:1;parado=performance.now()+4000;quadro()}};
+let ant=performance.now();const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,anda=t=>{const dt=t-ant;ant=t;if(x0===null&&t>parado&&!calmo){k+=dt/1000*3.4;quadro()}requestAnimationFrame(anda)};requestAnimationFrame(anda);mostra();
+}</script></body></html>
