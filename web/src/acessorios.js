@@ -45,7 +45,7 @@ const COURO = '#6b3f20', COURO2 = '#8a5430', LONA = '#9c7440', LATAO = '#e0b04a'
 /** lam: material do jogo. Devolve os desenhos por nome; cada um recebe onde pendurar e a cor do cabelo. */
 export function criarAcessorios(lam) {
   const pano = lam({ vertexColors: true }), polido = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 95, specular: '#9aa0a4', side: THREE.DoubleSide }), lente = new THREE.MeshPhongMaterial({ vertexColors: true, emissive: '#070a0c', shininess: 160, specular: '#ffffff', side: THREE.DoubleSide });
-  const guardados = new Map(), usar = (id, pai, faz) => { if (!guardados.has(id)) guardados.set(id, faz()); for (const m of guardados.get(id)) pai.add(m); };
+  const guardados = new Map(), usar = (id, pai, faz) => { if (!guardados.has(id)) guardados.set(id, faz()); for (const m of guardados.get(id)) { m.userData.costas = id === 'mochila' || id === 'remo'; pai.add(m); } };
   const fivela = (b, p, s = 1) => { for (const [y, z, h, w] of [[0.034, 0, 0.012, 0.086], [-0.034, 0, 0.012, 0.086], [0, 0.038, 0.076, 0.012], [0, -0.038, 0.076, 0.012]]) b.por(caixa(0.016, h * s, w * s, 0.005, 1), LATAO, p.clone().add(V(0, y * s, z * s))); b.por(caixa(0.012, 0.06 * s, 0.009, 0.004, 1), '#f3d27a', p.clone().add(V(-0.007, 0, 0))); };
   return {
     mochila(onde) {

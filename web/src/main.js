@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { criarMundo, NIVEL_AGUA, furo, bruma } from './mundo.js';
+import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
+import { emoldurar } from './molduras.js';
 import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
@@ -150,7 +151,7 @@ const ui = criarUI(estado, {
   fotoPeixe: (p, opc) => fotoPeixe(renderer, p, opc),
   vitrine: (p, dourado) => vitrine.peixe(p, dourado),
   fecharVitrine: () => vitrine.fechar(),
-  fotografar: () => fotografar(),
+  fotografar: (moldura) => fotografar(moldura), soltarFoto: () => soltarFoto(),
   fotoAchado: (id) => fotoAchado(renderer, id),
   fotoVara: (i, pintura) => fotoVara(renderer, i, pintura),
   segurar: (v) => { segurando = v; },
@@ -649,25 +650,58 @@ function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.d
 // ---------- depois da captura: girar o peixe e tirar foto ----------
 let destaque = 0, giro360 = 0, giroV = 0, giroParado = 0, zoomPeixe = 1;
 const marcaImg = new Image(); marcaImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg.replace('<svg ', '<svg width="1040" height="563" '))}`;
-/** Foto 4:5 da cena, do ângulo em que está, com nome, medidas e a marca do jogo. */
-function fotografar() {
-  const W = 1080, H = 1920, a = camera.aspect, f = camera.fov;
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  camera.clearViewOffset(); camera.aspect = W / H; camera.fov = 30; camera.updateProjectionMatrix();
-  const olho = camera.position.clone(), comp = tam(), c = pos.clone().lerp(pescador.raiz.position, 0.16); c.y = pos.y - 0.62 - comp * 0.44; camera.lookAt(c); camera.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
-  const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0);
-  camera.aspect = a; camera.fov = f; camera.position.copy(olho); camera.lookAt(olhar); renderer.setPixelRatio(NITIDEZ[nivelN]); ajustar(); renderer.render(cena, camera);
-  // feita para stories: nada importante nas faixas de cima e de baixo, onde os aplicativos põem botões
-  const cima = x.createLinearGradient(0, 0, 0, H * 0.2); cima.addColorStop(0, 'rgba(8,38,46,.5)'); cima.addColorStop(1, 'rgba(8,38,46,0)'); x.fillStyle = cima; x.fillRect(0, 0, W, H * 0.2);
-  const g = x.createLinearGradient(0, H * 0.64, 0, H); g.addColorStop(0, 'rgba(8,38,46,0)'); g.addColorStop(0.6, 'rgba(8,38,46,.82)'); g.addColorStop(1, 'rgba(8,38,46,.94)'); x.fillStyle = g; x.fillRect(0, H * 0.64, W, H * 0.36);
-  const y = H - 400, reg = estado.album[peixe.id], selo = [RARIDADE[peixe.raridade], ...(porteDe(peixe, peso) === 2 ? ['Troféu'] : []), ...(reg && reg.recorde <= peso && reg.qtd > 1 ? ['Recorde'] : [])]; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  let bx = 64; x.font = '34px Lilita'; selo.forEach((q, i) => { const w = x.measureText(q).width + 48; x.fillStyle = i === 0 ? COR_RARIDADE[peixe.raridade] : i === 1 && q === 'Troféu' ? '#7d4fb8' : '#2b7f9c'; x.beginPath(); x.roundRect(bx, y - 66, w, 60, 30); x.fill(); x.fillStyle = '#fffaf0'; x.fillText(q, bx + 24, y - 24); bx += w + 14; });
-  let corpoNome = 112; x.font = `${corpoNome}px Lilita`; while (x.measureText(peixe.nome).width > W - 128) x.font = `${--corpoNome}px Lilita`; x.fillStyle = '#fffaf0'; x.fillText(peixe.nome, 64, y + 98);
-  x.fillStyle = '#ffd34d'; x.font = '70px Lilita'; x.fillText(`${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`}  ·  ${centimetros(peixe, peso)} cm`, 64, y + 186);
-  x.fillStyle = 'rgba(255,250,240,.88)'; x.font = '600 38px Baloo'; x.fillText(`${estado.nome ? `${estado.nome} · ` : ''}${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}`, 64, y + 246);
-  if (marcaImg.complete && marcaImg.naturalWidth) { const w = 430; x.drawImage(marcaImg, (W - w) / 2, 118, w, (w * marcaImg.naturalHeight) / marcaImg.naturalWidth); }
-  return t.toDataURL('image/jpeg', 0.9);
+/** Quanto a câmera vira para o lado do peixe: o maior giro em que a vara não cruza o rosto e o peixe não tapa o pescador. */
+function melhorGiro() {
+  const cab = new THREE.Vector3(0, 1.2, 0).multiplyScalar(pescador.raiz.scale.x).add(pescador.raiz.position), mao = pescador.aVara.getWorldPosition(new THREE.Vector3()), p = pescador.ponta, comp = tam(), R_ = 0.36 * pescador.raiz.scale.x;
+  const s0 = Math.sign(Math.cos(poseCam) * (pos.x - cab.x) - Math.sin(poseCam) * (pos.z - cab.z) || 1); let bom = 0.5, nota = -99;
+  for (let g = 0.1; g <= 1.05; g += 0.05) {
+    const a = poseCam + s0 * g, h = (q) => s0 * (Math.cos(a) * (q.x - cab.x) - Math.sin(a) * (q.z - cab.z)), mx = h(mao), my = mao.y - cab.y, tx = h(p) - mx, ty = p.y - mao.y, u = Math.max(0, Math.min(1, -(mx * tx + my * ty) / (tx * tx + ty * ty))), vara = Math.hypot(mx + tx * u, my + ty * u), vao = h(pos) - comp * 0.17 - R_;
+    const n = g * 0.45 - Math.max(0, R_ - vara) * 9 - Math.max(0, 0.05 - vao) * 5; if (n > nota) { nota = n; bom = g; }
+  }
+  return bom;
+}
+/** Cena da foto, 1080x1920: os dois de frente, no lugar em que estão, com o caminho limpo. `ponta_`: a ponta da vara também precisa caber (a marca fica acima dela). */
+const FOTO = { W: 1080, H: 1920 };
+function cenaDaFoto(caixa, ponta_ = false) {
+  const { W, H } = FOTO, cab = pescador.cabeca, P = pescador.raiz.position, comp = tam(), gP = peixe3d.grupo, v = new THREE.Vector3();
+  const era = { asp: camera.aspect, fov: camera.fov, near: camera.near, far: camera.far, olho: camera.position.clone(), quat: camera.quaternion.clone(), rot: cab.rotation.clone(), pP: gP.position.clone(), qP: gP.quaternion.clone(), furo: furo.value.clone(), faixa: bruma.faixa.value.clone(), sol: sol.position.clone(), mira: sol.target.position.clone(), forca: sol.intensity, geral: hemi.intensity, vidro: mundo.vidro.visible, vis: cena.children.map((o) => [o, o.visible]) };
+  const t = document.createElement('canvas'); t.width = W; t.height = H;
+  try {
+    // a câmera vai para o lado do peixe: ele vem para a frente e o pescador aparece de rosto, logo atrás
+    const vira = Math.sign(Math.cos(poseCam) * (pos.x - P.x) - Math.sin(poseCam) * (pos.z - P.z) || 1) * melhorGiro(), ang = poseCam + vira, dir = new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang)), lado = new THREE.Vector3(dir.z, 0, -dir.x), giraP = new THREE.Quaternion().setFromAxisAngle(CIMA, vira);
+    gP.position.sub(pos).applyQuaternion(giraP).add(pos); gP.quaternion.premultiply(giraP); gP.updateMatrixWorld(true);
+    const q = Math.atan2(-dir.z, dir.x) - pescador.raiz.rotation.y; cab.rotation.y = THREE.MathUtils.clamp(Math.atan2(Math.sin(q), Math.cos(q)) * 0.62, -0.85, 0.85); cab.rotation.z = 0.02;
+    // o que precisa caber: cabeça e corpo dele, o peixe inteiro e a linha
+    const s = pescador.raiz.scale.x, pts = [], cabP = cab.getWorldPosition(new THREE.Vector3());
+    for (const [l, y] of [[-0.6, 0.6], [0.6, 0.6], [-0.4, -0.75], [0.4, -0.75]]) pts.push(cabP.clone().addScaledVector(lado, l * s).setY(cabP.y + y * s));
+    for (const k of [0, 0.5, 1.02]) for (const l of [-0.24, 0.24]) pts.push(noCorpo(k).addScaledVector(lado, l * comp));
+    pts.push(pos.clone().setY(pos.y + 0.45)); if (ponta_) pts.push(pescador.ponta.clone());
+    camera.clearViewOffset(); camera.aspect = W / H; camera.fov = 40; camera.near = 0.5; camera.far = 260;
+    const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(pts.length), bx = [caixa[0] * 2 - 1, caixa[2] * 2 - 1], by = [1 - caixa[3] * 2, 1 - caixa[1] * 2]; let D = 8;
+    const mede = () => {
+      camera.position.copy(c).addScaledVector(dir, D); camera.position.y += D * 0.1; camera.lookAt(c); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const p of pts) { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return [x0, x1, y0, y1];
+    };
+    for (let i = 0; i < 24; i++) { const [x0, x1, y0, y1] = mede(), k = Math.max((x1 - x0) / (bx[1] - bx[0]), (y1 - y0) / (by[1] - by[0])); D *= 1 + (k - 1) * 0.7; const h = Math.tan(camera.fov * Math.PI / 360) * D; c.addScaledVector(lado, ((x0 + x1) / 2 - (bx[0] + bx[1]) / 2) * h * camera.aspect * 0.7); c.y += ((y0 + y1) / 2 - (by[0] + by[1]) / 2) * h * 0.7; }
+    mede(); const foco = Math.max(...pts.map((p) => -v.copy(p).sub(camera.position).dot(dir))), noite = periodo === 'noite';
+    // caminho limpo, ar conforme a distância e luz do lado da câmera; as sombras são as da cena
+    for (const o of cena.children) if (o === linhaAtras || o.isPoints || (o.isInstancedMesh && !o.frustumCulled) || o.geometry?.type === 'RingGeometry') o.visible = false;
+    mundo.vidro.visible = false; mundo.vista(true); v.copy(P).setY(chaoY + 0.9).applyMatrix4(camera.matrixWorldInverse); furo.value.set(v.x, v.y, v.z, 1); v.copy(noCorpo(0.5)).applyMatrix4(camera.matrixWorldInverse); naFoto.value.set(v.x, v.y, v.z, 1);
+    bruma.faixa.value.set(foco * 1.15, foco * 4, noite ? 0.24 : 0.5); sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 11).addScaledVector(lado, -9).setY(c.y + 13); sol.intensity = era.forca * (noite ? 1.4 : 1.12); hemi.intensity = era.geral * (noite ? 1.25 : 0.97);
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+    const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0); const g = x.createRadialGradient(W / 2, H * 0.45, W * 0.55, W / 2, H * 0.45, H * 0.72); g.addColorStop(0, 'rgba(10,20,30,0)'); g.addColorStop(1, 'rgba(10,20,30,.3)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  } finally { // devolve tudo, mesmo se algo falhar
+    for (const [o, q] of era.vis) o.visible = q; mundo.vidro.visible = era.vidro; naFoto.value.w = 0; furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.intensity = era.forca; hemi.intensity = era.geral; cab.rotation.copy(era.rot); gP.position.copy(era.pP); gP.quaternion.copy(era.qP);
+    camera.aspect = era.asp; camera.fov = era.fov; camera.near = era.near; camera.far = era.far; camera.position.copy(era.olho); camera.quaternion.copy(era.quat); renderer.setPixelRatio(NITIDEZ[nivelN]); ajustar(); camera.updateMatrixWorld(true); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+  }
+  return t;
+}
+/** Foto da captura numa moldura (`molduras.js`), pronta para guardar. A cena é tirada uma vez por enquadramento e solta ao fechar. */
+const cenasFoto = {}, soltarFoto = () => { for (const k of Object.keys(cenasFoto)) { cenasFoto[k].width = 0; delete cenasFoto[k]; } };
+function fotografar(moldura_) {
+  const alta = moldura_ === 'retrato', f = cenasFoto[alta ? 'alta' : 'baixa'] ||= cenaDaFoto(alta ? [0.07, 0.185, 0.93, 0.73] : [0.07, 0.17, 0.92, 0.69], alta), reg = estado.album[peixe.id], grande = porteDe(peixe, peso) === 2;
+  const t = emoldurar(moldura_, f, { nome: peixe.nome, medidas: `${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`}  ·  ${centimetros(peixe, peso)} cm`, pe: `${estado.nome ? `${estado.nome} · ` : ''}${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}`, rar: RARIDADE[peixe.raridade], cor: COR_RARIDADE[peixe.raridade], selo: reg && reg.recorde <= peso && reg.qtd > 1 ? 'Recorde' : grande ? 'Troféu' : '' }, marcaImg), img = t.toDataURL('image/jpeg', 0.9);
+  t.width = 0; return img;
 }
 function mostrarPeixe() {
   largarPeixe();

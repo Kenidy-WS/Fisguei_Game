@@ -361,8 +361,9 @@ function montar(id, festa) {
   add(caixa(0.55, 0.3, 0.36), '#2f7d8c', em(1.9, 0.45, 0.45), E(0, ang + 0.3, 0));
   add(caixa(0.57, 0.08, 0.38), '#f2b441', em(1.9, 0.45, 0.63), E(0, ang + 0.3, 0));
   const poste = em(0.95, 0.82, 0.28);
+  inteiro = [poste.x, 1.1, poste.z, -0.32]; // raio negativo: sólido no jogo, fora da foto
   add(cil(0.045, 0.06, 1.3), '#2d3c42', poste.clone().add(V(0, 0.65, 0)));
-  add(new THREE.ConeGeometry(0.24, 0.18, 8), '#2d3c42', poste.clone().add(V(0, 1.65, 0)));
+  add(new THREE.ConeGeometry(0.24, 0.18, 8), '#2d3c42', poste.clone().add(V(0, 1.65, 0))); inteiro = [0, 0, 0, 0];
   const vidro = new THREE.Mesh(cil(0.15, 0.13, 0.26, 8), new THREE.MeshBasicMaterial({ color: '#fff0b0' }));
   vidro.position.copy(poste).add(V(0, 1.43, 0));
   grupo.add(vidro); inteiro = null;
@@ -698,22 +699,27 @@ function materialChao(paleta, areia, molhada, leito, margem) {
 
 /** Com a câmera de perto (abertura, captura, provador), o que ficaria na frente do pescador some. */
 export const furo = { value: new THREE.Vector4(0, 0, -1, 0) }; // pescador na vista da câmera; w = 1 na cena de perto
+/** Na foto da captura: meio do peixe na vista da câmera; w = 1. O que atrapalha some inteiro, o capim da frente sai e as lâmpadas diminuem. */
+export const naFoto = { value: new THREE.Vector4(0, 0, -1, 0) };
 function abrirVista(material, some = true) {
   material.customProgramCacheKey = () => `cenario${some}`;
   material.alphaToCoverage = some; // translúcido limpo, sem ordenar os blocos do mapa
   material.onBeforeCompile = (sh) => {
-    sh.uniforms.furo = furo; sh.uniforms.mapaRuido = mapaRuido; sh.uniforms.vento = vento;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 inteiro; attribute float folha; uniform vec4 furo; uniform vec2 vento; varying float vCheio, vFolha; varying vec3 vOnde;')
+    sh.uniforms.furo = furo; sh.uniforms.foto = naFoto; sh.uniforms.mapaRuido = mapaRuido; sh.uniforms.vento = vento;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 inteiro; attribute float folha; uniform vec4 furo, foto; uniform vec2 vento; varying float vCheio, vFolha; varying vec3 vOnde;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n vFolha = folha;
       { float alto_ = max(0.0, position.y - 0.05), mexe = folha*min(alto_*0.030 + alto_*alto_*0.0035, 0.16)*vento.y, f_ = vento.x*1.5 + position.x*0.42 + position.z*0.33;
-        transformed.x += (sin(f_) + 0.45*sin(f_*2.7 + position.y*2.0))*mexe; transformed.z += cos(f_*0.8 + 1.0)*mexe*0.6; transformed.y += folha*sin(f_*3.1 + position.x*5.0)*min(alto_, 1.0)*0.008*vento.y; }`).replace('#include <project_vertex>', `#include <project_vertex>
+        transformed.x += (sin(f_) + 0.45*sin(f_*2.7 + position.y*2.0))*mexe; transformed.z += cos(f_*0.8 + 1.0)*mexe*0.6; transformed.y += folha*sin(f_*3.1 + position.x*5.0)*min(alto_, 1.0)*0.008*vento.y;
+        if (foto.w > 0.5 && (inteiro.w < 0.0 || (inteiro.w <= 0.0 && (folha > 0.5 || position.y > 0.36) && -(modelViewMatrix*vec4(position, 1.0)).z < -furo.z*0.96))) transformed.y = -0.7; }`).replace('#include <project_vertex>', `#include <project_vertex>
       vOnde = (modelMatrix * vec4(position, 1.0)).xyz; vCheio = 1.0;
       if (inteiro.w > 0.0) {
         vec3 c = (modelViewMatrix * vec4(inteiro.xyz * 40.0, 1.0)).xyz; float raio = inteiro.w * 40.0, pz = -furo.z, cz = max(0.1, -c.z);
         float r = length(c.xy / cz - furo.xy / pz) * pz, frente = smoothstep(0.1, 1.1, pz - cz);
         float perto = 1.0 - smoothstep(mix(0.15, 3.0, furo.w), mix(1.0, 3.5, furo.w), r - raio);
         perto = max(perto, furo.w * (1.0 - smoothstep(0.7, 0.76, cz / pz))); // de perto, nada passa na frente da câmera
-        vCheio = 1.0 - frente * perto * furo.w; // só some com a câmera de perto; no mapa tudo é sólido
+        vCheio = 1.0 - frente * perto * furo.w;
+        if (foto.w > 0.5) { vCheio = step(0.6, vCheio); float rp_ = length(c.xy/cz - foto.xy/-foto.z)*-foto.z; if (raio < 1.5 && cz < pz + 4.5 && (r - raio < (raio < 0.3 ? 1.15 : 0.75) || rp_ - raio < 0.55)) vCheio = 0.0; } // poste, enfeite ou bicho colado atrás dos dois também sai
+        // só some com a câmera de perto; no mapa tudo é sólido
       }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCheio, vFolha; varying vec3 vOnde;\n' + RUIDO_T)
       // folha e capim têm dois lados iguais: sem isto, metade ficava preta
@@ -833,7 +839,7 @@ export function criarMundo(cena) {
   let atual = null, tom = '#ffffff', qual = 'lago', periodo = 'dia', clima = 'limpo', feito = '', pol = false;
   const horizonte = criarHorizonte(cena);
   return {
-    get lampiao() { return atual.vidro.position; },
+    get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
     get caminho() { return atual.caminho; },
     get trilhas() { return atual.trilhas; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {

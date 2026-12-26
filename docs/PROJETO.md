@@ -48,7 +48,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Modo de pesca** (Ajustes > Jogo): **Esportiva**, a padrão, e **Tranquila** (campo `assistida`): peixe quase sempre, linha que não arrebenta, sem erro na espera, com os mesmos peixes, moedas e prêmios. No tutorial não há truques.
 
 ## Captura e álbum
-- O peixe fica na cena: arrastar gira, pinça aproxima. Foto em pé, 1080x1920, para salvar ou compartilhar.
+- O peixe fica na cena: arrastar gira, pinça aproxima. Foto em pé, 1080x1920, para salvar ou compartilhar. O jogador desliza entre três molduras (Retrato, Varal e Quadro) e o jogo lembra a última (ideia dele, 26/12).
 - **Tamanho:** centímetros pelo peso e pela espécie (`CM` em `peixe3d.js`); mandi, jaú, piraíba e tuvira conferidos em FishBase, Embrapa e Wikipédia, os outros são estimativa. Na cena o peixe segue os centímetros, com o pescador de régua.
 - **Posição na captura:** começa com a barriga virada para o pescador (pedido dele, 25/12). O dedo gira; parado, volta à posição e só balança. À noite, uma luz ilumina o peixe.
 - Porte pequeno, bom ou troféu, e dourado. Ficam guardados os 5 maiores de cada espécie.

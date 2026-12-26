@@ -1,19 +1,27 @@
 import { PEIXES, RARIDADE, COR_RARIDADE } from './peixes.js';
 import { PORTE, MEDALHA, PREMIO_MAESTRIA } from './regras.js';
-import { foto } from './sistema.js';
+import { foto, salvar } from './sistema.js';
+import { MOLDURAS } from './molduras.js';
+import { placa } from './icones.js';
 
 /** Depois da captura: o peixe continua na cena, em 3D, e a ficha sobe por baixo. */
 export function telaDaCaptura(kit, telas) {
   const { $, el, html, kg, icone, acoes, estado, som, vibrar, mostrar, falar } = kit, caixa = $('#premio');
   let guardando = 0;
   function guardar() { caixa.classList.add('saindo'); guardando = setTimeout(() => { caixa.hidden = true; caixa.classList.remove('saindo'); }, 320); }
+  /** Foto da captura: três molduras lado a lado, sobre a cena. Abre na última usada; as outras são feitas em seguida, uma por quadro. */
   function abrirFoto() {
-    const img = acoes.fotografar(), f = $('#foto'); som.foto();
-    f.innerHTML = `<img src="${img}" alt="Foto da captura"><div class="botoes"></div>`; f.hidden = false;
-    const botoes = f.querySelector('.botoes');
-    for (const [ic, nome, fn] of [['guardar', 'Salvar', () => foto(img, 'salvar')], ['enviar', 'Compartilhar', () => foto(img, 'compartilhar')], ['fechar', 'Fechar', () => { f.hidden = true; f.innerHTML = ''; }]]) {
-      const b = html('button', ic === 'fechar' ? 'neutro' : '', `${icone(ic, 22)}<b>${nome}</b>`); b.onclick = () => { som.toque(); fn(); if (ic === 'guardar' && window.webkit) { b.querySelector('b').textContent = 'Pronto!'; } }; botoes.append(b);
-    }
+    const f = $('#foto'), inicio = Math.max(0, MOLDURAS.findIndex(([id]) => id === estado.molduraFoto)), imgs = []; let vale = true, qual = inicio;
+    f.replaceChildren(html('div', 'trilhoFotos', MOLDURAS.map(([, nome]) => `<div class="umaFoto" role="img" aria-label="Foto com a moldura ${nome}"></div>`).join('')), html('div', 'boinhas', MOLDURAS.map(() => '<i></i>').join('')), html('div', 'botoes', ''));
+    const trilho = f.querySelector('.trilhoFotos'), fotos = [...trilho.children], pontos = [...f.querySelector('.boinhas').children];
+    const por = (i) => { if (!vale || imgs[i]) return; imgs[i] = acoes.fotografar(MOLDURAS[i][0]); const im = new Image(); im.alt = ''; im.src = imgs[i]; fotos[i].append(im); };
+    const vai = (i, suave = true) => trilho.scrollTo({ left: fotos[i].offsetLeft - (trilho.clientWidth - fotos[i].offsetWidth) / 2, behavior: suave ? 'smooth' : 'instant' });
+    const marca = () => { const m = trilho.scrollLeft + trilho.clientWidth / 2, i = fotos.reduce((a, o, k) => (Math.abs(o.offsetLeft + o.offsetWidth / 2 - m) < Math.abs(fotos[a].offsetLeft + fotos[a].offsetWidth / 2 - m) ? k : a), 0); if (i !== qual) vibrar('leve'); qual = i; pontos.forEach((p, k) => p.classList.toggle('vez', k === i)); };
+    const fechar = () => { vale = false; acoes.soltarFoto(); if (estado.molduraFoto !== MOLDURAS[qual][0]) { estado.molduraFoto = MOLDURAS[qual][0]; salvar(estado); } f.classList.add('saindo'); setTimeout(() => { f.hidden = true; f.classList.remove('saindo'); f.replaceChildren(); }, 240); };
+    const usar = (como, b) => { por(qual); foto(imgs[qual], como); if (como === 'salvar' && window.webkit) { const t = b.querySelector('b'); t.textContent = 'Pronto!'; setTimeout(() => { t.textContent = 'Salvar'; }, 1600); } };
+    for (const [ic, nome, tam, fn] of [['fechar', 'Fechar', 60, fechar], ['guardar', 'Salvar', 82, (b) => usar('salvar', b)], ['enviar', 'Enviar', 60, (b) => usar('compartilhar', b)]]) { const b = html('button', '', `${placa(ic, tam)}<b>${nome}</b>`); b.onclick = () => { som.toque(); fn(b); }; f.querySelector('.botoes').append(b); }
+    por(inicio); som.foto(); f.hidden = false; vai(inicio, false); marca(); trilho.onscroll = marca; fotos.forEach((o, i) => { o.onclick = () => vai(i); });
+    const resto = MOLDURAS.map((_, i) => i).filter((i) => i !== inicio), proxima = () => { if (!vale || !resto.length) return; por(resto.shift()); setTimeout(proxima, 60); }; setTimeout(proxima, 420); // depois da entrada, para não engasgar
   }
   return {
     captura(r) {

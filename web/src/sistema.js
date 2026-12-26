@@ -20,7 +20,7 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', titulo: '', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', molduraFoto: 'retrato', titulo: '', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
@@ -39,7 +39,7 @@ export function salvar(estado, quieto = false) {
 }
 /** Troca todo o progresso (veio da nuvem) e reabre o jogo. Sem "novo", começa do zero e mantém os ajustes do aparelho. */
 export function trocarProgresso(novo, atual) {
-  if (!novo) { novo = novoEstado(); for (const k of ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida', 'relogio']) novo[k] = atual[k]; }
+  if (!novo) { novo = novoEstado(); for (const k of ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida', 'molduraFoto', 'relogio']) novo[k] = atual[k]; }
   salvar(novo, true); trocando = true;
   if (nativo()) nativo().postMessage({ tipo: 'reabrir' }); else location.reload();
 }

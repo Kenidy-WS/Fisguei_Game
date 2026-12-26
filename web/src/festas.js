@@ -19,7 +19,7 @@ export function decorar({ add, solto, V, E, caixa, cil, G, giram, marcar, bate }
   const turmas = [[], [], []]; let nl = 0; const lampada = (p, r = 0.075, cor = C[nl % 5]) => turmas[nl++ % 3].push([p, r, cor]);
   const acender = (m, base, vai, vel, fase) => {
     const cenario = m.material.onBeforeCompile; m.material = m.material.clone(); m.material.customProgramCacheKey = () => 'luzinha'; m.material.emissive.set('#ffffff'); m.castShadow = false;
-    m.material.onBeforeCompile = (sh) => { cenario(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb;'); };
+    m.material.onBeforeCompile = (sh) => { cenario(sh); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'if (foto.w > 0.5 && inteiro.w > 0.0 && inteiro.w < 0.008) transformed = mix(inteiro.xyz * 40.0, transformed, 0.55);\n#include <project_vertex>'); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb;'); };
     giram.push((t) => { m.material.emissiveIntensity = base + vai * Math.max(0, Math.sin(t * vel - fase)); });
   };
 
@@ -120,7 +120,7 @@ export function decorar({ add, solto, V, E, caixa, cil, G, giram, marcar, bate }
   };
   faz[festa]?.();
 
-  const lamp = new THREE.IcosahedronGeometry(1); turmas.forEach((l, g) => { if (l.length) acender(solto((ad) => { for (const [p, r, c] of l) ad(lamp, c, p, null, V(r, r * 1.2, r)); }), 0.5, 1.2, 2, g * 2.1); });
+  const lamp = new THREE.IcosahedronGeometry(1); lamp.setAttribute('normal', lamp.attributes.position.clone()); // redonda, sem facetas turmas.forEach((l, g) => { if (l.length) acender(solto((ad) => { for (const [p, r, c] of l) ad(lamp, c, p, null, V(r, r * 1.2, r)); }), 0.5, 1.2, 2, g * 2.1); });
   if (rostos.length) acender(solto((ad) => { for (const [p, e, g, r] of rostos) ad(gota, '#ffc23a', p, new THREE.Quaternion().setFromEuler(E(0, 0, r)).premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), g)), e); }), 0.8, 0.35, 5, 0);
 }
 

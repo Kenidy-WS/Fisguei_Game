@@ -1,75 +1,5 @@
-// Protótipo da foto da captura (Chat Visual). Entra no fim de main.js da cópia de teste, por preparar-foto.sh.
-// Cenário nítido e inteiro (ele recusou o fundo desfocado, 26/12): some o que passa na frente, o capim de perto abaixa e a distância ganha ar.
-const RF = 1080, HF = 1920, COR_LUZ = { dia: ['#fff1d2', 1.0], tarde: ['#ffd09a', 1.05], noite: ['#ffe2b4', 0.9] };
-let lente = null;
-function criarLente() {
-  const alvo_ = new THREE.WebGLRenderTarget(RF, HF, { type: THREE.HalfFloatType, samples: 4 }); alvo_.depthTexture = new THREE.DepthTexture(RF, HF);
-  const tela = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); tela.frustumCulled = false;
-  // o cenário continua nítido: só ganha ar conforme a distância, como numa pintura, e um clarão atrás dos dois
-  const revela = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { cor: { value: null }, fundo: { value: null }, perto: { value: 1 }, longe: { value: 100 }, foco: { value: 8 }, ar: { value: new THREE.Color() }, sol: { value: new THREE.Color() }, centro: { value: new THREE.Vector2(0.5, 0.6) }, nevoa: { value: 0.4 }, clarao: { value: 0.1 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `varying vec2 u; uniform sampler2D cor, fundo; uniform float perto, longe, foco, nevoa, clarao; uniform vec3 ar, sol; uniform vec2 centro;
-      void main(){ vec3 c = texture2D(cor, u).rgb; float z = texture2D(fundo, u).r, d = 2.0*perto*longe/(longe + perto - (z*2.0 - 1.0)*(longe - perto)), ceu = step(0.99999, z), atras = smoothstep(foco*1.12, foco*3.6, d)*(1.0 - ceu);
-        float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, mix(1.14, 0.86, atras)); // perto, cor viva; longe, cor calma
-        c = mix(c, ar, nevoa*atras); vec2 q = (u - centro)*vec2(1.0, 1.4); float e = length(q); c += sol*clarao*exp(-e*e*4.5)*max(atras, ceu*0.6);
-        c *= mix(1.0, 0.74, smoothstep(0.45, 1.1, e)); gl_FragColor = vec4(max(c, 0.0), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }` });
-  return { alvo_, tela, revela, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), cena: new THREE.Scene().add(tela) };
-}
-/** Quanto a câmera vira para o lado do peixe: o maior giro em que a vara não cruza o rosto e o peixe não tapa o pescador. */
-function melhorGiro() {
-  const cab = new THREE.Vector3(0, 1.2, 0).multiplyScalar(pescador.raiz.scale.x).add(pescador.raiz.position), mao = window.__vara().getWorldPosition(new THREE.Vector3()), p = pescador.ponta, comp = tam(), R_ = 0.36 * pescador.raiz.scale.x;
-  const s0 = Math.sign(Math.cos(poseCam) * (pos.x - cab.x) - Math.sin(poseCam) * (pos.z - cab.z) || 1); let bom = 0.5, nota = -99;
-  for (let g = 0.1; g <= 1.05; g += 0.05) {
-    const a = poseCam + s0 * g, h = (q) => s0 * (Math.cos(a) * (q.x - cab.x) - Math.sin(a) * (q.z - cab.z)), mx = h(mao), my = mao.y - cab.y, tx = h(p) - mx, ty = p.y - mao.y, u = Math.max(0, Math.min(1, -(mx * tx + my * ty) / (tx * tx + ty * ty))), vara = Math.hypot(mx + tx * u, my + ty * u), vao = h(pos) - comp * 0.17 - R_;
-    const n = g * 0.45 - Math.max(0, R_ - vara) * 9 - Math.max(0, 0.05 - vao) * 5; if (n > nota) { nota = n; bom = g; }
-  }
-  return bom;
-}
-window.__fotoNova = (opc = {}) => {
-  const { caixa = [0.07, 0.17, 0.92, 0.69] } = opc; lente ||= criarLente();
-  const a = { asp: camera.aspect, fov: camera.fov, near: camera.near, olho: camera.position.clone(), quat: camera.quaternion.clone() };
-  // o corpo todo entra na conta, menos as pernas: retrato da cintura para cima
-  const cab = pescador.raiz.getObjectByName('cabeca_') || (() => { let c; pescador.raiz.traverse((o) => { if (!c && o.isGroup && Math.abs(o.position.y - 1.175) < 1e-3) c = o; }); if (c) c.name = 'cabeca_'; return c; })();
-  const rot = cab.rotation.clone(), P = pescador.raiz.position, comp = tam();
-  // a câmera vai para o lado do peixe: ele vem para a frente e o pescador aparece de rosto, logo atrás
-  const lado0 = Math.cos(poseCam) * (pos.x - P.x) - Math.sin(poseCam) * (pos.z - P.z), vira = Math.sign(lado0 || 1) * (opc.vira ?? melhorGiro()), ang_ = poseCam + vira;
-  const dir = new THREE.Vector3(Math.sin(ang_), 0, Math.cos(ang_)), lado = new THREE.Vector3(dir.z, 0, -dir.x);
-  const gP = peixe3d.grupo, eraP = [gP.position.clone(), gP.quaternion.clone()], giraP = new THREE.Quaternion().setFromAxisAngle(CIMA, vira + (opc.giraPeixe || 0)); gP.position.sub(pos).applyQuaternion(giraP).add(pos); gP.quaternion.premultiply(giraP);
-  { const raizY = pescador.raiz.rotation.y, quer = Math.atan2(-dir.z, dir.x), d = Math.atan2(Math.sin(quer - raizY), Math.cos(quer - raizY)); cab.rotation.y = THREE.MathUtils.clamp(d * 0.62, -0.85, 0.85); cab.rotation.z = 0.02; }
-  const s = pescador.raiz.scale.x, pts = [];
-  const cabP = cab.getWorldPosition(new THREE.Vector3()); for (const [l, y] of [[-0.6, 0.6], [0.6, 0.6], [-0.4, -0.75], [0.4, -0.75]]) pts.push(cabP.clone().addScaledVector(lado, l * s).setY(cabP.y + y * s));
-  const g = peixe3d.grupo; g.updateMatrixWorld(true); const meia = comp * 0.24; for (const k of [0, 0.5, 1.02]) { const c = noCorpo(k); for (const l of [-meia, meia]) pts.push(c.clone().addScaledVector(lado, l)); }
-  const topo = pos.clone(); topo.y += 0.45; pts.push(topo); if (opc.ponta) pts.push(pescador.ponta.clone()); // a ponta da vara fica abaixo da marca
-  camera.clearViewOffset(); camera.aspect = RF / HF; camera.fov = opc.fov ?? 40; camera.near = 0.1;
-  // acha distância e centro em que tudo cabe na caixa
-  let c = pts.reduce((v, p) => v.add(p), new THREE.Vector3()).divideScalar(pts.length), D = 8; const v = new THREE.Vector3();
-  const mede = () => { camera.position.copy(c).addScaledVector(dir, D); camera.position.y += D * (opc.alto ?? 0.1); camera.lookAt(c); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return [x0, x1, y0, y1]; };
-  const bx = [caixa[0] * 2 - 1, caixa[2] * 2 - 1], by = [1 - caixa[3] * 2, 1 - caixa[1] * 2];
-  for (let i = 0; i < 24; i++) { const [x0, x1, y0, y1] = mede(); const k = Math.max((x1 - x0) / (bx[1] - bx[0]), (y1 - y0) / (by[1] - by[0])); D *= 1 + (k - 1) * 0.7; const h = Math.tan(camera.fov * Math.PI / 360) * D; c.addScaledVector(lado, ((x0 + x1) / 2 - (bx[0] + bx[1]) / 2) * h * camera.aspect * 0.7); c.y += ((y0 + y1) / 2 - (by[0] + by[1]) / 2) * h * 0.7; }
-  mede();
-  const foco = Math.max(...pts.map((p) => v.copy(p).sub(camera.position).dot(dir) * -1)), centro = v.copy(c).project(camera).clone();
-  renderer.setPixelRatio(1); renderer.setSize(RF, HF, false);
-  const [tomLuz] = COR_LUZ[periodo] || COR_LUZ.dia, furoEra = furo.value.clone(), vis = new Map(cena.children.map((o) => [o, o.visible])), cond = [renderer.autoClear, sol.intensity, hemi.intensity, sol.position.clone(), sol.color.clone(), sol.target.position.clone()];
-  // uma cena só, com a mesma luz e as sombras de verdade: os dois pertencem ao lugar
-  for (const o of cena.children) if (o === linhaAtras || o.isPoints || (o.isInstancedMesh && !o.frustumCulled) || (o.isMesh && o.geometry?.type === 'RingGeometry')) o.visible = false;
-  { const n = P.clone().setY(chaoY + 0.9).applyMatrix4(camera.matrixWorldInverse); furo.value.set(n.x, n.y, n.z, 1); } fotoLigada.value.copy(new THREE.Vector4(...noCorpo(0.5).applyMatrix4(camera.matrixWorldInverse).toArray(), 1));
-  const vidro_ = cena.getObjectByProperty('position', mundo.lampiao), vidroEra = vidro_?.visible; if (vidro_) vidro_.visible = false; // o lampião fica fora da foto
-  camera.near = 0.5; camera.far = 260; camera.updateProjectionMatrix(); mundo.vista(true);
-  sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 11).addScaledVector(lado, -9).setY(c.y + 13); sol.color.set(tomLuz); sol.intensity = cond[1] * (periodo === 'noite' ? 1.4 : 1.12); hemi.intensity = cond[2] * (periodo === 'noite' ? 1.25 : 0.95);
-  renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(lente.alvo_); renderer.clear(); renderer.render(cena, camera);
-  const R = lente.revela.uniforms; R.cor.value = lente.alvo_.texture; R.fundo.value = lente.alvo_.depthTexture; R.perto.value = camera.near; R.longe.value = camera.far; R.foco.value = foco; R.ar.value.copy(bruma.cor.value); R.sol.value.set(tomLuz); R.nevoa.value = opc.nevoa ?? (periodo === 'noite' ? 0.22 : 0.42); R.clarao.value = periodo === 'noite' ? 0.05 : 0.13; R.centro.value.set((centro.x + 1) / 2, (centro.y + 1) / 2);
-  lente.tela.material = lente.revela; renderer.setRenderTarget(null); renderer.render(lente.cena, lente.cam); fotoLigada.value.w = 0; if (vidro_) vidro_.visible = vidroEra;
-  const t = document.createElement('canvas'); t.width = RF; t.height = HF; t.getContext('2d').drawImage(renderer.domElement, 0, 0);
-  // devolve tudo
-  for (const [o, q] of vis) o.visible = q; furo.value.copy(furoEra); [renderer.autoClear, sol.intensity, hemi.intensity] = cond; sol.position.copy(cond[3]); sol.color.copy(cond[4]); sol.target.position.copy(cond[5]); cab.rotation.copy(rot); gP.position.copy(eraP[0]); gP.quaternion.copy(eraP[1]);
-  camera.aspect = a.asp; camera.fov = a.fov; camera.near = a.near; camera.position.copy(a.olho); camera.quaternion.copy(a.quat); camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true;
-  if (opc.tela) return t;
-  return t.toDataURL(opc.png ? 'image/png' : 'image/jpeg', 0.92);
-};
-
-// ---------- acabamentos: a foto pronta para guardar, 1080x1920 ----------
+// Molduras da foto da captura, desenhadas em tela: retrato, varal e quadro.
+export const MOLDURAS = [['retrato', 'Retrato'], ['varal', 'Varal'], ['quadro', 'Quadro']];
 const BEGE = '#fffaf0', TINTA = '#43230f';
 const semente = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function borda(x, X, Y, L, A, r, solta = 5) { // contorno cortado à mão
@@ -119,16 +49,15 @@ function prendedor(x, X, Y, giro, sem) {
 /** Letra pintada na madeira: clara, com contorno escuro largo, como a da marca. Lê bem sobre qualquer veio. */
 function pintado(x, t, X, Y, fonte, cor, w) { x.save(); x.font = fonte; x.lineJoin = 'round'; x.strokeStyle = '#3a1d0b'; x.lineWidth = w; x.fillStyle = '#3a1d0b'; x.strokeText(t, X, Y + w * 0.28); x.strokeText(t, X, Y); x.fillStyle = cor; x.fillText(t, X, Y); x.restore(); }
 function cabe(x, t, corpo, L, fam = 'Lilita') { do x.font = `${corpo}px ${fam}`; while (x.measureText(t).width > L && corpo-- > 20); return `${corpo}px ${fam}`; }
-function porMarca(x, X, Y, w) { if (marcaImg.complete && marcaImg.naturalWidth) x.drawImage(marcaImg, X, Y, w, w * marcaImg.naturalHeight / marcaImg.naturalWidth); }
 function carimbo(x, t, X, Y, cor, giro = -0.13) { x.save(); x.translate(X, Y); x.rotate(giro); x.font = '40px Lilita'; const w = x.measureText(t).width + 50; x.globalAlpha = 0.86; x.strokeStyle = x.fillStyle = cor; x.lineWidth = 6; x.beginPath(); x.roundRect(-w / 2, -36, w, 72, 13); x.stroke(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 3); x.restore(); }
-const dadosFoto = () => { const reg = estado.album[peixe.id]; return { nome: peixe.nome, medidas: `${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`}  ·  ${centimetros(peixe, peso)} cm`, pe: `${estado.nome ? `${estado.nome} · ` : ''}${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}`, rar: RARIDADE[peixe.raridade], cor: COR_RARIDADE[peixe.raridade], selo: reg && reg.recorde <= peso && reg.qtd > 1 ? 'Recorde' : porteDe(peixe, peso) === 2 ? 'Troféu' : '' }; };
-window.__giro = melhorGiro;
-window.__acabar = (estilo, opc = {}) => {
-  const f = __fotoNova({ ...(estilo === 1 ? { caixa: [0.07, 0.185, 0.93, 0.73], ponta: true } : {}), ...opc, tela: true }), d = dadosFoto(), t = document.createElement('canvas'); t.width = RF; t.height = HF; const x = t.getContext('2d'); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  if (estilo === 1) { // retrato: só a cena, com o nome sobre a sombra de baixo
+/** A foto pronta, 1080x1920. estilo: id da moldura. f: a cena. d: nome, medidas, pe, rar, cor, selo. marcaImg: a marca do jogo. */
+export function emoldurar(estilo, f, d, marcaImg) {
+  const RF = 1080, HF = 1920, porMarca = (x, X, Y, w) => { if (marcaImg.complete && marcaImg.naturalWidth) x.drawImage(marcaImg, X, Y, w, w * marcaImg.naturalHeight / marcaImg.naturalWidth); };
+  const t = document.createElement('canvas'); t.width = RF; t.height = HF; const x = t.getContext('2d'); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  if (estilo === 'retrato') { // retrato: só a cena, com o nome sobre a sombra de baixo
     x.drawImage(f, 0, 0); const g = x.createLinearGradient(0, 1240, 0, HF); g.addColorStop(0, 'rgba(38,20,9,0)'); g.addColorStop(0.42, 'rgba(38,20,9,.78)'); g.addColorStop(1, 'rgba(30,15,6,.96)'); x.fillStyle = g; x.fillRect(0, 1240, RF, HF - 1240);
     x.font = cabe(x, d.nome, 128, 930); x.fillStyle = BEGE; x.fillText(d.nome, 72, 1572); x.font = '64px Lilita'; x.fillStyle = '#ffd34d'; x.fillText(d.medidas, 72, 1656); x.font = '600 38px Baloo'; x.fillStyle = 'rgba(255,250,240,.85)'; x.fillText([d.rar, d.selo].filter(Boolean).join(' · '), 72, 1452 - 0); x.fillText(d.pe, 72, 1722); { const c_ = x.createLinearGradient(0, 0, 0, 430); c_.addColorStop(0, 'rgba(20,40,52,.42)'); c_.addColorStop(1, 'rgba(20,40,52,0)'); x.fillStyle = c_; x.fillRect(0, 0, RF, 430); } porMarca(x, (RF - 400) / 2, 104, 400);
-  } else if (estilo === 2) { // foto revelada, presa na corda
+  } else if (estilo === 'varal') { // foto revelada, presa na corda
     for (let i = 0; i < 4; i++) tabua(x, i * 270 + 3, -30, 264, HF + 60, 5 + i * 7); x.fillStyle = 'rgba(52,26,10,.62)'; x.fillRect(0, 0, RF, HF);
     const fio = Array.from({ length: 91 }, (_, i) => [i * 12, 262 + Math.sin(i / 90 * Math.PI) * 46]); 
     x.save(); x.translate(RF / 2, 300); x.rotate(-0.022); x.translate(-RF / 2, -300); x.save(); x.shadowColor = 'rgba(15,8,3,.6)'; x.shadowBlur = 46; x.shadowOffsetY = 26; borda(x, 84, 300, 912, 1376, semente(31), 4); x.fillStyle = '#fbf0d8'; x.fill(); x.restore();
@@ -144,9 +73,5 @@ window.__acabar = (estilo, opc = {}) => {
     pintado(x, d.nome, 100, 1536, cabe(x, d.nome, 122, 560), '#fff6e2', 22); pintado(x, d.medidas, 100, 1631, '64px Lilita', '#ffd34d', 17); pintado(x, d.pe, 100, 1705, '600 39px Baloo', '#fff6e2', 11); porMarca(x, 716, 1492, 268);
     { const q = d.selo || d.rar; x.font = '40px Lilita'; const w = x.measureText(q).width + 56; x.save(); x.translate(850, 1444); x.rotate(-0.04); x.fillStyle = '#3a1d0b'; x.beginPath(); x.roundRect(-w / 2 - 5, -37, w + 10, 76, 17); x.fill(); x.fillStyle = d.cor; x.beginPath(); x.roundRect(-w / 2, -32, w, 64, 13); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle'; pintado(x, q, 0, 3, '40px Lilita', '#fffaf0', 8); x.restore(); }
   }
-  return t.toDataURL('image/jpeg', 0.9);
-};
-window.__peca = (qual) => { // corda e prendedor soltos, em PNG, para a tela de escolha
-  const t = document.createElement('canvas'); t.width = qual === 'corda' ? 900 : 110; t.height = qual === 'corda' ? 150 : 240; const x = t.getContext('2d');
-  if (qual === 'corda') corda(x, Array.from({ length: 76 }, (_, i) => [i * 12, 40 + Math.sin(i / 75 * Math.PI) * 60]), 30); else prendedor(x, 52, 116, 0.03, 41); return t.toDataURL('image/png');
-};
+  return t;
+}

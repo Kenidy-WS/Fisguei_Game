@@ -234,11 +234,11 @@ A briga "até que tá interessante".
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
 | Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro) |
 | Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções |
-| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | em aberto: falta o jeito de escolher |
+| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | no ramo `visual`, pronto para juntar |
 | Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47) |
-| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | feito no protótipo; entra no jogo na próxima onda |
-| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos no protótipo (`arte/acessorios/`); **falta ele aprovar** |
-| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | refeitos no protótipo; **falta ele aprovar** |
+| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | no ramo `visual`, pronto para juntar |
+| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos, aprovados por ele em 26/12, 14:26; no ramo `visual`, pronto para juntar |
+| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | no ramo `visual`, pronto para juntar |
 
 ## Pedidos de 26/12, 11:52 a 11:54
 Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
