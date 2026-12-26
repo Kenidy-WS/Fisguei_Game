@@ -232,8 +232,10 @@ A briga "até que tá interessante".
 | Progressão: **aprovou as quatro partes** da proposta | onda 2 |
 | Perfil e amigos: já pode desenvolver | onda 3 |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
-| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro); **falta ele escolher** |
-| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções; **falta ele escolher** |
+| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro) |
+| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções |
+| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | tela de escolha no protótipo; **falta ele aprovar** |
+| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | refeitos no protótipo; **falta ele aprovar** |
 
 ## Pedidos de 26/12, 11:52 a 11:54
 Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
