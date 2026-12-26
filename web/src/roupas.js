@@ -27,18 +27,3 @@ export const CONJUNTOS = [
 export const precoDe = (cat, valor) => CATEGORIAS.find((c) => c[0] === cat)[2].find((i) => i[0] === valor)?.[2] ?? 0;
 export const faltaDo = (conj, tem) => Object.entries(conj.pecas).filter(([c, v]) => precoDe(c, v) > 0 && !tem.includes(chaveItem(c, v)));
 export const custoDo = (conj, tem) => Math.round(faltaDo(conj, tem).reduce((n, [c, v]) => n + precoDe(c, v), 0) * 0.75);
-
-// ---------- Cor trocável por peça lisa: estudo de 25/12, ainda fora da loja (docs/VISUAL.md) ----------
-/** Uma tinta comprada vale para todas as peças lisas. No guarda-roupa: `tinta:#cor`. */
-export const TINTAS = [['#d9672f', 'Laranja'], ['#c23b3b', 'Vermelho'], ['#8a3b24', 'Couro'], ['#f2b441', 'Sol'], ['#3f8a45', 'Mata'], ['#6e7f45', 'Oliva'], ['#2f7d8c', 'Azul-rio'], ['#7cc4a4', 'Menta'], ['#7fb4cf', 'Céu'], ['#3f6c9e', 'Jeans'], ['#24506b', 'Marinho'], ['#6b4f9e', 'Açaí'], ['#e86f9d', 'Ipê rosa'], ['#f3efe4', 'Areia'], ['#b9a27a', 'Caqui'], ['#2d3440', 'Noite']];
-/** Campo da roupa que guarda a cor de cada peça lisa, ou nulo se a peça não aceita tinta (estampa, óculos, barba). */
-export function campoDaTinta(cat, r) {
-  if (cat === 'camisa') return r.camisa.includes('|') ? null : 'camisa';
-  if (cat === 'colete' || cat === 'calca') return cat;
-  if (cat === 'bota') return 'corBota';
-  if (cat === 'acessorio') return ['lenco', 'mochila'].includes(r.acessorio) ? 'corAcessorio' : null;
-  return cat === 'chapeu' && ['bone', 'viseira', 'palha', 'bandana', 'pescador', 'gorro', 'pantaneiro'].includes(r.chapeu) ? 'corChapeu' : null;
-}
-/** Tintas que o jogador já tem: as compradas e as cores de qualquer peça que já é dele. */
-export const tintasDe = (guardaRoupa) => TINTAS.filter(([cor]) => guardaRoupa.some((x) => x.slice(x.indexOf(':') + 1) === cor) || CATEGORIAS.some(([c, , l]) => CORES_DE_PANO.includes(c) && l.some((i) => i[0] === cor && !i[2])));
-const CORES_DE_PANO = ['corChapeu', 'camisa', 'colete', 'calca'];
