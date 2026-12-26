@@ -11,6 +11,8 @@ Depois do envio, limpeza do repositório: código e arte sem uso, documentos rev
 **Falta no iPhone:** fluidez, tempo de reação, arrasto no botão, transições, modo avião, reinstalar.
 
 ## Próximo passo
+**Análise pendente (25/12, 21:21):** o Kenidy passou uma tempestade de ideias a outro assistente (Duet), que leu o repositório e vai entregar um documento. Quando ele enviar: conferir cada ideia com o código, `PROJETO.md` e `ROADMAP.md`, anotar em `IDEIAS.md` e **combinar o plano com ele antes de implementar**.
+
 1. **Kenidy testa a 0.19.0** e manda o relatório de Ajustes > Relatar um problema. Procurar nele "quadros lentos" e a fase.
 2. Chat Jogo: onda de som. Os arquivos estão listados em `IDEIAS.md`; `opengameart.org` está bloqueado no ambiente, e ele precisa liberar o endereço ou anexar os arquivos.
 3. Chat Nuvem: 11B, e-mail e Google.
