@@ -11,7 +11,11 @@ Depois do envio, limpeza do repositório: código e arte sem uso, documentos rev
 **Falta no iPhone:** fluidez, tempo de reação, arrasto no botão, transições, modo avião, reinstalar.
 
 ## Próximo passo
-**Análise pendente (25/12, 21:21):** o Kenidy passou uma tempestade de ideias a outro assistente (Duet), que leu o repositório e vai entregar um documento. Quando ele enviar: conferir cada ideia com o código, `PROJETO.md` e `ROADMAP.md`, anotar em `IDEIAS.md` e **combinar o plano com ele antes de implementar**.
+**Plano em análise (25/12, 21:32):** `PLANO-IDEIAS.md` foi conferido com o código e as ideias estão em `IDEIAS.md`. **Não implementar até o Kenidy aprovar as ondas.**
+
+**Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
+
+**Teste da 0.19.0 no iPhone (20:55 a 21:04):** 57 quadros por segundo na abertura, nenhum "quadros lentos"; 10 arremessos, 7 peixes, 2 perdidos. Falta a opinião dele, o modo avião e reinstalar.
 
 1. **Kenidy testa a 0.19.0** e manda o relatório de Ajustes > Relatar um problema. Procurar nele "quadros lentos" e a fase.
 2. Chat Jogo: onda de som. Os arquivos estão listados em `IDEIAS.md`; `opengameart.org` está bloqueado no ambiente, e ele precisa liberar o endereço ou anexar os arquivos.
