@@ -1,6 +1,6 @@
 # Fisguei: Pesca e Coleção
 
-Jogo mobile 3D de pesca e coleção para iOS, em desenvolvimento. Versão 0.21.2, em teste no TestFlight.
+Jogo mobile 3D de pesca e coleção para iOS, em desenvolvimento. Versão 0.22.1, em teste no TestFlight.
 
 | Documento | Para quê |
 |---|---|

@@ -206,7 +206,7 @@ A briga "até que tá interessante".
 | Dourado, pintado e cachara no Rio Jauru | 0.21.2 (a cachara já era a lendária de lá) |
 | Só enviar ao TestFlight junto com a próxima entrega do Chat Visual | feito, com os recados novos |
 | Amigos e perfil: como está? | nada feito; ver `ROADMAP.md` |
-| Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | avaliada em 26/12; proposta em `ROADMAP.md`, à espera dele |
+| Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | 0.22.0 |
 
 ## Pedido de 26/12, 10:57
 | Ideia | Situação |
@@ -230,7 +230,7 @@ A briga "até que tá interessante".
 | Telas de carregamento ainda não estão boas: sempre dão uma travadinha, falta fluidez | 0.21.3; confirmar no iPhone |
 | Linha forma quinas ao arremessar e ao recolher; deve parecer uma linha | 0.21.3; confirmar no iPhone |
 | Progressão: **aprovou as quatro partes** da proposta | 0.22.0 |
-| Perfil e amigos: já pode desenvolver | 0.22.0 no jogo; falta o servidor (`NUVEM.md`, seção 10) |
+| Perfil e amigos: já pode desenvolver | 0.22.0; servidor no ar em 26/12, e ele viu a aba no jogo (16:04) |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
 
 ## Pedidos de 26/12, 11:52 a 11:54
@@ -240,7 +240,7 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 |---|---|
 | Pirarucu | já existe: lendário da Amazônia, nível 9 |
 | Pesquisar peixes ícones que faltam e adicionar; expandir ao máximo espécies e variações | 0.22.0: 27 novos, 87 no total. Variações de cor: a propor |
-| Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | onda "Barco", em `ROADMAP.md` |
+| Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | aprovado em 26/12, 12:25; depois dos mapas maiores |
 | Lançamento perfeito dá vantagem? | dá (explicado a ele); hoje a tela não mostra o que ele ganha |
 | 26/12 12:25: aprovou a ordem (progressão, peixes, amigos, mapas maiores, barco) e pediu as três primeiras direto | 0.22.0 |
 
@@ -248,7 +248,7 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 | Ideia | Situação |
 |---|---|
 | Código de amigo: manter 8 caracteres | decidido |
-| Mostrar o código também embaixo do nome, no Perfil | 0.22.1; aparece quando o servidor existir |
+| Mostrar o código também embaixo do nome, no Perfil | 0.22.1 |
 | Ícone de Presentes nos Ajustes está fora do padrão | 0.22.1 |
 | Ajustes é o melhor lugar para Presentes? Ele não tem certeza | sugerido: aviso no Diário quando houver presente, e o código fica nos Ajustes; **aprovado, 14:39**: 0.22.1 |
 | Jogo "um pouco lagado" e esquentando bastante o celular; revisar **sem perder qualidade gráfica** (14:39) | 0.22.1; confirmar no iPhone. Se ainda esquentar: propor opção de 30 quadros |
@@ -257,8 +257,8 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 
 ## Sugestões do Chat Jogo, à espera dele
-- Mais varas e roupas para depois da Amazônia.
-- Opção de qualidade gráfica: alta ou economia de bateria.
+- Opção de 30 quadros por segundo, para economizar bateria, se a 0.22.1 ainda esquentar.
+- Variações de cor dos peixes, além do dourado.
 - Vibração própria para cada truque da briga.
 
 ## Material de som encontrado
