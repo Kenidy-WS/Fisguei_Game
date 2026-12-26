@@ -131,7 +131,8 @@ Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
 | 25/12 | Ícone de iscas: anzol com linha, escolhido entre as opções | ramo `visual`, pronto |
 | 25/12 | Slogan maior, em proporção com a marca | ramo `visual`, pronto |
 | 25/12 | Telas de carregamento e início novas, mais rústicas e com personalidade; tirar o cartão de perfil do início; botão "Pescar" com a identidade do jogo | protótipo do Chat Visual, em escolha |
-| 26/12 | Carregamento: gostou do fundo do rio e da barra de corda com boia | protótipo do Chat Visual |
+| 26/12 | Carregamento com arte fixa de pôr do sol, na mesma linhagem do início; barra de corda com boia | protótipo do Chat Visual |
+| 26/12 | Início acompanha o mapa e a hora do jogo; ao tocar em Pescar, o boneco já entra no mapa, sem corte | protótipo do Chat Visual |
 | 26/12 | Tirar a saudação ("Boa noite, nome") do carregamento; no lugar, frases curtas de pesca | sai com as telas novas |
 | 26/12 | Tirar o botão de som do início: não há som nessa tela | sai com as telas novas |
 | 25/12 | Roupas com cor fixa por enquanto; talvez trocar só a cor de acessório, mais tarde | em pausa |
