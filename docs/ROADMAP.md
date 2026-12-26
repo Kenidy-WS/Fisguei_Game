@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 26/12/2026, na 0.21.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 26/12/2026, na 0.21.1. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## Feito
 | Onda | Entrega | Versão |
@@ -17,7 +17,10 @@ Atualizado em 26/12/2026, na 0.21.0. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Pescaria | Mordida menos garantida, trabalhar a isca, artificial, modos, botão e avisos novos, tamanho dos peixes | 0.20.0 |
 | Emoção | Briga em três atos, Loja e Armário, sons gravados, presentes, hora do servidor, e-mail e Google prontos para configurar | 0.21.0 |
 
-## Validar no iPhone (0.21.0)
+## Validar no iPhone (0.21.1)
+Botão único de mexer e recolher, cadeirinha, acessórios combinados, volumes novos.
+
+Da 0.21.0:
 Emoção e duração da briga, abertura sem travar, sons e entrada gradativa, Loja e Armário, presentes nos Ajustes.
 
 Da 0.20.0:

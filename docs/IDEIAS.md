@@ -173,6 +173,19 @@ Todos do Kenidy. "0.21.0" quer dizer feito, falta ele validar no iPhone.
 | Convite de notificações aparecia para quem já tinha ativado | 0.21.0 |
 | Notificações: nem maçante, nem poucas demais | 0.21.0, até duas por dia |
 
+## Teste da 0.21.0, 26/12, 02:21
+A briga "até que tá interessante".
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Um botão só para mexer (toque), recolher (segurar) e brigar, sem o botão "Recolher a linha" | 0.21.1 |
+| Grilo e sapo altos demais; som de conquista agudo, alto e repetido; molinete um pouco alto; arremesso um pouco baixo | 0.21.1 |
+| Cadeirinha seguia o pescador e não havia botão para guardar | 0.21.1 |
+| Acessórios de lugares diferentes devem se combinar; marcas de seleção erradas; conferir outras telas | 0.21.1 |
+| Cor azul do Armário não combina com o jogo | 0.21.1 |
+| Tela desliza e volta ao trocar de aba | 0.21.1, em todas as janelas |
+| Mais músicas de fundo, uma mais animada, talvez uma por mapa; gosta da atual, "reflexiva" | amostras para ele escolher; entra depois da aprovação |
+
 ## Sugestões do Duet, não são pedidos dele
 Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 

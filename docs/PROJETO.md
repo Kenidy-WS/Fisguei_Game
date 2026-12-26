@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 26/12/2026, versão 0.21.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
+Regras em vigor. Atualizado em 26/12/2026, versão 0.21.1. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -24,6 +24,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Andar:** tocar no chão leva o pescador; tocar numa água distante faz ele ir à melhor margem e lançar. O caminho desvia do que é sólido (`caminho.js`).
 - **Espera** (`isca.js`): cada lançamento tem um interesse do peixe, visto na sombra que rodeia e encosta.
   - **Com boia:** um toque a cada 1,2 s ou mais chama; muitos seguidos assustam. Beliscou (a boia treme, botão cinza): mexer é erro, dois erros espantam. Afundou: fisgar.
+  - **Um botão só** (ideia dele, 26/12): tocar mexe a isca, segurar recolhe a linha aos poucos (uns 2,6 s, com os metros à vista), e é o mesmo botão da briga. Recolher não gasta a isca. Não há mais "Recolher a linha" à parte.
   - **Artificial:** sem boia. Segurar recolhe. Cada predador prefere um jeito: toques curtos, contínua ou puxa e para (`tecnicaDe`), que aparece na ficha depois de pescar. Não gasta; perde-se quando a linha arrebenta, e a caixa de iscas pode salvar.
   - Boa técnica, sem erro, sorteia o peso duas vezes e fica com o maior.
   - Tocar em outro ponto lança de novo.
@@ -56,9 +57,10 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 ## Progressão
 - **Varas:** 5 modelos, cada um com forma própria. A pintura muda só as cores.
 - **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
-- **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): fica montada onde ele para, ele senta para pescar e ela é recolhida quando anda; 10% a mais de XP.
+- **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): abre quando ele lança e fecha na hora em que anda, nunca o acompanha; botão próprio embaixo do minimapa para guardar ou abrir; 10% a mais de XP.
 - **Loja vende, Armário veste o que já é seu.** Loja: Varas, Equipamento, Iscas, Roupas. Armário: Roupa, Aparência, Pesca.
 - **Roupa é um conjunto de cor fixa: outra cor é outra roupa** (decisão dele, 25/12). Trocam de cor só as peças lisas: chapéu, pintura da vara e boia. Pele, cabelo e cor do cabelo são livres.
+- **Acessórios se combinam por lugar:** rosto, olhos, pescoço e costas (`LUGAR` em `roupas.js`). Tocar de novo tira. O polarizado conta como óculos. Toda marca de "Em uso" sai de `usando()`.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre no Armário > Aparência.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
 - **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita na 0.21.0, porque a briga ficou mais longa): Pantanal no 2º dia, Amazônia no 8º, Litoral no 18º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
@@ -81,7 +83,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 
 ## Som e vibração
 - O som toca mesmo com o iPhone no silencioso e só com o jogo na tela.
-- **Sons gravados** (`sons.js`, arquivos em `src/sons/`), com os volumes que o Kenidy aprovou em 25/12 na página de escolha. A isca na água e as moedas seguem feitas por código. Sem som, por escolha dele: mordida, peixe se debatendo e batida da briga.
+- **Sons gravados** (`sons.js`, arquivos em `src/sons/`), com os volumes que o Kenidy escolheu em 25/12 e corrigiu em 26/12, depois de ouvir no iPhone: grilo e sapo quase sumidos, conquista grave e curta, molinete mais baixo, arremesso mais alto. A isca na água e as moedas seguem feitas por código. Sem som, por escolha dele: mordida, peixe se debatendo e batida da briga.
 - **O som entra aos poucos:** 9 s ao abrir (água, depois bichos, depois música), 5 s ao voltar para o jogo, 6 s ao viajar.
 - Nos Ajustes, o meio do controle é o volume aprovado. Som novo só entra com aprovação dele.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.

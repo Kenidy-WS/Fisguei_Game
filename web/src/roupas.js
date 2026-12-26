@@ -19,11 +19,28 @@ export const TRAJES = {
 };
 /** Só os chapéus lisos trocam de cor. Esta é a cor original de cada um. */
 export const COR_CHAPEU = { bone: '#e9663c', viseira: '#2f7d8c', palha: '#3f8a45', bandana: '#c23b3b', pescador: '#8a9a5b', gorro: '#24506b', pantaneiro: '#a9814f' };
+/** Onde cada acessório vai. Lugares diferentes se combinam; no mesmo lugar, um troca o outro. */
+const LUGAR = { bigode: 'rosto', barba: 'rosto', oculos: 'olhos', lenco: 'pescoco', colar: 'pescoco', mochila: 'costas', remo: 'costas' };
+export const acessoriosDe = (r) => r.acessorios || (r.acessorio && r.acessorio !== 'nenhum' ? [r.acessorio] : []);
+/** "acessorio" continua gravado com um só, para versões antigas do app. O polarizado é equipamento, mas ocupa os olhos. */
+const comAcessorios = (r, l, polarizado = r.polarizado) => ({ ...r, acessorios: l, acessorio: l.at(-1) || 'nenhum', polarizado: !!polarizado && !l.includes('oculos') });
+export const semAcessorio = (r, v) => comAcessorios(r, acessoriosDe(r).filter((a) => a !== v), v !== 'polarizado' && r.polarizado);
+function pondo(r, v) {
+  if (v === 'nenhum') return comAcessorios(r, [], false);
+  if (v === 'polarizado') return comAcessorios(r, acessoriosDe(r).filter((a) => a !== 'oculos'), true);
+  return comAcessorios(r, [...acessoriosDe(r).filter((a) => LUGAR[a] !== LUGAR[v]), v]);
+}
 const PECAS = ['camisa', 'colete', 'calca'], pecasDe = (id) => Object.fromEntries(PECAS.map((k, i) => [k, TRAJES[id][i]]));
 /** A roupa com um item trocado. */
-export const com = (roupa, cat, v) => (cat === 'traje' ? { ...roupa, ...pecasDe(v) } : { ...roupa, [cat]: v });
+export const com = (roupa, cat, v) => (cat === 'traje' ? { ...roupa, ...pecasDe(v) } : cat === 'acessorio' ? pondo(roupa, v) : { ...roupa, [cat]: v });
 /** O que está em uso nesta categoria. */
 export const emUso = (roupa, cat) => (cat === 'traje' ? Object.keys(TRAJES).find((id) => TRAJES[id].every((v, i) => roupa[PECAS[i]] === v)) : roupa[cat]);
+/** Este item está vestido? É daqui que saem todas as marcas de "Em uso". */
+export function usando(roupa, cat, v) {
+  if (cat !== 'acessorio') return emUso(roupa, cat) === v;
+  const l = acessoriosDe(roupa), pol = !!roupa.polarizado && !l.includes('oculos');
+  return v === 'nenhum' ? !l.length && !pol : v === 'polarizado' ? pol : l.includes(v);
+}
 export const ROUPA_PADRAO = { corpo: 'ele', pele: '#ffcfa8', cabelo: 'curto', corCabelo: '#3d2417', chapeu: 'bone', corChapeu: 'propria', ...pecasDe('original'), acessorio: 'nenhum', vara: 'original', boia: '#e8473f' };
 export const chaveItem = (cat, valor) => `${cat}:${valor}`;
 export const precoDe = (cat, valor) => CATEGORIAS.find((c) => c[0] === cat)[2].find((i) => i[0] === valor)?.[2] ?? 0;

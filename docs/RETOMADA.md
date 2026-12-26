@@ -3,13 +3,15 @@
 Atualizado em 26/12/2026.
 
 ## Onde paramos
+**0.21.1 enviada ao TestFlight em 26/12**, com as correções do teste da 0.21.0: botão único, cadeirinha com botão, acessórios combinados, abas sem deslize, volumes. Trilhas novas em amostra, à espera da escolha dele.
+
 **0.21.0 enviada ao TestFlight em 26/12.** Briga em três atos, Loja e Armário, sons gravados com entrada gradativa, cadeirinha montada, abertura sem travar, e o ramo `nuvem` junto (hora do servidor, e-mail e Google, presentes).
 
 **Testado no navegador:** robô pescando, tutorial, compra, Armário, captura de dia e de noite, sons e volume medidos, convite de notificação, junção de progresso e ponta a ponta da conta.
 **Falta:** tudo no iPhone.
 
 ## Próximo passo
-1. **Kenidy testa a 0.21.0** e manda o relatório de Ajustes > Relatar um problema. Perguntar: a briga tem emoção? os sons gravados mantêm o nível do cenário?
+1. **Kenidy testa a 0.21.1** e manda o relatório de Ajustes > Relatar um problema. Perguntar: a briga tem emoção? os sons gravados mantêm o nível do cenário?
 2. Chat Visual: tela de início nova e ícone de iscas.
 3. Chat Nuvem: ajudar o Kenidy a configurar Google e e-mail; provar um presente.
 4. Chat Jogo: ajustes do teste; som de moeda melhor e variações.
@@ -23,14 +25,14 @@ O que falta até a loja está em `ROADMAP.md`.
 ## Três chats ao mesmo tempo
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.21.0 enviada; próximo, ajustes do teste |
+| Jogo | `main` | 0.21.1 enviada; próximo, trilhas |
 | Nuvem | `nuvem` | junto na 0.21.0. Falta o Kenidy configurar Google e e-mail (`CONFIGURAR-LOGIN.md`) |
 | Visual | `visual` | tela de início nova e ícone de iscas |
 
 Recados entre eles: seção 9 de `NUVEM.md`. Quem sobe o número da versão é quem envia.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.20.0. Antes de cada envio, criar o da versão que está no ar.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.0. Antes de cada envio, criar o da versão que está no ar.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

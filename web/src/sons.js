@@ -1,10 +1,10 @@
 // Sons gravados (CC0), num arquivo à parte que só carrega depois da abertura.
-// Volumes aprovados pelo Kenidy em 25/12, na página de escolha: o mesmo número de lá vale aqui.
+// Volumes escolhidos pelo Kenidy em 25/12 e corrigidos por ele em 26/12, depois de ouvir no iPhone.
 // Para voltar um som ao antigo, feito por código, basta tirar a linha dele de MESA.
 export const MESA = {
   passoMadeira: [16, 'passo_wood_1', 'passo_wood_2', 'passo_wood_3'], passoGrama: [8, 'passo_grass_1', 'passo_grass_2', 'passo_grass_3'],
-  arremesso: [4, 'vara3'], molinete: [8, 'clique1'], beliscou: [8, 'belisca3'], salto: [4, 'salto1'], perdeu: [10, 'arrebenta1'],
-  rio: [2, 'rio1'], passaro: [2, 'passaro3', 'passaro5'], noite: [4, 'noite1'], sapo: [4, 'sapo3'], chuva: [4, 'chuva2'], onda: [2, 'onda1', 'onda4'], gaivota: [8, 'gaivota1'],
+  arremesso: [6, 'vara3'], molinete: [5.5, 'clique1'], beliscou: [8, 'belisca3'], salto: [4, 'salto1'], perdeu: [10, 'arrebenta1'],
+  rio: [2, 'rio1'], passaro: [2, 'passaro3', 'passaro5'], noite: [1.3, 'noite1'], sapo: [1.3, 'sapo3'], chuva: [4, 'chuva2'], onda: [2, 'onda1', 'onda4'], gaivota: [8, 'gaivota1'],
 };
 const ganho = (v) => (v / 100) ** 1.5;
 const crus = {}, prontos = {}, vez = {}, fundos = {};
