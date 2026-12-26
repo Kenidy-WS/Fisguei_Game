@@ -72,8 +72,9 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 
 ### Telas de carregamento e início: protótipo, espera a escolha dele (26/12)
 Pedido dele: sem cartão de perfil, com identidade rústica, slogan maior. O início usa a cena do próprio jogo ao pôr do sol, com a placa de madeira "Pescar".
-- **1. Fundo do rio:** o carregamento é debaixo d'água; a câmera sobe pela linha até a boia.
-- **2. Trapiche:** o carregamento é o trapiche visto de cima; depois abre o pôr do sol, com a placa presa em dois postes.
+- **Escolhido:** carregamento no fundo do rio; a câmera sobe pela linha e chega no pescador ao pôr do sol. Barra de corda com a boia.
+- **Recusado:** faixa de água embaixo do início, placa desenhada por cima, saudação ("Boa noite"), botão de som. O trapiche visto de cima ficou de reserva.
+- **2ª rodada:** placa "Pescar" em 3D dentro da cena (`placa.js`: tábua entalhada, postes, corda e martim-pescador) e frases curtas de pesca no carregamento. Espera a aprovação dele.
 - Fontes em `arte/telas/` (cenas, filmagem e página). Os caminhos são os do ambiente do Chat Visual.
 - **No jogo:** o carregamento seria um vídeo curto (0,3 a 1,4 MB), que segue liso enquanto o jogo monta; o início seria a cena ao vivo. **Não ligado no jogo ainda.**
 
