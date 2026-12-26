@@ -6,4 +6,5 @@ export const LENDAS = {
   piraiba: ['Os ribeirinhos chamam de filhote até ela passar dos cem quilos.', 'Uma arrastou uma canoa rio acima a noite inteira, e devolveu o pescador no mesmo porto.', 'Ele nunca contou o que viu no caminho.'],
   pirarucu: ['Pirarucu foi um guerreiro que ria da chuva, contam os antigos. Tupã o mandou para o fundo do rio.', 'Por isso ele sobe para respirar: ainda procura o céu.', 'Na beira, silêncio. É o sopro dele que diz onde lançar.'],
   mero: ['Mora no mesmo naufrágio há mais tempo do que qualquer mapa sabe contar.', 'É protegido por lei e pelos pescadores daqui: a foto vale, o peixe volta.', 'Quem o soltou garante que ele olhou para trás.'],
+  marlim: ['Lá onde a água muda de verde para azul, há um que ninguém trouxe até a praia.', 'Um pescador o seguiu por dois dias. Voltou queimado de sol, sorrindo e de mãos vazias.', 'Disse que não perdeu nada: foi apresentado.'],
 };

@@ -16,7 +16,7 @@ import { jeitoDe, abrirBriga, passoDaBriga, BRIGA } from './briga.js';
 import { carregar, salvar, vibrar, vibracaoLigada, som, iniciarSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
 import { criarNuvem } from './nuvem.js';
-import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros } from './peixe3d.js';
+import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros, formaDe } from './peixe3d.js';
 import { abrirEspera, esperar, tocar, chanceDe, apelo, melhorIsca, tecnicaDe, TECNICAS, CHANCE } from './isca.js';
 import { criarVitrine } from './vitrine.js';
 import logoSvg from './logo.svg';
@@ -484,7 +484,7 @@ function armarPose() {
   let q = y + lado_; q = Math.atan2(Math.sin(q), Math.cos(q)); // onde a câmera fica, medido a partir do sul
   poseCam = THREE.MathUtils.clamp(q, -1.05, 1.05);
   poseGiro = y + (lado_ ? 0.45 : -0.35) + (poseCam - q) * 0.6; // o corpo abre um pouco para a câmera
-  poseCurso.set(Math.cos(y), 0, -Math.sin(y)); barriga = !achado && !lado_ ? Math.PI : 0;
+  poseCurso.set(Math.cos(y), 0, -Math.sin(y)); barriga = !achado && !lado_ && !formaDe(peixe).deita ? Math.PI : 0; // a arraia mostra as costas
 }
 function guardarAchado() {
   const a = achado, novo = !estado.achados[a.id], vale = a.moedas * (evento.id === 'aguas' ? 3 : 1), m_ = diario.medalhasAntes(); achado = null;

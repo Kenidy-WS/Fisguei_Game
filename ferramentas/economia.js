@@ -25,7 +25,7 @@ function vida(dias) {
       paga(m); e.xp += x; e.total++; e.album[p.id] = 1;
       while (e.xp >= xpNecessario(e.nivel)) { e.xp -= xpNecessario(e.nivel); e.nivel++; const q = REGIOES.find((z) => z.nivel === e.nivel); if (q) marca(q.nome, dia); }
       for (const q of REGIOES) if (!e.premios.includes(q.id) && PEIXES.every((z) => z.regiao !== q.id || e.album[z.id])) { e.premios.push(q.id); paga(q.premio); marca(`${q.nome} completa`, dia); }
-      for (const n of [30, 45, 60]) if (Object.keys(e.album).length >= n) marca(`${n} espécies`, dia);
+      for (const n of [30, 60, 87]) if (Object.keys(e.album).length >= n) marca(`${n} espécies`, dia);
     }
     paga(170 + Math.min(60, e.nivel * 4) * 3 * 0.8); if (dia % 7 === 0) paga(350 + 200 + 180); if (dia <= 7) paga(60); if (dia % 7 === 0) paga(200);
     if (dia % 3 === 0) paga(PREMIO_MEDALHA[0] * 1.6);

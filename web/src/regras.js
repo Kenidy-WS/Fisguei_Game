@@ -43,9 +43,9 @@ export const ISCAS = {
   especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Aumenta a chance de peixes raros.' },
 };
 const GOSTA = {
-  massa: 'tilapia cara carpa koi curimbata tambacu carazao sairu jaraqui tainha carapeba pacupeva piau',
-  fruta: 'pacu tambaqui piavucu piraputanga matrinxa pacuborracha piapara saua lambari',
-  artificial: 'blackbass traira dourado tucunare robalo anchova xareu bicuda cachorra saicanga aruana piranha pirarucu garoupa jeju',
+  massa: 'tilapia cara carpa koi curimbata tambacu carazao sairu jaraqui tainha carapeba pacupeva piau papuda viola',
+  fruta: 'pacu tambaqui piavucu piraputanga matrinxa pacuborracha piapara saua lambari piracanjuba pirapitinga',
+  artificial: 'blackbass traira dourado tucunare robalo anchova xareu bicuda cachorra saicanga aruana piranha pirarucu garoupa jeju tucunareazul joaninha pirambeba borboleta piranhapreta apapa cachorralarga trairao espada cavala douradomar camurupim olhodeboi atum marlim',
 };
 /** A isca que cada peixe prefere. */
 export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').includes(p.id)) || 'minhoca';
@@ -104,7 +104,7 @@ export function pascoa(a) { const c = Math.floor(a / 100), g = a % 19, k = Math.
 const aPartirDaPascoa = (dias) => (a) => { const d = new Date(pascoa(a).getTime() + dias * 864e5); return (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
 /** Festas do ano: chegam sozinhas pela data do aparelho, enfeitam o mapa inteiro e dão uma peça que só existe nelas. A primeira da lista que servir é a que vale. */
 export const FESTAS = [
-  { id: 'natal', nome: 'Natal na Beira do Rio', de: 1201, ate: 1227, brinde: ['chapeu', 'natal', 'Gorro de Natal'], texto: 'Decoração de Natal em todo o mapa. Peixes vermelhos e dourados valem o dobro.', vale: (p) => ['dourado', 'piraputanga', 'piranha', 'saua', 'tambacu', 'tilapia', 'koi', 'pirarara', 'matrinxa', 'tucunare', 'garoupa', 'pacupeva', 'carazao'].includes(p.id) },
+  { id: 'natal', nome: 'Natal na Beira do Rio', de: 1201, ate: 1227, brinde: ['chapeu', 'natal', 'Gorro de Natal'], texto: 'Decoração de Natal em todo o mapa. Peixes vermelhos e dourados valem o dobro.', vale: (p) => ['dourado', 'piraputanga', 'piranha', 'saua', 'tambacu', 'tilapia', 'koi', 'pirarara', 'matrinxa', 'tucunare', 'garoupa', 'pacupeva', 'carazao', 'pargo', 'piracanjuba', 'douradabagre', 'pirapitinga'].includes(p.id) },
   { id: 'anonovo', nome: 'Virada na Beira do Rio', de: 1228, ate: 108, brinde: ['chapeu', 'festa', 'Chapéu da virada'], texto: 'Fogos à noite e balões pelo mapa. Peixes de escama valem o dobro.', vale: (p) => !p.arte.bigode },
   { id: 'carnaval', nome: 'Bloco do Anzol', de: aPartirDaPascoa(-58), ate: aPartirDaPascoa(-46), brinde: ['chapeu', 'carnaval', 'Cartola de folião'], texto: 'Confete e sombrinhas pelo mapa. Peixes que saltam valem o dobro.', vale: (p) => p.estilo === 'saltador' || p.estilo === 'arisco' },
   { id: 'pascoa', nome: 'Páscoa no Rancho', de: aPartirDaPascoa(-16), ate: aPartirDaPascoa(1), brinde: ['chapeu', 'coelho', 'Orelhas de coelho'], texto: 'Coelhos e ovos espalhados pelo mapa. Peixes de água rasa valem o dobro.', vale: (p) => p.zona === 'raso' },
@@ -186,10 +186,10 @@ export const CARIMBO = { dias: 5, moedas: 200, isca: 'especial', qtd: 3 };
 /* conta(e, album): número atual; metas: bronze, prata e ouro. Tudo sai do progresso já gravado. */
 const A = (est) => Object.entries(est.album), PX = Object.fromEntries(PEIXES.map((p) => [p.id, p]));
 export const CONQUISTAS = [
-  { g: 'Coleção', id: 'especies', nome: 'Colecionador', texto: 'Espécies no álbum', metas: [10, 30, 60], conta: (e) => A(e).length },
+  { g: 'Coleção', id: 'especies', nome: 'Colecionador', texto: 'Espécies no álbum', metas: [10, 45, PEIXES.length], conta: (e) => A(e).length },
   { g: 'Coleção', id: 'regioes', nome: 'Explorador', texto: 'Regiões completas', metas: [1, 3, 5], conta: (e) => e.premios.length },
-  { g: 'Coleção', id: 'raros', nome: 'Caçador de raros', texto: 'Espécies raras ou lendárias', metas: [2, 8, 17], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade >= 3).length },
-  { g: 'Coleção', id: 'lendas', nome: 'Lendário', texto: 'Espécies lendárias', metas: [1, 3, 6], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade === 4).length },
+  { g: 'Coleção', id: 'raros', nome: 'Caçador de raros', texto: 'Espécies raras ou lendárias', metas: [2, 10, 28], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade >= 3).length },
+  { g: 'Coleção', id: 'lendas', nome: 'Lendário', texto: 'Espécies lendárias', metas: [1, 3, 7], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade === 4).length },
   { g: 'Coleção', id: 'dourados', nome: 'Dourados', texto: 'Exemplares dourados', metas: [1, 6, 20], conta: (e) => A(e).filter(([, r]) => r.dourado).length },
   { g: 'Coleção', id: 'maestria', nome: 'Especialista', texto: 'Graus de maestria nos peixes', metas: [10, 60, 150], conta: (e) => maestrias(e).reduce((a, b) => a + b, 0) },
   { g: 'Coleção', id: 'trofeus', nome: 'Sala de troféus', texto: 'Espécies com troféu', metas: [3, 15, 40], conta: (e) => A(e).filter(([, r]) => r.trofeu).length },

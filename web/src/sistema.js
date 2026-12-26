@@ -176,7 +176,7 @@ export const som = {
   /** Mirando: estalo baixo do molinete, mais grave quanto mais longe. No ponto certo, um toque macio. */
   mira: (longe = 5) => grava('molinete', 0.45, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
   noPonto: () => tom(392, 0.09, 'sine', 0.05),
-  /** Recolhendo: laço gravado, mais rápido quanto maior o esforço. Sem o som "recolher" em MESA (sons.js), fica em silêncio: o Kenidy ainda não escolheu (26/12). */
+  /** Recolhendo: laço gravado, mais rápido quanto maior o esforço. Sem o som "recolher" em MESA (sons.js), fica em silêncio, por escolha do Kenidy (26/12): na vida real quase não faz barulho. */
   recolhe(v) { if (ctx && ligado && !pausado) laco(ctx, saidaEfeitos, 'recolher', v); },
   salto: () => grava('salto') || som.agua(), fricao: () => som.molinete(0.15),
   pegou: () => [262, 330, 392].forEach((f, i) => tom(f, 0.5, 'sine', 0.13, i * 0.13)), // três notas graves e curtas: o antigo era agudo e alto

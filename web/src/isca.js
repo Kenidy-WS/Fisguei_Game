@@ -9,7 +9,7 @@ export const TECNICAS = {
   continuo: { nome: 'Recolhida contínua', texto: 'Segure o botão sem parar.' },
   pausado: { nome: 'Puxa e para', texto: 'Segure por um segundo, solte e repita.' },
 };
-const JEITO = { toques: 'tucunare blackbass traira jeju aruana', continuo: 'dourado cachorra bicuda anchova xareu saicanga pirarucu' };
+const JEITO = { toques: 'tucunare blackbass traira jeju aruana tucunareazul borboleta trairao', continuo: 'dourado cachorra bicuda anchova xareu saicanga pirarucu apapa cachorralarga cavala douradomar atum marlim' };
 /** Como cada predador gosta de ver a artificial passar. */
 export const tecnicaDe = (p) => Object.keys(JEITO).find((t) => JEITO[t].split(' ').includes(p.id)) || 'pausado';
 
