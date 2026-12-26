@@ -216,7 +216,7 @@ export function criarUI(estado, acoes) {
     b.onclick = () => { som.toque(); fn(); }; return b;
   }
   function abrirAjustes() {
-    abrir('Ajustes', ...telas.atalhoConta(),
+    abrir('Ajustes', ...telas.atalhoConta(), ...telas.atalhoPresentes(),
       grupo('Preferências',
         porta('peixe', 'Jogo', 'Modo de pesca, minimapa e iluminação', ajustesJogo),
         porta('som', 'Som e vibração', estado.som ? 'Volume dos efeitos e do ambiente' : 'Som desligado', ajustesSom),
