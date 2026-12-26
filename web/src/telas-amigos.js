@@ -4,6 +4,7 @@ import { MOLDURAS, maestriaDe } from './regras.js';
 import { copiar } from './sistema.js';
 
 const ERRO = { codigo: 'Código não encontrado. Confira e tente novamente.', voce: 'Este é o seu próprio código.', ja: 'Vocês já são amigos ou há um pedido em aberto.', cheio: 'Limite de amigos atingido.', espera: 'Muitas tentativas. Aguarde uma hora e tente novamente.', semInternet: 'Conecte-se à internet para continuar.', recusou: 'Não foi possível concluir. Tente novamente em alguns instantes.' };
+const comTraco = (c) => c.replace(/^(.{4})(.+)$/, '$1-$2');
 const erroDe = (e) => ERRO[e] || ERRO.recusou;
 
 export function telasDosAmigos(kit, telas) {
@@ -16,7 +17,7 @@ export function telasDosAmigos(kit, telas) {
 
   function amigos(aviso = '') {
     const { codigo, amigos: l, pedidos, enviados } = A().lista(), partes = []; if (aviso) partes.push(recado(aviso));
-    const meu = html('div', 'meuCodigo', `<span>Seu código</span><b></b>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = codigo ? codigo.replace(/^(.{4})(.+)$/, '$1-$2') : '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c); partes.push(meu);
+    const meu = html('div', 'meuCodigo', `<span>Seu código</span><b></b>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = comTraco(codigo) || '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c); partes.push(meu);
     const f = el('form', 'resgate'), i = el('input', 'campo'), e = el('p', 'erroConta'), b = el('button', 'principal', 'Enviar pedido'); f.noValidate = true; e.hidden = true; e.setAttribute('role', 'alert');
     for (const [k, v] of Object.entries({ 'aria-label': 'Código do amigo', placeholder: 'Código do amigo', autocapitalize: 'characters', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', maxlength: 14, enterkeyhint: 'send' })) i.setAttribute(k, v);
     i.oninput = () => { e.hidden = true; };
@@ -62,6 +63,11 @@ export function telasDosAmigos(kit, telas) {
   function pintarAmigos() { const n = tem() ? A().lista().pedidos.length : 0, a = $('#nivelAnel'); let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
     pintarAmigos,
+    /** O código, para mostrar embaixo do nome no Perfil. Um toque copia. Nada enquanto o servidor não o entregar. */
+    codigoNoPerfil() {
+      const c = tem() && A().lista().codigo; if (!c) return []; const b = el('button', 'codigoPerfil'), t = el('b', null, comTraco(c)), s = el('span', null, 'Copiar'); b.append(t, s); b.setAttribute('aria-label', 'Copiar seu código de amigo');
+      b.onclick = () => { som.toque(); copiar(c); s.textContent = 'Copiado'; }; return [b];
+    },
     /** Linha para o Perfil. Vazio enquanto o servidor não tiver a função. */
     atalhoAmigos() { if (!tem()) return []; const { amigos: l, pedidos } = A().lista(), b = html('button', 'linha', `${icone('album', 22)}<b>Amigos</b><span>${pedidos.length ? `${pedidos.length} ${pedidos.length === 1 ? 'pedido novo' : 'pedidos novos'}` : l.length ? `${l.length} no total` : 'Adicione por código'}</span><i class="seta"></i>`); b.onclick = () => { som.toque(); abrirAmigos(); }; return [b]; },
   };

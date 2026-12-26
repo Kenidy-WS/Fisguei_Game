@@ -1,5 +1,5 @@
 /* Presentes e códigos (telas-presentes.js) */
-.laco{display:block;width:44px;height:44px;flex:none}.portaPresentes .laco{width:26px;height:26px}
+.laco{display:block;width:44px;height:44px;flex:none}
 .portaPresentes em{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#c8472f;color:#fff;font:400 14px/24px Lilita;text-align:center}
 .cartaoPresente{display:flex;align-items:center;gap:11px;margin:0 0 10px;padding:12px;border-radius:18px;background:var(--creme);box-shadow:0 3px 0 #dcc393}
 .cartaoPresente .meio{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cartaoPresente b{font:400 18px/1.2 Lilita}.cartaoPresente span{font-size:14.500px;line-height:1.25;overflow-wrap:anywhere}.cartaoPresente small{font-size:13px;color:var(--suave)}.cartaoPresente .menor{flex:none}
