@@ -279,3 +279,21 @@ Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-
 OpenGameArt, licença CC0; conferir a licença na página antes de usar.
 - Pesca, com molinete, água e mordida (node/87279), e trilha de banjo (comment/86182), de Memoraphile, "Just for the Halibut".
 - Rio e pássaros de parque (content/park-ambiences); ondas (content/sea-and-river-wave-sounds); pássaros (content/ambient-bird-sounds); 40 sons de água (rubberduck).
+
+## Pedidos ao Chat Visual, 26/12, 17:16
+Teste da 0.23.0: "o que eu testei tá legal".
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Refazer o perfil: confuso, extenso, desalinhado (ex.: botão de copiar); mais objetivo e interessante | protótipo |
+| Viveiro fora do perfil, com ícone e botão próprios na tela do jogo (lateral direita ou onde for melhor) | protótipo |
+| Ícone de amigos: dois bonequinhos, no tema do jogo | protótipo |
+| Cadeirinha e acessórios difíceis de achar na Loja; separar o que se usa, o que se compra e o que é roupa | protótipo |
+| Não gosta do nome "Armário": quer outro, objetivo e profissional | protótipo (opções) |
+| Loja e Armário: muitas telas e rolagem, não se sabe que há mais itens nem onde cada um fica; análise profunda | protótipo |
+| Ajustes: fontes e elementos pequenos; rever organização | protótipo |
+| Cadeirinha instável: mostra "guardar" sem estar ativa, e no menu volta como para ativar | corrigido, falta juntar |
+| Volume: mira um pouco mais alta; arremesso bem pouco; toque na boia e na isca mais alto | ajustado, falta juntar e ouvir no iPhone |
+| Atualizar um artefato com as propostas para avaliar antes de subir; apagar os artefatos antigos do Fisguei e deixar um | protótipo pronto; apagar aguarda a confirmação dele |
+| Ver se faltam outras ondas de design e incluir na mesma análise | feito: Viveiro e tamanho mínimo de letra |
+| 17:17: telas de amizade com todos os fluxos prontos (ter amigo, bloquear, desbloquear etc.), criando as que faltam | protótipo |

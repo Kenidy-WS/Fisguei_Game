@@ -13,6 +13,8 @@ Atualizado em 26/12/2026, na 0.23.0.
 
 **Ele ainda não testou com calma** a 0.21.3 em diante.
 
+**Chat Visual, 26/12:** cadeirinha e volumes corrigidos no ramo `visual` (falta juntar). Telas novas no artefato "Fisguei: protótipo de telas", **aguardando a escolha do Kenidy** (ver `VISUAL.md`).
+
 ## Próximo passo
 1. **Mapas maiores**, Litoral primeiro (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`). Aprovado por ele em 26/12.
 2. **Barco** (partes em `ROADMAP.md`, seção 3). Aprovado por ele em 26/12.

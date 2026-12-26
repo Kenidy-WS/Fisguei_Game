@@ -174,8 +174,8 @@ export const som = {
   puxao: () => grava('salto', 0.8, 0.82) || tom(170, 0.28, 'sine', 0.2, 0, -70), // o peixe arranca: a mesma água, mais grave
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
   /** Mirando: estalo baixo do molinete, mais grave quanto mais longe. No ponto certo, um toque macio. */
-  mira: (longe = 5) => grava('molinete', 0.45, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
-  noPonto: () => tom(392, 0.09, 'sine', 0.05),
+  mira: (longe = 5) => grava('molinete', 0.65, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
+  noPonto: () => tom(392, 0.09, 'sine', 0.07),
   /** Recolhendo: laço gravado, mais rápido quanto maior o esforço. Sem o som "recolher" em MESA (sons.js), fica em silêncio, por escolha do Kenidy (26/12): na vida real quase não faz barulho. */
   recolhe(v) { if (ctx && ligado && !pausado) laco(ctx, saidaEfeitos, 'recolher', v); },
   salto: () => grava('salto') || som.agua(), fricao: () => som.molinete(0.15),

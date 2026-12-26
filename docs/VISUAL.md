@@ -16,6 +16,11 @@
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
+## Telas novas em avaliação (26/12, 18:30)
+Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, loja, meus itens, amigos, viveiro e ajustes, com "Como está / Proposta". **Nada disso está no jogo; só entra com a aprovação dele.** A escolher: botões da tela do jogo (A, B, C), nome no lugar de "Armário", formato do perfil e da loja. Recomendado: A, "Meus itens", Carteira, Vitrine.
+
+Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
+
 ## Situação em 26/12/2026, 17:10
 **Tudo o que ele pediu ao Visual está no jogo e no TestFlight, na 0.23.0.** Sem entrega pendente e sem pedido aberto. A última entrega foi a foto da captura, com três molduras, e os sete acessórios.
 
