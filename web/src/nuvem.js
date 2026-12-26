@@ -17,7 +17,7 @@ import { criarAmigos } from './nuvem-amigos.js';
 
 const ESPERA = 8e3, copia = (v) => JSON.parse(JSON.stringify(v));
 /** Mudanças que valem o aviso ao sair da conta. Passo dado, relógio e missão nova do dia não contam. */
-const IMPORTA = ['nivel', 'xp', 'moedas', 'total', 'varas', 'iscas', 'guardaRoupa', 'tralha', 'equip', 'medalhas', 'achados', 'nome', 'roupa', 'moldura'];
+const IMPORTA = ['nivel', 'xp', 'moedas', 'total', 'varas', 'iscas', 'guardaRoupa', 'tralha', 'equip', 'medalhas', 'achados', 'nome', 'roupa', 'moldura', 'titulo'];
 const importa = (p) => retrato(Object.fromEntries(IMPORTA.map((k) => [k, p[k]])));
 
 /** jogo: { reabrir(): dá para trocar o progresso e reabrir agora?, mudou(), virou(): o dia mudou com o jogo aberto } */
@@ -170,7 +170,7 @@ export function criarNuvem(estado, jogo) {
     if (guarda?.usuario && !voltou) { chamar('/auth/v1/logout?scope=local', { metodo: 'POST', acesso: s.acesso }).catch(() => {}); return { erro: 'emUso' }; } // o progresso daqui é de outra conta: não mistura
     abrirSessao(s); if (!voltou) guardar({ versao: 0, base: null, envios: [], ...(guarda?.tentou === s.usuario ? guarda : {}), usuario: s.usuario, formas: s.formas }); por('conferindo');
     const acerto = acertar(); ocupado = acerto.catch(() => {}).finally(() => { ocupado = null; });
-    try { const nova = await acerto; if (parado) await new Promise(() => {}); pegarHora(); presentes.buscar(); return { ok: true, nova }; }
+    try { const nova = await acerto; if (parado) await new Promise(() => {}); pegarHora(); presentes.buscar(); amigos.buscar(true); return { ok: true, nova }; }
     catch (e) { // sem o progresso resolvido a conta não entra neste aparelho; o que há nele fica como estava
       falhou(e); if (!voltou) { clearTimeout(relogio); relogio = 0; sessao = null; guardarChave(''); guardar({ ...guarda, usuario: '', tentou: s.usuario }); por('fora'); } return voltou ? { ok: true, nova: false } : { erro: e.status ? 'recusou' : 'semInternet' };
     }
