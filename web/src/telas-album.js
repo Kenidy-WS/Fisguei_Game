@@ -1,4 +1,5 @@
 import { jeitoDe } from './briga.js';
+import { TECNICAS, tecnicaDe } from './isca.js';
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora } from './peixes.js';
 import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS } from './regras.js';
 import { totalMedalhas } from './progresso.js';
@@ -24,7 +25,7 @@ export function telasDoAlbum(kit, telas) {
     const reg = estado.album[p.id], h = horaCerta(), c = el('div', 'fichaPeixe');
     const cab = html('div', 'nomePeixe', `<span class="etiqueta" style="background:${COR_RARIDADE[p.raridade]}">${RARIDADE[p.raridade]}</span><h2>${reg ? p.nome : '???'}</h2><p>${reg ? p.dica : 'Pesque este peixe para liberar a ficha completa.'}</p>`);
     const isca = iscaDe(p), dados = [
-      ['Onde', `${REGIOES.find((r) => r.id === p.regiao).nome}, ${onde(p).toLowerCase()}`], ['Isca preferida', `<em class="iscaDele">${ISCA[isca]}</em>${ISCAS[isca].nome}`],
+      ['Onde', `${REGIOES.find((r) => r.id === p.regiao).nome}, ${onde(p).toLowerCase()}`], ['Isca preferida', `<em class="iscaDele">${ISCA[isca]}</em>${ISCAS[isca].nome}`], ...(isca === 'artificial' ? [['Como trabalhar', reg ? TECNICAS[tecnicaDe(p)].nome : 'Pesque para saber']] : []),
       ['Melhor horário', `${textoHora(p)}${naHora(p, h) ? ' (agora)' : ''}`], ...(p.arte.bigode ? [['Clima', 'Mais comum na chuva']] : []), ['Briga', reg ? `${jeitoDe(p).nome}: ${jeitoDe(p).texto.toLowerCase()}` : 'Pesque para saber'],
       ['Peso', `${kg(p.min)} a ${kg(p.max)}`], ['Situação', p.nivel > estado.nivel ? `A partir do nível ${p.nivel}` : p.raridade === 4 ? 'Muito raro, só na água funda' : 'Disponível'],
     ];
@@ -79,7 +80,7 @@ export function telasDoAlbum(kit, telas) {
       vagas.append(b);
     }
     const b = html('button', 'principal', pronto ? `Receber ${rende} moedas` : rende ? 'Recebido hoje' : 'Escolha peixes para o viveiro'); b.disabled = !pronto; b.onclick = () => { acoes.diario.receber.viveiro(); som.moeda(); vibrar('leve'); topo(); viveiro(); };
-    palco(() => acoes.viveiro(ps.map((p) => ({ p, dourado: estado.album[p.id]?.dourado, tam: 0.33 * tamanhoNaCena(estado.album[p.id]?.recorde || 1) }))), 'Álbum', abas(PARTES, 'viveiro', trocar), b, el('p', 'detalhe centro', `Rende ${rende} moedas por dia. Peixes mais raros rendem mais. Toque num peixe para retirá-lo.`), vagas);
+    palco(() => acoes.viveiro(ps.map((p) => ({ p, dourado: estado.album[p.id]?.dourado, tam: 0.33 * Math.max(0.85, tamanhoNaCena(p, estado.album[p.id]?.recorde || p.min)) }))), 'Álbum', abas(PARTES, 'viveiro', trocar), b, el('p', 'detalhe centro', `Rende ${rende} moedas por dia. Peixes mais raros rendem mais. Toque num peixe para retirá-lo.`), vagas);
   }
   function escolher() {
     const g = el('div', 'grade'), ps = PEIXES.filter((p) => estado.album[p.id] && !estado.viveiro.peixes.includes(p.id)).sort((a, b) => b.raridade - a.raridade);

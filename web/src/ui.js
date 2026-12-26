@@ -16,7 +16,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.19.0';
+export const VERSAO = '0.20.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -54,17 +54,22 @@ export function criarUI(estado, acoes) {
     const q = acoes.diario.pendentes(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento > 0);
   }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
-  const botao = $('#btAcao'), ROTULO = { esperar: ['boia', 'Mexer'], fisgar: ['fisgar', 'FISGAR!'], recolher: ['molinete', 'Segure'] };
+  const botao = $('#btAcao'), ROTULO = { esperar: ['boia', 'Mexer'], fisgar: ['fisgar', 'Fisgue!'], recolher: ['molinete', 'Segure'], artificial: ['molinete', 'Recolher'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
-  let modoBotao = '';
+  let modoBotao = '', artificial = false, desenhoAgora = '';
+  /** Dentro do botão, só o desenho; a palavra fica embaixo, fora do círculo. */
+  function rotular(ic, palavra) {
+    if (ic !== desenhoAgora) { desenhoAgora = ic; botao.querySelector('span').innerHTML = icone(ic, 58); }
+    if ($('#palavra').textContent !== palavra) $('#palavra').textContent = palavra;
+  }
   function acao(m) {
     ver('#acao', m);
     if (m === modoBotao) return;
     modoBotao = m;
     if (!m) return; // some com calma, sem trocar o desenho
     $('#btRecolhe').hidden = m !== 'esperar';
-    botao.className = m;
-    botao.querySelector('span').innerHTML = `${icone(ROTULO[m][0], m === 'fisgar' ? 44 : 38)}<b>${ROTULO[m][1]}</b>`;
+    botao.className = m; $('#fio').classList.toggle('fora', m !== 'recolher');
+    rotular(...ROTULO[m === 'esperar' && artificial ? 'artificial' : m]);
   }
   /** Entra e sai com transição. */
   const ver = (id, sim) => $(id).classList.toggle('fora', !sim);
@@ -77,7 +82,7 @@ export function criarUI(estado, acoes) {
   };
   const falar = (txt, forte, some) => {
     clearTimeout(sumir);
-    aviso.classList.toggle('fora', !txt);
+    aviso.classList.toggle('fora', !txt); if (txt) $('#cartaz').classList.add('fora');
     if (!txt) return;
     aviso.textContent = txt; aviso.classList.toggle('forte', !!forte); aviso.classList.remove('trofeu');
     if (some) sumir = setTimeout(() => aviso.classList.add('fora'), some === true ? 3200 : some * 1000);
@@ -185,7 +190,7 @@ export function criarUI(estado, acoes) {
     abrir('Regiões', rio);
   }
   const BARCO = '<svg class="barco" viewBox="0 0 60 40" width="60" height="40"><path d="M22 22V5" stroke="#5b3820" stroke-width="3" stroke-linecap="round"/><path d="M24 5l17 13H24z" fill="#fdf6e6"/><path d="M20 8L9 18h11z" fill="#f2b441"/><path d="M3 22h54l-8 12q-1 2-4 2H14q-3 0-4-2z" fill="#e0592c"/><path d="M3 22h54l-2.500 4H5.500z" fill="#fdf6e6"/></svg>';
-  const DICAS = ['Água escura é mais funda e tem peixes maiores.', 'Cada peixe tem um horário preferido. Veja na ficha dele.', 'Onde a água borbulha há um cardume.', 'Peixe cansado é mais fácil de puxar.', 'O óculos polarizado deixa as sombras mais nítidas.', 'Lance ao lado da sombra, não em cima dela.', 'Botão vermelho: solte para a linha não arrebentar.', 'Na chuva, os peixes mordem mais rápido.', 'O armazém tem uma oferta nova por dia.'];
+  const DICAS = ['Água escura é mais funda e tem peixes maiores.', 'Cada peixe tem um horário preferido. Veja na ficha dele.', 'Onde a água borbulha há um cardume.', 'Peixe cansado é mais fácil de puxar.', 'O óculos polarizado deixa as sombras mais nítidas.', 'Lance ao lado da sombra, não em cima dela.', 'Botão vermelho: solte para a linha não arrebentar.', 'Na chuva, os peixes mordem mais rápido.', 'A boia tremeu? O peixe está provando a isca. Espere.', 'A artificial não gasta: só se perde se a linha arrebentar.', 'O armazém tem uma oferta nova por dia.'];
   // ----- ajustes: um cartão por assunto; o que é só leitura fica em outra página -----
   const grupo = (titulo, ...linhas) => { const g = el('section', 'grupo'); g.append(el('h3', null, titulo)); const c = el('div', 'cartela'); c.append(...linhas); g.append(c); return g; };
   function escolha(titulo, opcoes, atual, fn, texto) {
@@ -213,7 +218,7 @@ export function criarUI(estado, acoes) {
   function abrirAjustes() {
     abrir('Ajustes', ...telas.atalhoConta(),
       grupo('Preferências',
-        porta('peixe', 'Jogo', 'Dificuldade, minimapa e iluminação', ajustesJogo),
+        porta('peixe', 'Jogo', 'Modo de pesca, minimapa e iluminação', ajustesJogo),
         porta('som', 'Som e vibração', estado.som ? 'Volume dos efeitos e do ambiente' : 'Som desligado', ajustesSom),
         porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos)),
       grupo('Ajuda',
@@ -222,7 +227,7 @@ export function criarUI(estado, acoes) {
       ...telas.saida(), el('p', 'detalhe centro', `Versão ${VERSAO}`));
   }
   function ajustesJogo() {
-    abrir('Jogo', comVolta(abrirAjustes), grupo('Dificuldade', chave('folha', 'Pesca assistida', 'assistida', ajustesJogo, 'Linha mais resistente e mais tempo para reagir')),
+    abrir('Jogo', comVolta(abrirAjustes), grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.')),
       grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
         escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.')));
   }
@@ -251,8 +256,8 @@ export function criarUI(estado, acoes) {
   }
   const GUIA = {
     lancar: ['Lançar', [['anzol', 'Lançar a linha', 'Toque na água, no ponto onde a isca deve cair.'], ['peixe', 'Sombras', 'As sombras na água são peixes. Lance ao lado delas: em cima, o peixe foge. Sombra maior, peixe maior.'], ['anzol', 'Lançamento perfeito', 'Toque e arraste para mirar. Solte quando os círculos se encontrarem para aumentar a chance de peixes raros.'], ['peixe', 'Cardume', 'Onde a água borbulha, os peixes mordem mais rápido e há mais peixes raros.'], ['ajuda', 'Raso e fundo', 'Água clara é rasa e mais fácil. Água escura é funda: peixes maiores e 25% a mais de moedas.']]],
-    fisgar: ['Fisgar', [['peixe', 'Espere o sinal', 'Quando a boia afundar e o ! aparecer, toque em FISGAR antes que o tempo acabe.'], ['boia', 'Mexer a isca', 'Durante a espera, o botão mexe a isca e pode atrair um peixe indeciso.'], ['iscas', 'Isca preferida', 'Cada peixe tem uma isca preferida. Veja na ficha dele, no álbum.'], ['ajuda', 'Horário', 'Cada peixe morde mais em certos horários, também indicados na ficha.']]],
-    brigar: ['Brigar', [['molinete', 'Encha o anel', 'Segure o botão para puxar. Quando o anel em volta dele se completa, o peixe é seu.'], ['linha', 'Cuide da linha', 'A barra Linha mostra a tensão. Se ela encher, a linha arrebenta. Botão vermelho: solte.'], ['peixe', 'Não solte por muito tempo', 'Sem puxar, o anzol afrouxa e o peixe escapa.'], ['raio', 'Saltos', 'Quando o peixe saltar, solte o botão até ele cair.'], ['raio', 'Travou no fundo', 'Toque várias vezes no botão para soltar o peixe do fundo.'], ['raio', 'Galhada', 'Segure e arraste o botão para o lado da seta, para a linha não enroscar.'], ['trofeu', 'Lendários', 'São os mais difíceis: a briga tem três etapas.']]],
+    fisgar: ['Fisgar', [['peixe', 'Espere o sinal', 'Quando a boia afundar e o ! aparecer, toque em Fisgar antes que o tempo acabe.'], ['boia', 'Mexer a isca', 'Um toque a cada dois segundos chama o peixe. Muitos seguidos assustam.'], ['relogio', 'Beliscou', 'A boia treme quando o peixe prova a isca. Não mexa até ela afundar.'], ['iscas', 'Isca certa', 'Longe das sombras, a isca e o horário decidem se o peixe vem. A preferida de cada um está na ficha, no álbum.'], ['artificial', 'Artificial', 'Vai sem boia, para peixes predadores. Recolha segurando, com toques curtos ou puxando e parando: cada peixe prefere um jeito. Ela só se perde se a linha arrebentar.'], ['ajuda', 'Horário', 'Cada peixe morde mais em certos horários, também indicados na ficha.']]],
+    brigar: ['Brigar', [['molinete', 'Encha o anel', 'Segure o botão para puxar. Quando o anel em volta dele se completa, o peixe é seu.'], ['linha', 'Cuide da linha', 'O arco acima do botão mostra a tensão. No vermelho, solte, ou a linha arrebenta.'], ['peixe', 'Não solte por muito tempo', 'Sem puxar, o anzol afrouxa e o peixe escapa.'], ['raio', 'Saltos', 'Quando o peixe saltar, solte o botão até ele cair.'], ['raio', 'Travou no fundo', 'Toque várias vezes no botão para soltar o peixe do fundo.'], ['raio', 'Galhada', 'Segure e arraste o botão para o lado da seta, para a linha não enroscar.'], ['trofeu', 'Lendários', 'São os mais difíceis: a briga tem três etapas.']]],
     explorar: ['Explorar', [['mapa', 'Andar', 'Toque no chão para o pescador ir até lá. Se tocar numa água distante, ele anda até a margem e lança.'], ['mapa', 'Mover a câmera', 'Arraste a partir do chão, ou com dois dedos. Aproxime e afaste com dois dedos.'], ['loja', 'Armazém', 'Visite o armazém no mapa para ver a oferta do dia.'], ['chuva', 'Clima', 'Na chuva os peixes mordem mais rápido. Na neblina aparecem peixes maiores.'], ['estrela', 'Eventos', 'Nas datas festivas o mapa ganha decoração, e há uma peça de roupa exclusiva para conquistar.']]],
   };
   function abrirGuia(qual = 'lancar') {
@@ -294,7 +299,7 @@ export function criarUI(estado, acoes) {
   botao.addEventListener('pointerdown', (e) => {
     e.preventDefault(); x0 = e.clientX;
     try { botao.setPointerCapture(e.pointerId); } catch {}
-    if (modoBotao === 'esperar') acoes.toquinho();
+    if (modoBotao === 'esperar') { if (artificial) segurar(true); else acoes.toquinho(); }
     else if (modoBotao === 'fisgar') { acoes.fisgar(); if (modoBotao === 'recolher') segurar(true); }
     else if (modoBotao === 'recolher') segurar(true);
   });
@@ -352,7 +357,10 @@ export function criarUI(estado, acoes) {
     acoes.comecar(); acoes.mudou(); som.toque(); vibrar('leve'); livre();
   }
   document.body.classList.add('abrindo');
-  let lutaAntes = '', cantoVisivel = false; const recados = [];
+  const LUTA = { calma: ['molinete', 'Segure', ''], boa: ['molinete', 'Segure', ''], errou: ['molinete', 'Segure', ''], tomou: ['molinete', 'Segure', ''], aviso: ['molinete', 'Atenção', 'aviso'], cansado: ['molinete', 'Puxe!', 'cansado'], soltando: ['molinete', 'Puxe!', 'puxe'],
+    puxando: ['solta', 'Solte!', 'solte'], esticada: ['solta', 'Solte!', 'solte'], pulou: ['solta', 'Solte!', 'solte'], correndo: ['relogio', 'Espere', 'correndo'], noAr: ['relogio', 'Espere', 'correndo'], travou: ['dedo', 'Toque', 'toques'], esquerda: ['arrasta', 'Arraste', 'praEsquerda'], direita: ['arrasta', 'Arraste', 'praDireita'], pego: ['certo', 'Pegou!', 'pego'] };
+  const LANCE = { pulou: 'Saltou!', noAr: 'Saltou!', travou: 'Travou no fundo!', esquerda: 'Rumo à galhada!', direita: 'Rumo à galhada!', boa: 'Muito bem!', errou: 'Ele recuperou o fôlego', tomou: 'A linha escorregou', soltando: 'O anzol está soltando', cansado: 'Ele cansou!' };
+  let faixaAntes = 'x', lutaAntes = '', lanceSome = 0, cantoVisivel = false; const recados = [];
   function proximaFaixa() {
     const f = $('#faixa'), p = recados[0]; if (!p) return;
     f.innerHTML = `${icone(p.titulo === 'Conquista' ? 'medalha' : 'certo', 26)}<div><b>${p.titulo}</b><span>${p.texto}</span></div>`; f.classList.remove('fora'); som.moeda(); topo();
@@ -375,10 +383,14 @@ export function criarUI(estado, acoes) {
       return modoBotao === quer && menu === (fase === 'livre') && $('#luta').classList.contains('fora') === (fase !== 'briga') && !(quer && $('#acao').classList.contains('fora'));
     },
     /** Só a água e o alvo na tela. */
-    mirando() { mostrar(null); falar(''); },
-    pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); },
-    fisgada() { acao('fisgar'); falar('FISGOU!', true); $('#alerta').hidden = false; },
-    esperando() { acao('esperar'); this.dica('espera', 'Espere o sinal !', 3); },
+    mirando() { mostrar(null); falar(''); $('#cartaz').classList.add('fora'); },
+    /** Perdeu o peixe: o motivo e o que fazer. Fica até o próximo lançamento. */
+    falha(titulo, texto) { const c = $('#cartaz'); c.querySelector('i').innerHTML = icone('perdeu', 34); c.querySelector('b').textContent = titulo; c.querySelector('span').textContent = texto; c.classList.remove('fora'); },
+    /** Na espera: com o peixe provando a isca, o botão manda parar. */
+    espera(como) { if (modoBotao !== 'esperar' || artificial) return; const b = como === 'belisca'; if (botao.classList.contains('parado') === b) return; botao.classList.toggle('parado', b); rotular(...(b ? ['relogio', 'Espere'] : ROTULO.esperar)); },
+    pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); $('#cartaz').classList.add('fora'); },
+    fisgada() { acao('fisgar'); falar('Mordeu!', true); $('#alerta').hidden = false; },
+    esperando(comArtificial = false) { artificial = !!comArtificial; acao('esperar'); if (!artificial) this.dica('toque', 'Dê um toque de vez em quando para chamar o peixe', 3); },
     /** Nome e peso do peixe, com destaque, enquanto ele é mostrado. */
     trofeu(nome, peso) { mostrar(null, true); falar(nome); aviso.classList.add('trofeu'); aviso.append(el('small', null, peso)); },
     /** Fala do tutorial: fica até o próximo passo. */
@@ -395,24 +407,21 @@ export function criarUI(estado, acoes) {
       $('#alerta').style.transform = `translate(${x}px, ${y}px)`;
       anel(resta, '#f2b441');
     },
-    briga(etapas = 0) { mostrar('#luta'); falar(''); $('#etapas').innerHTML = '<i></i>'.repeat(etapas); $('#etapas').hidden = !etapas; botao.classList.remove('segurando', 'solte', 'correndo', 'puxe', 'toques', 'pego', 'praEsquerda', 'praDireita'); lutaAntes = ''; },
+    briga(etapas = 0) { mostrar('#luta'); falar(''); $('#etapas').innerHTML = '<i></i>'.repeat(etapas); $('#etapas').hidden = !etapas; botao.classList.remove('segurando', 'solte', 'correndo', 'puxe', 'toques', 'pego', 'praEsquerda', 'praDireita', 'aviso'); lutaAntes = ''; clearTimeout(lanceSome); $('#dica').classList.add('fora'); },
     /** Um só medidor: o anel do botão é a linha esticando. O número é a distância do peixe. */
     /** Lendário: acende a etapa e conta o que ele fez. */
     etapa(n, texto) { [...$('#etapas').children].forEach((q, i) => { q.className = i < n ? 'foi' : i === n ? 'agora' : ''; }); falar(texto, false, 2.6); },
     /** t: tensão da linha. p: quanto do peixe já é seu. O anel é só p, e fecha exatamente quando ele é pego. */
     luta(t, p, como, toques) {
-      if (toques && como === lutaAntes) $('#dica').textContent = `Toque várias vezes! ${toques[0]} de ${toques[1]}`;
       anel(p, como === 'pego' ? '#fff3b0' : '#ffd34d');
-      const f = $('#fio u'); f.style.transform = `scaleX(${Math.min(1, t).toFixed(3)})`; f.style.background = t > 0.78 ? '#e5402d' : t > 0.5 ? '#f2a52e' : '#6cc04a';
+      const v = Math.min(1, t); $('#fioVai').style.strokeDashoffset = (100 - v * 100).toFixed(1); $('#ponteiro').style.transform = `rotate(${(v * 150 - 75).toFixed(1)}deg)`;
+      const faixa_ = v > 0.78 ? 'limite' : v > 0.5 ? 'meio' : ''; if (faixa_ !== faixaAntes) { faixaAntes = faixa_; $('#fio').setAttribute('class', faixa_); }
+      if (toques && como === lutaAntes) $('#palavra').textContent = `Toque ${toques[0]}/${toques[1]}`;
       if (como === lutaAntes) return;
       lutaAntes = como;
-      const solte = como === 'puxando' || como === 'esticada' || como === 'pulou', vira = como === 'esquerda' || como === 'direita', toca = como === 'travou', livre_ = como === 'correndo' || como === 'noAr';
-      $('#dica').textContent = { calma: 'Segure para puxar', aviso: 'Atenção...', puxando: 'Solte!', correndo: 'Espere ele parar', esticada: 'Solte! Linha no limite', cansado: 'Ele cansou, puxe!', soltando: 'Puxe! O anzol está soltando', tomou: 'Cuidado com a linha!',
-        pulou: 'Saltou! Solte!', noAr: 'Espere ele cair', travou: 'Toque várias vezes!', esquerda: 'Arraste para a esquerda', direita: 'Arraste para a direita', boa: 'Muito bem!', errou: 'Ele recuperou o fôlego', pego: 'Pegou!' }[como];
-      $('#luta').classList.toggle('perigo', solte || como === 'soltando' || vira || toca);
-      $('#fio').classList.toggle('limite', como === 'puxando' || como === 'esticada' || como === 'tomou');
-      for (const [classe, sim] of [['toques', toca], ['praEsquerda', como === 'esquerda'], ['praDireita', como === 'direita'], ['puxe', como === 'soltando'], ['solte', solte], ['correndo', livre_], ['pego', como === 'pego']]) botao.classList.toggle(classe, sim);
-      botao.querySelector('b').textContent = como === 'pego' ? 'Pegou!' : solte ? 'Solte' : como === 'soltando' ? 'Puxe!' : livre_ ? 'Espere' : toca ? 'Toque!' : vira ? 'Arraste' : 'Segure';
+      const [ic, palavra, classe] = LUTA[como]; rotular(ic, palavra); botao.className = `recolher ${classe}${botao.classList.contains('segurando') ? ' segurando' : ''}`;
+      // só acontecimentos viram texto; o que fazer está no botão
+      const txt = LANCE[como]; if (txt) { const d = $('#dica'); d.textContent = txt; d.classList.remove('fora'); clearTimeout(lanceSome); lanceSome = setTimeout(() => d.classList.add('fora'), 1300); }
     },
     /** Primeiras vezes de cada truque: o tempo anda devagar e a tela diz o que fazer. */
     truque(l) { falar({ salta: 'O peixe saltou: solte o botão', trava: 'O peixe travou no fundo: dê toques rápidos no botão', enrosca: 'Ele foi para a galhada: segure e arraste o botão para o lado da seta' }[l.tipo], false, 3); },

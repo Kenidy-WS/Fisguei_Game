@@ -36,8 +36,10 @@ const DE = {
 FORMAS.carpa = { ...FORMAS.comum, p: FORMAS.comum.p.map(([u, a, b, w]) => [u, a, b, w * 1.12]), dorsal: [0.36, 0.78, 0.28, 'longa'], adiposa: 0, barba: 0.35, cm: 38 };
 const FORMA_DE = {}; for (const [f, l] of Object.entries(DE)) for (const id of l.split(' ')) FORMA_DE[id] = f;
 export const formaDe = (p) => FORMAS[FORMA_DE[p.id] || 'comum'];
-/** Comprimento em centímetros, pelo peso e pelo tipo de corpo. */
-export const centimetros = (p, kg) => Math.max(3, Math.round(formaDe(p).cm * Math.cbrt(kg)));
+/** Comprimento de um exemplar de 1 kg, quando a espécie foge do tipo de corpo. Referências em docs/PROJETO.md. */
+const CM = { mandi: 42, jau: 35, pirarara: 37, piraiba: 44, pintado: 48, surubim: 48, cachara: 46, pirarucu: 50, tuvira: 66, barbado: 44 };
+/** Comprimento em centímetros: cresce com a raiz cúbica do peso. */
+export const centimetros = (p, kg) => Math.max(3, Math.round((CM[p.id] || formaDe(p).cm) * Math.cbrt(kg)));
 
 /** Curva suave pelos pontos do perfil. */
 function perfil(pts, col, u) {
@@ -229,8 +231,8 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   };
 }
 
-/** Comprimento na cena: cresce com o peso, sem sumir nem tomar a tela. */
-export const tamanhoNaCena = (peso) => THREE.MathUtils.clamp(0.95 + Math.log10(peso + 1) * 0.75, 1, 2.3);
+/** Comprimento na cena, pelos centímetros: o pequeno parece pequeno e o gigante, gigante, sem sumir nem tomar a tela. */
+export const tamanhoNaCena = (p, kg) => THREE.MathUtils.clamp(0.139 * centimetros(p, kg) ** 0.58, 0.55, 2.75);
 
 const FLAT = new THREE.MeshBasicMaterial({ color: '#a3997c', side: THREE.DoubleSide });
 /** Foto do modelo para o álbum, de lado, um pouco de cima. */

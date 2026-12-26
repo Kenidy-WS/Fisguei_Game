@@ -20,7 +20,7 @@ export const TRALHA = [
   { id: 'molinete', nome: 'Molinete', icone: 'molinete', faz: 'Recolhe mais rápido', por: 7, sinal: '+', nomes: ['Carretel de lata', 'Molinete simples', 'Com rolamento', 'Freio macio', 'De alumínio', 'De competição'] },
   { id: 'anzol', nome: 'Anzol', icone: 'anzol', faz: 'Mais tempo para fisgar e segura melhor', por: 9, sinal: '+', nomes: ['Arame dobrado', 'Anzol comum', 'Com farpa', 'Aço temperado', 'Afiado a laser', 'Garra de onça'] },
   { id: 'boia', nome: 'Boia', icone: 'boia', faz: 'O peixe chega mais cedo', por: 6, sinal: '-', nomes: ['Rolha', 'Boia de isopor', 'Boia de pena', 'Boia cevadeira', 'Boia com guizo', 'Boia de mestre'] },
-  { id: 'caixa', nome: 'Caixa de iscas', icone: 'caixa', faz: 'Chance de a isca não gastar', por: 9, sinal: '+', nomes: ['Lata de minhoca', 'Pote de barro', 'Bolsa de lona', 'Caixa de madeira', 'Maleta', 'Maleta de mestre'] },
+  { id: 'caixa', nome: 'Caixa de iscas', icone: 'caixa', faz: 'Chance de não perder a isca', por: 9, sinal: '+', nomes: ['Lata de minhoca', 'Pote de barro', 'Bolsa de lona', 'Caixa de madeira', 'Maleta', 'Maleta de mestre'] },
 ];
 /** Compra única: liga e desliga quando quiser. */
 export const EQUIPAMENTO = [
@@ -36,7 +36,7 @@ export const ISCAS = {
   minhoca: { nome: 'Minhoca', preco: 0, pacote: 0, nivel: 1, texto: 'Ilimitada. Boa para bagres e peixes pequenos.' },
   massa: { nome: 'Massa', preco: 40, pacote: 5, nivel: 1, texto: 'Preferida de tilápia, carpa e piau.' },
   fruta: { nome: 'Frutinha', preco: 60, pacote: 5, nivel: 3, texto: 'Preferida de pacu e tambaqui.' },
-  artificial: { nome: 'Isca artificial', preco: 90, pacote: 5, nivel: 4, texto: 'Preferida de dourado, tucunaré e robalo.' },
+  artificial: { nome: 'Isca artificial', preco: 120, pacote: 1, nivel: 4, dura: true, texto: 'Sem boia, para predadores. Não gasta: só se perde se a linha arrebentar.' },
   especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Aumenta a chance de peixes raros.' },
 };
 const GOSTA = {
@@ -47,17 +47,15 @@ const GOSTA = {
 /** A isca que cada peixe prefere. */
 export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').includes(p.id)) || 'minhoca';
 
-/** Risco da pescaria. Um modo só: quem manda é a água e o peixe. A Pesca assistida só alivia, não tira conteúdo. */
+/** Risco da briga. As chances da mordida estão em isca.js. A Pesca tranquila (campo "assistida") só alivia, não tira conteúdo. */
 export const RISCO = {
-  mordida: 0.75, achado: 0.10, // o resto é arremesso vazio (nunca dois seguidos)
-  roubo: 0.45, // dos vazios, quantos levam a isca
   escorrega: 2, // no raso, a linha escorrega estas vezes antes de arrebentar
   fundo: 1.25, // prêmio da água funda
   frouxa: [0, 3.4, 3, 2.6, 2.2], solta: 2.2, // segundos de linha frouxa, por raridade, até avisar; e do aviso até escapar
 };
 export const xpNecessario = (nivel) => 120 + 420 * (nivel - 1);
 /** Moedas de um peixe, antes dos bônus do momento. */
-export const valorDe = (p, kg) => Math.round((4 + p.raridade ** 2 * 4.5) * (1 + (kg - p.min) / (p.max - p.min)));
+export const valorDe = (p, kg) => Math.round((4.7 + p.raridade ** 2 * 5.3) * (1 + (kg - p.min) / (p.max - p.min)));
 export const porteDe = (p, kg) => { const k = (kg - p.min) / (p.max - p.min); return k >= 0.72 ? 2 : k >= 0.32 ? 1 : 0; };
 export const PORTE = ['Pequeno', 'Bom', 'Troféu'];
 

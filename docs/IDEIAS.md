@@ -115,26 +115,27 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Pescar em dupla com um amigo | depois do lançamento |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
 
-## Ideias de 25/12 à noite (via `PLANO-IDEIAS.md`), à espera do plano aprovado
+## Ideias de 25/12 à noite (via `PLANO-IDEIAS.md`), plano aprovado em 25/12 21:58
 Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
 
 | Data | Ideia dele | Situação |
 |---|---|---|
-| 25/12 | Pesca fácil e repetitiva: "mal trabalha a isca e já fisga" (prioridade) | a planejar |
-| 25/12 | Dois modos: padrão difícil, que progride, e relaxante fácil. Limitar iscas no padrão: ele tende a **não** limitar; falta confirmar | a decidir |
-| 25/12 | Isca artificial sem boia e reutilizável | a planejar |
-| 25/12 | Botão de fisgar pequeno, com texto e ícone apertados | a planejar |
-| 25/12 | Não fica claro quando segurar e quando soltar | a planejar |
-| 25/12 | Frases da briga embaixo, perto do botão, e rápidas demais | a planejar |
-| 25/12 | Barra "Linha" com visual fraco | a planejar |
-| 25/12 | Ícone de iscas confuso | a planejar |
-| 25/12 | Tamanho e peso dos peixes fora do real (ex.: mandi) e tamanho do peixe na captura | a planejar |
+| 25/12 | Pesca fácil e repetitiva: "mal trabalha a isca e já fisga" (prioridade) | **0.20.0** (falta ele validar) |
+| 25/12 | Dois modos: padrão difícil, que progride, e relaxante fácil. Limitar iscas no padrão: ele tende a **não** limitar; falta confirmar | **0.20.0** (falta ele validar); iscas sem limite, confirmado |
+| 25/12 | Isca artificial sem boia e reutilizável | **0.20.0** (falta ele validar) |
+| 25/12 | Botão de fisgar pequeno, com texto e ícone apertados | **0.20.0** (falta ele validar) |
+| 25/12 | Não fica claro quando segurar e quando soltar | **0.20.0** (falta ele validar) |
+| 25/12 | Frases da briga embaixo, perto do botão, e rápidas demais | **0.20.0** (falta ele validar) |
+| 25/12 | Barra "Linha" com visual fraco | **0.20.0** (falta ele validar) |
+| 25/12 | Ícone de iscas confuso | Chat Visual |
+| 25/12 | Tamanho e peso dos peixes fora do real (ex.: mandi) e tamanho do peixe na captura | **0.20.0** (falta ele validar) |
 | 25/12 | Sons sutis de arremesso, recolhimento e passos | junto da onda de som |
 | 25/12 | Trocar peças dos conjuntos uma a uma (já dá) e mudar a cor delas (só o chapéu tem) | a decidir |
-| 25/12 | Administração: presentes para todos, códigos de presente, festas pelo servidor | a planejar (Nuvem) |
+| 25/12 | Administração: presentes para todos, códigos de presente, festas pelo servidor | tela do jogador agora (Chat Nuvem); painel próprio, depois; por enquanto, o do Supabase |
 | 25/12 | Multiplayer: amigos e pescar junto | depois do lançamento |
 | 25/12 21:32 | Itens liberados na conta dele, para validar tudo sem progredir como jogador comum | **feito em 25/12**, direto no servidor |
 | 25/12 21:32 | Ter como liberar itens também nos próximos desenvolvimentos | a planejar, junto dos presentes |
+| 25/12 21:59 | Dicas na tela: não é contra cartão, a forma antiga é que estava ruim; posição e uso melhores, com cara profissional | **0.20.0** (falta ele validar) |
 
 ## Sugestões do Duet, não são pedidos dele
 Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.

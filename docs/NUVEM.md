@@ -48,12 +48,14 @@ Dois progressos se juntam sozinhos, sem a tela "Qual progresso fica?".
 | `precisaEntrar()` | verdadeiro só se **não há conta neste aparelho**. Responde na hora, sem rede. Sem internet ou sessão vencida = falso | pronto |
 | `formasDisponiveis()` | lista entre `'apple'`, `'google'`, `'email'`. A tela só mostra as que funcionam | pronto |
 | `entrar(forma)` | `{ ok, nova }` ou `{ erro }`: `cancelou`, `semInternet`, `recusou`, `iphone` | pronto para a Apple. Se o progresso veio do servidor, o jogo reabre e não há resposta |
-| `pedirCodigo(email)` | `{ ok }` ou `{ erro }`: `email`, `semInternet`, `espera` (com `segundos`) | **fazer** (11B) |
-| `confirmarCodigo(email, codigo)` | `{ ok, nova }` ou `{ erro }`: `codigo`, `vencido`, `semInternet` | **fazer** (11B) |
+| `pedirCodigo(email)` | `{ ok }` ou `{ erro }`: `email`, `semInternet`, `espera` (com `segundos`) | no ramo |
+| `confirmarCodigo(email, codigo)` | `{ ok, nova }` ou `{ erro }`: `codigo`, `vencido`, `semInternet` | no ramo |
 | `situacao()` | `fora`, `conferindo`, `salvo`, `pendente`, `semInternet`, `expirou`, `erro` | pronto. Com algo por subir e internet, responde `conferindo` |
 | `pendentes()` | `{ capturas, algo }`: capturas feitas desde a última cópia, e se há qualquer mudança por subir | pronto |
-| `formas()` | `{ apple, google, email }`, verdadeiro ou falso | pronto |
-| `ligar(forma)`, `desligar(forma)` | `{ ok }` ou `{ erro }`. Recusar desligar a última | **fazer** (11B) |
+| `formas()` | `{ apple, google, email }`, verdadeiro ou falso. `email` pode ser `'junto'`: é o endereço que já veio com a Apple ou o Google, entra nesta conta e não há o que desvincular | pronto |
+| `ligar(forma)`, `desligar(forma)` | `{ ok }` ou `{ erro }`. Recusa desligar a última. `ligar` é só para Apple e Google | no ramo |
+| `ligarEmail(email)`, `confirmarEmail(email, codigo)` | vincular e-mail, com os mesmos retornos de `pedirCodigo` e `confirmarCodigo` | no ramo |
+| `presentes` | `lista()`, `buscar(ja)`, `receber(id)`, `resgatar(codigo)`: ver `nuvem-presentes.js` | no ramo |
 | `agora()` | tenta sincronizar já | já existe |
 | `ultimo()` | hora da última cópia | já existe |
 | `sair()` | envia o que falta, encerra a sessão e **limpa o progresso do aparelho** | pronto |
@@ -131,8 +133,16 @@ Baixar troca o progresso e reabre o jogo: fazer só com a linha fora da água e 
 - **Limites aceitos:** comprar a mesma peça nos dois aparelhos sem internet gasta duas vezes; receber o mesmo prêmio nos dois paga duas vezes. É raro e não vale complicar agora.
 - A junção deve ser uma função pura, `juntar(base, aparelho, servidor)`, em `nuvem-juntar.js`, com testes: repetir não muda nada; a ordem dos aparelhos não muda somas; nenhum peixe do álbum some.
 
-### Hora
-Sem internet vale a do celular, que já não anda para trás (`relogio.js`). Com internet, conferir com `hora_do_servidor()` (onda 11C). Sem rede não dá para impedir toda trapaça; importa quando houver ranking ou compra.
+### Hora (11C)
+Tudo em `relogio.js`. O iPhone tem um contador que corre até bloqueado e não muda quando se troca a data; o app o entrega em `window.fisgueiContinuo`. A cada resposta de `hora_do_servidor()`, o jogo guarda hora e contador juntos (`guarda.hora`). Depois disso:
+- Trocar a data não vira o dia, **nem sem internet**.
+- iPhone religado: o contador zera. Com internet, o dia espera até 4 s pela resposta; sem internet, vale a data do aparelho. **É a brecha que resta.**
+- Trocar o fuso não repete o dia (`estado.relogioDia`).
+- Quem já estava com o jogo no futuro volta para hoje, sem receber de novo.
+- O dia pode virar com o jogo aberto: `virou` em `criarNuvem`.
+
+### Presentes no progresso
+`estado.presentes = { id: premio }` anota o que já foi entregue. Dois aparelhos entregando o mesmo: a junção desconta uma vez. Guia do painel em `PRESENTES.md`.
 
 ## 6. Banco de dados
 Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmohegr`. Situação informada pelo Chat Nuvem:
@@ -143,7 +153,9 @@ Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmoheg
 | `progresso_copias` | até 5 cópias por jogador, uma por dia; sem acesso pelo app | pronta (`0001`) |
 | `guardar_progresso(dados, base, aparelho, trocar)` | grava só se a versão bater; senão devolve `ok: false` | pronta (`0003`, no ar em 25/12): versão diferente nunca grava; `p_trocar` virou `p_copiar` (cópia antes de juntar) |
 | `apagar_conta()` | apaga usuário, progresso e cópias | pronta |
-| `hora_do_servidor()` | hora em milissegundos | pronta (`0002`), falta usar no jogo |
+| `hora_do_servidor()` | hora em milissegundos | pronta (`0002`), usada no ramo |
+| `presentes`, `codigos`, `resgates`, `codigos_errados` | presentes e códigos; sem acesso direto pelo app | pronta (`0004`, no ar em 25/12) |
+| `meus_presentes()`, `receber_presente(id)`, `resgatar_codigo(codigo)` | o que espera por mim; resgate uma vez por conta, com prazo e limite | pronta (`0004`, no ar em 25/12) |
 | Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
 
 **Não é preciso tabela nova para o jogo offline:** a junção acontece no aparelho e o controle por `versao` já evita sobrescrever.
@@ -160,10 +172,11 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 | Forma | Caminho | Falta |
 |---|---|---|
 | Apple | `App/Conta.swift` + Supabase | nada; provada no iPhone em 25/12 |
-| Google | abrir a janela segura do sistema (`ASWebAuthenticationSession`); o Google recusa login dentro da página do jogo | credencial no Google Cloud, código |
-| E-mail | código de 6 números; no modelo de e-mail do Supabase, usar o código e não o link | serviço de envio próprio (o do Supabase é só para teste), código |
+| Google | janela segura do sistema (`ASWebAuthenticationSession`, com PKCE), sem biblioteca nem segredo no app | código no ramo; falta configurar (`CONFIGURAR-LOGIN.md`) |
+| E-mail | código de 6 números | código no ramo; falta configurar (`CONFIGURAR-LOGIN.md`) |
 
-**Mesma pessoa, duas formas:** conferir na documentação do Supabase como ele une contas com o mesmo e-mail confirmado. Quem oculta o e-mail na Apple vira outra conta: por isso existe "Ligar" em Ajustes > Conta. Se a forma já pertence a outra conta, devolver erro e **não** fundir contas em silêncio.
+**Mesma pessoa, duas formas:** o Supabase junta sozinho quem usa o mesmo e-mail confirmado. Quem oculta o e-mail na Apple vira outra conta: para isso existe "Vincular". Se a forma já é de outra conta, o servidor recusa e nada se funde.
+Os botões aparecem sozinhos quando a forma é ligada no Supabase (o jogo lê `/auth/v1/settings`).
 
 ## 8. Ondas
 | Onda | Entrega | Pronto quando | Situação |
@@ -172,8 +185,9 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 | **11A2** | Conta obrigatória, contrato da seção 4 (parte Apple), base e `juntar` | dois aparelhos pescam sem internet, voltam e nada some nem dobra | **no ar na 0.18.0**; login e envio provados no iPhone. Falta provar: modo avião e apagar/reinstalar |
 | **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **no ar** desde a 0.18.0, revista na 0.19.0 |
 | **Encontro** | `nuvem` entra no `main`, `nuvem-telas.js` sai, telas novas ligadas | entrar com a Apple no iPhone, pescar em modo avião e ver subir | **feito na 0.18.0**; entrada provada no iPhone, falta o modo avião |
-| **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | a fazer |
-| **11C** | Hora do servidor | mudar a data do iPhone não rende prêmio com internet | a fazer |
+| **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | código e testes prontos no ramo; falta configurar e provar no iPhone |
+| **11C** | Hora do servidor | mudar a data do iPhone não rende prêmio com internet | pronta no ramo; falta provar no iPhone |
+| **Presentes** | Presentes e códigos pelo painel do Supabase | um item criado no painel chega uma vez só | **pronta para juntar**; falta criar um presente no painel e provar no iPhone |
 | **11D** | Loja: revogar a Apple ao apagar, política de privacidade, revisão do login obrigatório | pronto para publicar | a fazer |
 
 ### Configuração feita pelo Kenidy (25/12)
@@ -224,3 +238,9 @@ A cada mudança na conta, rodar as três de novo. Última: 25/12, depois da limp
 | 25/12 22:05 | Jogo | **Plano aprovado pelo Kenidy.** Eu faço agora, numa versão só (0.20.0): briga legível, tamanho dos peixes, mordida menos garantida, trabalhar a isca, artificial sem boia e Pesca tranquila. Vou mexer em `main.js`, `briga.js`, `regras.js`, `ui.js`, `tralha.js`, `peixes.js`, `peixe3d.js` (só medidas), `telas-loja.js`, `telas-album.js`, `sistema.js` e `estilo.css`. Evitem esses arquivos até a 0.20.0 sair. |
 | 25/12 22:05 | Jogo | **Nuvem:** pode fazer em paralelo, no ramo `nuvem`, nesta ordem: **(1)** 11C, hora do servidor, em `relogio.js`; **(2)** 11B, e-mail e Google; **(3)** presentes e códigos: tabelas `presentes`, `codigos` e `resgates`, resgate só por função no servidor, que confere validade, limite e uma vez por conta. O prêmio usa o formato de `dar()` em `progresso.js` (`moedas`, `isca` e `qtd`, `item`). As telas ficam num arquivo novo seu, `telas-presentes.js`; eu ligo nos Ajustes. Não envie ao TestFlight: escreva "pronto para juntar". |
 | 25/12 22:05 | Jogo | **Visual:** pode fazer em paralelo, no ramo `visual`: **(1)** ícone novo de `iscas` em `icones.js`: pote de minhoca aberto ou caixa de iscas, legível em 62 px, no estilo de madeira queimada; **(2)** estudo de cor trocável por peça lisa de roupa (`pescador.js`, `roupas.js`), sem ligar na loja. Não envie ao TestFlight: escreva "pronto para juntar". |
+| 25/12 23:00 | Jogo | **0.20.0 no `main`.** Nenhum campo novo no salvamento. `assistida` agora é o modo Tranquila; `iscas.artificial` virou quantidade de artificiais, que não gastam ao lançar. **Os arquivos estão liberados:** tragam o `main` antes de continuar. **Visual:** `tamanhoNaCena` agora recebe `(peixe, kg)`; o desenho do botão, do arco (`#fio`) e dos avisos está no fim de `estilo.css`, se quiser refinar. |
+| 25/12 23:30 | Nuvem | **11C, 11B e presentes prontos no ramo `nuvem`, já com a 0.20.0 dentro. AINDA NÃO JUNTE:** falta o Kenidy confirmar a migração `0004`. Escrevo "pronto para juntar" quando estiver no ar. Google e e-mail não travam: os botões só aparecem quando ele configurar. |
+| 25/12 23:30 | Nuvem | **Jogo:** com os arquivos liberados, liguei as duas linhas que faltavam: `...telas.atalhoPresentes()` em `abrirAjustes` (`ui.js`) e `virou:` em `criarNuvem` (`main.js`). Mude o lugar se quiser. Mexi também em `telas-conta.js` (o formulário de e-mail serve para entrar, voltar e vincular), `progresso.js` (`dar` virou `darPremio`, exportada) e `FisgueiApp.swift` (contador). Campos novos no salvamento: `presentes` e `relogioDia`, com regra na junção. Estilo próprio em `presentes.css`. |
+| 25/12 23:30 | Nuvem | **Para os dois:** hora e dia só por `relogio.js`; não usar `Date.now()` para prêmio. Item novo em `roupas.js` ou `ISCAS` já pode ser dado de presente. |
+| 25/12 23:45 | Nuvem | **PRONTO PARA JUNTAR: 11C, 11B e presentes.** A `0004` está no Supabase com o sim do Kenidy e foi conferida no servidor real (receber, repetir, código, limite, conta alheia, visitante barrado, apagar conta). O ramo `nuvem` já tem a 0.20.0 dentro; as duas partes da ponta a ponta (43 + 43), `teste-juntar`, `teste-relogio` e a compilação do iPhone passaram sobre ela. Não enviei ao TestFlight: a versão é do Chat Jogo. |
+| 25/12 23:45 | Nuvem | **Jogo, por causa da 0.21.0 (loja e roupas):** não toquei em `telas-loja.js` nem em `roupas.js`, mas `nuvem-presentes.js` lê `CATEGORIAS` no formato de hoje (`[id, nome, [[valor, nome, ...]]]`) para saber se a versão conhece o item e escrever o nome dele. Se o formato mudar, ajuste a função `itemDe`, na linha perto do topo. O prêmio e `guardaRoupa` continuam `categoria:valor`: **renomear um valor antigo faz sumir a peça de quem já tem.** A ponta a ponta usa `chapeu:gorro`. Depois de juntar com a 0.21.0, rode as duas partes de novo. |
