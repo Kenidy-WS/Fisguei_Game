@@ -156,6 +156,8 @@ export function criarPescador(cena) {
         else if (tipo < 2.5) k = 0.42 * step(0.5, fract(q.y * 5.5)) + 0.42 * step(0.5, fract(gira * 5.5));
         else { vec2 g = vec2(gira * 6.0, q.y * 6.0), c = fract(g + vec2(step(1.0, mod(g.y, 2.0)) * 0.5, 0.0)) - 0.5; float a = atan(c.y, c.x); k = 1.0 - smoothstep(0.24, 0.3, length(c) * (1.15 - 0.3 * cos(a * 5.0))); }
         diffuseColor.rgb = mix(diffuseColor.rgb, cor2 * vColor.rgb, k); }`); }; q.customProgramCacheKey = () => 'camisa'; }
+  /** Cor do lenço e da mochila: a escolhida (`corAcessorio`) ou a original. `k` clareia o bolso. */
+  let corAc = null; const tinta = (original, k = 1) => { const q = lam(corAc || original); if (corAc) q.color.multiplyScalar(k); return q; };
   const ACESSORIOS = {
     nenhum() {},
     oculos() {
@@ -168,21 +170,21 @@ export function criarPescador(cena) {
       for (const s of [-1, 1]) m(naCara, bola, barba, V(0.45, -0.13, s * 0.09), V(0.055, 0.045, 0.12), [s * 0.3, 0, 0]);
     },
     mochila() {
-      m(noCorpo, new RoundedBoxGeometry(0.34, 0.62, 0.66, 4, 0.14), lam('#8a5a33'), V(-0.5, 0.36, 0));
-      m(noCorpo, new RoundedBoxGeometry(0.12, 0.26, 0.46, 3, 0.05), lam('#a9754a'), V(-0.69, 0.24, 0));
+      m(noCorpo, new RoundedBoxGeometry(0.34, 0.62, 0.66, 4, 0.14), tinta('#8a5a33'), V(-0.5, 0.36, 0));
+      m(noCorpo, new RoundedBoxGeometry(0.12, 0.26, 0.46, 3, 0.05), tinta('#a9754a', 1.18), V(-0.69, 0.24, 0));
       m(noCorpo, cil(0.12, 0.12, 0.7), lam('#3f8a45'), V(-0.5, 0.74, 0), null, [Math.PI / 2, 0, 0]);
     },
     colar() { for (let i = 0; i < 13; i++) { const a = -1.5 + (i / 12) * 3; m(noCorpo, bola, i === 6 ? branco : lam(i % 2 ? '#c9543a' : '#e9c26a'), V(0.1 + Math.cos(a) * 0.24, 0.72 - Math.cos(a) * 0.12, Math.sin(a) * 0.24), i === 6 ? V(0.035, 0.08, 0.035) : V(0.036, 0.036, 0.036)); } },
     remo() { m(noCorpo, cil(0.035, 0.035, 1.6), bege, V(-0.42, 0.4, 0), null, [0.5, 0, 0]); m(noCorpo, bola, lam('#c98f52'), V(-0.42, 1.18, 0.43), V(0.04, 0.28, 0.15), [0.5, 0, 0]); },
     polarizado() { ACESSORIOS.oculos(); for (const o of naCara.children) if (o.material === escuro) o.material = lam({ color: '#c9742c', emissive: '#4a2408' }); },
     lenco() {
-      m(noCorpo, new THREE.TorusGeometry(0.17, 0.055, 8, 24), lam('#c23b3b'), V(0.01, 0.8, 0), null, [Math.PI / 2, 0, 0]);
-      m(noCorpo, new THREE.ConeGeometry(0.15, 0.3, 4), lam('#c23b3b'), V(0.3, 0.66, 0), V(0.4, 1, 1), [Math.PI, 0, 0]);
+      m(noCorpo, new THREE.TorusGeometry(0.17, 0.055, 8, 24), tinta('#c23b3b'), V(0.01, 0.8, 0), null, [Math.PI / 2, 0, 0]);
+      m(noCorpo, new THREE.ConeGeometry(0.15, 0.3, 4), tinta('#c23b3b'), V(0.3, 0.66, 0), V(0.4, 1, 1), [Math.PI, 0, 0]);
     },
   };
   function vestir(r) {
     const [base_, tipo_, cor2_] = r.camisa.split('|'); camisa.color.set(base_); camisaEsc.color.set(base_).multiplyScalar(0.8); estampa.tipo.value = { listra: 1, xadrez: 2, flor: 3 }[tipo_] || 0; estampa.cor2.value.set(cor2_ || '#ffffff');
-    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu);
+    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); bota.color.set(r.corBota || '#6b4128'); corAc = r.corAcessorio || null; palha.color.set(r.corChapeu);
     for (const g of [chapeu, naCara, noCorpo, pelo]) g.clear();
     topete.visible = false; CABELOS[r.cabelo](['nenhum', 'viseira', 'flores'].includes(r.chapeu));
     const ela = r.corpo === 'ela'; for (const c of cilios) c.visible = ela; if (ela) brincos(ouro);

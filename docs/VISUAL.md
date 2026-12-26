@@ -60,6 +60,18 @@ No ar desde a 0.16.0. Falta em todas: a aprovação dele e a medida de fluidez n
 ### Testado na 0.16.0 (navegador)
 Cinco regiões, dia, tarde, noite e chuva, quatro festas, lançar, fisgar e brigar, captura, foto, loja, brindes e as telas de conta, sem erros. **Não testado:** iPhone, as outras cinco festas, todas as roupas.
 
+### Cor trocável por peça lisa: estudo (25/12, noite, ramo `visual`, fora da loja)
+**Conclusão: dá para fazer, sem modelar nada.** A camisa, o colete e a calça lisos já guardam a própria cor no salvamento (`camisa: '#2f7d8c'`), então aceitam qualquer tinta hoje.
+- **Código novo:** bota, lenço e mochila tinham cor fixa. `vestir()` agora lê `corBota` e `corAcessorio`; sem esses campos, fica como antes.
+- **Base pronta em `roupas.js`:** `TINTAS` (16 cores), `campoDaTinta()` (que campo pintar, ou nulo se a peça não aceita) e `tintasDe()` (o que o jogador já tem). Nada disso aparece na loja ainda.
+- **Aceitam tinta:** chapéu (7 modelos), camisa lisa, colete, calça, bota, lenço, mochila. **Não aceitam:** chapéu de festa, óculos, colar, remo, barba.
+- **Compra (sugestão, falta decidir):** uma tinta vale para todas as peças, gravada como `tinta:#cor` em `guardaRoupa`, que a nuvem já junta sem regra nova. Quem já comprou uma cor de peça ganha essa tinta. Preço a definir na economia.
+- **Estampa:** o desenho aceita duas cores livres (`#cor|xadrez|#cor`). Fica para uma etapa seguinte.
+- **Combinações de camisa, colete e calça lisos:** de 294 para 4.096.
+- **Cuidado:** com o boné Areia, o peixe bordado some, porque é da mesma cor (já acontece hoje).
+- **Fluidez:** trocar tinta não cria programa novo na placa de vídeo (28 antes e depois). Lenço e mochila criam material ao vestir, como já faziam, fora da pesca.
+- **Testado:** 15 combinações, dia, no navegador. **Não testado:** iPhone, noite.
+
 ## Recados
 - **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
 - Recados novos ficam na seção 9 de `NUVEM.md`.
