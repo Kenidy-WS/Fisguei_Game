@@ -146,3 +146,7 @@ window.__acabar = (estilo, opc = {}) => {
   }
   return t.toDataURL('image/jpeg', 0.9);
 };
+window.__peca = (qual) => { // corda e prendedor soltos, em PNG, para a tela de escolha
+  const t = document.createElement('canvas'); t.width = qual === 'corda' ? 900 : 110; t.height = qual === 'corda' ? 150 : 240; const x = t.getContext('2d');
+  if (qual === 'corda') corda(x, Array.from({ length: 76 }, (_, i) => [i * 12, 40 + Math.sin(i / 75 * Math.PI) * 60]), 30); else prendedor(x, 52, 116, 0.03, 41); return t.toDataURL('image/png');
+};

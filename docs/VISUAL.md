@@ -28,7 +28,7 @@
 
 **Pedido aberto: foto da captura** (26/12, 11:56). Ele achou a foto confusa e geométrica. Protótipo em `arte/foto/` e no artefato "Fisguei: foto da captura" (antes, "avisos do jogo"): Retrato, Varal e Quadro viram **molduras à escolha do jogador**, na tela da foto (ideia dele, 12:40). **Espera a aprovação dele; nada entrou no jogo.**
 - **Molduras:** Retrato com a marca no alto e a vara abaixo dela; Varal com corda de sisal e galho rachado amarrado com barbante; Quadro com letra pintada, clara, de contorno escuro (texto queimado foi recusado: ruim de ler).
-- **Tela:** foto grande, três miniaturas de verdade embaixo, Salvar e Compartilhar. Deslizar na foto também troca. Falta decidir: lembrar a última moldura usada.
+- **Tela:** a primeira, com fundo liso, miniaturas e botões largos, foi recusada (13:44). No protótipo há três jeitos, sobre a cena do jogo e com botões de madeira: 1 Deslizar, 2 Varal (três fotos na corda), 3 Virar (um botão troca a moldura). Espera a escolha dele. Proposta: abrir no Retrato e lembrar a última moldura.
 - **Recusado por ele (12:24): fundo desfocado.** Não voltar com desfoque.
 - Base comum: cenário inteiro e nítido, uma cena só com a mesma luz e sombras; a distância ganha ar (sem desfoque); some o que passa na frente ou fica colado atrás dos dois; luzinhas menores; câmera que escolhe o ângulo (`melhorGiro`); marca fora da vara e do peixe.
 - **Para entrar no jogo:** trocar `fotografar()` (`main.js`) por `foto-nova.js`; levar para `mundo.js`, `festas.js` e `pescador.js` as mudanças que `preparar-foto.sh` faz na cópia de teste (`fotoLigada`, lampião, lâmpada redonda); compilar em `prepararTudo()`; medir no iPhone o tempo da foto e a memória.
