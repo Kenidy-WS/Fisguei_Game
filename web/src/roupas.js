@@ -4,26 +4,32 @@ export const CATEGORIAS = [
   ['corpo', 'Pescador', [it('ele', 'Pescador'), it('ela', 'Pescadora')], 'Pessoa'],
   ['pele', 'Pele', [it('#ffcfa8', 'Pêssego'), it('#f3b98a', 'Mel'), it('#d99a68', 'Canela'), it('#b57748', 'Jambo'), it('#8a5636', 'Castanha'), it('#603a25', 'Café')], 'Pessoa'],
   ['cabelo', 'Cabelo', [it('curto', 'Curto'), it('longo', 'Longo'), it('chanel', 'Chanel'), it('rabo', 'Rabo de cavalo'), it('coque', 'Coque'), it('trancas', 'Tranças'), it('black', 'Black'), it('raspado', 'Raspado')], 'Pessoa'],
-  ['corCabelo', 'Cor do cabelo', [it('#3d2417', 'Castanho'), it('#17120f', 'Preto'), it('#7a4522', 'Mel escuro'), it('#c98f3e', 'Loiro'), it('#a8401f', 'Ruivo'), it('#c9c6bf', 'Grisalho'), it('#2f8fb0', 'Azul-rio', 150), it('#d9609a', 'Ipê', 150)], 'Pessoa'],
-  ['chapeu', 'Chapéu', [it('bone', 'Boné'), it('nenhum', 'Sem chapéu'), it('viseira', 'Viseira', 90), it('palha', 'Chapéu de palha', 160), it('bandana', 'Bandana', 180, 2), it('pescador', 'Chapéu de pescador', 240, 3), it('gorro', 'Gorro', 220, 3), it('flores', 'Coroa de flores', 380, 4), it('pantaneiro', 'Chapéu pantaneiro', 650, 5), it('capitao', 'Capitão', 1200, 8), premio('folha', 'Chapéu de folha', 'Brinde do 7º dia'), premio('natal', 'Gorro de Natal', 'Festa de Natal'), premio('junina', 'Chapéu de arraial', 'Festa junina'), premio('festa', 'Chapéu da virada', 'Ano-Novo'), premio('carnaval', 'Cartola de folião', 'Carnaval'), premio('coelho', 'Orelhas de coelho', 'Páscoa'), premio('helice', 'Boné de hélice', 'Dia das Crianças'), premio('bruxa', 'Chapéu de bruxa', 'Dia das Bruxas')], 'Roupa'],
-  ['corChapeu', 'Cor do chapéu', [it('#e9663c', 'Laranja'), it('#2f7d8c', 'Azul-rio', 60), it('#c23b3b', 'Vermelho', 60), it('#3f8a45', 'Verde', 60), it('#f2b441', 'Sol', 60), it('#a9814f', 'Couro', 120, 3), it('#f3efe4', 'Areia', 120, 3), it('#2d3440', 'Noite', 150, 4), it('#e86f9d', 'Ipê rosa', 150, 4), premio('#f7d01e', 'Ipê-amarelo', 'Festa do Ipê')], 'Roupa'],
-  ['camisa', 'Camisa', [it('#2f7d8c', 'Azul-rio'), it('#f3efe4', 'Areia', 80), it('#c23b3b', 'Vermelha', 80), it('#3f8a45', 'Mata', 80), it('#f2b441', 'Sol', 80), it('#6b4f9e', 'Açaí', 160, 3), it('#2d3440', 'Noite', 160, 3), it('#f3efe4|listra|#24506b', 'Marinheiro', 320, 3), it('#c23b3b|xadrez|#3a1f1a', 'Xadrez de roça', 380, 4), it('#e9b949|xadrez|#7a4a1f', 'Xadrez de sol', 380, 5), it('#1f8fa0|flor|#ffe08a', 'Florida', 480, 6), it('#3a7a4a|flor|#f7b8cf', 'Mata florida', 480, 7), it('#2d3440|listra|#e9a52b', 'Fim de tarde', 600, 9)], 'Roupa'],
-  ['colete', 'Colete', [it('#d9672f', 'Laranja'), it('#6e7f45', 'Oliva', 120), it('#b9a27a', 'Caqui', 120), it('#24506b', 'Marinho', 120), it('#8a3b24', 'Couro', 260, 4), it('#e8e2d2', 'Linho', 260, 5), it('#2a2f36', 'Carvão', 320, 7)], 'Roupa'],
-  ['calca', 'Calça', [it('#b9a27a', 'Caqui'), it('#3f6c9e', 'Jeans', 90), it('#4a4f3c', 'Mato', 140, 2), it('#2d3440', 'Preta', 140, 2), it('#f0e6cf', 'Areia', 180, 4), it('#7a3a2a', 'Barro', 180, 5)], 'Roupa'],
-  ['acessorio', 'Acessório', [it('nenhum', 'Nenhum'), it('bigode', 'Bigode', 120), it('barba', 'Barba', 120), it('lenco', 'Lenço', 110), it('colar', 'Colar de sementes', 220, 3), it('oculos', 'Óculos escuros', 320, 4), it('mochila', 'Mochila', 420, 5), it('remo', 'Remo nas costas', 520, 6)], 'Roupa'],
-  ['vara', 'Pintura da vara', [it('original', 'Original'), it('brasa', 'Brasa', 200), it('mata', 'Mata', 200), it('rio', 'Rio', 200), it('ipe', 'Ipê rosa', 300, 3), it('piranha', 'Piranha', 500, 5), it('onca', 'Onça-pintada', 900, 7), it('ouro', 'Dourado', 2000, 10)], 'Tralha'],
-  ['boia', 'Boia', [it('#e8473f', 'Clássica'), it('#f2b441', 'Dourada', 90), it('#3f8a45', 'Verde', 90), it('#e86f9d', 'Rosa', 90), it('#6b4f9e', 'Roxa', 90), it('#2d3440', 'Noite', 140, 3), premio('#d8ff5a', 'Vaga-lume', 'Brinde do 4º dia'), premio('#7fe3ff', 'Gota-d’água', 'Semana da Água')], 'Tralha'],
+  ['corCabelo', 'Cor do cabelo', [it('#3d2417', 'Castanho'), it('#17120f', 'Preto'), it('#7a4522', 'Mel escuro'), it('#c98f3e', 'Loiro'), it('#a8401f', 'Ruivo'), it('#c9c6bf', 'Grisalho'), it('#2f8fb0', 'Azul-rio'), it('#d9609a', 'Ipê')], 'Pessoa'],
+  ['traje', 'Roupas', [it('original', 'Original'), it('ribeirinho', 'Ribeirinho', 320, 2), it('sol', 'Dia de sol', 380, 3), it('caicara', 'Caiçara', 520, 4), it('pantaneiro', 'Pantaneiro', 680, 5), it('roca', 'Da roça', 700, 5), it('mare', 'Maré alta', 760, 6), it('mata', 'Guardião da mata', 900, 7), it('acai', 'Açaí', 1000, 8), it('capitao', 'Velho capitão', 1300, 9)], 'Roupa'],
+  ['chapeu', 'Chapéus', [it('bone', 'Boné'), it('nenhum', 'Sem chapéu'), it('viseira', 'Viseira', 90), it('palha', 'Chapéu de palha', 160), it('bandana', 'Bandana', 180, 2), it('pescador', 'Chapéu de pescador', 240, 3), it('gorro', 'Gorro', 220, 3), it('flores', 'Coroa de flores', 380, 4), it('pantaneiro', 'Chapéu pantaneiro', 650, 5), it('capitao', 'Capitão', 1200, 8), premio('folha', 'Chapéu de folha', 'Brinde do 7º dia'), premio('natal', 'Gorro de Natal', 'Festa de Natal'), premio('junina', 'Chapéu de arraial', 'Festa junina'), premio('festa', 'Chapéu da virada', 'Ano-Novo'), premio('carnaval', 'Cartola de folião', 'Carnaval'), premio('coelho', 'Orelhas de coelho', 'Páscoa'), premio('helice', 'Boné de hélice', 'Dia das Crianças'), premio('bruxa', 'Chapéu de bruxa', 'Dia das Bruxas'), premio('ipe', 'Coroa de ipê', 'Festa do Ipê')], 'Roupa'],
+  ['corChapeu', 'Cor do chapéu', [it('propria', 'Original'), it('#e9663c', 'Laranja'), it('#2f7d8c', 'Azul-rio', 60), it('#c23b3b', 'Vermelho', 60), it('#3f8a45', 'Verde', 60), it('#f2b441', 'Sol', 60), it('#a9814f', 'Couro', 120, 3), it('#f3efe4', 'Areia', 120, 3), it('#2d3440', 'Noite', 150, 4), it('#e86f9d', 'Ipê rosa', 150, 4), premio('#f7d01e', 'Ipê-amarelo', 'Festa do Ipê')], 'Roupa'],
+  ['acessorio', 'Acessórios', [it('nenhum', 'Nenhum'), it('bigode', 'Bigode', 120), it('barba', 'Barba', 120), it('lenco', 'Lenço', 110), it('colar', 'Colar de sementes', 220, 3), it('oculos', 'Óculos escuros', 320, 4), it('mochila', 'Mochila', 420, 5), it('remo', 'Remo nas costas', 520, 6)], 'Roupa'],
+  ['vara', 'Pintura da vara', [it('original', 'Original'), it('brasa', 'Brasa', 200), it('mata', 'Mata', 200), it('rio', 'Rio', 200), it('ipe', 'Ipê rosa', 300, 3), it('piranha', 'Piranha', 500, 5), it('onca', 'Onça-pintada', 900, 7), it('ouro', 'Dourado', 2000, 10)], 'Pesca'],
+  ['boia', 'Boia', [it('#e8473f', 'Clássica'), it('#f2b441', 'Dourada', 90), it('#3f8a45', 'Verde', 90), it('#e86f9d', 'Rosa', 90), it('#6b4f9e', 'Roxa', 90), it('#2d3440', 'Noite', 140, 3), premio('#d8ff5a', 'Vaga-lume', 'Brinde do 4º dia'), premio('#7fe3ff', 'Gota-d’água', 'Semana da Água')], 'Pesca'],
 ];
-export const ROUPA_PADRAO = Object.fromEntries(CATEGORIAS.map(([id, , itens]) => [id, itens[0][0]]));
+/** Cada roupa é um conjunto de camisa, colete e calça, com cores fixas: outra cor é outra roupa (decisão do Kenidy, 25/12). */
+export const TRAJES = {
+  original: ['#2f7d8c', '#d9672f', '#b9a27a'], ribeirinho: ['#f3efe4', '#6e7f45', '#4a4f3c'], sol: ['#f2b441', '#e8e2d2', '#3f6c9e'], caicara: ['#f3efe4|listra|#24506b', '#24506b', '#f0e6cf'], pantaneiro: ['#c23b3b|xadrez|#3a1f1a', '#8a3b24', '#3f6c9e'],
+  roca: ['#e9b949|xadrez|#7a4a1f', '#b9a27a', '#4a4f3c'], mare: ['#1f8fa0|flor|#ffe08a', '#e8e2d2', '#f0e6cf'], mata: ['#3a7a4a|flor|#f7b8cf', '#e8e2d2', '#7a3a2a'], acai: ['#6b4f9e', '#2a2f36', '#2d3440'], capitao: ['#2d3440|listra|#e9a52b', '#2a2f36', '#2d3440'],
+};
+/** Só os chapéus lisos trocam de cor. Esta é a cor original de cada um. */
+export const COR_CHAPEU = { bone: '#e9663c', viseira: '#2f7d8c', palha: '#3f8a45', bandana: '#c23b3b', pescador: '#8a9a5b', gorro: '#24506b', pantaneiro: '#a9814f' };
+const PECAS = ['camisa', 'colete', 'calca'], pecasDe = (id) => Object.fromEntries(PECAS.map((k, i) => [k, TRAJES[id][i]]));
+/** A roupa com um item trocado. */
+export const com = (roupa, cat, v) => (cat === 'traje' ? { ...roupa, ...pecasDe(v) } : { ...roupa, [cat]: v });
+/** O que está em uso nesta categoria. */
+export const emUso = (roupa, cat) => (cat === 'traje' ? Object.keys(TRAJES).find((id) => TRAJES[id].every((v, i) => roupa[PECAS[i]] === v)) : roupa[cat]);
+export const ROUPA_PADRAO = { corpo: 'ele', pele: '#ffcfa8', cabelo: 'curto', corCabelo: '#3d2417', chapeu: 'bone', corChapeu: 'propria', ...pecasDe('original'), acessorio: 'nenhum', vara: 'original', boia: '#e8473f' };
 export const chaveItem = (cat, valor) => `${cat}:${valor}`;
-/** Conjuntos prontos: levam 25% de desconto e pagam só o que falta. */
-export const CONJUNTOS = [
-  { id: 'ribeirinho', nome: 'Ribeirinho', nivel: 3, pecas: { chapeu: 'palha', corChapeu: '#3f8a45', camisa: '#f3efe4', colete: '#6e7f45', calca: '#4a4f3c', acessorio: 'colar' } },
-  { id: 'caicara', nome: 'Caiçara', nivel: 4, pecas: { chapeu: 'pescador', corChapeu: '#f3efe4', camisa: '#f3efe4|listra|#24506b', colete: '#24506b', calca: '#f0e6cf', acessorio: 'remo' } },
-  { id: 'pantaneiro', nome: 'Pantaneiro', nivel: 5, pecas: { chapeu: 'pantaneiro', corChapeu: '#a9814f', camisa: '#c23b3b|xadrez|#3a1f1a', colete: '#8a3b24', calca: '#3f6c9e', acessorio: 'lenco' } },
-  { id: 'mata', nome: 'Guardiã da mata', nivel: 7, pecas: { chapeu: 'flores', camisa: '#3a7a4a|flor|#f7b8cf', colete: '#e8e2d2', calca: '#7a3a2a', acessorio: 'mochila' } },
-  { id: 'capitao', nome: 'Velho capitão', nivel: 9, pecas: { chapeu: 'capitao', camisa: '#2d3440|listra|#e9a52b', colete: '#2a2f36', calca: '#2d3440', acessorio: 'barba' } },
-];
 export const precoDe = (cat, valor) => CATEGORIAS.find((c) => c[0] === cat)[2].find((i) => i[0] === valor)?.[2] ?? 0;
-export const faltaDo = (conj, tem) => Object.entries(conj.pecas).filter(([c, v]) => precoDe(c, v) > 0 && !tem.includes(chaveItem(c, v)));
-export const custoDo = (conj, tem) => Math.round(faltaDo(conj, tem).reduce((n, [c, v]) => n + precoDe(c, v), 0) * 0.75);
+/** É do jogador? Quem comprou as peças soltas antes da 0.21.0 fica com a roupa inteira. */
+export function temItem(estado, cat, v) {
+  const g = estado.guardaRoupa; if (!precoDe(cat, v) || g.includes(chaveItem(cat, v))) return true;
+  if (cat === 'chapeu' && v === 'ipe') return g.includes('corChapeu:#f7d01e');
+  return cat === 'traje' && PECAS.every((k, i) => TRAJES[v][i] === TRAJES.original[i] || g.includes(chaveItem(k, TRAJES[v][i])));
+}

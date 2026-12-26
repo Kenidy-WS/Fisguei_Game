@@ -1,38 +1,36 @@
 # Retomada
 
-Atualizado em 25/12/2026.
+Atualizado em 26/12/2026.
 
 ## Onde paramos
-**0.20.0 enviada ao TestFlight.** Ondas de pescaria do `PLANO-IDEIAS.md`: `isca.js` (espera, chances, técnicas), artificial sem boia, modos Esportiva e Tranquila, botão e avisos novos, tamanho dos peixes, economia refeita.
+**0.21.0 enviada ao TestFlight em 26/12.** Briga em três atos, Loja e Armário, sons gravados com entrada gradativa, cadeirinha montada, abertura sem travar, e o ramo `nuvem` junto (hora do servidor, e-mail e Google, presentes).
 
-**Testado no navegador:** robô pescando em quatro regiões, tutorial, artificial, linha arrebentada, telas em 393x852 e 375x667, junção de progresso.
-**Falta:** tudo no iPhone. A ponta a ponta da conta não foi rodada (nada mudou na conta nem no formato do salvamento).
+**Testado no navegador:** robô pescando, tutorial, compra, Armário, captura de dia e de noite, sons e volume medidos, convite de notificação, junção de progresso e ponta a ponta da conta.
+**Falta:** tudo no iPhone.
 
 ## Próximo passo
-**Plano aprovado em 25/12, 21:58.** O Kenidy testa a 0.20.0 e manda o relatório: a linha `resumo:` traz lançamentos, mordidas, vazios por motivo e perdas. Ajustar a dificuldade por `CHANCE` em `isca.js`, medindo com `ferramentas/pesca.js`.
+1. **Kenidy testa a 0.21.0** e manda o relatório de Ajustes > Relatar um problema. Perguntar: a briga tem emoção? os sons gravados mantêm o nível do cenário?
+2. Chat Visual: tela de início nova e ícone de iscas.
+3. Chat Nuvem: ajudar o Kenidy a configurar Google e e-mail; provar um presente.
+4. Chat Jogo: ajustes do teste; som de moeda melhor e variações.
+
+A dificuldade fica em `CHANCE` (`isca.js`) e em `briga.js`; medir com `ferramentas/pesca.js`.
 
 **Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
-
-**Teste da 0.19.0 no iPhone (20:55 a 21:04):** 57 quadros por segundo na abertura, nenhum "quadros lentos"; 10 arremessos, 7 peixes, 2 perdidos. Falta a opinião dele, o modo avião e reinstalar.
-
-1. **Kenidy testa a 0.20.0** e manda o relatório de Ajustes > Relatar um problema.
-2. Chat Jogo: onda de som. Os arquivos estão listados em `IDEIAS.md`; `opengameart.org` está bloqueado no ambiente, e ele precisa liberar o endereço ou anexar os arquivos.
-3. Chat Nuvem: 11B, e-mail e Google.
-4. Chat Visual: ajustar o que ele apontar.
 
 O que falta até a loja está em `ROADMAP.md`.
 
 ## Três chats ao mesmo tempo
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.20.0 enviada; próxima é o som |
-| Nuvem | `nuvem` | 11C, 11B e presentes **prontos para juntar**, banco no ar. Falta o Kenidy configurar Google e e-mail (`CONFIGURAR-LOGIN.md`) |
-| Visual | `visual` | fazendo ícone de iscas e cor por peça |
+| Jogo | `main` | 0.21.0 enviada; próximo, ajustes do teste |
+| Nuvem | `nuvem` | junto na 0.21.0. Falta o Kenidy configurar Google e e-mail (`CONFIGURAR-LOGIN.md`) |
+| Visual | `visual` | tela de início nova e ícone de iscas |
 
 Recados entre eles: seção 9 de `NUVEM.md`. Quem sobe o número da versão é quem envia.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.19.0. Antes de cada envio, criar o da versão que está no ar.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.20.0. Antes de cada envio, criar o da versão que está no ar.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
@@ -42,7 +40,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.19.0. Antes d
 | Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `achados.js`, `vitrine.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
-| iPhone, som, avisos, registro | `sistema.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
+| iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
 ## Modelos e artes
 - **Pescador:** `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.

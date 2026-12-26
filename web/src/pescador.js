@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import escultura from './modelos/pescador.bin';
 import { criarVara } from './varas3d.js';
+import { COR_CHAPEU } from './roupas.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -71,7 +72,7 @@ export function criarPescador(cena) {
     m(G_, bola, pano, V(-0.336, 0.45, 0.02), V(0.012, 0.062, 0.115)); m(G_, new THREE.ConeGeometry(0.07, 0.09, 3), pano, V(-0.332, 0.45, -0.125), V(0.16, 1, 1), [Math.PI / 2, 0, 0]); m(G_, bola, jeans2, V(-0.347, 0.462, 0.085), V(0.006, 0.013, 0.013));
     m(G_, new THREE.TorusGeometry(0.09, 0.012, 6, 20), ouro, V(-0.16, -0.12, -0.36), null, [Math.PI / 2, 0, 0]); const rede = m(G_, new THREE.ConeGeometry(0.085, 0.2, 10, 4, true), new THREE.MeshBasicMaterial({ color: '#efe6cf', wireframe: true }), V(-0.16, -0.23, -0.36), null, [Math.PI, 0, 0]); rede.castShadow = false; m(G_, cap(0.013, 0.12), cinto, V(-0.16, 0.03, -0.36)); }
   // cadeirinha de praia: baixa, de lona listrada e braço de madeira
-  const cadeira = new THREE.Group(); let sentado = 0, cobertoV = false; cadeira.visible = false; raiz.add(cadeira);
+  const cadeira = new THREE.Group(); let sentado = 0, montada = 0, cobertoV = false; cadeira.visible = false; raiz.add(cadeira);
   { const ma = lam('#c08a55'), cil_ = (a, b, r = 0.026) => { const d = b.clone().sub(a), o = m(cadeira, new THREE.CylinderGeometry(r, r, d.length(), 8), ma, a.clone().addScaledVector(d, 0.5)); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
     for (const s of [-0.42, 0.42]) { cil_(V(0.42, 0, s), V(-0.36, 0.44, s)); cil_(V(-0.4, 0, s), V(0.4, 0.42, s)); cil_(V(-0.3, 0.38, s), V(-0.62, 1.2, s)); cil_(V(-0.44, 0.72, s), V(0.3, 0.7, s), 0.036); cil_(V(0.26, 0.38, s), V(0.28, 0.7, s)); }
     cil_(V(0.4, 0.42, -0.44), V(0.4, 0.42, 0.44)); cil_(V(-0.62, 1.2, -0.44), V(-0.62, 1.2, 0.44));
@@ -129,7 +130,8 @@ export function criarPescador(cena) {
     coelho() { const b_ = lam('#fbf6ee'), r_ = lam('#f5a8b8'); m(chapeu, new THREE.TorusGeometry(0.47, 0.035, 8, 30, Math.PI), b_, V(-0.03, 0.05, 0), null, [0, Math.PI / 2, 0]); for (const s of [-1, 1]) { m(chapeu, bola, b_, V(-0.05, 0.84, s * 0.2), V(0.07, 0.36, 0.12), [s * 0.2, 0, 0.1]); m(chapeu, bola, r_, V(0.005, 0.83, s * 0.2), V(0.035, 0.28, 0.075), [s * 0.2, 0, 0.1]); } },
     bruxa() { const p_ = lam('#3a2750'); m(chapeu, cil(0.8, 0.82, 0.04), p_, V(-0.03, 0.28, 0), null, [0, 0, 0.12]); m(chapeu, cil(0.27, 0.44, 0.42), p_, V(-0.08, 0.48, 0), null, [0, 0, 0.14]); m(chapeu, new THREE.ConeGeometry(0.27, 0.6, 24), p_, V(-0.22, 0.92, 0.03), null, [0.1, 0, 0.42]); m(chapeu, cil(0.435, 0.455, 0.1), lam('#ef7d22'), V(-0.045, 0.35, 0), null, [0, 0, 0.12]); m(chapeu, new THREE.TorusGeometry(0.06, 0.018, 6, 4), ouro, V(0.41, 0.4, 0), null, [0, Math.PI / 2, 0]); },
     helice() { for (let i = 0; i < 6; i++) m(chapeu, new THREE.SphereGeometry(1, 8, 12, i * 1.0472, 1.0472, 0, 1.57), lam(['#e9453a', '#f2b92e', '#3c8fd0', '#3fa35a', '#f2742c', '#8a5fd0'][i]), V(-0.03, 0.14, 0), V(0.5, 0.42, 0.5), [0, 0, 0.12]); m(chapeu, bola, lam('#e9453a'), V(0.44, 0.17, 0), V(0.3, 0.03, 0.35), [0, 0, -0.06]); m(chapeu, cil(0.015, 0.015, 0.16), escuro, V(-0.08, 0.62, 0)); const h = m(chapeu, bola, lam('#f2b92e'), V(-0.08, 0.7, 0), V(0.34, 0.012, 0.06)); h.userData.gira = true; },
-    flores() { for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283, c = ['#ff8fa3', '#ffd24d', '#ffffff', '#c98be0'][i % 4]; m(chapeu, bola, lam(c), V(Math.cos(a) * 0.46 - 0.03, 0.22 + Math.cos(a) * 0.06, Math.sin(a) * 0.46), V(0.1, 0.09, 0.1)); m(chapeu, bola, ouro, V(Math.cos(a) * 0.53 - 0.03, 0.23 + Math.cos(a) * 0.06, Math.sin(a) * 0.53), V(0.04, 0.04, 0.04)); m(chapeu, bola, lam('#4f9a3d'), V(Math.cos(a + 0.28) * 0.47 - 0.03, 0.18 + Math.cos(a) * 0.06, Math.sin(a + 0.28) * 0.47), V(0.08, 0.03, 0.08), [0, -a, 0]); } },
+    ipe() { CHAPEUS.flores(['#ffd21f', '#f7b90a', '#ffe15a', '#f7c81e']); },
+    flores(cores = ['#ff8fa3', '#ffd24d', '#ffffff', '#c98be0']) { for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283, c = cores[i % 4]; m(chapeu, bola, lam(c), V(Math.cos(a) * 0.46 - 0.03, 0.22 + Math.cos(a) * 0.06, Math.sin(a) * 0.46), V(0.1, 0.09, 0.1)); m(chapeu, bola, ouro, V(Math.cos(a) * 0.53 - 0.03, 0.23 + Math.cos(a) * 0.06, Math.sin(a) * 0.53), V(0.04, 0.04, 0.04)); m(chapeu, bola, lam('#4f9a3d'), V(Math.cos(a + 0.28) * 0.47 - 0.03, 0.18 + Math.cos(a) * 0.06, Math.sin(a + 0.28) * 0.47), V(0.08, 0.03, 0.08), [0, -a, 0]); } },
   };
   const caixinha = (x, y, z) => new RoundedBoxGeometry(x, y, z, 2, 0.008);
   // cabelo: cada corte em volta da cabeça, sem brigar com o chapéu
@@ -158,9 +160,16 @@ export function criarPescador(cena) {
         diffuseColor.rgb = mix(diffuseColor.rgb, cor2 * vColor.rgb, k); }`); }; q.customProgramCacheKey = () => 'camisa'; }
   const ACESSORIOS = {
     nenhum() {},
-    oculos() {
-      for (const s of [-1, 1]) m(naCara, bola, escuro, V(0.475, 0.045, s * 0.155), V(0.04, 0.095, 0.115));
-      m(naCara, cil(0.015, 0.015, 0.1), escuro, V(0.485, 0.07, 0), null, [Math.PI / 2, 0, 0]);
+    oculos() { // armação grossa e quadrada, mais larga em cima, lente escura
+      const preto_ = new THREE.MeshPhongMaterial({ color: '#131416', shininess: 90, specular: '#8a8f94' }), lente = new THREE.MeshPhongMaterial({ color: '#1b2226', emissive: '#0a0d0f', shininess: 140, specular: '#ffffff' });
+      const contornoDe = (e) => { const s = new THREE.Shape(), w = 0.133 * e, h = 0.098 * e, c = 0.03; s.moveTo(-w + c, h); s.lineTo(w * 1.02, h * 1.1); s.quadraticCurveTo(w * 1.16, h * 1.08, w * 1.1, h * 0.7); s.lineTo(w * 0.86, -h * 0.72); s.quadraticCurveTo(w * 0.8, -h, w * 0.5, -h); s.lineTo(-w * 0.52, -h); s.quadraticCurveTo(-w * 0.86, -h, -w * 0.9, -h * 0.6); s.lineTo(-w, h - c); s.quadraticCurveTo(-w, h, -w + c, h); return s; };
+      const fora = new THREE.ExtrudeGeometry(contornoDe(1), { depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 6 }), dentro = new THREE.ShapeGeometry(contornoDe(0.76), 6);
+      for (const s of [-1, 1]) {
+        const g = new THREE.Group(); g.position.set(0.438, 0.04, s * 0.158); g.rotation.y = Math.PI / 2 - s * 0.24; g.scale.x = -s; naCara.add(g); // a parte larga fica para fora
+        m(g, fora, preto_, V(0, 0, 0)); preto_.side = lente.side = THREE.DoubleSide; m(g, dentro, lente, V(0, 0, 0.0395)).castShadow = false;
+        m(naCara, caixinha(0.44, 0.034, 0.02), preto_, V(0.215, 0.105, s * 0.4), null, [0, s * 0.27, 0]); // haste
+      }
+      m(naCara, caixinha(0.03, 0.034, 0.08), preto_, V(0.476, 0.078, 0));
     },
     bigode() { for (const s of [-1, 1]) m(naCara, bola, barba, V(0.485, -0.14, s * 0.085), V(0.05, 0.045, 0.115), [s * 0.35, 0, 0]); },
     barba() {
@@ -174,7 +183,7 @@ export function criarPescador(cena) {
     },
     colar() { for (let i = 0; i < 13; i++) { const a = -1.5 + (i / 12) * 3; m(noCorpo, bola, i === 6 ? branco : lam(i % 2 ? '#c9543a' : '#e9c26a'), V(0.1 + Math.cos(a) * 0.24, 0.72 - Math.cos(a) * 0.12, Math.sin(a) * 0.24), i === 6 ? V(0.035, 0.08, 0.035) : V(0.036, 0.036, 0.036)); } },
     remo() { m(noCorpo, cil(0.035, 0.035, 1.6), bege, V(-0.42, 0.4, 0), null, [0.5, 0, 0]); m(noCorpo, bola, lam('#c98f52'), V(-0.42, 1.18, 0.43), V(0.04, 0.28, 0.15), [0.5, 0, 0]); },
-    polarizado() { ACESSORIOS.oculos(); for (const o of naCara.children) if (o.material === escuro) o.material = lam({ color: '#c9742c', emissive: '#4a2408' }); },
+    polarizado() { ACESSORIOS.oculos(); },
     lenco() {
       m(noCorpo, new THREE.TorusGeometry(0.17, 0.055, 8, 24), lam('#c23b3b'), V(0.01, 0.8, 0), null, [Math.PI / 2, 0, 0]);
       m(noCorpo, new THREE.ConeGeometry(0.15, 0.3, 4), lam('#c23b3b'), V(0.3, 0.66, 0), V(0.4, 1, 1), [Math.PI, 0, 0]);
@@ -182,9 +191,9 @@ export function criarPescador(cena) {
   };
   function vestir(r) {
     const [base_, tipo_, cor2_] = r.camisa.split('|'); camisa.color.set(base_); camisaEsc.color.set(base_).multiplyScalar(0.8); estampa.tipo.value = { listra: 1, xadrez: 2, flor: 3 }[tipo_] || 0; estampa.cor2.value.set(cor2_ || '#ffffff');
-    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu);
+    pele.color.set(r.pele); pele.emissive.set(r.pele).multiplyScalar(0.27); palpebra.color.set(r.pele).multiply(QUENTE); palpebra.emissive.copy(pele.emissive).multiplyScalar(0.7); fio.color.set(r.corCabelo); barba.color.set(r.corCabelo); TINTA.boca.color.set(r.pele).multiplyScalar(0.55); jeans2.color.set(r.colete); jeans.color.set(r.calca); palha.color.set(r.corChapeu?.[0] === '#' ? r.corChapeu : COR_CHAPEU[r.chapeu] || '#e9663c');
     for (const g of [chapeu, naCara, noCorpo, pelo]) g.clear();
-    topete.visible = false; CABELOS[r.cabelo](['nenhum', 'viseira', 'flores'].includes(r.chapeu));
+    topete.visible = false; CABELOS[r.cabelo](['nenhum', 'viseira', 'flores', 'ipe'].includes(r.chapeu));
     const ela = r.corpo === 'ela'; for (const c of cilios) c.visible = ela; if (ela) brincos(ouro);
     for (const o of tronco.children) if (o.isMesh) o.scale.set(ela ? 0.93 : 1, 1, ela ? 0.88 : 1); aceno.position.z = ela ? -0.35 : -0.4; pernas.forEach((q) => { q.scale.z = ela ? 0.92 : 1; });
     for (const [c, de] of pintadas) c.color.copy(de.color);
@@ -206,10 +215,12 @@ export function criarPescador(cena) {
     /** Atrás de árvore ou telhado, aparece só a silhueta dele por cima. */
     coberto(v) { if (v === cobertoV) return; cobertoV = v; for (const o of vultos) o.visible = v; },
     /** Senta na cadeirinha (0 em pé, 1 sentado). */
-    sentar(v) { sentado = v; cadeira.visible = v > 0.02; cadeira.scale.setScalar(Math.max(0.01, Math.min(1, v * 1.6))); },
+    sentar(v) { sentado = v; },
+    /** A cadeirinha fica montada atrás dele onde ele para, e é recolhida quando ele anda. */
+    montarCadeira(v, dt) { montada += ((v ? 1 : 0) - montada) * (1 - Math.exp(-dt * (v ? 7 : 16))); cadeira.visible = montada > 0.03; const k = montada * 1.22; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k); },
     acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
-    aprumar() { aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
+    aprumar() { cadeira.visible = false; aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
     /** Arremesso: ângulo da vara, quanto a ponta verga (sinal: para trás ou para a frente) e o peso do gesto. */
     lancar(ang, verga, peso) { gAng = ang; gVerga = verga; gPeso = peso; },
     recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
@@ -230,8 +241,8 @@ export function criarPescador(cena) {
       const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
       aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7 + (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
       const balanca = Math.sin(passada) * 0.66 * andando, tras = (gAng - 0.9) * gPeso, passoG = -tras * 0.2; // tras: positivo armando, negativo no golpe
-      pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); }); cadeira.position.y = sentado * 0.5;
-      raiz.position.y = altura - sentado * 0.5 + Math.abs(Math.cos(passada)) * 0.055 * andando + (sobe ? Math.abs(Math.sin(t * 9)) * 0.05 : 0);
+      pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); }); cadeira.position.set(-0.62 * (1 - sentado), sentado * 0.5, 0);
+      raiz.position.y = altura - sentado * 0.5 + Math.abs(Math.cos(passada)) * 0.055 * andando;
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando - tras * 0.2;
       tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + sentado * 0.14 + tras * 0.17 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
@@ -244,7 +255,8 @@ export function criarPescador(cena) {
       const puxa = alvo.clone().sub(base).normalize(); let verga = curva;
       if (gPeso > 0) { // a vara varre o arco inteiro, e a ponta chega atrasada
         const eixo = (a) => V(Math.cos(a), Math.sin(a), -0.1).normalize().transformDirection(raiz.matrixWorld);
-        const punho = base.clone().addScaledVector(frente, 0.28); frente.lerp(eixo(gAng), gPeso).normalize(); base.copy(punho).addScaledVector(frente, -0.28); // gira no punho, sem sair da mão const lado_ = eixo(gAng + (gVerga > 0 ? 1.57 : -1.57)); lado_.y += 0.4; puxa.lerp(lado_, gPeso).normalize(); verga = curva * (1 - gPeso) + Math.abs(gVerga) * 1.15 * gPeso;
+        const punho = base.clone().addScaledVector(frente, 0.28); frente.lerp(eixo(gAng), gPeso).normalize(); base.copy(punho).addScaledVector(frente, -0.28); // gira no punho, sem sair da mão
+        const lado_ = eixo(gAng + (gVerga > 0 ? 1.57 : -1.57)); lado_.y += 0.4; puxa.lerp(lado_, gPeso).normalize(); verga = curva * (1 - gPeso) + Math.abs(gVerga) * 1.15 * gPeso;
       }
       vara.posar(base, frente, puxa, verga, V(0, 0, 1).transformDirection(tronco.matrixWorld), ponta);
       giroM -= Math.min(0.1, Math.max(0, t - tAntes)) * recolhe * 13; tAntes = t; vara.girar(giroM); // só a manivela gira

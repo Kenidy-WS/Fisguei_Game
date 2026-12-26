@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Teste da nuvem de ponta a ponta: o jogo de verdade em aparelhos simulados, um Supabase de mentira e um Postgres de verdade.
 Precisa de: um banco vazio já com base.sql e as migrações (PGHOST/PGPORT/PGUSER/PGDATABASE), playwright, psycopg2, npm ci em web/.
-Uso: python3 supabase/testes/ponta_a_ponta.py [pasta para capturas]"""
+Uso: python3 supabase/testes/ponta_a_ponta.py [pasta para capturas]. PARTE=1 (progresso) ou PARTE=2 (hora, formas de entrar, presentes) roda só uma."""
 import json, os, re, shutil, subprocess, sys, tempfile, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import psycopg2
 from playwright.sync_api import sync_playwright
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FOTOS = sys.argv[1] if len(sys.argv) > 1 else None
-S = {'renova': {}, 'acesso': {}, 'fora': False, 'perde': 0, 'pedidos': []}
+S = {'renova': {}, 'acesso': {}, 'fora': False, 'perde': 0, 'pedidos': [], 'externas': {'apple': True, 'google': False, 'email': False}, 'ident': {}, 'correio': [], 'hora': 0}
 def banco(sql, args=(), eu=None):
     c = psycopg2.connect('')
     try:
@@ -19,19 +19,37 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def manda(self, n, j=None):
         self.send_response(n)
-        for a, b in (('Access-Control-Allow-Origin', '*'), ('Access-Control-Allow-Headers', 'apikey,authorization,content-type'), ('Access-Control-Allow-Methods', '*'), ('Content-Type', 'application/json')): self.send_header(a, b)
+        for a, b in (('Access-Control-Allow-Origin', '*'), ('Access-Control-Allow-Headers', 'apikey,authorization,content-type'), ('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE'), ('Content-Type', 'application/json')): self.send_header(a, b)
         self.end_headers()
         if j is not None: self.wfile.write(json.dumps(j).encode())
     do_OPTIONS = lambda self: self.manda(200)
+    def pessoa(self, u): I = S['ident'].setdefault(u, {}); return {'id': u, 'email': next(iter([v for v in I.values() if v]), ''), 'email_confirmed_at': 'sim', 'app_metadata': {'providers': list(I)}, 'identities': [{'provider': k, 'identity_id': f'{k}-{u}'} for k in I]}
     def sessao(self, u):
         a, r = uuid.uuid4().hex, uuid.uuid4().hex; S['acesso'][a] = u; S['renova'][r] = u
-        self.manda(200, {'access_token': a, 'refresh_token': r, 'expires_in': 3600, 'user': {'id': u, 'app_metadata': {'providers': ['apple']}}})
+        self.manda(200, {'access_token': a, 'refresh_token': r, 'expires_in': 3600, 'user': self.pessoa(u)})
     def atende(self):
         corpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or '{}'); S['pedidos'].append(self.path)
         if S['fora']: return self.connection.close() # sem internet
         if self.headers.get('apikey') != 'chave-de-teste': return self.manda(401, {})
         if 'grant_type=id_token' in self.path:
-            u = eu(corpo['id_token']); assert corpo['nonce'] == 'segredo'
+            assert corpo['nonce'] == 'segredo'; forma, email = corpo['provider'], corpo['id_token'] + ('@privaterelay.appleid.com' if corpo['provider'] == 'apple' else '@gmail.com')
+            dono = next((k for k, I in S['ident'].items() if I.get(forma) == email), None)
+            if corpo.get('link_identity'):
+                u = S['acesso'][self.headers['Authorization'][7:]]
+                if dono: return self.manda(422, {'error_code': 'identity_already_exists'})
+            else: u = dono or next((k for k, I in S['ident'].items() if email in I.values()), None) or eu(corpo['id_token'])
+            S['ident'].setdefault(u, {})[forma] = email
+            banco('insert into auth.users values (%s) on conflict do nothing', (u,)); return self.sessao(u)
+        if self.path == '/auth/v1/settings': return self.manda(200, {'external': S['externas']})
+        if 'hora_do_servidor' in self.path: return self.manda(200, int(time.time() * 1000) + S['hora'])
+        if self.path == '/auth/v1/otp':
+            if corpo['email'].startswith('cheio'): return self.manda(429, {'error_code': 'over_email_send_rate_limit', 'msg': 'For security purposes, you can only request this after 37 seconds.'})
+            S['correio'].append((corpo['email'], '123456', None)); return self.manda(200, {})
+        if self.path == '/auth/v1/verify':
+            q = next((m for m in reversed(S['correio']) if m[0] == corpo['email']), None)
+            if not q or q[1] != corpo['token'] or (corpo['type'] == 'email_change') != bool(q[2]): return self.manda(403, {'error_code': 'otp_expired', 'msg': 'Token has expired or is invalid'})
+            S['correio'].remove(q); u = q[2] or next((k for k, I in S['ident'].items() if corpo['email'] in I.values()), None) or eu(corpo['email'])
+            if q[2] or not S['ident'].get(u): S['ident'].setdefault(u, {})['email'] = corpo['email']
             banco('insert into auth.users values (%s) on conflict do nothing', (u,)); return self.sessao(u)
         if 'grant_type=refresh_token' in self.path:
             u = S['renova'].pop(corpo['refresh_token'], None); return self.sessao(u) if u else self.manda(400, {'error_code': 'refresh_token_not_found'})
@@ -39,6 +57,19 @@ class H(BaseHTTPRequestHandler):
         if not u: return self.manda(401, {'code': 'PGRST301'})
         try:
             if 'logout' in self.path: return self.manda(204)
+            if '/user/identities/' in self.path:
+                if len(S['ident'][u]) < 2: return self.manda(422, {'error_code': 'single_identity_not_deletable'})
+                S['ident'][u].pop(self.path.split('/')[-1].split('-')[0]); return self.manda(200, {})
+            if self.path == '/auth/v1/user':
+                if self.command == 'PUT':
+                    if any(corpo['email'] in I.values() for I in S['ident'].values()): return self.manda(422, {'error_code': 'email_exists'})
+                    S['correio'].append((corpo['email'], '654321', u))
+                return self.manda(200, self.pessoa(u))
+            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',))):
+                if f in self.path:
+                    v = banco(f"select public.{f}({','.join(['%s' + ('::uuid' if x == 'p_id' else '') for x in a])})", [corpo[x] for x in a], u)[0][0]
+                    if S['perde']: S['perde'] -= 1; return self.connection.close()
+                    return self.manda(200, v)
             if 'guardar_progresso' in self.path:
                 r = banco('select public.guardar_progresso(%s,%s,%s,%s)', (json.dumps(corpo['p_dados']), corpo['p_base'], corpo['p_aparelho'], corpo['p_copiar']), u)[0][0]
                 if S['perde']: S['perde'] -= 1; return self.connection.close() # gravou, mas a resposta não chega
@@ -47,19 +78,28 @@ class H(BaseHTTPRequestHandler):
             campos = re.search(r'select=([\w,]+)', self.path)[1].split(',')
             return self.manda(200, [dict(zip(campos, l)) for l in banco(f"select {','.join(campos)} from public.progresso", eu=u)])
         except psycopg2.Error as e: return self.manda(400, {'code': e.pgcode})
-    do_GET = do_POST = atende
+    do_GET = do_POST = do_PUT = do_DELETE = atende
 eu = lambda quem: str(uuid.uuid5(uuid.NAMESPACE_DNS, quem))
 srv = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 tmp = tempfile.mkdtemp(); web = f'{tmp}/web'; shutil.copytree(f'{RAIZ}/web', web, symlinks=True)
-open(f'{web}/src/nuvem-config.js', 'w').write(f"export const URL_NUVEM = 'http://127.0.0.1:{srv.server_port}'; export const CHAVE_NUVEM = 'chave-de-teste';")
+open(f'{web}/src/nuvem-config.js', 'w').write(f"export const URL_NUVEM = 'http://127.0.0.1:{srv.server_port}'; export const CHAVE_NUVEM = 'chave-de-teste'; export const ID_GOOGLE = 'teste.apps.googleusercontent.com';")
+def ligar(arquivo, antes, depois):
+    """Duas linhas que são do Chat Jogo. Enquanto ele não as põe no código, o teste põe na cópia."""
+    t = open(f'{web}/src/{arquivo}').read()
+    if depois not in t: assert antes in t, f'{arquivo}: mudou, rever {antes}'; open(f'{web}/src/{arquivo}', 'w').write(t.replace(antes, depois, 1))
+ligar('ui.js', '...telas.atalhoConta(),', '...telas.atalhoConta(), ...telas.atalhoPresentes(),')
+ligar('main.js', 'mudou: () => ui.contaMudou() });', 'mudou: () => ui.contaMudou(), virou: () => { recado = renovarMissoes() || recado; } });')
 subprocess.run(['npm', 'run', 'build'], cwd=web, check=True, capture_output=True)
-IPHONE = """window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 150); // menos quadros: a máquina de teste não tem placa de vídeo
+IPHONE = """(() => { const D = Date, real = D.now.bind(D), L = localStorage, salto = () => +(L.salto || 0); D.now = () => real() + salto(); // data do aparelho mexida: localStorage.salto
+  window.Date = new Proxy(D, { construct: (T, a) => (a.length ? new T(...a) : new T(D.now())), apply: () => new D(D.now()).toString() });
+  window.lerContador = () => { window.fisgueiContinuo = { c: real() - 1.7e12, d: D.now() }; }; window.lerContador(); })();
+window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 150); // menos quadros: a máquina de teste não tem placa de vídeo
 (() => { const L = localStorage, conta = (r) => setTimeout(() => window.fisgueiConta(r), 20);
   if (!L.apar) L.apar = 'aparelho-' + Math.random(); if (L.ud) window.fisgueiSalvo = L.ud; if (L.nuv) window.fisgueiNuvem = L.nuv;
   window.webkit = { messageHandlers: { fisguei: { postMessage(m) {
     if (m.tipo === 'salvar') L.ud = m.dados; if (m.tipo === 'nuvemGuardar') L.nuv = m.dados; if (m.tipo === 'reabrir') { L.reabriu = +(L.reabriu || 0) + 1; location.reload(); }
     if (m.tipo === 'contaLer') conta({ de: m.tipo, chave: L.chave || '', aparelho: L.apar }); if (m.tipo === 'contaGuardar') L.chave = m.dados;
-    if (m.tipo === 'contaApple') conta(L.quem === 'cancela' ? { de: m.tipo, erro: 'cancelou' } : { de: m.tipo, token: L.quem || 'ana', nonce: 'segredo' });
+    if (m.tipo === 'contaApple' || m.tipo === 'contaGoogle') conta(L.quem === 'cancela' ? { de: m.tipo, erro: 'cancelou' } : { de: m.tipo, token: L.quem || 'ana', nonce: 'segredo' });
   } } } }; })();"""
 def vale(ok, nome):
     print(('ok     ' if ok else 'FALHOU ') + nome, flush=True)
@@ -90,6 +130,7 @@ class Aparelho:
         d = self.ud(); fn(d); Aparelho.vez += 1; k = f'm{Aparelho.vez}'; self.p.goto('about:blank'); self.u = d
         self.c.add_init_script(f"if (location.protocol === 'file:' && !localStorage.{k}) {{ localStorage.{k} = 1; localStorage.ud = {json.dumps(json.dumps(d))}; window.fisgueiSalvo = localStorage.ud; }}")
     def entrar(self, quem='ana'): self.p.evaluate(f"localStorage.quem='{quem}'"); self.p.locator('.forma.apple').click()
+    def ajustes(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.p.wait_for_timeout(350)
     def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.p.locator('button.donoConta').click()
     def linha(self, t): self.p.evaluate("(t) => [...document.querySelectorAll('button.linha')].find((e) => e.textContent.trim().startsWith(t)).click()", t)
     def foto(self, n):
@@ -102,10 +143,9 @@ def pesca(id, kg=1.0, moedas=10, xp=0):
     return f
 def testador(d): d.update(licao=9, total=5, nivel=3, moedas=200, nome='Kenidy', brinde={'inicio': 1, 'pegos': []}, album={'lambari': {'qtd': 5, 'recorde': .05, 'dourado': False, 'top': []}}, roupa={**d.get('roupa', {}), 'chapeu': 'palha'}); d['conta']['lances'] = 9
 soma = lambda d: (d['total'], d['moedas'], sum(q['qtd'] for q in d['album'].values()))
-with sync_playwright() as pw:
-    nav = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'])
+def parte1(nav):
     # testador antigo, com progresso só no celular
-    A = Aparelho(nav); A.foto('1-entrada'); vale(A.p.locator('.forma').count() == 1 and not A.p.locator('.jogar').count(), 'sem conta: só a entrada, com a Apple'); vale(not S['pedidos'], 'nada vai ao servidor antes de entrar')
+    A = Aparelho(nav); A.foto('1-entrada'); vale(A.p.locator('.forma').count() == 1 and not A.p.locator('.jogar').count(), 'sem conta: só a entrada, com a Apple'); vale(all('hora_do_servidor' in q or q.endswith('/settings') for q in S['pedidos']), 'antes de entrar, só pergunta a hora e as formas de entrar')
     A.mexe(testador); A.abrir(); A.entrar('cancela'); A.p.wait_for_timeout(700); vale(not A.p.locator('.erroConta:visible').count(), 'cancelar não mostra erro')
     S['fora'] = True; A.entrar(); espera(lambda: A.p.locator('.erroConta:visible').count(), 'servidor fora na primeira entrada: avisa'); vale(A.ud()['nivel'] == 3 and not (A.nuv() or {}).get('usuario'), 'e o progresso do celular fica'); S['fora'] = False
     S['perde'] = 2; A.entrar(); espera(lambda: linha()[0] >= 1 and A.p.locator('.erroConta:visible').count(), 'primeira gravação feita, resposta perdida'); S['perde'] = 0
@@ -141,4 +181,56 @@ with sync_playwright() as pw:
     A.p.evaluate('void __fisguei.nuvem.apagar()'); espera(lambda: A.p.locator('.forma.apple').count() == 1 and linha('bia')[0] == 0, 'apagar remove tudo e volta à entrada'); A.pronto()
     A.entrar('ana'); espera(lambda: A.ud()['total'] == antes + 1, 'e dá para voltar com a primeira conta')
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
+
+def parte2(nav):
+    # e-mail e Google aparecem sozinhos quando são ligados no servidor
+    S['ident'].clear(); C = Aparelho(nav); C.p.wait_for_timeout(800); vale(C.p.locator('.forma').count() == 1, 'servidor só com a Apple: um botão')
+    S['externas'].update(google=True, email=True); C.abrir(); espera(lambda: C.p.locator('.forma').count() == 3, 'ligou no servidor: três botões, sem versão nova'); C.foto('20-tres-formas')
+    # entrar com e-mail
+    C.p.locator('.forma.email').click(); C.p.locator('.campo').fill('cheio@x.com'); C.p.locator('.principal').click(); espera(lambda: C.p.get_by_text('Aguarde 37 segundos').count(), 'limite do servidor: diz quanto falta')
+    C.p.locator('.campo').fill('Zeca@Rio.com '); C.p.locator('.principal').click(); espera(lambda: C.p.locator('.codigo').count() == 1, 'código enviado'); vale(S['correio'][-1][0] == 'zeca@rio.com', 'endereço limpo'); C.foto('21-codigo')
+    C.p.locator('.codigo').fill('999999'); espera(lambda: C.p.get_by_text('Código incorreto').count(), 'código errado avisa'); C.p.locator('.codigo').fill('123456')
+    espera(lambda: C.p.get_by_text('Como quer ser chamado').count() and linha('zeca@rio.com')[0] >= 1, 'código certo: conta nova pede o nome'); C.p.locator('.campo').fill('Zeca'); C.p.get_by_text('Começar', exact=True).click(); C.p.wait_for_timeout(2500)
+    u = eu('zeca@rio.com'); nuvem = lambda e: C.p.evaluate('async (e) => await eval(e)(window.__fisguei.nuvem)', e)
+    # vincular, recusar o que é de outro, desvincular
+    vale(nuvem('(n) => n.desligar("email")') == {'erro': 'ultima'}, 'a última forma não sai'); C.p.evaluate("localStorage.quem='zeca'"); C.p.keyboard.press('Escape'); C.conta(); C.foto('22-conta-email')
+    C.p.get_by_label('Vincular Google', exact=True).click(); espera(lambda: C.p.get_by_label('Desvincular Google', exact=True).count() == 1, 'vincula o Google'); vale(set(S['ident'][u]) == {'email', 'google'}, 'na mesma conta')
+    S['ident']['outra'] = {'apple': 'zeca@privaterelay.appleid.com'}; C.p.get_by_label('Vincular Apple', exact=True).click(); espera(lambda: C.p.get_by_text('já está vinculado a outra conta').count(), 'Apple de outra conta é recusada'); vale('apple' not in S['ident'][u], 'nada se fundiu'); C.foto('23-em-uso')
+    C.p.get_by_label('Desvincular E-mail', exact=True).click(); espera(lambda: C.p.get_by_label('Vincular E-mail', exact=True).count() == 1 or C.p.locator('.vinculado').count() == 2, 'desvincula o e-mail'); vale(set(S['ident'][u]) == {'google'}, 'só o Google fica')
+    vale(nuvem('(n) => n.formas()')['email'] == 'junto', 'o e-mail do Google também serve para entrar')
+    # vincular e-mail numa conta que oculta o endereço
+    S['ident'][u] = {'apple': 'novo@privaterelay.appleid.com'}; C.abrir(); espera(lambda: nuvem('(n) => n.formas()') == {'apple': True, 'google': False, 'email': False}, 'conta com e-mail oculto'); C.p.locator('.jogar').click(); C.p.wait_for_timeout(1800); C.conta()
+    C.p.get_by_label('Vincular E-mail', exact=True).click(); C.p.wait_for_timeout(400); C.p.locator('.campo').fill('zeca@casa.com'); C.foto('24-vincular-email'); C.p.locator('.principal').click(); espera(lambda: C.p.locator('.codigo').count() == 1, 'manda código para vincular'); C.p.wait_for_timeout(400); C.foto('25-codigo-na-conta'); C.p.locator('.codigo').fill('654321')
+    espera(lambda: S['ident'][u].get('email') == 'zeca@casa.com' and C.p.get_by_label('Desvincular E-mail', exact=True).count() == 1, 'vincula o e-mail')
+    # sessão vencida, voltar pelo e-mail
+    S['ident'][u] = {'email': 'zeca@casa.com'}; C.mexe(pesca('lambari', .05)); C.abrir(); espera(lambda: C.p.evaluate('localStorage.chave') in S['renova'] and linha('zeca@rio.com')[1]['total'] == 1, 'pescou e subiu'); S['renova'].clear(); S['acesso'].clear(); C.abrir(); espera(lambda: C.p.get_by_text('Entre novamente').count(), 'sessão recusada'); C.p.locator('.jogar').click(); C.p.wait_for_timeout(1500); C.conta()
+    C.p.locator('.forma.email').click(); C.p.wait_for_timeout(300); C.p.locator('.campo').fill('zeca@casa.com'); C.p.locator('.principal').click(); espera(lambda: C.p.locator('.codigo').count() == 1, 'pede código para voltar'); C.p.locator('.codigo').fill('123456'); espera(lambda: nuvem('(n) => n.situacao()') in ('salvo', 'conferindo'), 'volta à conta pelo e-mail'); vale(C.ud()['nome'] == 'Zeca', 'com o progresso no lugar')
+    # presentes
+    banco("insert into public.presentes (id, titulo, mensagem, premio, para_todos) values ('00000000-0000-0000-0002-000000000001', 'Presente de Natal', 'Boas festas e boa pescaria!', '{\"moedas\":300,\"isca\":\"especial\",\"qtd\":5,\"item\":[\"chapeu\",\"gorro\"]}', true), ('00000000-0000-0000-0002-000000000002', 'Do canal', '', '{\"moedas\":50}', false), ('00000000-0000-0000-0002-000000000003', 'Do futuro', '', '{\"item\":[\"chapeu\",\"inexistente\"]}', false)")
+    banco("insert into public.codigos (codigo, presente) values ('PESCA2026', '00000000-0000-0000-0002-000000000002'), ('NOVO', '00000000-0000-0000-0002-000000000003')")
+    m0 = C.ud()['moedas']; C.p.locator('#folha .fechar').click(); C.p.wait_for_timeout(600); C.ajustes(); C.foto('26-ajustes'); C.linha('Presentes'); espera(lambda: C.p.locator('.cartaoPresente').count() == 1, 'presente do painel aparece no jogo'); C.p.wait_for_timeout(400); C.foto('27-presentes')
+    C.p.locator('.cartaoPresente .menor').click(); espera(lambda: C.p.get_by_text('Presente recebido').count(), 'recebe'); C.p.wait_for_timeout(700); C.foto('28-ganhou'); d = C.ud(); vale(d['moedas'] == m0 + 300 and d['iscas']['especial'] == 5 and 'chapeu:gorro' in d['guardaRoupa'], 'moedas, iscas e roupa no progresso')
+    C.p.get_by_text('Continuar', exact=True).click(); C.p.wait_for_timeout(500); vale(C.p.locator('.cartaoPresente').count() == 0, 'uma vez só')
+    resgata = lambda t: (C.p.locator('.resgate .campo').fill(t), C.p.locator('.resgate .principal').click())
+    resgata('nada'); espera(lambda: C.p.get_by_text('Código não encontrado').count(), 'código que não existe')
+    S['perde'] = 9; resgata('pesca-2026'); espera(lambda: C.p.get_by_text('Conecte-se à internet').count(), 'resgatou, mas a resposta se perdeu'); S['perde'] = 0; vale(C.ud()['moedas'] == m0 + 300, 'ainda não entregue')
+    resgata('PESCA2026'); espera(lambda: C.ud()['moedas'] == m0 + 350, 'tenta de novo e recebe'); C.p.get_by_text('Continuar', exact=True).click(); C.p.wait_for_timeout(500)
+    resgata('pesca2026'); espera(lambda: C.p.get_by_text('já resgatou').count(), 'segunda vez é recusada'); vale(C.ud()['moedas'] == m0 + 350, 'sem moeda a mais'); C.foto('29-ja-resgatou')
+    resgata('NOVO'); espera(lambda: C.p.get_by_text('Atualize o jogo').count(), 'item que esta versão não tem: fica guardado')
+    espera(lambda: linha('zeca@rio.com')[1].get('moedas') == m0 + 350, 'subiu com o progresso')
+    # outro aparelho com a mesma conta não recebe de novo
+    E = Aparelho(nav); E.p.wait_for_timeout(600); E.p.locator('.forma.email').click(); E.p.locator('.campo').fill('zeca@casa.com'); E.p.locator('.principal').click(); espera(lambda: E.p.locator('.codigo').count() == 1, None); E.p.locator('.codigo').fill('123456'); espera(lambda: E.ud()['moedas'] == m0 + 350, 'outro aparelho traz tudo'); E.pronto(); E.p.wait_for_timeout(2500); vale(E.ud()['moedas'] == m0 + 350 and E.ud()['iscas']['especial'] == 5, 'sem entregar de novo'); E.fechar()
+    # hora: adiantar a data não rende
+    C.abrir(); C.p.wait_for_timeout(2000); hoje = C.ud()['missoes']['dia']; marco = C.nuv()['hora']; vale(abs(marco['v']) < 5000, 'guarda a hora do servidor')
+    pago = lambda d: d['missoes'].update(lista=[{**m, 'feito': m['total'], 'pago': True} for m in d['missoes']['lista']]); C.mexe(pago); C.abrir(); C.p.wait_for_timeout(1000)
+    C.p.evaluate("localStorage.salto = 3 * 864e5"); C.abrir(); C.p.wait_for_timeout(1500); d = C.ud(); vale(d['missoes']['dia'] == hoje and all(m['pago'] for m in d['missoes']['lista']), 'data adiantada com internet: nenhuma missão nova')
+    S['fora'] = True; C.abrir(); C.p.wait_for_timeout(1500); vale(C.ud()['missoes']['dia'] == hoje, 'nem sem internet'); S['fora'] = False
+    C.p.locator('.jogar').click(); C.p.wait_for_timeout(1500); C.p.evaluate("window.fisgueiPausa(true); localStorage.salto = 9 * 864e5; window.lerContador(); window.fisgueiPausa(false)"); C.p.wait_for_timeout(1500); vale(C.ud()['missoes']['dia'] == hoje, 'nem trocando com o jogo aberto')
+    C.p.evaluate("localStorage.salto = 0"); S['hora'] = int(864e5); C.p.evaluate("window.fisgueiPausa(true); window.lerContador(); window.fisgueiPausa(false)"); espera(lambda: C.ud()['missoes']['dia'] > hoje and not any(m['pago'] for m in C.ud()['missoes']['lista']), 'o dia do servidor virou com o jogo aberto: missões novas'); S['hora'] = 0
+    vale(not C.erros and not E.erros, f'sem erros na página {C.erros + E.erros}')
+
+with sync_playwright() as pw:
+    nav = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'])
+    if os.environ.get('PARTE', '1') == '1': parte1(nav)
+    if os.environ.get('PARTE', '2') == '2': parte2(nav)
 shutil.rmtree(tmp)

@@ -1,0 +1,10 @@
+/* Presentes e códigos (telas-presentes.js) */
+.laco{display:block;width:44px;height:44px;flex:none}.portaPresentes .laco{width:26px;height:26px}
+.portaPresentes em{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#c8472f;color:#fff;font:400 14px/24px Lilita;text-align:center}
+.cartaoPresente{display:flex;align-items:center;gap:11px;margin:0 0 10px;padding:12px;border-radius:18px;background:var(--creme);box-shadow:0 3px 0 #dcc393}
+.cartaoPresente .meio{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cartaoPresente b{font:400 18px/1.2 Lilita}.cartaoPresente span{font-size:14.500px;line-height:1.25;overflow-wrap:anywhere}.cartaoPresente small{font-size:13px;color:var(--suave)}.cartaoPresente .menor{flex:none}
+.semPresente{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 4px;text-align:center}.semPresente .laco{opacity:.55}.semPresente p{margin:0;color:var(--suave)}
+.resgate h3{margin-top:16px}.resgate .campo{text-transform:uppercase;letter-spacing:2px;text-align:center;font:400 20px Lilita}.resgate .campo::placeholder{text-transform:none;letter-spacing:0;font:700 16px Baloo}.resgate .principal{margin:0}
+.ganhouPresente .caixaPresente{display:grid;place-items:center;animation:abrePresente .5s cubic-bezier(.2,1.5,.4,1)}.ganhouPresente .laco{width:96px;height:96px}.ganhouPresente ul{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:7px}.ganhouPresente li{padding:10px;border-radius:14px;background:var(--creme);font:400 18px/1.2 Lilita}
+@keyframes abrePresente{0%{transform:scale(.4) rotate(-9deg);opacity:0}}@media (prefers-reduced-motion:reduce){.ganhouPresente .caixaPresente{animation:none}}
+.formularioConta .casas{margin:12px 0}.formularioConta p.centro:not(.detalhe){margin:4px 0 10px}.formularioConta .detalhe{margin-top:12px}

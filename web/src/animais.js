@@ -9,7 +9,8 @@ export function criarAnimais({ solto, giram, bate, G, V, E, caixa, cil, rnd }) {
   /** Monta: corpo parado, cabeça que mexe. pivo: onde o pescoço dobra. */
   const bicho = (x, z, ang, s, raio, corpo, pivo, cabeca, mexe, y = 0) => {
     if (raio) bate(x, z, raio * s);
-    const g = solto(corpo), h = solto(cabeca); g.add(h); h.position.set(...pivo); g.position.set(x, y, z); g.rotation.y = ang; g.scale.setScalar(s); const f = rnd(0, 9); giram.push((t) => mexe(h, t + f, g)); return g;
+    const alto = pivo[1] > 0.6 ? pivo[1] * 1.05 : 0, g = solto(corpo, [...pivo, alto]), h = solto(cabeca, [0, 0, 0, alto]); // corpo e cabeça somem juntos: a mesma esfera, no pescoço
+    g.add(h); h.position.set(...pivo); g.position.set(x, y, z); g.rotation.y = ang; g.scale.setScalar(s); const f = rnd(0, 9); giram.push((t) => mexe(h, t + f, g)); return g;
   };
   const olhar = (h, t) => { h.rotation.y = Math.sin(t * 0.37) * 0.45 * Math.max(0, Math.sin(t * 0.21)); h.rotation.z = Math.sin(t * 0.9) * 0.03; };
   const pastar = (fundo) => (h, t) => { const k = Math.max(0, Math.min(1, Math.sin(t * 0.28) * 3 + 0.4)); h.rotation.z = -fundo * k + Math.sin(t * 5) * 0.035 * k; h.rotation.y = Math.sin(t * 0.33) * 0.3 * (1 - k); };
