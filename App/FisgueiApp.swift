@@ -84,7 +84,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         }
         observador = NotificationCenter.default.addObserver(forName: .jogoNaTela, object: nil, queue: .main) { [weak web] aviso in
             let naTela = aviso.object as? Bool ?? true
-            web?.evaluateJavaScript("window.fisgueiPausa && window.fisgueiPausa(\(naTela ? "false" : "true"))", completionHandler: nil)
+            web?.evaluateJavaScript("\(Ponte.contador)window.fisgueiPausa && window.fisgueiPausa(\(naTela ? "false" : "true"))", completionHandler: nil)
         }
     }
 
@@ -93,8 +93,15 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 
     /// Entrega o progresso salvo ao jogo antes de ele começar.
+    /// Contador que corre até com o iPhone bloqueado e não muda quando se troca a data, com a data do mesmo instante.
+    /// O jogo compara os dois para saber a hora certa (`web/src/relogio.js`).
+    static var contador: String {
+        "window.fisgueiContinuo = { c: \(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) / 1_000_000), d: \(Int(Date().timeIntervalSince1970 * 1000)) }; "
+    }
+
     static func entregarProgresso(_ controller: WKUserContentController) {
         controller.removeAllUserScripts()
+        controller.addUserScript(WKUserScript(source: contador, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         for (nome, onde) in [("fisgueiSalvo", chave), ("fisgueiNuvem", chaveNuvem)] {
             guard let salvo = UserDefaults.standard.string(forKey: onde),
                   let json = try? JSONEncoder().encode(salvo),

@@ -132,7 +132,7 @@ vestirRegiao();
 
 // no navegador, uma conta de mentira (teste/conta-falsa.js) mostra as telas; no app, a de verdade
 const contaTeste = !window.webkit?.messageHandlers?.fisguei && window.fisgueiContaTeste;
-const nuvem = contaTeste ? contaTeste(estado, () => ui.contaMudou()) : criarNuvem(estado, { reabrir: () => naCapa || (fase === 'livre' && !provando && !parado && !ui.aberta()), mudou: () => ui.contaMudou() });
+const nuvem = contaTeste ? contaTeste(estado, () => ui.contaMudou()) : criarNuvem(estado, { reabrir: () => naCapa || (fase === 'livre' && !provando && !parado && !ui.aberta()), mudou: () => ui.contaMudou(), virou: () => { recado = renovarMissoes() || recado; } });
 const ui = criarUI(estado, {
   nuvem,
   /** Uma janela fechou: a tela volta para o que está acontecendo de verdade no jogo. */

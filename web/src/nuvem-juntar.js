@@ -6,7 +6,7 @@ import { xpNecessario } from './regras.js';
 export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida'];
 const ordenado = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? v.map(ordenado) : Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] != null).map((k) => [k, ordenado(v[k])]))) : v);
 /** Texto que só muda se o progresso mudou: não liga para ordem dos campos, relógio nem ajustes do aparelho. */
-export const retrato = (p) => { const d = { ...p }; for (const k of [...DAQUI, 'relogio', 'recebidos']) delete d[k]; return JSON.stringify(ordenado(d)); };
+export const retrato = (p) => { const d = { ...p }; for (const k of [...DAQUI, 'relogio', 'relogioDia', 'recebidos']) delete d[k]; return JSON.stringify(ordenado(d)); };
 
 const n = (v) => (typeof v === 'number' && isFinite(v) ? v : 0), igual = (a, b) => JSON.stringify(ordenado(a ?? null)) === JSON.stringify(ordenado(b ?? null));
 const soma = (b, a, s) => Math.max(0, +(n(s) + n(a) - n(b)).toFixed(4));
@@ -37,13 +37,14 @@ const REGRA = {
   varas: (b, a, s) => une(a, s), guardaRoupa: (b, a, s) => une(a, s), premios: (b, a, s) => une(a, s),
   equip: (b, a, s) => porChave(a, s, (k) => escolha(b?.[k], a?.[k], s?.[k])),
   tralha: (b, a, s) => porChave(a, s, (k) => maior(a?.[k], s?.[k])), medalhas: (b, a, s) => porChave(a, s, (k) => maior(a?.[k], s?.[k])), dicas: (b, a, s) => porChave(a, s, (k) => maior(a?.[k], s?.[k])),
-  licao: (b, a, s) => maior(a, s), relogio: (b, a, s) => maior(a, s), ofertaDia: (b, a, s) => maior(a, s), fugas: (b, a, s) => a ?? s,
+  licao: (b, a, s) => maior(a, s), relogio: (b, a, s) => maior(a, s), relogioDia: (b, a, s) => maior(a, s), ofertaDia: (b, a, s) => maior(a, s), fugas: (b, a, s) => a ?? s,
   conta: (b, a, s) => porChave(a, s, (k) => (CONTA[k] || (typeof (a?.[k] ?? s?.[k]) === 'number' ? soma : escolha))(b?.[k], a?.[k], s?.[k])),
   missoes: (b, a, s) => recente(a, s, 'dia', () => missoes(a, s)), semanal: (b, a, s) => recente(a, s, 'semana', () => tarefa(a, s)),
   carimbos: (b, a, s) => recente(a, s, 'semana', () => ({ ...s, dias: une(a.dias, s.dias), pago: !!(a.pago || s.pago) })),
   torneio: (b, a, s) => recente(a, s, 'semana', () => (n(a.kg) > n(s.kg) ? a : s)),
   evento: (b, a, s) => (!a ? s : !s ? a : a.chave === s.chave ? { ...s, feito: soma(b?.chave === a.chave ? b.feito : 0, a.feito, s.feito), pago: !!(a.pago || s.pago) } : a.chave === b?.chave ? s : a),
   brinde: (b, a, s) => (!a ? s : !s ? a : { ...s, inicio: menor(a.inicio, s.inicio), pegos: une(...[a, s].map((q) => (q.pegos || []).map((d) => d + q.inicio - menor(a.inicio, s.inicio)))) }),
+  presentes: (b, a, s) => ({ ...s, ...a }),
   viveiro: (b, a, s) => { const vagas = maior(a?.vagas, s?.vagas); return { ...s, ...a, vagas, dia: maior(a?.dia, s?.dia), peixes: (escolha(b?.peixes, a?.peixes, s?.peixes) || []).slice(0, vagas) }; },
 };
 
@@ -57,6 +58,11 @@ export function juntar(base, aparelho, servidor) {
   const r = porChave(a, s, (k) => (REGRA[k] || escolha)(b[k], a[k], s[k])); // campo desconhecido segue "escolha": nunca some
   let xp = Math.max(0, xpTotal(s) + xpTotal(a) - xpTotal(b)), nivel = 1; while (xp >= xpNecessario(nivel)) xp -= xpNecessario(nivel++);
   r.nivel = nivel; r.xp = xp;
+  // o mesmo presente entregue nos dois aparelhos: a soma contou duas vezes, desconta uma
+  for (const [id, p] of Object.entries(a.presentes || {})) if (s.presentes?.[id] && !b.presentes?.[id]) {
+    if (p.moedas) { r.moedas = Math.max(0, n(r.moedas) - p.moedas); r.conta.moedas = Math.max(0, n(r.conta.moedas) - p.moedas); }
+    if (p.isca && r.iscas) r.iscas[p.isca] = Math.max(0, n(r.iscas[p.isca]) - p.qtd);
+  }
   if (r.isca && r.isca !== 'minhoca' && !(r.iscas?.[r.isca] > 0)) r.isca = 'minhoca';
   return r;
 }

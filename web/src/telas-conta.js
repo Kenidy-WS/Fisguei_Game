@@ -1,5 +1,8 @@
 // Telas de entrada e de conta. Quem fala com o servidor é a nuvem (nuvem.js): aqui só o contrato da seção 4 de docs/NUVEM.md.
+// O e-mail serve a três lugares, com o mesmo formulário: entrar, entrar de novo (sessão vencida) e vincular. Ver "caminhos".
 // Sem nuvem ligada, nada disto aparece e o jogo abre direto na capa.
+import { telasDePresentes } from './telas-presentes.js';
+
 const LOGO = {
   apple: `<svg width="20" height="24" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.700 268.700c-.2-36.700 16.400-64.400 50-84.800-18.800-26.900-47.200-41.700-84.700-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z"/></svg>`,
   google: `<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>`,
@@ -63,35 +66,42 @@ export function telasDaConta(kit, telas) {
   abertura().addEventListener('scroll', () => { abertura().scrollTop = abertura().scrollLeft = 0; }); addEventListener('scroll', () => { if (!abertura().hidden) scrollTo(0, 0); });
   const aviso = () => { const p = el('p', 'erroConta'); p.setAttribute('role', 'alert'); p.hidden = true; return { p, dizer(t) { p.textContent = t; p.hidden = !t; } }; };
 
-  function pedirEmail() {
+  /** Onde o formulário aparece, quem manda e confere o código, e para onde vai depois. */
+  const janelaConta = (titulo, voltar, ...corpo) => { const area = el('form', 'formularioConta'); area.noValidate = true; area.append(...corpo); abrir(titulo, comVolta(voltar), area); return area; };
+  const caminhos = {
+    entrar: { titulo: 'Entrar com e-mail', folha: folhaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => entrada(), pronto: (r) => entrou(r.nova) },
+    voltar: { titulo: 'Entrar com e-mail', folha: janelaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => conta(), pronto: () => conta() },
+    vincular: { titulo: 'Vincular e-mail', folha: janelaConta, mandar: (e) => nuvem.ligarEmail(e), conferir: (e, c) => nuvem.confirmarEmail(e, c), sair: () => conta(), pronto: () => conta() },
+  };
+  function pedirEmail(por = caminhos.entrar) {
     const i = campo('Seu e-mail', { type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'none', autocorrect: 'off', placeholder: 'voce@exemplo.com', maxlength: 120, enterkeyhint: 'send' }), e = aviso(), b = el('button', 'principal', 'Receber código');
     i.value = enderecoAtual; i.oninput = () => e.dizer('');
-    const area = folhaConta('Entrar com e-mail', () => entrada(), i, e.p, b, el('p', 'detalhe centro', 'Enviaremos um código de 6 números. Não é preciso senha.'));
+    const area = por.folha(por.titulo, por.sair, i, e.p, b, el('p', 'detalhe centro', 'Enviaremos um código de 6 números. Não é preciso senha.'));
     area.onsubmit = async (ev) => {
       ev.preventDefault(); if (b.disabled) return; som.toque(); enderecoAtual = i.value.trim();
       if (!/^\S+@\S+\.\S{2,}$/.test(enderecoAtual)) return e.dizer(ERRO.email);
-      b.disabled = true; b.innerHTML = `${BOIA}Enviando...`; const r = await nuvem.pedirCodigo(enderecoAtual).catch(() => ({ erro: 'recusou' })); if (!area.isConnected) return;
+      b.disabled = true; b.innerHTML = `${BOIA}Enviando...`; const r = await por.mandar(enderecoAtual).catch(() => ({ erro: 'recusou' })); if (!area.isConnected) return;
       b.disabled = false; b.textContent = 'Receber código';
-      if (r.ok) return pedirCodigo(); e.dizer(r.erro === 'espera' ? `Aguarde ${r.segundos || 60} segundos para pedir outro código.` : erroDe(r.erro));
+      if (r.ok) return pedirCodigo(por); e.dizer(r.erro === 'espera' ? `Aguarde ${r.segundos || 60} segundos para pedir outro código.` : erroDe(r.erro));
     };
     focar(i);
   }
-  function pedirCodigo() {
+  function pedirCodigo(por) {
     const i = campo('Código de 6 números', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '000000', pattern: '[0-9]*' }), e = aviso(), de = el('p', 'centro', 'Enviado para '), b = el('button', 'secundario', 'Reenviar código');
     const casas = el('div', 'casas'); for (let n = 0; n < 6; n++) casas.append(el('i')); casas.append(i);
     /** As seis casas são só desenho: quem recebe o toque, o teclado e o código do e-mail é o campo por cima. */
     const pintar = () => { [...casas.querySelectorAll('i')].forEach((c, n) => { c.textContent = i.value[n] || ''; c.className = n < i.value.length ? 'cheia' : n === i.value.length ? 'vez' : ''; }); };
     i.classList.add('codigo'); i.removeAttribute('placeholder'); pintar(); de.append(el('b', null, enderecoAtual)); b.type = 'button';
-    const area = folhaConta('Digite o código', pedirEmail, de, casas, e.p, b); let conferindo = false, vez = 0;
+    const area = por.folha('Digite o código', () => pedirEmail(por), de, casas, e.p, b); let conferindo = false, vez = 0;
     const espera = (s) => { const n = ++vez; b.disabled = true; const passo = () => { if (n !== vez || !b.isConnected) return; if (s <= 0) { b.disabled = false; b.textContent = 'Reenviar código'; return; } b.textContent = `Reenviar em ${s--} s`; setTimeout(passo, 1000); }; passo(); };
     const conferir = async () => {
       if (conferindo || i.value.length < 6) return; conferindo = true; i.readOnly = true; e.dizer(''); area.classList.add('esperando');
-      const r = await nuvem.confirmarCodigo(enderecoAtual, i.value).catch(() => ({ erro: 'recusou' })); conferindo = false; if (!area.isConnected) return; i.readOnly = false; area.classList.remove('esperando');
-      if (r.ok) return entrou(r.nova); if (r.erro !== 'semInternet') i.value = ''; pintar(); casas.classList.remove('errou'); void casas.offsetWidth; casas.classList.add('errou'); e.dizer(erroDe(r.erro)); focar(i);
+      const r = await por.conferir(enderecoAtual, i.value).catch(() => ({ erro: 'recusou' })); conferindo = false; if (!area.isConnected) return; i.readOnly = false; area.classList.remove('esperando');
+      if (r.ok) return por.pronto(r); if (r.erro !== 'semInternet') i.value = ''; pintar(); casas.classList.remove('errou'); void casas.offsetWidth; casas.classList.add('errou'); e.dizer(r.erro === 'espera' ? 'Muitas tentativas. Aguarde um minuto e tente novamente.' : erroDe(r.erro)); focar(i);
     };
     i.oninput = () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); pintar(); casas.classList.remove('errou'); if (i.value) e.dizer(''); conferir(); };
     area.onsubmit = (ev) => { ev.preventDefault(); conferir(); };
-    b.onclick = async () => { som.toque(); b.disabled = true; const r = await nuvem.pedirCodigo(enderecoAtual).catch(() => ({ erro: 'recusou' })); if (!b.isConnected) return; i.value = ''; pintar(); if (!r.ok && r.erro !== 'espera') { b.disabled = false; return e.dizer(erroDe(r.erro)); } espera(r.segundos || 60); };
+    b.onclick = async () => { som.toque(); b.disabled = true; const r = await por.mandar(enderecoAtual).catch(() => ({ erro: 'recusou' })); if (!b.isConnected) return; i.value = ''; pintar(); if (!r.ok && r.erro !== 'espera') { b.disabled = false; return e.dizer(erroDe(r.erro)); } espera(r.segundos || 60); };
     espera(60); focar(i);
   }
   function pedirNome() {
@@ -120,13 +130,13 @@ export function telasDaConta(kit, telas) {
     const quem = html('div', 'donoConta', `<div><b></b><span>Nível ${estado.nivel}, ${pegos()}</span></div>`); quem.querySelector('b').textContent = estado.nome || 'Pescador'; quem.prepend(telas.quadroDele()); quem.lastElementChild.append(selo() || '');
     const partes = [quem], ex = explicacao(); if (ex) partes.push(html('p', 'recadoConta', `${SEM}<span>${ex}</span>`)); if (recado) partes.push(el('p', 'erroConta', recado));
     const tem = nuvem.formas(), pode = nuvem.formasDisponiveis();
-    if (nuvem.situacao() === 'expirou') for (const f of pode.filter((x) => tem[x] && x !== 'email')) { const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`); b.onclick = async () => { som.toque(); b.disabled = true; const r = await nuvem.entrar(f).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : erroDe(r.erro)); }; partes.push(b); }
-    const so = Object.values(tem).filter(Boolean).length < 2;
+    if (nuvem.situacao() === 'expirou') for (const f of pode.filter((x) => tem[x])) { const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`); b.onclick = async () => { som.toque(); if (f === 'email') return pedirEmail(caminhos.voltar); b.disabled = true; const r = await nuvem.entrar(f).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : erroDe(r.erro)); }; partes.push(b); }
+    const so = Object.values(tem).filter((v) => v === true).length < 2; // 'junto': o e-mail que já veio com a Apple ou o Google entra aqui, e não há o que desvincular
     partes.push(grupo('Acesso vinculado', ...pode.map((f) => {
       const l = html('div', 'linha', `<i class="marcaForma ${f}">${LOGO[f]}</i><b>${FORMA[f][0]}</b>`), sim = !!tem[f];
-      if (sim && so) { l.append(html('span', 'vinculado', `${icone('certo', 14)}Conectado`)); return l; }
+      if (sim && (so || tem[f] === 'junto')) { l.append(html('span', 'vinculado', `${icone('certo', 14)}Conectado`)); return l; }
       const b = el('button', 'liga' + (sim ? ' sim' : ''), sim ? 'Desvincular' : 'Vincular'); b.setAttribute('aria-label', `${sim ? 'Desvincular' : 'Vincular'} ${FORMA[f][0]}`);
-      b.onclick = async () => { som.toque(); b.disabled = true; const r = await (sim ? nuvem.desligar(f) : nuvem.ligar(f)).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : r.erro === 'semInternet' ? 'Conecte-se à internet para alterar o acesso.' : r.erro === 'recusou' ? 'Não foi possível concluir. Tente novamente.' : erroDe(r.erro)); };
+      b.onclick = async () => { som.toque(); if (f === 'email' && !sim) return pedirEmail(caminhos.vincular); b.disabled = true; const r = await (sim ? nuvem.desligar(f) : nuvem.ligar(f)).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : r.erro === 'semInternet' ? 'Conecte-se à internet para alterar o acesso.' : r.erro === 'recusou' ? 'Não foi possível concluir. Tente novamente.' : erroDe(r.erro)); };
       l.append(b); return l;
     })));
     abrir('Conta', comVolta(abrirAjustes), ...partes);
@@ -153,6 +163,11 @@ export function telasDaConta(kit, telas) {
     entrada: () => { if (!ligada() || !nuvem.precisaEntrar()) return false; entrada(); return true; }, selo,
     atalhoConta: () => (ligada() ? [cartaoConta()] : []),
     saida: () => (ligada() ? [grupo('Sessão', porta('sair', 'Sair ou trocar de conta', '', () => sair(abrirAjustes)))] : []),
-    contaMudou() { document.querySelectorAll('.seloConta').forEach(pintarSelo); },
+    contaMudou() {
+      document.querySelectorAll('.seloConta').forEach(pintarSelo);
+      // o servidor ligou ou desligou uma forma de entrar com esta tela aberta
+      const q = capa().querySelector('.entrada'); if (q && !ocupado && !abertura().querySelector('.folhaConta') && [...q.querySelectorAll('.forma')].map((b) => b.classList[1]).join() !== nuvem.formasDisponiveis().join()) entrada();
+    },
+    ...telasDePresentes(kit),
   };
 }

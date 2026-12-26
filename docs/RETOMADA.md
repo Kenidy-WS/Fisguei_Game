@@ -26,7 +26,7 @@ O que falta até a loja está em `ROADMAP.md`.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | 0.20.0 enviada; próxima é o som |
-| Nuvem | `nuvem` | 11C, 11B e presentes prontos no ramo; falta aplicar a `0004` (confirmação do Kenidy) e ele configurar Google e e-mail |
+| Nuvem | `nuvem` | 11C, 11B e presentes **prontos para juntar**, banco no ar. Falta o Kenidy configurar Google e e-mail (`CONFIGURAR-LOGIN.md`) |
 | Visual | `visual` | fazendo ícone de iscas e cor por peça |
 
 Recados entre eles: seção 9 de `NUVEM.md`. Quem sobe o número da versão é quem envia.
