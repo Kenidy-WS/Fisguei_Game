@@ -25,7 +25,7 @@ export const TRALHA = [
 /** Compra única: liga e desliga quando quiser. */
 export const EQUIPAMENTO = [
   { id: 'polarizado', nome: 'Óculos polarizado', icone: 'oculos', preco: 650, nivel: 3, texto: 'Deixa as sombras dos peixes mais nítidas e as mostra no minimapa.' },
-  { id: 'cadeira', nome: 'Cadeirinha de praia', icone: 'cadeira', preco: 380, nivel: 2, texto: 'O pescador senta para esperar. Você ganha 10% a mais de XP.' },
+  { id: 'cadeira', nome: 'Cadeirinha de praia', icone: 'cadeira', preco: 380, nivel: 2, texto: 'Fica montada onde ele para, e ele senta para pescar. 10% a mais de XP.' },
 ];
 /** Quanto a peça ajuda no grau dado, de 0 a 0,45. */
 export const efeito = (estado, id) => ((estado.tralha?.[id] || 0) * TRALHA.find((t) => t.id === id).por) / 100;
@@ -55,7 +55,7 @@ export const RISCO = {
 };
 export const xpNecessario = (nivel) => 120 + 420 * (nivel - 1);
 /** Moedas de um peixe, antes dos bônus do momento. */
-export const valorDe = (p, kg) => Math.round((4.7 + p.raridade ** 2 * 5.3) * (1 + (kg - p.min) / (p.max - p.min)));
+export const valorDe = (p, kg) => Math.round((5.8 + p.raridade ** 2 * 6.6) * (1 + (kg - p.min) / (p.max - p.min)));
 export const porteDe = (p, kg) => { const k = (kg - p.min) / (p.max - p.min); return k >= 0.72 ? 2 : k >= 0.32 ? 1 : 0; };
 export const PORTE = ['Pequeno', 'Bom', 'Troféu'];
 
@@ -98,7 +98,7 @@ export const FESTAS = [
   { id: 'pascoa', nome: 'Páscoa no Rancho', de: aPartirDaPascoa(-16), ate: aPartirDaPascoa(1), brinde: ['chapeu', 'coelho', 'Orelhas de coelho'], texto: 'Coelhos e ovos espalhados pelo mapa. Peixes de água rasa valem o dobro.', vale: (p) => p.zona === 'raso' },
   { id: 'aguas', nome: 'Semana da Água', de: 318, ate: 326, brinde: ['boia', '#7fe3ff', 'Boia gota-d’água'], texto: 'Cada objeto retirado do rio vale o triplo.', vale: () => false },
   { id: 'junina', nome: 'Arraial do Pescador', de: 601, ate: 705, brinde: ['chapeu', 'junina', 'Chapéu de arraial'], texto: 'Fogueira e bandeirinhas pelo mapa. Peixes pegos com massa valem o dobro.', vale: (p, isca) => isca === 'massa' },
-  { id: 'ipe', nome: 'Festa do Ipê', de: 901, ate: 930, brinde: ['corChapeu', '#f7d01e', 'Ipê-amarelo'], texto: 'Ipês floridos por todo o mapa. Peixes de escama valem o dobro.', vale: (p) => !p.arte.bigode },
+  { id: 'ipe', nome: 'Festa do Ipê', de: 901, ate: 930, brinde: ['chapeu', 'ipe', 'Coroa de ipê'], texto: 'Ipês floridos por todo o mapa. Peixes de escama valem o dobro.', vale: (p) => !p.arte.bigode },
   { id: 'criancas', nome: 'Semana da Criançada', de: 1003, ate: 1013, brinde: ['chapeu', 'helice', 'Boné de hélice'], texto: 'Pipas e cata-ventos pelo mapa. Peixes pequenos valem o dobro.', vale: (p) => p.max < 3 },
   { id: 'halloween', nome: 'Noite das Bruxas', de: 1017, ate: 1102, brinde: ['chapeu', 'bruxa', 'Chapéu de bruxa'], texto: 'Abóboras e fantasmas pelo mapa. Bagres e peixes noturnos valem o dobro.', vale: (p) => p.arte.bigode || p.noturno },
 ];

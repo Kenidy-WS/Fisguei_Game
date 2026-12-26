@@ -165,6 +165,8 @@ export const som = {
   molinete: (tensao = 0) => tom(300 + tensao * 420, 0.035, 'triangle', 0.045 + tensao * 0.03),
   puxao: () => { tom(170, 0.28, 'sine', 0.2, 0, -70); sopro(0.4, 600, 220, 0.06, 0.12); },
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
+  // à espera da aprovação do Kenidy na página de sons: por ora usam os que já existiam
+  salto: () => som.agua(), fricao: () => som.molinete(0.15), tambor() {},
   pegou: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.34, 'triangle', 0.18, i * 0.1)),
   foto: () => { sopro(0.09, 2600, 1400, 0.12, 0.004, 0, 'bandpass'); sopro(0.12, 1800, 900, 0.1, 0.004, 0.1, 'bandpass'); },
   moeda: () => { tom(988, 0.1, 'triangle', 0.13); tom(1319, 0.24, 'triangle', 0.13, 0.08); },

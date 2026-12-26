@@ -232,7 +232,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
 }
 
 /** Comprimento na cena, pelos centímetros: o pequeno parece pequeno e o gigante, gigante, sem sumir nem tomar a tela. */
-export const tamanhoNaCena = (p, kg) => THREE.MathUtils.clamp(0.139 * centimetros(p, kg) ** 0.58, 0.55, 2.75);
+export const tamanhoNaCena = (p, kg) => THREE.MathUtils.clamp(0.097 * centimetros(p, kg) ** 0.6, 0.36, 2.7);
 
 const FLAT = new THREE.MeshBasicMaterial({ color: '#a3997c', side: THREE.DoubleSide });
 /** Foto do modelo para o álbum, de lado, um pouco de cima. */
