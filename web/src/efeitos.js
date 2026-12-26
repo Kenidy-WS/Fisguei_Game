@@ -37,7 +37,12 @@ export function criarSombras(cena, inicial, perto) {
     assustar(s) { s.f.destino = ponto(); s.f.v = 3; },
     /** O peixe da sombra foi pego: outro aparece em outro lugar. */
     trocar() { if (atraido) { atraido.m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012); atraido.destino = ponto(); atraido.m.visible = true; porte(atraido); atraido = null; } },
-    seguir(alvo) { if (atraido) atraido.alvo.copy(alvo); },
+    /** O peixe avalia a isca: longe, rodeia; interessado, encosta. k de 0 a 1. */
+    rodear(alvo, k, provando, t) {
+      if (!atraido) return;
+      const r = provando ? 0.15 : 0.35 + Math.max(0, 1 - k) * 1.9, a = t * (0.55 + k * 0.5) + atraido.s * 7, x = alvo.x + Math.cos(a) * r, z = alvo.z + Math.sin(a) * r;
+      atraido.roda = r > 0.7; if (mapa.d(x, z) > 0.25) atraido.alvo.set(x, NIVEL_AGUA, z); else atraido.alvo.copy(alvo);
+    },
     atrair(alvo) {
       atraido = lista.reduce((a, b) => (a.m.position.distanceTo(alvo) < b.m.position.distanceTo(alvo) ? a : b));
       atraido.alvo = alvo.clone();
@@ -60,11 +65,11 @@ export function criarSombras(cena, inicial, perto) {
         if (!preso && perto && f.m.position.distanceTo(perto) > 17) { f.m.position.copy(ponto()).setY(NIVEL_AGUA + 0.012); f.destino = ponto(); }
         const d = (preso ? f.alvo : f.destino).clone().sub(f.m.position).setY(0);
         const dist = d.length();
-        if (preso && dist < 0.62) continue;
+        if (preso && dist < (f.roda ? 0.12 : 0.62)) continue;
         if (!preso && dist < 0.3) { f.destino = ponto(); f.v = 0.35 + Math.random() * 0.4; continue; }
         const quer = Math.atan2(-d.z, d.x);
         f.ang += Math.atan2(Math.sin(quer - f.ang), Math.cos(quer - f.ang)) * Math.min(1, dt * 2.5);
-        const passo = (preso ? 1.4 : f.v) * dt;
+        const passo = (preso ? (dist > 2.6 ? 2 : 1.25) : f.v) * dt;
         if (!preso && mapa.d(f.m.position.x + Math.cos(f.ang) * 0.6, f.m.position.z - Math.sin(f.ang) * 0.6) < 0.2) f.destino = ponto();
         f.m.position.x += Math.cos(f.ang) * passo; f.m.position.z -= Math.sin(f.ang) * passo;
         f.m.rotation.y = f.ang + Math.sin(t * 7 * f.v + f.s * 9) * 0.12;

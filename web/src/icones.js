@@ -54,6 +54,11 @@ const D = {
   viveiro: `<path d="M8 12h48v38c0 4-2 6-6 6H14c-4 0-6-2-6-6z" ${f}/><path d="M13 20c5-4 8-4 13 0s8 4 13 0 8-4 12 0" ${r} stroke-width="3.500"/>${peixe(33, 38, .72, l)}`,
   camisas: `<path d="M21 7c2 7 5 11 11 14 6-3 9-7 11-14l9 5c3 2 4 4 3 7l-3 10v26c0 2-1 3-3 3H15c-2 0-3-1-3-3V29L9 19c-1-3 0-5 3-7z" ${f}/>`,
   vara: `<path d="M8 58L52 8" ${t} stroke-width="5.500"/><path d="M8 58l11-13" ${t} stroke-width="11"/><circle cx="29" cy="43" r="8" ${f}/><path d="M52 8c4 14 2 24-1 34" ${t} stroke-width="2.600"/><path d="M51 42c0 8-9 8-8 1" ${t} stroke-width="3.500"/>`,
+  solta: `<path d="M18 62c-6-6-10-13-14-20-2-4 3-7 6-4l6 6V24c0-5 7-5 7 0v14h2V18c0-5 7-5 7 0v20h2V21c0-5 7-5 7 0v18h2V27c0-5 7-5 7 0v18c0 8-3 13-7 17z" ${f}/><path d="M56 26V6M48 13l8-9 8 9" transform="translate(-3 0)" ${t} stroke-width="5"/>`,
+  relogio: `<circle cx="32" cy="34" r="25" ${f}/><path d="M32 19v16l11 7" ${r} stroke-width="6"/><path d="M25 5h14" ${t} stroke-width="6"/>`,
+  dedo: `<path d="M23 62c-5-7-10-12-14-19-2-4 3-8 7-4l6 6V20c0-6 9-6 9 0v16c12 0 24 2 24 12 0 6-2 10-4 14z" ${f}/><path d="M14 20a13 13 0 1 1 25 0M6 22a21 21 0 1 1 41 0" ${t} stroke-width="4.500"/>`,
+  arrasta: `<path d="M26 32H6M14 21L4 32l10 11M38 32h20M50 21l10 11-10 11" ${t} stroke-width="7.500"/><circle cx="32" cy="32" r="8" ${f}/>`,
+  perdeu: `${peixe(38, 38, 1.15, f)}<path d="M8 4c2 14 14 12 14 24M4 8c6 4 10 4 14 2" ${t} stroke-width="4.500"/>`,
   estrela: `<path d="M32 5l8 17 19 2-14 13 4 19-17-9-17 9 4-19L5 24l19-2z" ${f}/>`,
 };
 export const icone = (nome, tam = 24) => `<svg class="ic" width="${tam}" height="${tam}" viewBox="0 0 64 64" aria-hidden="true">${D[nome]}</svg>`;
