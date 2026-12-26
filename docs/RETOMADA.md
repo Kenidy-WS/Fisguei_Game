@@ -26,7 +26,7 @@ O que falta até a loja está em `ROADMAP.md`.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | 0.20.0 enviada; próxima é o som |
-| Nuvem | `nuvem` | fazendo 11C, 11B e presentes |
+| Nuvem | `nuvem` | 11C, 11B e presentes prontos no ramo; falta aplicar a `0004` (confirmação do Kenidy) e ele configurar Google e e-mail |
 | Visual | `visual` | fazendo ícone de iscas e cor por peça |
 
 Recados entre eles: seção 9 de `NUVEM.md`. Quem sobe o número da versão é quem envia.
@@ -41,7 +41,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.19.0. Antes d
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
 | Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `achados.js`, `vitrine.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
-| Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
+| Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
 ## Modelos e artes
@@ -52,6 +52,6 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.19.0. Antes d
 
 ## Comandos
 - **Testar no navegador:** `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
-- **Junção de progresso:** `cd web && npm run teste-juntar`. **Conta de ponta a ponta:** topo de `supabase/testes/ponta_a_ponta.py`.
+- **Junção de progresso:** `cd web && npm run teste-juntar`. **Hora:** `npm run teste-relogio`. **Conta de ponta a ponta:** topo de `supabase/testes/ponta_a_ponta.py`.
 - **Economia e pescaria:** topo de `ferramentas/economia.js` e de `ferramentas/pesca.js`.
 - **Enviar ao TestFlight:** `git push -f origin main:testflight`.
