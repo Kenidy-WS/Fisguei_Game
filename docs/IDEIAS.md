@@ -317,3 +317,4 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | Passar ao Chat Nuvem o que falta para bloquear e desbloquear | pedido em `NUVEM.md` §11 |
 | Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
 | Apagar os sete artefatos antigos | feito |
+| 17:46: óculos polarizado é acessório: só em Vestuário > Acessórios (toque põe ou tira), sem botão próprio como a cadeirinha | no protótipo |
