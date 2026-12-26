@@ -2,6 +2,8 @@
 
 Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde entrou. Não apagar.
 
+**Versão ao lado = está no jogo.** Da 0.20.0 em diante, falta ele validar no iPhone o que não comentou.
+
 ## Feito
 | Data | Ideia | Versão |
 |---|---|---|
@@ -52,7 +54,7 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 | Ranking dos peixes por peso e tamanho: seus maiores de cada espécie, já que cada captura é diferente (hoje só o recorde é guardado) (aba Maiores do álbum) | 0.13.0 |
 | 25/12 | Evolução da tralha e do personagem: começar com o básico (vara de bambu) e ir melhorando; equipamentos além da vara que ajudam na pesca, cada um com seu atributo | 0.13.0 |
 | 25/12 | Um mapa principal maior, que sirva de base; depois expandir os outros (Lago; expandir os outros depois) | 0.13.0 |
-| 25/12 | Novas mecânicas e novidades (lista em `ANALISE.md`) (faltam as que dependem de servidor) | 0.13.0 |
+| 25/12 | Novas mecânicas e novidades (lista em `historico/ANALISE.md`) (faltam as que dependem de servidor) | 0.13.0 |
 | 25/12 | Travadinhas ao deslizar e ao arremessar | 0.13.0 |
 | 25/12 | Linha passava por baixo de barranco e ponte | 0.13.0 |
 | 25/12 | Tela de carregamento fraca e tela inicial vazia demais | 0.13.0 |
@@ -99,23 +101,27 @@ Tudo o que ele pede entra aqui na hora, com data. Ao virar versão, marcar onde 
 | 25/12 20:54 | Atualizar toda a documentação, verificar inconsistências e limpar o repositório | feito em 25/12 |
 
 ## Em aberto
+A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
+
 | Data | Ideia | Quando |
 |---|---|---|
-| 25/12 | Sons gravados e trilha por região (só material livre para vender) | **aprovado, próxima onda** |
-| 25/12 | Entrar com Google e com e-mail | 11B |
-| 25/12 | Hora do servidor | 11C |
+| 26/12 | Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois; destino para as moedas | proposta pronta, **falta ele aprovar** |
+| 26/12 | Litoral lento ao arrastar o mapa | água aliviada na 0.21.2; **falta ele confirmar no iPhone** |
+| 26/12 | Litoral pequeno; depois, expandir os outros mapas como o Lago | onda "Mapas maiores" |
+| 25/12 | Som de moeda melhor, "mais moeda mesmo" | a procurar; só entra com aprovação dele |
+| 25/12 | 25/12 | Entrar com Google e com e-mail | pronto no código; falta configurar |
+| 25/12 | Liberar itens nos próximos desenvolvimentos | já dá pelos presentes (`PRESENTES.md`); falta provar um |
+| 25/12 | Administração: painel próprio e festas pelo servidor | depois do lançamento; por enquanto, o painel do Supabase |
 | 24/12 | Monetização leve (`PROJETO.md`) | antes da loja |
 | 24/12 | Beta externo no TestFlight para um amigo | antes da loja |
 | 25/12 | Avaliar outros nomes e slogans. Já existem fisguei.com.br (marketplace de pesca), o app Fisgou e a loja Beliscou (Sinop); falta busca no INPI | antes da loja |
-| 25/12 | Expandir os outros mapas, como o Lago | melhoria |
+| 25/12 | Amigos e perfil, para ver o álbum um do outro | onda 4 do `ROADMAP.md`; não começou |
+| 25/12 | Ver outros jogadores no mapa; pescar em dupla | depois do lançamento |
 | 25/12 | Outros estabelecimentos no mapa, além do armazém | melhoria |
 | 25/12 | Mais modelos de vara e mais skins | melhoria |
-| 25/12 | Amigos dentro do jogo, para ver o álbum um do outro | depois do lançamento |
-| 25/12 | Ver outros jogadores no mapa | depois do lançamento |
-| 25/12 | Pescar em dupla com um amigo | depois do lançamento |
 | 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
 
-## Ideias de 25/12 à noite (via `PLANO-IDEIAS.md`), plano aprovado em 25/12 21:58
+## Ideias de 25/12 à noite (via `historico/PLANO-IDEIAS.md`), plano aprovado em 25/12 21:58
 Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
 
 | Data | Ideia dele | Situação |
@@ -127,22 +133,21 @@ Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
 | 25/12 | Não fica claro quando segurar e quando soltar | **0.20.0** (falta ele validar) |
 | 25/12 | Frases da briga embaixo, perto do botão, e rápidas demais | **0.20.0** (falta ele validar) |
 | 25/12 | Barra "Linha" com visual fraco | **0.20.0** (falta ele validar) |
-| 25/12 | Ícone de iscas confuso | Chat Visual |
-| 25/12 | Ícone de iscas: anzol com linha, escolhido entre as opções | ramo `visual`, pronto |
-| 25/12 | Slogan maior, em proporção com a marca | ramo `visual`, pronto |
-| 25/12 | Telas de carregamento e início novas, mais rústicas e com personalidade; tirar o cartão de perfil do início; botão "Pescar" com a identidade do jogo | protótipo do Chat Visual, em escolha |
-| 26/12 | Carregamento com arte fixa de pôr do sol, na mesma linhagem do início; barra de corda com boia | protótipo do Chat Visual |
-| 26/12 | Início acompanha o mapa e a hora do jogo; ao tocar em Pescar, o boneco já entra no mapa, sem corte | protótipo do Chat Visual |
-| 26/12 | Tirar a saudação ("Boa noite, nome") do carregamento; no lugar, frases curtas de pesca | sai com as telas novas |
-| 26/12 | Tirar o botão de som do início: não há som nessa tela | sai com as telas novas |
-| 25/12 | Roupas com cor fixa por enquanto; talvez trocar só a cor de acessório, mais tarde | em pausa |
+| 25/12 | Ícone de iscas: anzol com linha, escolhido entre as opções | 0.21.0 |
+| 25/12 | Slogan maior, em proporção com a marca | 0.21.0 |
+| 25/12 | Telas de carregamento e início novas, mais rústicas e com personalidade; tirar o cartão de perfil do início; botão "Pescar" com a identidade do jogo | 0.21.2 |
+| 26/12 | Carregamento com arte fixa de pôr do sol, na mesma linhagem do início; barra de corda com boia | 0.21.2 |
+| 26/12 | Início acompanha o mapa e a hora do jogo; ao tocar em Pescar, o boneco já entra no mapa, sem corte | 0.21.2 |
+| 26/12 | Tirar a saudação ("Boa noite, nome") do carregamento; no lugar, frases curtas de pesca | 0.21.0 e 0.21.2 |
+| 26/12 | Tirar o botão de som do início: não há som nessa tela | 0.21.0 e 0.21.2 |
+| 25/12 | Roupas com cor fixa por enquanto; talvez trocar só a cor de acessório, mais tarde | cor fixa, decidido em 25/12 |
 | 25/12 | Tamanho e peso dos peixes fora do real (ex.: mandi) e tamanho do peixe na captura | **0.20.0** (falta ele validar) |
-| 25/12 | Sons sutis de arremesso, recolhimento e passos | junto da onda de som |
-| 25/12 | Trocar peças dos conjuntos uma a uma (já dá) e mudar a cor delas (só o chapéu tem) | a decidir |
-| 25/12 | Administração: presentes para todos, códigos de presente, festas pelo servidor | tela do jogador agora (Chat Nuvem); painel próprio, depois; por enquanto, o do Supabase |
+| 25/12 | Sons sutis de arremesso, recolhimento e passos | 0.21.0 |
+| 25/12 | Trocar peças dos conjuntos uma a uma (já dá) e mudar a cor delas (só o chapéu tem) | conjunto de cor fixa; cor livre só no chapéu, na vara e na boia (0.21.0) |
+| 25/12 | Administração: presentes para todos, códigos de presente, festas pelo servidor | tela do jogador na 0.21.0; painel próprio, depois |
 | 25/12 | Multiplayer: amigos e pescar junto | depois do lançamento |
 | 25/12 21:32 | Itens liberados na conta dele, para validar tudo sem progredir como jogador comum | **feito em 25/12**, direto no servidor |
-| 25/12 21:32 | Ter como liberar itens também nos próximos desenvolvimentos | a planejar, junto dos presentes |
+| 25/12 21:32 | Ter como liberar itens também nos próximos desenvolvimentos | pelos presentes, desde a 0.21.0 |
 | 25/12 21:59 | Dicas na tela: não é contra cartão, a forma antiga é que estava ruim; posição e uso melhores, com cara profissional | **0.20.0** (falta ele validar) |
 
 ## Teste da 0.20.0 e pedidos de 25/12, 23:26 a 26/12, 00:13
@@ -154,7 +159,7 @@ Todos do Kenidy. "0.21.0" quer dizer feito, falta ele validar no iPhone.
 | Selo da captura cortado no canto; pescador dando pulinhos | 0.21.0 |
 | Carregamento trava e volta | 0.21.0 |
 | Tirar a saudação do início; tirar o ícone de som; slogan maior | 0.21.0 |
-| **Detesta a tela de início**: quer uma nova, feita pelo chat Visual | Chat Visual |
+| **Detesta a tela de início**: quer uma nova, feita pelo chat Visual | 0.21.2 |
 | Dicas repetitivas e mal colocadas; "Arraste para girar" só 2 ou 3 vezes | 0.21.0 |
 | Peixe invisível à noite; tamanho na captura igual ao informado | 0.21.0 |
 | Peixe deve começar com a barriga para dentro, virada para o pescador | 0.21.0 |
@@ -166,8 +171,6 @@ Todos do Kenidy. "0.21.0" quer dizer feito, falta ele validar no iPhone.
 | Linha de pesca mais fina | 0.21.0 |
 | Aprovar os sons e volumes antes de entrar no jogo; passos bem sutis | feito em 25/12, 23:48; 0.21.0 |
 | Som e música entrando aos poucos, "alguns bons segundos" | 0.21.0 |
-| Mais opções de cada som, para alternar | melhoria |
-| Som de moeda melhor, "mais moeda mesmo": o atual é o que menos gostou | a procurar |
 | Se os sons gravados não mantiverem o nível do cenário, voltar aos antigos e só completar o que faltava | ele decide na 0.21.0; volta tirando a linha em `MESA` (`sons.js`) |
 | Tuiuiú sem o corpo na captura | 0.21.0 |
 | Convite de notificações aparecia para quem já tinha ativado | 0.21.0 |
@@ -184,7 +187,7 @@ A briga "até que tá interessante".
 | Acessórios de lugares diferentes devem se combinar; marcas de seleção erradas; conferir outras telas | 0.21.1 |
 | Cor azul do Armário não combina com o jogo | 0.21.1 |
 | Tela desliza e volta ao trocar de aba | 0.21.1, em todas as janelas |
-| Mais músicas de fundo, uma mais animada, talvez uma por mapa; gosta da atual, "reflexiva" | amostras para ele escolher; entra depois da aprovação |
+| Mais músicas de fundo, uma mais animada, talvez uma por mapa; gosta da atual, "reflexiva" | 0.21.2 |
 
 ## Pedidos de 26/12, 09:38 a 10:00
 | Ideia ou defeito | Situação |
@@ -205,16 +208,21 @@ A briga "até que tá interessante".
 | Amigos e perfil: como está? | nada feito; ver `ROADMAP.md` |
 | Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | avaliada em 26/12; proposta em `ROADMAP.md`, à espera dele |
 
+## Pedido de 26/12, 10:57
+| Ideia | Situação |
+|---|---|
+| Atualizar o repositório, organizar os documentos, revisar inconsistências e dar o texto para um chat novo | feito em 26/12 |
+
 ## Pedidos ao Chat Visual, 26/12
 | Ideia ou defeito | Situação |
 |---|---|
-| Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | aprovado; 0.21.2 |
+| Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | 0.21.2 |
 | Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | 0.21.2 |
 | Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | escolha dele: fala do pescador para dicas, bilhete no anzol para novidades; 0.21.2 |
 | Avisos não podem cobrir o pescador nem a ação, e devem surgir com transição mais lenta (26/12, 09:58) | 0.21.2 |
 
 ## Sugestões do Duet, não são pedidos dele
-Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
+Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 
 ## Sugestões do Chat Jogo, à espera dele
 - Mais varas e roupas para depois da Amazônia.

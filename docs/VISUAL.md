@@ -17,7 +17,7 @@
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
 ## Situação em 26/12/2026
-**Tudo o que ele pediu está entregue e no TestFlight, na 0.21.2.** No ramo `visual` só resta uma linha por juntar: "Mordeu!" esconde a palavra curta anterior ("Peixe grande!"), para não ficarem uma sobre a outra.
+**Tudo o que ele pediu está entregue e no TestFlight, na 0.21.2.** Só um ajuste no `main` espera a próxima versão: "Mordeu!" esconde a palavra curta anterior ("Peixe grande!"), para não ficarem uma sobre a outra.
 
 **Falta ver no iPhone:**
 1. Passagem do carregamento (vídeo) para o início, sem travar.
@@ -48,7 +48,9 @@
 | 5 | Pescador refeito | na 0.16.0 |
 | 6 | Telas de entrada e conta | na 0.16.0; no ar desde a 0.18.0, textos e Ajustes revistos na 0.19.0 |
 
-No ar desde a 0.16.0. Falta em todas: a aprovação dele e a medida de fluidez no iPhone.
+No ar desde a 0.16.0. No iPhone, a 0.21.0 rodou a 55 a 57 quadros por segundo. Falta medir a 0.21.2, em especial o Litoral.
+
+**Tudo do ramo `visual` está no `main`, na 0.21.2.** Sem entrega pendente. O tamanho dos mapas é do Chat Jogo.
 
 ## O que mudou
 ### Onda 1 (25/12, 0.16.0)
@@ -117,8 +119,12 @@ Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa
 - **Testado no navegador:** cinco regiões, 393x852 e 375x667, parado, na espera e na briga; toques, objeto achado e tutorial. **Não testado:** iPhone.
 
 ## Como testar
-Capturas no navegador: `ferramentas/visual/LEIAME.md`. Não medem fluidez; isso só no iPhone. Compilação do app a partir do ramo: `gh workflow run build.yml --ref visual`.
+Capturas no navegador para avaliar o visual: `ferramentas/visual/LEIAME.md`. Robô do Chat Jogo, que pesca e abre todas as telas: `ferramentas/robo/`. Não medem fluidez; isso só no iPhone. Compilação do app a partir do ramo: `gh workflow run build.yml --ref visual`.
+
+## Trabalhar junto com os outros chats
+- Trazer o `main` com `git fetch` e `git merge origin/main`, sem `rebase`, antes de começar e antes de entregar.
+- **Nunca copiar pastas de um ramo para o outro** (`git checkout ramo -- docs`): em 26/12 isso apagou por instantes os documentos novos do Chat Jogo no `main`. Foi desfeito na hora, sem perda. Usar sempre junção.
+- Entregar com "pronto para juntar" na seção 9 de `NUVEM.md`. Quem junta o código e envia ao TestFlight é o Chat Jogo.
 
 ## Recados
-- **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
-- Recados novos ficam na seção 9 de `NUVEM.md`.
+Ficam na seção 9 de `NUVEM.md`.

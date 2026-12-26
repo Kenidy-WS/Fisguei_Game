@@ -7,7 +7,8 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 2. Ler `docs/PROJETO.md` (regras do jogo e decisões), `docs/IDEIAS.md` (pedidos) e `docs/ROADMAP.md`.
 3. Para envio à Apple, ler `docs/PUBLICACAO.md`.
 4. Há três chats no projeto: **Jogo** (`main`), **Nuvem** (`nuvem`) e **Visual** (`visual`). Ler `docs/NUVEM.md` (divisão de arquivos, contrato e recados) e assinar os commits com `[Jogo]`, `[Nuvem]` ou `[Visual]`.
-5. Se `docs/RETOMADA.md` apontar uma análise pendente, ler e combinar o plano antes de implementar.
+5. Se `docs/RETOMADA.md` apontar uma decisão pendente do Kenidy, perguntar antes de implementar.
+6. `docs/historico/` é só consulta: não é regra atual.
 
 ## Como trabalhar
 - Responder em português, tratando por "você", de forma direta (leitura no celular).
@@ -16,13 +17,18 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - Textos do jogo: tom profissional, claros e curtos, sem gíria nem frase de efeito (pedido dele em 25/12).
 - Verificar antes de afirmar. Dizer o que não foi testado.
 - Enviar ao TestFlight a última versão pronta, sem pedir confirmação (pedido do Kenidy em 24/12). Não precisa enviar cada versão intermediária.
-- Qualidade gráfica e fluidez são prioridade; testar com capturas de tela antes de enviar.
+- Qualidade gráfica e fluidez são prioridade; testar com capturas de tela antes de enviar (`ferramentas/robo/`, comandos em `docs/RETOMADA.md`).
+- Antes de cada envio, criar o ramo `estavel-<versão que está no ar>`. Quem sobe o número da versão é quem envia.
+- Som ou música nova só entra com a aprovação dele.
+- Avisos de ensino aparecem uma vez: usar `dica()` de `ui.js`.
 - Ao fim de cada onda, atualizar `docs/RETOMADA.md`.
 - Toda ideia ou pedido do Kenidy vai na hora para `docs/IDEIAS.md` (pedido dele em 24/12).
 - Decisão nova ou alterada vai para `docs/PROJETO.md`.
 
 ## Técnica
 - Jogo em Three.js 3D (`web/`, empacotado com esbuild), dentro de um app iOS SwiftUI + WKWebView (`App/`, `project.yml` com XcodeGen).
+- O número da versão fica em três lugares: `project.yml`, `VERSAO` em `web/src/ui.js` e `web/package.json`.
+- Trazer ramos com `git merge`, nunca `rebase` no `main`.
 - iOS primeiro. Android pode vir depois, reaproveitando o jogo.
 - GitHub Actions: compila a cada envio ao `main`; TestFlight com `git push -f origin main:testflight` ou disparo manual.
 - Arquivos do jogo embutidos no app (funciona offline, sem CDN).
