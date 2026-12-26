@@ -15,7 +15,7 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
-Última versão enviada: 0.21.2 (26/12/2026).
+Última versão enviada: 0.21.3 (26/12/2026).
 
 As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 

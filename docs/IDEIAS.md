@@ -233,6 +233,16 @@ A briga "até que tá interessante".
 | Perfil e amigos: já pode desenvolver | onda 3 |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
 
+## Pedidos de 26/12, 11:52 a 11:54
+Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
+
+| Ideia | Situação |
+|---|---|
+| Pirarucu | já existe: lendário da Amazônia, nível 9 |
+| Pesquisar peixes ícones que faltam e adicionar; expandir ao máximo espécies e variações | onda "Peixes novos", em `ROADMAP.md` |
+| Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | onda "Barco", em `ROADMAP.md` |
+| Lançamento perfeito dá vantagem? | dá (explicado a ele); hoje a tela não mostra o que ele ganha |
+
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 
