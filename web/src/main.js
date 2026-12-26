@@ -109,8 +109,8 @@ function aplicarLuz() {
 aplicarLuz();
 
 // boia e linha
-const tralha = criarBoia(), boia = tralha.grupo, anzol = criarAnzol(0.34);
-anzol.visible = false; cena.add(boia, anzol);
+const tralha = criarBoia(), boia = tralha.grupo;
+cena.add(boia, tralha.chicote);
 const PONTOS = 24;
 // linha com espessura na tela: a de 1 pixel sumia no iPhone
 const linhaGeo = new LineGeometry().setPositions(new Array(PONTOS * 3).fill(0));
@@ -663,14 +663,24 @@ function mostrarPeixe() {
   if (!peixe3d.guardado || !peixe3d.quente) { peixe3d.quente = true; renderer.compile(peixe3d.grupo, camera, cena); } // materiais prontos antes da fisgada
   peixe3d.grupo.visible = false;
 }
-/** Põe o peixe com a boca no ponto dado: a linha, o anzol e o peixe ficam sempre ligados. */
-function porPeixe(boca, giroY, empina, fase_, aumento = 1, forca = 1) {
+/** Põe o peixe com a boca no ponto dado: a linha, o anzol e o peixe ficam sempre ligados.
+ *  `eixo`: para onde aponta o focinho. `flanco`: para onde vira o lado do corpo. A virada é macia, com a boca presa no lugar. */
+const qPeixe = new THREE.Quaternion(), qQuer = new THREE.Quaternion(), qGinga = new THREE.Quaternion(), exP = new THREE.Vector3(), eyP = new THREE.Vector3(), ezP = new THREE.Vector3(), baseP = new THREE.Matrix4(), bocaP = new THREE.Vector3(), FRENTE = new THREE.Vector3(0, 0, 1);
+function porPeixe(boca, eixo, flanco, dt, { nado: nado_ = tempo * 8, aumento = 1, forca: forca_ = 1, ginga = 0, pressa = 9 } = {}) {
   if (!peixe3d) return;
   const g = peixe3d.grupo, e = (tam() / 1.3) * aumento;
-  g.visible = true; g.scale.setScalar(e); g.rotation.set(0, giroY, empina);
-  g.position.copy(boca).sub(BOCA.clone().multiplyScalar(e).applyEuler(g.rotation));
-  peixe3d.rabo(fase_, forca);
+  exP.copy(eixo).normalize(); ezP.copy(flanco).addScaledVector(exP, -flanco.dot(exP)); if (ezP.lengthSq() < 1e-4) ezP.crossVectors(exP, CIMA); ezP.normalize(); eyP.crossVectors(ezP, exP);
+  qQuer.setFromRotationMatrix(baseP.makeBasis(exP, eyP, ezP)); if (ginga) qQuer.multiply(qGinga.setFromAxisAngle(FRENTE, ginga));
+  if (g.visible) qPeixe.slerp(qQuer, 1 - Math.exp(-dt * pressa)); else qPeixe.copy(qQuer);
+  g.visible = true; g.scale.setScalar(e); g.quaternion.copy(qPeixe);
+  g.position.copy(boca).sub(bocaP.copy(peixe3d.boca || BOCA).multiplyScalar(e).applyQuaternion(qPeixe));
+  peixe3d.rabo(nado_, forca_);
 }
+/** Rumo da linha saindo da boca: é ele que alinha anzol, peixe e boia. */
+const rumoLinha = new THREE.Vector3(0, 1, 0), flancoP = new THREE.Vector3(), eixoP = new THREE.Vector3(), dorsoP = new THREE.Vector3(), fimLinha = new THREE.Vector3(), noFio = new THREE.Vector3(), rumoFio = new THREE.Vector3();
+const paraCamera = (giro_ = 0) => flancoP.set(Math.sin(poseCam + giro_), 0, Math.cos(poseCam + giro_)).multiplyScalar(barriga ? -1 : 1);
+/** Peixe no alto: vara à frente, longe do corpo dele. O gigante pede a vara mais em pé e menos linha, para não raspar no trapiche. */
+const varaAlta = (comp) => -THREE.MathUtils.clamp((comp - 1.4) * 0.22, 0, 0.28), pende = (comp) => 1.12 - THREE.MathUtils.clamp((comp - 1.4) * 0.27, 0, 0.34);
 /** Ponto do corpo, de 0 (boca) a 1 (cauda), para a água escorrer do lugar certo. */
 const noCorpo = (k) => new THREE.Vector3(BOCA.x - k * 1.3, 0, 0).applyMatrix4(peixe3d.grupo.matrixWorld);
 /** Dedo parado na água: mostra o alvo. Soltar com o aro em cima do círculo é lançamento perfeito. */
@@ -948,9 +958,9 @@ function passo(dt) {
     if (Math.random() < dt * 0.5) fx.onda(pos, 0.7, 1.4);
   } else if (fase === 'resultado' && peixe3d) { // o peixe na mão: gira com o dedo; parado, volta à posição de foto e só balança
     giroParado += dt; if (giroParado > 3.5 && !dedos.size) giro360 += (Math.round(giro360 / 6.2832) * 6.2832 + Math.sin(tempo * 0.7) * 0.22 - giro360) * (1 - Math.exp(-dt * 1.6)); else { giro360 += giroV * dt; giroV *= Math.exp(-dt * 3); }
-    const comp = tam(); balanco = -0.42; curva = 0.34 + comp * 0.16; destaque += (1 - destaque) * (1 - Math.exp(-dt * 3.2)); // o peixe vem para a frente e cresce: a cena é dele
-    pos.copy(pescador.ponta); pos.y -= 1.05 - comp * 0.24 - destaque * 0.25; pos.x += Math.sin(poseCam) * 1.15 * destaque + poseCurso.x * 0.35 * destaque; pos.z += Math.cos(poseCam) * 1.15 * destaque; pos.x += Math.sin(tempo * 1.7) * 0.03;
-    porPeixe(pos, poseCam + barriga + giro360, Math.PI / 2 - 0.06 + Math.sin(tempo * 1.9) * 0.03, tempo * 4, 1, 0.3);
+    const comp = tam(); balanco = varaAlta(comp); curva = 0.28 + comp * 0.05; destaque += (1 - destaque) * (1 - Math.exp(-dt * 3.2)); // o peixe vem para a frente e cresce: a cena é dele
+    pos.copy(pescador.ponta); pos.y -= pende(comp); pos.x += Math.sin(tempo * 1.7) * 0.03; // no prumo da ponta da vara
+    porPeixe(pos, rumoLinha, paraCamera(giro360), dt, { nado: tempo * 4, forca: 0.3, ginga: Math.sin(tempo * 1.9) * 0.025, pressa: 14 });
     if (Math.random() < dt * (peixe.raridade >= 3 || dourado ? 6 : 0.8)) fx.respingo(noCorpo(Math.random()), 1, 0.3, dourado || peixe.raridade >= 3 ? '#ffe08a' : undefined);
   } else if (fase === 'livre' || fase === 'resultado') {
     balanco = -0.3 * andando;
@@ -1056,10 +1066,12 @@ function passo(dt) {
       salto -= dt;
       const k = 1 - Math.max(0, salto) / SALTO;
       pos.y += Math.sin(k * Math.PI) * 1.7;
-      porPeixe(pos, lado * Math.PI * 0.08 + (lado > 0 ? 0 : Math.PI), Math.cos(k * Math.PI) * 0.9, tempo * 20, 1.45);
+      { const y_ = lado > 0 ? 0.25 : Math.PI - 0.25, e_ = Math.cos(k * Math.PI) * 0.9; eixoP.set(Math.cos(y_) * Math.cos(e_), Math.sin(e_), -Math.sin(y_) * Math.cos(e_)); porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 20, aumento: 1.45, pressa: 14 }); }
       if (salto <= 0) { fx.respingo(pos, 12, 0.9); fx.onda(pos, 1.5); som.agua(); }
     } else if (naFlor = progresso > (naFlor ? 0.36 : 0.46)) { // cansado, aparece na flor d'água
-      porPeixe(pos.clone().setY(NIVEL_AGUA + 0.02 + Math.sin(tempo * 8) * 0.06), 1.55 - rumo * 1.05 + Math.sin(nado * 0.7) * 0.35, Math.sin(tempo * 7) * 0.2, tempo * 16, 1.45);
+      // vem de focinho para a linha; na corrida, vira de lado e leva
+      pos.y = NIVEL_AGUA + 0.02 + Math.sin(tempo * 8) * 0.06; eixoP.subVectors(pescador.ponta, pos).setY(0).normalize().applyAxisAngle(CIMA, lado * puxada * 1.9 + Math.sin(nado * 0.7) * 0.3); eixoP.y = 0.3 * (1 - puxada) + Math.sin(tempo * 7) * 0.12;
+      porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 16, aumento: 1.45, pressa: 6 });
       if (Math.random() < dt * 7) fx.respingo(pos, 6, 0.5);
     } else if (peixe3d) peixe3d.grupo.visible = false;
     sombras.esconder(!!peixe3d?.grupo.visible);
@@ -1081,11 +1093,11 @@ function passo(dt) {
     // sai da água num arco, balança como pêndulo na ponta da linha e é mostrado
     const k = Math.min(tf / RETIRADA, 1), v = suave(k), comp = tam(), depois = Math.max(0, tf - RETIRADA);
     const pendurado = pescador.ponta.clone(), vai = Math.exp(-depois * 0.75);
-    pendurado.y -= 1.05 - comp * 0.24; pendurado.x += Math.sin(depois * 3.4) * 0.34 * vai; pendurado.z += Math.sin(depois * 2.7) * 0.12 * vai;
+    pendurado.y -= pende(comp); pendurado.x += Math.sin(depois * 3.4) * 0.34 * vai; pendurado.z += Math.sin(depois * 2.7) * 0.12 * vai;
     pos.lerpVectors(origem, pendurado, v); pos.y += Math.sin(k * Math.PI) * 0.8;
     const debate = achado ? 0.06 : tf < 3.4 ? 1 - tf / 4.6 : 0.26, tranco = Math.max(0, Math.sin(tf * 1.9)) ** 3; // se debate em trancos, não sem parar
-    balanco = -0.42 * v; curva = (0.34 + comp * 0.16) * (1 + Math.sin(tempo * 7) * 0.12 * debate);
-    porPeixe(pos, poseCam + barriga + Math.sin(tempo * 2.1) * 0.32 * (0.4 + debate), v * (Math.PI / 2 - 0.06) + Math.sin(tempo * 8) * 0.13 * debate * (0.35 + tranco), tempo * (7 + 9 * debate), 1.45 - 0.45 * v, 0.35 + debate * (0.5 + tranco));
+    balanco = varaAlta(comp) * v; curva = (0.28 + comp * 0.05) * (1 + Math.sin(tempo * 7) * 0.12 * debate);
+    porPeixe(pos, rumoLinha, paraCamera(Math.sin(tempo * 2.1) * 0.32 * (0.4 + debate) * v), dt, { nado: tempo * (7 + 9 * debate), aumento: 1.45 - 0.45 * v, forca: 0.35 + debate * (0.5 + tranco), ginga: Math.sin(tempo * 8) * 0.13 * debate * (0.35 + tranco) });
     peixe3d.grupo.updateMatrixWorld();
     if (Math.random() < dt * (k < 1 ? 16 : 9 * vai)) fx.respingo(noCorpo(0.4 + Math.random() * 0.6), 1, 0.18); // água escorrendo
     if (k < 1 && k > 0.12 && Math.random() < dt * 8) fx.onda(origem.clone().setY(NIVEL_AGUA), 0.5 + Math.random() * 0.7, 1.2);
@@ -1109,15 +1121,18 @@ function passo(dt) {
   vergar(Math.min(dt, 0.034), fase === 'arremesso' ? Math.min(1, tf / tempoVoo()) : null);
   pescador.animar(tempo, balancoS, curvaS, pos);
   const fisgado = !!peixe3d?.grupo.visible && (fase === 'briga' || fase === 'puxando' || fase === 'resultado');
-  anzol.visible = fisgado && !provando; tralha.solta(!fisgado); tralha.isca(naCapa || fase === 'livre' || fase === 'mirando' ? estado.isca : iscaUsada);
+  tralha.isca(naCapa || fase === 'livre' || fase === 'mirando' ? estado.isca : iscaUsada);
   pescador.recolhendo(segurando && (fase === 'briga' || (fase === 'espera' && vez?.artificial)) ? 1 : fase === 'puxando' && tf < RETIRADA ? 0.8 : 0);
   if (peixe3d && !['briga', 'puxando', 'resultado'].includes(fase)) peixe3d.grupo.visible = false;
   const folga = naCapa ? 0.05 : fase === 'espera' ? 0.07 : fase === 'briga' ? Math.max(0, 0.6 - tensao) * 0.08 * (1 - puxada) : fase === 'arremesso' ? 0.07 : 0.004;
   // a linha termina na argola do anzol, na boca do peixe; sem peixe, na haste da boia
-  const pux = pescador.ponta.clone().sub(pos).normalize(), fimLinha = pos.clone();
-  if (fisgado) { fimLinha.addScaledVector(pux, 0.25); anzol.position.copy(fimLinha); anzol.quaternion.setFromUnitVectors(CIMA, pux); } else fimLinha.y += tralha.semBoia() ? 0.06 : 0.33;
+  rumoLinha.subVectors(pescador.ponta, pos).normalize();
+  if (fisgado) { rumoLinha.lerp(noFio.subVectors(fio[PONTOS - 5].p, pos).normalize(), folga * 6).normalize(); tralha.prende(pos, rumoLinha, dorsoP.set(0, 1, 0).applyQuaternion(peixe3d.grupo.quaternion), tam(), fimLinha); }
+  else { fimLinha.copy(pos); fimLinha.y += tralha.semBoia() ? 0.06 : 0.33; tralha.solta(pos); }
+  tralha.chicote.visible = !provando;
+  firme += ((fisgado ? (fase === 'briga' ? Math.min(0.9, tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
   simularLinha(fimLinha, folga, dt);
-  if (fisgado) boia.position.copy(fio[Math.round(PONTOS * 0.52)].p); else boia.position.copy(pos);
+  if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
   boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = !provando && !(fisgado && tralha.semBoia());
   // câmera: visão do jogo ou de perto, no provador
   // olha um pouco à frente: para a água, ou para onde ele anda
@@ -1137,7 +1152,7 @@ function passo(dt) {
   }
   if (fase === 'puxando' || fase === 'resultado') { // close no peixe
     // abre um pouco de lado e vai girando devagar em volta dos dois
-    const c = pescador.raiz.position.clone(), g_ = fase === 'resultado' ? 1 : Math.min(1, tf / POSE); c.addScaledVector(poseCurso, 0.98); c.y = 1.5;
+    const c = pescador.raiz.position.clone(), g_ = fase === 'resultado' ? 1 : Math.min(1, tf / POSE); c.addScaledVector(poseCurso, 1.3); c.y = 1.5;
     camAlvo.copy(c).add(new THREE.Vector3((-2.2 + 2.8 * g_) * (poseCurso.x < 0 ? -1 : 1), 4.6 - 0.9 * g_, 13.4 - 0.9 * g_).applyAxisAngle(CIMA, poseCam)); olharAlvo.copy(c);
     if (fase === 'resultado') { // enquadra o peixe acima do cartão
       const p_ = pos.clone(); p_.y -= tam() * 0.56; const d = (7.4 + tam() * 2.9) * zoomPeixe * Math.max(1, 0.46 / camera.aspect);
@@ -1187,7 +1202,7 @@ function passo(dt) {
 }
 // linha de verdade: pontos com peso, presos na ponta da vara e na boia, que boiam na água
 const fio = Array.from({ length: PONTOS }, () => ({ p: new THREE.Vector3(), a: new THREE.Vector3() }));
-let fioPronto = false; const piso = new Float32Array(PONTOS).fill(-9);
+let fioPronto = false, firme = 0; const piso = new Float32Array(PONTOS).fill(-9);
 function simularLinha(fim, folga, dt) {
   const ini = pescador.ponta, ate = fim;
   if (!fioPronto) { fio.forEach((n, i) => { n.p.lerpVectors(ini, ate, i / (PONTOS - 1)); n.a.copy(n.p); }); fioPronto = true; }
@@ -1209,12 +1224,21 @@ function simularLinha(fim, folga, dt) {
       a.addScaledVector(d, pa); b.addScaledVector(d, -pb);
     }
   }
+  if (firme > 0.001) { // com peso na ponta, a linha é reta, com uma barriga mínima
+    const D = ini.distanceTo(ate); for (let i = 1; i < PONTOS - 1; i++) { const k = i / (PONTOS - 1), n = fio[i]; d.lerpVectors(ini, ate, k); d.y -= Math.sin(k * Math.PI) * D * 0.008; n.p.lerp(d, firme); n.a.lerp(d, firme); }
+  }
   const pontas = linhaGeo.attributes.instanceStart.data, arr = pontas.array;
   // por cima de barranco, ponte e deck, nunca por baixo; a subida é repartida com os vizinhos para não quebrar a curva
   for (let i = 1; i < PONTOS - 1; i++) piso[i] = alturaDe(mapa, fio[i].p.x, fio[i].p.z, NIVEL_AGUA) + 0.03;
   for (let i = 1; i < PONTOS - 1; i++) { const n = fio[i].p, alto = Math.max(piso[i], (piso[i - 1] || -9) - 0.12, (piso[i + 1] || -9) - 0.12); if (n.y < alto) n.y = alto; }
   for (let i = 0; i < PONTOS - 1; i++) { fio[i].p.toArray(arr, i * 6); fio[i + 1].p.toArray(arr, i * 6 + 3); }
   pontas.needsUpdate = true;
+}
+/** Ponto da linha a uma distância do anzol e o rumo dela ali: a boia corre na linha e se inclina com ela. */
+function noLinha(dist, em, rumo_) {
+  let falta = Math.min(dist, fio[0].p.distanceTo(fio[PONTOS - 1].p) * 0.6);
+  for (let i = PONTOS - 1; i > 0; i--) { const a = fio[i].p, b = fio[i - 1].p, c = a.distanceTo(b); if (falta <= c || i === 1) { em.lerpVectors(a, b, c ? Math.min(1, falta / c) : 0); break; } falta -= c; }
+  rumo_.subVectors(fio[Math.max(0, PONTOS - 8)].p, fio[PONTOS - 1].p); if (rumo_.lengthSq() < 1e-6) rumo_.copy(CIMA); rumo_.normalize();
 }
 /** Segue o alvo como uma mola sem rebote (tempo em segundos). */
 function amortecer(v, quer, vel, s, dt) {

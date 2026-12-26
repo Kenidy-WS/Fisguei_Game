@@ -226,7 +226,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   casca.castShadow = resto.castShadow = true; casca.frustumCulled = resto.frustumCulled = false; // o nado sai da caixa original
   g.add(casca, resto);
   return {
-    grupo: g, rabo(t, f = 1) { u_.nado.value = t; u_.forca.value = f; },
+    grupo: g, boca: V(X(bu * 0.45), bocaY, 0), rabo(t, f = 1) { u_.nado.value = t; u_.forca.value = f; },
     descartar() { g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); pintura.dispose(); },
   };
 }
