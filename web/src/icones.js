@@ -37,6 +37,7 @@ const D = {
   folha: `<path d="M55 9C24 8 9 21 11 42l-4 12 5 2 4-9c22 6 39-8 39-38z" ${f}/><path d="M17 46c6-13 15-21 27-27" ${r} stroke-width="3.200"/>`,
   raio: `<path d="M38 5L12 36h16l-5 23 29-34H35z" ${f}/>`,
   linha: `<circle cx="28" cy="34" r="22" ${f}/><circle cx="28" cy="34" r="8" ${l}/><path d="M14 27a16 16 0 0 1 14-9M42 41a16 16 0 0 1-14 9M12 35a16 16 0 0 0 5 11" ${r} stroke-width="3"/><path d="M48 24C62 20 60 8 50 8" ${t} stroke-width="4.500"/>`,
+  presente: `<path d="M32 18C27 4 11 3 13 12c1 5 11 6 19 6zM32 18C37 4 53 3 51 12c-1 5-11 6-19 6z" ${t} stroke-width="5"/><path d="M8 18h48c2 0 3 1 3 3v10H5V21c0-2 1-3 3-3zM9 35h46v19c0 2-1 3-3 3H12c-2 0-3-1-3-3z" ${f}/><path d="M28 18h8v13h-8zM28 35h8v22h-8z" ${l}/>`,
   caixa: `<path d="M22 18c0-13 20-13 20 0" ${t} stroke-width="5"/><path d="M8 18h48c2 0 3 1 3 3v11H5V21c0-2 1-3 3-3zM5 36h54v17c0 2-1 3-3 3H8c-2 0-3-1-3-3z" ${f}/><path d="M27 31h10v11H27z" ${l}/>`,
   fruta: `<circle cx="22" cy="42" r="15" ${f}/><circle cx="44" cy="38" r="13" ${f}/><path d="M24 28C26 14 38 10 50 8 48 20 38 24 26 26M43 26C42 18 45 12 50 8" ${t} stroke-width="4"/><path d="M14 38c1-4 4-6 7-6M37 34c1-3 4-5 7-5" ${r} stroke-width="3.200"/>`,
   artificial: `<path d="M8 30c10-16 34-16 44-2l8-6v20l-8-6C42 50 18 48 8 30z" ${f}/><circle cx="20" cy="27" r="4" ${l}/><path d="M31 20c4 6 4 15 0 21M40 22c3 5 3 11 0 16" ${r} stroke-width="3.500"/><path d="M27 44v7c0 6 8 6 8 0M20 51c0 5 7 5 7 0" ${t} stroke-width="3.500"/>`,

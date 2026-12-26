@@ -7,6 +7,8 @@ Atualizado em 26/12/2026, 13:10. Documentos revisados contra o código nesta dat
 
 **Testado no navegador:** junção de progresso, simulação da economia, telas novas, captura de 10 peixes novos, amigos com conta de mentira. **Falta no iPhone:** tudo da 0.22.0 e a abertura da 0.21.3.
 
+**No `main`, para a próxima versão:** ícone de Presentes no padrão e código de amigo embaixo do nome no Perfil. **Espera resposta dele:** aviso de presente no Diário.
+
 ## Próximo passo
 1. Ele avalia o som do peixe e diz se a abertura ficou fluida.
 2. **Chat Nuvem:** aplicar a `0005` (amigos), já testada; falta a confirmação do Kenidy no Supabase. Depois, conferir no servidor com duas contas de teste.
