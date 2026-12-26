@@ -635,7 +635,7 @@ function montar(id, festa) {
       flutuam.forEach((f, i) => { f.m.position.y = f.y + Math.sin(t * 1.4 + i) * f.amp; f.m.rotation.z = Math.sin(t * 1.1 + i) * f.amp * 0.5; });
       giram.forEach((fn) => fn(t));
     },
-    tom(c, p, clima) { const u = aguaMat.uniforms, q = CEU_AGUA[p] || CEU_AGUA.dia, nublado = clima && clima !== 'limpo'; u.tom.value.set(c); u.ceu.value.set(q[0]); u.zenite.value.set(q[1]); u.brilho.value.set(q[2]); u.forca.value = nublado ? 0.12 : p === 'noite' ? 0.7 : 1; if (nublado) { const z = new THREE.Color('#9fb3bb').multiplyScalar(p === 'noite' ? 0.3 : 0.85); u.ceu.value.lerp(z, 0.6); u.zenite.value.lerp(z, 0.6); } },
+    tom(c, p, clima) { const u = aguaMat.uniforms, q = CEU_AGUA[p] || CEU_AGUA.dia, nublado = clima && clima !== 'limpo'; u.tom.value.set(c); u.ceu.value.set(q[0]); u.zenite.value.set(q[1]); u.brilho.value.set(q[2]); u.poente.value = p === 'tarde' && !nublado ? 1 : 0; u.forca.value = nublado ? 0.12 : p === 'noite' ? 0.7 : 1; if (nublado) { const z = new THREE.Color('#9fb3bb').multiplyScalar(p === 'noite' ? 0.3 : 0.85); u.ceu.value.lerp(z, 0.6); u.zenite.value.lerp(z, 0.6); } },
     polarizado(v) { aguaMat.uniforms.pol.value = v ? 1 : 0; },
     lampiaoAceso(v) { aguaMat.uniforms.lamp.value.set(vidro.position.x, vidro.position.z, v ? 1 : 0); },
     descartar() {
@@ -729,14 +729,15 @@ function abrirVista(material, some = true) {
 function criarHorizonte(cena) {
   const g = new THREE.Group(), cores = { alto: { value: new THREE.Color() }, baixo: { value: new THREE.Color() } };
   const ceu = new THREE.Mesh(new THREE.SphereGeometry(170, 24, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, uniforms: { ...cores, t: { value: 0 }, noite: { value: 0 }, nuvemCor: { value: new THREE.Color('#ffffff') }, nuvemSombra: { value: new THREE.Color('#cfe2ea') } },
+    side: THREE.BackSide, depthWrite: false, uniforms: { ...cores, t: { value: 0 }, noite: { value: 0 }, poente: { value: 0 }, nuvemCor: { value: new THREE.Color('#ffffff') }, nuvemSombra: { value: new THREE.Color('#cfe2ea') } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: `uniform vec3 alto, baixo; uniform float t; varying vec3 v; ${RUIDO}
-      uniform float noite; uniform vec3 nuvemCor, nuvemSombra;
+      uniform float noite, poente; uniform vec3 nuvemCor, nuvemSombra;
       void main(){ float h = max(0.0, v.y); vec3 c = mix(baixo, alto, smoothstep(0.0, 0.42, h));
-        if (noite > 0.5) { vec2 e = vec2(atan(v.x, v.z)*34.0, h*60.0), ce = floor(e); float a = acaso(ce), d = length(fract(e) - vec2(0.3 + 0.4*a, 0.5)); c += vec3(0.8,0.88,1.0)*step(0.82, a)*smoothstep(0.16*a, 0.0, d)*smoothstep(0.05, 0.25, h)*(0.6 + 0.4*sin(t*1.5 + a*60.0));
+        if (noite > 0.5) { vec2 e = vec2(atan(v.x, -v.z)*34.0, h*60.0), ce = floor(e); float a = acaso(ce), d = length(fract(e) - vec2(0.3 + 0.4*a, 0.5)); c += vec3(0.8,0.88,1.0)*step(0.82, a)*smoothstep(0.16*a, 0.0, d)*smoothstep(0.05, 0.25, h)*(0.6 + 0.4*sin(t*1.5 + a*60.0));
           float m = distance(v, normalize(vec3(0.16, 0.255, -1.0))); c = mix(c, vec3(1.0, 0.97, 0.86), smoothstep(0.052, 0.047, m)); c += vec3(0.5,0.58,0.8)*exp(-m*7.0)*0.45; }
-        vec2 q = vec2(atan(v.x, v.z)*3.4 + t*0.004, h*8.5); float n = nuvem(q*vec2(1.0, 1.5)), n2 = nuvem(q*vec2(1.0, 1.5) + vec2(0.05, 0.16)), massa = smoothstep(0.53, 0.60, n)*smoothstep(0.02, 0.10, h)*smoothstep(0.75, 0.35, h);
+        if (poente > 0.5) { float m = distance(v, normalize(vec3(-0.40, 0.125, -0.9))); c += vec3(1.0,0.50,0.16)*exp(-m*3.6)*0.42; c = mix(c, vec3(1.0, 0.84, 0.46), smoothstep(0.066, 0.061, m)); }
+        vec2 q = vec2(atan(v.x, -v.z)*3.4 + t*0.004, h*8.5); float n = nuvem(q*vec2(1.0, 1.5)), n2 = nuvem(q*vec2(1.0, 1.5) + vec2(0.05, 0.16)), massa = smoothstep(0.53, 0.60, n)*smoothstep(0.02, 0.10, h)*smoothstep(0.75, 0.35, h);
         c = mix(c, mix(nuvemCor, nuvemSombra, smoothstep(0.50, 0.68, n2)*0.8), massa*(noite > 0.5 ? 0.35 : 0.9));
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -761,14 +762,14 @@ function criarHorizonte(cena) {
       const b = new THREE.Color(baixo), v = new THREE.Color(VERDE[id]).multiplyScalar(k);
       if (id === 'litoral') chao.material.color.set({ dia: '#a3cbe0', tarde: '#e6bf9a', noite: '#2b4a80' }[periodo]); else chao.material.color.copy(v).lerp(b, 0.12); // no mar, a cor da água lá longe
       morros[0].material.color.copy(v).multiplyScalar(0.66).lerp(b, 0.26); morros[1].material.color.copy(v).multiplyScalar(0.66).lerp(b, 0.48); morros[2].material.color.copy(v).multiplyScalar(0.7).lerp(new THREE.Color(alto), 0.35).lerp(b, 0.6);
-      const cu = ceu.material.uniforms; cu.noite.value = periodo === 'noite' ? 1 : 0; cu.nuvemCor.value.set({ dia: '#ffffff', tarde: '#ffe9cf', noite: '#5a719c' }[periodo]); cu.nuvemSombra.value.set({ dia: '#c3dbe8', tarde: '#e09a86', noite: '#33486f' }[periodo]);
+      const cu = ceu.material.uniforms; cu.noite.value = periodo === 'noite' ? 1 : 0; cu.poente.value = periodo === 'tarde' ? 1 : 0; cu.nuvemCor.value.set({ dia: '#ffffff', tarde: '#ffe9cf', noite: '#5a719c' }[periodo]); cu.nuvemSombra.value.set({ dia: '#c3dbe8', tarde: '#e09a86', noite: '#33486f' }[periodo]);
       for (const m of morros) m.visible = id !== 'litoral';
     },
   };
 }
 
 /** Horizonte, alto do céu e cor do sol (ou da lua) refletidos na água. */
-const CEU_AGUA = { dia: ['#c4e6f2', '#5fb0cf', '#fff3d4'], tarde: ['#ffcf98', '#8e86b8', '#ffc070'], noite: ['#4a6cae', '#1c2f63', '#cfe0ff'] };
+const CEU_AGUA = { dia: ['#c4e6f2', '#5fb0cf', '#fff3d4'], tarde: ['#8a86ac', '#35659c', '#ffb765'], noite: ['#4a6cae', '#1c2f63', '#cfe0ff'] };
 function materialAgua(mapa) {
   const CORES = {
     lago: ['#1d5f6b', '#3b98a0', '#8fd0bf'], jauru: ['#2e5236', '#628a52', '#c9cf98'], pantanal: ['#2c5744', '#4f8a68', '#a6c99a'],
@@ -778,7 +779,7 @@ function materialAgua(mapa) {
   return new THREE.ShaderMaterial({
     transparent: true,
     uniforms: {
-      mapaRuido, brumaCor: bruma.cor, brumaFaixa: bruma.faixa, ceu: { value: new THREE.Color(CEU_AGUA.dia[0]) }, zenite: { value: new THREE.Color(CEU_AGUA.dia[1]) }, brilho: { value: new THREE.Color(CEU_AGUA.dia[2]) }, forca: { value: 1 }, pol: { value: 0 }, lamp: { value: new THREE.Vector3() },
+      mapaRuido, brumaCor: bruma.cor, brumaFaixa: bruma.faixa, ceu: { value: new THREE.Color(CEU_AGUA.dia[0]) }, zenite: { value: new THREE.Color(CEU_AGUA.dia[1]) }, brilho: { value: new THREE.Color(CEU_AGUA.dia[2]) }, forca: { value: 1 }, poente: { value: 0 }, pol: { value: 0 }, lamp: { value: new THREE.Vector3() },
       solDir: { value: new THREE.Vector3(-0.45, 0.62, -0.64).normalize() }, mata: { value: new THREE.Color({ lago: '#25503a', jauru: '#24482c', pantanal: '#3a4a26', amazonia: '#122a18', litoral: '#0b4a78' }[id]) },
       t: { value: 0 }, tom: { value: new THREE.Color('#ffffff') }, prof: { value: mapa.fundo }, mar: { value: mapa.mar ? 1 : 0 },
       fundo: { value: new THREE.Color(CORES[id][0]) }, meio: { value: new THREE.Color(CORES[id][1]) }, raso: { value: new THREE.Color(CORES[id][2]) },
@@ -786,7 +787,7 @@ function materialAgua(mapa) {
     vertexShader: 'attribute float d; varying float vd; varying vec3 w; void main(){ vd=d; w=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: `
       precision highp float;
-      uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso, ceu, zenite, brilho, solDir, mata; uniform float forca, pol; uniform vec3 lamp; varying float vd; varying vec3 w; ${RUIDO_T} ${BRUMA}
+      uniform float t, prof, mar; uniform vec3 tom, fundo, meio, raso, ceu, zenite, brilho, solDir, mata; uniform float forca, pol, poente; uniform vec3 lamp; varying float vd; varying vec3 w; ${RUIDO_T} ${BRUMA}
       vec2 decl(vec2 q){ return texture2D(mapaRuido, q*0.03125).ba*4.0 - 2.0; } // inclinação já pronta na textura: 2 leituras no lugar de 6
       float rede(vec2 q){ q += vec2(ruido(q*.9 + t*.16), ruido(q*.9 + 9.0 - t*.14))*1.7; float a = abs(ruido(q*1.7 + t*.12) - .5) + abs(ruido(q*1.7 + 31.0 - t*.1) - .5); return pow(1.0 - smoothstep(0.0, .30, a), 2.0); }
       void main(){
@@ -807,6 +808,7 @@ function materialAgua(mapa) {
         vec3 hh = normalize(v + solDir); float lar = pow(max(dot(n, hh), 0.0), 60.0); c += brilho*lar*.17*forca;
         vec2 g = p*vec2(2.1,3.4) + n.xz*4.0, cel = floor(g); float a0 = acaso(cel), b0 = acaso(cel+17.0); vec2 qf = (fract(g) - vec2(.25+.5*a0,.25+.5*b0))*vec2(1.0,2.4); // faíscas só no caminho do sol
         c += brilho*forca*(1.0 - smoothstep(0.0,.13,length(qf)))*pow(max(0.0,sin(t*(.9+b0)+a0*40.0)),6.0)*smoothstep(.25,.9,lar)*.95;
+        if (poente > 0.0) { vec2 rh = normalize(-v.xz); float az = max(0.0, dot(rh, vec2(-0.406, -0.914))), faixa = pow(az, 260.0), onda_ = smoothstep(.56, .74, ruido(vec2(dot(p, vec2(.914, -.406))*1.5, dot(p, vec2(.406, .914))*4.6 + t*.45) + n.xz*3.0)); c += vec3(1.0,.62,.28)*poente*faixa*(.12 + onda_*.70)*smoothstep(.2, 1.2, vd)*(1.0 - sobe)*(1.0 - .7*pol); }
         if (lamp.z > 0.5) { vec2 l = p - lamp.xy; float q_ = exp(-dot(l, l)*0.13), risca = exp(-l.x*l.x*0.9)*smoothstep(6.5, 0.0, abs(l.y)); c += vec3(1.0,.62,.25)*(q_*.10 + risca*smoothstep(.45,.8,ruido(p*vec2(1.3,3.6) + vec2(0., t*.5)))*.30*q_)*(1.0 - .8*pol); }
         float onda = vd + (nuvem(p*2.1 + vec2(t*.10, 0.)) - .5)*.34 + sin(t*1.1 + p.x*.8)*.035;
         c = mix(c, c*vec3(.72,.76,.74), (1.0 - smoothstep(.0, .5, vd))*.35);
