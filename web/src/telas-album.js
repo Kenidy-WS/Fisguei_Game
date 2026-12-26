@@ -1,7 +1,7 @@
 import { jeitoDe } from './briga.js';
 import { TECNICAS, tecnicaDe } from './isca.js';
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora } from './peixes.js';
-import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS } from './regras.js';
+import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS, temMoldura, maestriaDe, maestrias, METAS_MAESTRIA, TITULOS_MAESTRIA, MEDALHA } from './regras.js';
 import { totalMedalhas } from './progresso.js';
 import { ISCA } from './desenhos.js';
 import { ACHADOS } from './achados.js';
@@ -31,6 +31,8 @@ export function telasDoAlbum(kit, telas) {
     ];
     c.append(cab, html('div', 'dados', dados.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')));
     if (reg) {
+      const m = maestriaDe(p, reg), metas = METAS_MAESTRIA[p.raridade], alvo = metas[Math.min(2, m)], falta = Math.max(0, alvo - reg.qtd);
+      c.append(html('div', 'maestria', `<div class="graus">${[1, 2, 3].map((g) => `<i class="g${g}${m >= g ? ' tem' : ''}">${icone('medalha', 24)}</i>`).join('')}</div><div class="meio"><b>${m ? `Maestria ${MEDALHA[m - 1].toLowerCase()}` : 'Maestria'}</b><span>${m === 3 ? 'Grau máximo alcançado' : `${falta ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta} para ${MEDALHA[m].toLowerCase()}` : `Para ${MEDALHA[m].toLowerCase()}:`}${m === 2 && !reg.trofeu ? `${falta ? ' e' : ''} um troféu` : ''}`}</span><div class="trilho"><i style="width:${m === 3 ? 100 : Math.min(100, (100 * reg.qtd) / alvo)}%"></i></div></div>`));
       const top = reg.top?.length ? reg.top : [{ kg: reg.recorde }];
       c.append(el('h3', null, `Seus maiores (${reg.qtd} ${reg.qtd === 1 ? 'pescado' : 'pescados'})`), html('div', 'dados podio', top.map((q, i) => `<div><span><i class="l${i + 1}">${i + 1}</i>${dataCurta(q.dia)}${q.dourado ? ' · dourado' : ''}</span><b>${kg(q.kg)} · ${q.cm || centimetros(p, q.kg)} cm<small class="p${porteDe(p, q.kg)}">${PORTE[porteDe(p, q.kg)]}</small></b></div>`).join('')));
       if (LENDAS[p.id]) c.append(el('h3', null, 'A lenda'), html('div', 'lenda', LENDAS[p.id].map((l) => `<p>${l}</p>`).join('')));
@@ -44,7 +46,7 @@ export function telasDoAlbum(kit, telas) {
     const lista = PEIXES.filter((x) => x.regiao === regiao), tenho = lista.filter((p) => estado.album[p.id]).length, total = Object.keys(estado.album).length, h = horaCerta();
     const regioes = html('div', 'regioes', REGIOES.map((r) => {
       const n = PEIXES.filter((p) => p.regiao === r.id && estado.album[p.id]).length;
-      return `<button data-r="${r.id}" class="${r.id === regiao ? 'sel' : ''}"><b>${r.nome.replace(' da Fazenda', '').replace('Rio ', '')}</b><span>${estado.nivel < r.nivel ? `nível ${r.nivel}` : `${n}/12`}</span></button>`;
+      return `<button data-r="${r.id}" class="${r.id === regiao ? 'sel' : ''}"><b>${r.nome.replace(' da Fazenda', '').replace('Rio ', '')}</b><span>${estado.nivel < r.nivel ? `nível ${r.nivel}` : `${n}/${PEIXES.filter((p) => p.regiao === r.id).length}`}</span></button>`;
     }).join(''));
     regioes.querySelectorAll('button').forEach((b) => { b.onclick = () => { som.toque(); album(b.dataset.r); }; });
     const partes = [abas(PARTES, 'especies', trocar), regioes, html('div', 'resumo', `<span>${tenho} de ${lista.length} nesta região</span><span>${total} de ${PEIXES.length} no total</span><div class="trilho"><i style="width:${(100 * tenho) / lista.length}%"></i></div>`)];
@@ -55,6 +57,7 @@ export function telasDoAlbum(kit, telas) {
         const reg = estado.album[p.id], c = el('button', 'carta' + (reg ? '' : ' falta') + (reg?.dourado ? ' ouro' : '')); c.style.setProperty('--raro', COR_RARIDADE[p.raridade]);
         c.append(peixe(p, { silhueta: !reg, dourado: reg?.dourado }), el('b', null, reg ? p.nome : '???'), el('small', null, reg ? kg(reg.recorde) : p.nivel > estado.nivel ? `Nível ${p.nivel}` : onde(p)));
         if (p.nivel <= estado.nivel && naHora(p, h)) c.append(el('em', 'hora', 'agora'));
+        const mg = maestriaDe(p, reg); if (mg) c.append(html('i', `grauDele g${mg}`, icone('medalha', 17)));
         if (reg?.trofeu) c.append(html('i', 'temTrofeu', icone('trofeu', 17)));
         c.onclick = () => { som.toque(); ficha(p); }; grade.append(c);
       }
@@ -102,11 +105,12 @@ export function telasDoAlbum(kit, telas) {
   function perfil(trocando = false) {
     const c = estado.conta, pegos = Object.entries(estado.album).map(([id, r]) => ({ p: PEIXES.find((q) => q.id === id), ...r })).filter((r) => r.p);
     const maior = (campo) => pegos.reduce((a, b) => (!a || b[campo] > a[campo] ? b : a), null), total = pegos.reduce((n, r) => n + r.qtd, 0), falta = xpNecessario(estado.nivel), med = totalMedalhas(estado);
-    const alto = el('div', 'ficha'), meio = html('div', 'meio', `<input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false"><b>${TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1]}</b><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP</span>`);
+    const alto = el('div', 'ficha'), meio = html('div', 'meio', `<input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false"><button class="tituloDele"><b>${titulo()}</b></button><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP</span>`);
     const r_ = el('button', 'semfundo'); r_.append(quadroDele(), el('small', null, 'Moldura')); r_.onclick = () => { som.toque(); perfil(!trocando); }; alto.append(r_, meio);
+    meio.querySelector('.tituloDele').onclick = () => { som.toque(); titulos(); };
     const nome = meio.querySelector('input'); nome.value = estado.nome || ''; nome.onchange = () => { estado.nome = nome.value.trim(); acoes.mudou(); }; nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
     const partes = [alto];
-    if (trocando) { const g = el('div', 'molduras'); for (const m of MOLDURAS) { const b = el('button', estado.moldura === m.id ? 'sel' : ''); b.append(quadroDele(m.id), el('b', null, m.nome), el('span', null, med >= m.pede ? '' : `${m.pede} medalhas`)); b.disabled = med < m.pede; b.onclick = () => { som.toque(); estado.moldura = m.id; acoes.mudou(); perfil(true); }; g.append(b); } partes.push(g); }
+    if (trocando) { const g = el('div', 'molduras'); for (const m of MOLDURAS) { const b = el('button', estado.moldura === m.id ? 'sel' : ''); b.append(quadroDele(m.id), el('b', null, m.nome), el('span', null, temMoldura(m, estado, med) ? '' : m.ouros ? `Ouro em ${m.ouros} peixes` : `${m.pede} medalhas`)); b.disabled = !temMoldura(m, estado, med); b.onclick = () => { som.toque(); estado.moldura = m.id; acoes.mudou(); perfil(true); }; g.append(b); } partes.push(g); }
     const num = (v, x) => `<div><b>${v}</b><span>${x}</span></div>`, tem = ACHADOS.filter((a) => estado.achados[a.id]).length;
     partes.push(html('div', 'numeros quatro', num(total, 'peixes') + num(pegos.length, 'espécies') + num(pegos.filter((r) => r.dourado).length, 'dourados') + num(med, 'medalhas')));
     const quadro = (titulo, r, texto) => { const q = el('button', 'destaque'), d = el('div'); d.append(el('span', null, titulo), el('b', null, r ? r.p.nome : 'Ainda nenhum')); if (r) { q.append(peixe(r.p, { dourado: r.dourado })); d.append(el('small', null, texto(r))); q.onclick = () => { som.toque(); ficha(r.p, () => perfil()); }; } q.append(d); return q; };
@@ -123,5 +127,12 @@ export function telasDoAlbum(kit, telas) {
     const g = el('div', 'achados'); for (const a of ACHADOS) { const n = estado.achados[a.id], d = el('div', n ? '' : 'falta'); d.append(n ? figura(() => acoes.fotoAchado(a.id)) : el('i', null, '?'), el('b', null, n ? a.nome : '???'), el('span', null, n ? `${n}x` : '')); g.append(d); }
     abrir('Objetos encontrados', el('p', 'detalhe centro', 'Itens que vieram no anzol no lugar do peixe.'), g, voltarPerfil());
   }
-  return { album, ficha, recordes, viveiro, perfil, quadroDele, titulo: () => TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1] };
+  /** O título escolhido, se ele ainda vale; senão, o do nível. */
+  function titulo() { const t = TITULOS_MAESTRIA.find((q) => q.id === estado.titulo); return t?.tem(estado) ? t.nome : TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1]; }
+  function titulos() {
+    const l = el('div', 'cartela'), doNivel = TITULOS.filter(([n]) => estado.nivel >= n).at(-1)[1], valendo = titulo();
+    for (const t of [{ id: '', nome: doNivel, pede: 'Do seu nível', tem: () => true }, ...TITULOS_MAESTRIA]) { const tem = t.tem(estado), b = html('button', `linha${valendo === t.nome ? ' sel' : ''}`, `${icone('medalha', 22)}<b>${t.nome}</b><span>${valendo === t.nome ? 'Em uso' : t.pede}</span>`); b.disabled = !tem; b.onclick = () => { som.toque(); estado.titulo = t.id; acoes.mudou(); titulos(); }; l.append(b); }
+    const [b, p, o] = maestrias(estado); abrir('Títulos', el('p', 'detalhe centro', `Maestria: ${b} em bronze, ${p} em prata e ${o} em ouro, de ${PEIXES.length} peixes.`), l, voltarPerfil());
+  }
+  return { album, ficha, recordes, viveiro, perfil, quadroDele, titulo };
 }

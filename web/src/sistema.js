@@ -1,7 +1,7 @@
 // Ponte com o iPhone, salvamento e sons (sintetizados, sem arquivos).
 import { anotar } from './registro.js';
 import { trilha } from './trilha.js';
-import { tocar, fundo, preparar, pedirSons } from './sons.js';
+import { tocar, fundo, laco, preparar, pedirSons } from './sons.js';
 
 export const nativo = () => window.webkit?.messageHandlers?.fisguei;
 /** Guarda uma imagem nas Fotos, ou abre a folha de compartilhar do iPhone. */
@@ -20,7 +20,7 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', titulo: '', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
@@ -53,7 +53,7 @@ function crescer(amb = 9, efeitos = 3) {
   if (!ctx) return; const t = ctx.currentTime;
   for (const [g, s, de] of [[entradaAmb.gain, amb, 0.004], [entradaEf.gain, efeitos, 0.12]]) { g.cancelScheduledValues(t); g.setValueAtTime(de, t); g.exponentialRampToValueAtTime(1, t + s); }
 }
-let feitos = null, musicaSai = null, saidaMusica = null, giro = null; // sons feitos por código passam por aqui, para combinar com os gravados
+let feitos = null, musicaSai = null, saidaMusica = null; // sons feitos por código passam por aqui, para combinar com os gravados
 function aplicarVolumes() {
   if (!ctx) return;
   saidaEfeitos.gain.value = nivel(volumes.efeitos);
@@ -77,7 +77,7 @@ export function iniciarSom() {
   ctx = new C();
   entradaEf = ctx.createGain(); entradaEf.connect(ctx.destination); saidaEfeitos = ctx.createGain(); saidaEfeitos.connect(entradaEf);
   entradaAmb = ctx.createGain(); entradaAmb.connect(ctx.destination); saidaAmbiente = ctx.createGain(); saidaAmbiente.connect(entradaAmb);
-  feitos = ctx.createGain(); feitos.gain.value = 0.3; feitos.connect(saidaEfeitos); musicaSai = ctx.createGain(); musicaSai.gain.value = 0.06; saidaMusica = ctx.createGain(); saidaMusica.connect(entradaAmb); musicaSai.connect(saidaMusica); giro = null;
+  feitos = ctx.createGain(); feitos.gain.value = 0.3; feitos.connect(saidaEfeitos); musicaSai = ctx.createGain(); musicaSai.gain.value = 0.06; saidaMusica = ctx.createGain(); saidaMusica.connect(entradaAmb); musicaSai.connect(saidaMusica);
   aplicarVolumes();
   ctx.onstatechange = () => anotar('som:', ctx.state);
   anotar('som: criado', ctx.state);
@@ -171,21 +171,13 @@ export const som = {
   beliscou: () => grava('beliscou') || tom(520, 0.11, 'sine', 0.16, 0, -230),
   fisgou: () => som.salto(), // a mordida é só visual e vibração, por escolha dele; quem fisga ouve a água
   molinete: (tensao = 0) => grava('molinete', 1 + tensao * 0.25, 0.94 + tensao * 0.3) || tom(300 + tensao * 420, 0.035, 'triangle', 0.045 + tensao * 0.03),
-  puxao: () => { tom(170, 0.28, 'sine', 0.2, 0, -70); sopro(0.4, 600, 220, 0.06, 0.12); },
+  puxao: () => grava('salto', 0.8, 0.82) || tom(170, 0.28, 'sine', 0.2, 0, -70), // o peixe arranca: a mesma água, mais grave
   alerta: () => tom(880, 0.09, 'triangle', 0.09),
   /** Mirando: estalo baixo do molinete, mais grave quanto mais longe. No ponto certo, um toque macio. */
   mira: (longe = 5) => grava('molinete', 0.45, 0.95 - Math.min(0.35, longe * 0.028)) || tom(260, 0.03, 'sine', 0.04),
   noPonto: () => tom(392, 0.09, 'sine', 0.05),
-  /** Recolhendo: um chiado baixo e contínuo, da família do arremesso. Os estalos ficam para quando o peixe leva a linha. */
-  recolhe(v) {
-    if (!ctx || !ligado || pausado) return;
-    if (!giro) {
-      if (!v) return; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), q = b.getChannelData(0); let x = 0;
-      for (let i = 0; i < n; i++) { x += ((Math.random() * 2 - 1) - x) * 0.35; q[i] = x * (0.78 + 0.22 * Math.sin((i / ctx.sampleRate) * 6.2832 * 7)) * Math.min(1, i / 2000, (n - i) / 2000); }
-      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 760; f.Q.value = 0.7; g.gain.value = 0; s.connect(f).connect(g).connect(saidaEfeitos); s.start(); giro = { g, f, v: 0 };
-    }
-    if (Math.abs(giro.v - v) < 0.03 && !(v === 0 && giro.v)) return; giro.v = v; giro.g.gain.setTargetAtTime(v * 0.03, ctx.currentTime, 0.12); giro.f.frequency.setTargetAtTime(620 + v * 260, ctx.currentTime, 0.2);
-  },
+  /** Recolhendo: laço gravado, mais rápido quanto maior o esforço. Sem o som "recolher" em MESA (sons.js), fica em silêncio: o Kenidy ainda não escolheu (26/12). */
+  recolhe(v) { if (ctx && ligado && !pausado) laco(ctx, saidaEfeitos, 'recolher', v); },
   salto: () => grava('salto') || som.agua(), fricao: () => som.molinete(0.15),
   pegou: () => [262, 330, 392].forEach((f, i) => tom(f, 0.5, 'sine', 0.13, i * 0.13)), // três notas graves e curtas: o antigo era agudo e alto
   foto: () => { sopro(0.09, 2600, 1400, 0.12, 0.004, 0, 'bandpass'); sopro(0.12, 1800, 900, 0.1, 0.004, 0.1, 'bandpass'); },

@@ -1,4 +1,5 @@
-"""Amostras de som feitas por código, sem ruído: só tons puros e bolhas. Uso: amostras.py PASTA. Requer numpy, scipy e ffmpeg.
+"""PRIMEIRA RODADA, RECUSADA pelo Kenidy em 26/12 (só as bolhas agradaram, mais ou menos). A segunda está em gravados.py.
+Amostras de som feitas por código, sem ruído: só tons puros e bolhas. Uso: amostras.py PASTA. Requer numpy, scipy e ffmpeg.
 Bolha de ar na água soa como um tom curto que sobe um pouco (frequência de Minnaert): é o que dá o "ploc" limpo."""
 import sys,os,subprocess
 import numpy as np
@@ -48,4 +49,3 @@ def antigo():
 grava('recolher_atual',antigo()*np.minimum(1,T(3)/.1))
 print('recolher atual',mede(antigo()))
 for k,x in {**{a:laco(b) for a,b in RECOLHER.items()},**PEIXE}.items(): print(k,mede(x))
-s=subprocess.run(['ffmpeg','-v','error','-i','web/src/sons/salto1.mp3','-ac','1','-ar',str(R),'-f','f32le','-'],capture_output=True).stdout; print('salto atual',mede(np.frombuffer(s,np.float32)),len(s)/4/R)

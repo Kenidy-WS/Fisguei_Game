@@ -15,6 +15,8 @@ const MODELOS = [
   { tipo: 'carbono', comp: 3.15, r0: 0.05, r1: 0.012, corpo: '#26313d', detalhe: '#e0a92e', cabo: '#1b1f24', maquina: 'molinete', metal: '#39434d', guia: 1, brilho: 110 },
   { tipo: 'mao', comp: 3.45, r0: 0.05, r1: 0.011, corpo: '#e0bd66', detalhe: '#2f7d8c', cabo: '#6d4a2a', maquina: null, metal: '#d9b45a', guia: 0, brilho: 80 },
   { tipo: 'cast', comp: 2.85, r0: 0.048, r1: 0.014, corpo: '#24798a', detalhe: '#f4efe2', cabo: '#dcb684', maquina: 'carretilha', metal: '#dfe5e8', guia: -1, brilho: 90 },
+  { tipo: 'bambu', comp: 3.1, r0: 0.05, r1: 0.015, corpo: '#2f2925', detalhe: '#e3ad3a', cabo: '#1d1815', no: ['#14100d', '#d9a437'], maquina: 'carretilha', metal: '#e0b04a', guia: -1, brilho: 95 },
+  { tipo: 'fibra', comp: 3.2, r0: 0.048, r1: 0.012, corpo: '#d9921f', detalhe: '#7a1f16', cabo: '#4a2a18', maquina: 'molinete', metal: '#ffd977', guia: 1, brilho: 120, estampa: 'escama' },
 ];
 /** Pinturas: valem para qualquer vara. */
 export const PINTURAS = {
@@ -26,6 +28,9 @@ export const PINTURAS = {
   piranha: { corpo: '#3b4149', detalhe: '#e2402f', metal: '#e2402f' },
   onca: { corpo: '#dc9b3c', detalhe: '#3a2414', metal: '#3a2a1e', estampa: 'onca' },
   ouro: { corpo: '#f0b92f', detalhe: '#fff6d8', metal: '#ffd45a' },
+  vitoria: { corpo: '#3f7d5a', detalhe: '#f7b8cf', metal: '#e8f0e4', estampa: 'escama' },
+  aurora: { corpo: '#5a4fb0', detalhe: '#7ff0d0', metal: '#cfe8ff', estampa: 'escama' },
+  lenda: { corpo: '#1b1a24', detalhe: '#ff5a3c', metal: '#ffcf5a', estampa: 'escama' },
 };
 
 const cor = new THREE.Color();
@@ -85,13 +90,14 @@ function gomo(m, t, i, L) {
   }
   if (i > 1) {
     if (m.tipo === 'bambu') { // nós do bambu
-      if (i % 2 === 0) { faixa(0.03, 0.02, '#8d6428', 1.24); faixa(0.075, 0.03, '#e2bd70', 1.13); }
+      if (i % 2 === 0) { faixa(0.03, 0.02, m.no?.[0] || '#8d6428', 1.24); faixa(0.075, 0.03, m.no?.[1] || '#e2bd70', 1.13); }
       if (i === 2 || i === 7 || i === 12) for (let k = 0; k < 4; k++) faixa(0.3 + k * 0.09, 0.013, m.detalhe, 1.16);
     }
     if (m.tipo === 'fibra' && i === 2) { faixa(0.1, 0.03, m.detalhe); faixa(0.3, 0.012, m.detalhe); faixa(0.4, 0.012, m.detalhe); }
     if (m.tipo === 'carbono') { if (i < 6) for (let k = 0; k < 4; k++) poe(cil(misto(ra, rb, 0.5) * 1.07, misto(ra, rb, 0.5) * 1.07, 0.014), k % 2 ? '#4b5a69' : '#36424f', V(0, y(0.15 + k * 0.23)), [0.5 * (k % 2 ? 1 : -1), 0, 0]); if (i === 2) { faixa(0.05, 0.04, m.detalhe); faixa(0.22, 0.012, m.detalhe); } }
     if (m.tipo === 'cast' && (i === 2 || i === 3)) for (let k = 0; k < 3; k++) faixa(0.2 + k * 0.25, 0.03, m.detalhe, 1.08);
     if (m.tipo === 'mao' && i % 3 === 0) { faixa(0.04, 0.06, m.metal, 1.22); faixa(0.13, 0.014, m.detalhe, 1.16); }
+    if (m.estampa === 'escama') for (let k = 0; k < 6; k++) for (let j = 0; j < 4; j++) { const g = j * 1.571 + (k % 2) * 0.785, r = misto(ra, rb, k / 6) * 0.95; poe(new THREE.SphereGeometry(1, 6, 5), (k + j) % 3 ? m.detalhe : m.metal, V(Math.cos(g) * r, y(0.06 + k * 0.155), Math.sin(g) * r), [0, -g, 0], V(0.008, 0.03 - i * 0.001, 0.02 - i * 0.0008)); }
     if (m.estampa === 'onca') for (let k = 0; k < 7; k++) { const g = k * 2.4 + i, r = misto(ra, rb, k / 7) * 0.92; poe(new THREE.SphereGeometry(1, 8, 6), '#3a2414', V(Math.cos(g) * r, y(0.08 + k * 0.13), Math.sin(g) * r), [0, -g, 0], V(0.012, 0.024 - i * 0.0008, 0.015)); }
   }
   // passadores, com a linha correndo por dentro

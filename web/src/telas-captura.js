@@ -1,5 +1,5 @@
 import { PEIXES, RARIDADE, COR_RARIDADE } from './peixes.js';
-import { PORTE } from './regras.js';
+import { PORTE, MEDALHA, PREMIO_MAESTRIA } from './regras.js';
 import { foto } from './sistema.js';
 
 /** Depois da captura: o peixe continua na cena, em 3D, e a ficha sobe por baixo. */
@@ -30,6 +30,7 @@ export function telaDaCaptura(kit, telas) {
       if (r.novaRegiao) marco('mapa', `Nova região: ${r.novaRegiao.nome}`, true);
       if (r.subiu) { const novos = PEIXES.filter((q) => q.nivel === r.subiu && !r.novaRegiao).map((q) => q.nome); marco('estrela', `Nível ${r.subiu}!${novos.length ? ` Novos peixes: ${novos.join(', ')}` : ''}`, true); }
       if (r.regiaoCompleta) marco('trofeu', `${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`, true);
+      if (r.maestria) marco('medalha', `Maestria ${MEDALHA[r.maestria - 1].toLowerCase()} em ${p.nome}! +${PREMIO_MAESTRIA[r.maestria - 1].moedas} moedas`, true);
       for (const m of r.missoes) marco(m.titulo === 'Conquista' ? 'medalha' : 'certo', m.texto);
       if (r.doDia) marco('peixe', 'Peixe do dia: moedas em dobro');
       if (r.doEvento) marco('estrela', `${r.doEvento}: bônus do evento`);

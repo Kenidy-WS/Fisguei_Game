@@ -442,3 +442,9 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 /* 0.21.1: um botão só para mexer, recolher e brigar; cadeirinha com botão próprio */
 #btAcao.esperar{--miolo:#5b9638}
 #btCadeira{position:fixed;left:14px;top:calc(var(--topo) + 156px);z-index:1;width:46px;transition:opacity .3s;filter:drop-shadow(0 3px 3px rgba(16,40,30,.4))}#btCadeira.fora{opacity:0;pointer-events:none}#btAchar{top:calc(var(--topo) + 210px)}
+
+/* maestria */
+.maestria{display:flex;align-items:center;gap:12px;margin:12px 0;padding:11px 13px;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px #ead7ab}.maestria .meio{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.maestria span{font-size:14px;color:var(--suave)}
+.graus{display:flex;gap:2px}.graus i{opacity:.28;filter:grayscale(1)}.graus .tem{opacity:1;filter:none}.g1{color:#a8642c}.g2{color:#7d8f9b}.g3{color:#d9960c}
+.grauDele{position:absolute;right:3px;bottom:32px;line-height:0;filter:drop-shadow(0 1px 0 #fff8e8)}.tituloDele{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.cartela .linha.sel{background:#ffe9ad}.cartela .linha:disabled{opacity:.55}

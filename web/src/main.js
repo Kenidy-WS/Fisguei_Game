@@ -28,7 +28,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
-import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito } from './regras.js';
+import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito } from './regras.js';
 
 const estado = carregar();
 somLigado(estado.som);
@@ -576,7 +576,7 @@ function capturar() {
   conta.pegos++;
   const medalhas = diario.medalhasAntes();
   const reg = estado.album[peixe.id] || { qtd: 0, recorde: 0, dourado: false }, cm = centimetros(peixe, peso), porte = porteDe(peixe, peso);
-  const novo = reg.qtd === 0, recorde = peso > reg.recorde;
+  const novo = reg.qtd === 0, recorde = peso > reg.recorde, mestreAntes = maestriaDe(peixe, reg);
   reg.top = [...(reg.top || (reg.recorde ? [{ kg: reg.recorde }] : [])), { kg: +peso.toFixed(3), cm, dia: hoje(), dourado: dourado || undefined }].sort((a, b) => b.kg - a.kg).slice(0, 5); // os maiores de cada espécie
   if (porte === 2) reg.trofeu = true;
   reg.qtd++; reg.recorde = Math.max(reg.recorde, peso); reg.dourado ||= dourado;
@@ -591,6 +591,7 @@ function capturar() {
   let xp = 16 + peixe.raridade * 11 + (novo ? 28 : 0);
   if (zona === 'fundo') { moedas = Math.round(moedas * RISCO.fundo); xp = Math.round(xp * RISCO.fundo); }
   if (estado.equip.cadeira) xp = Math.round(xp * 1.1);
+  const mestre = maestriaDe(peixe, reg); for (let g = mestreAntes; g < mestre; g++) { moedas += PREMIO_MAESTRIA[g].moedas; xp += PREMIO_MAESTRIA[g].xp; }
   estado.moedas += moedas; estado.conta.moedas += moedas; estado.xp += xp;
   let subiu = 0;
   while (estado.xp >= xpNecessario(estado.nivel)) { estado.xp -= xpNecessario(estado.nivel); estado.nivel++; subiu = estado.nivel; }
@@ -610,7 +611,7 @@ function capturar() {
   if (!estado.licao) { estado.licao = 1; salvar(estado); }
   mudar('resultado');
   destaque = 0; giro360 = 0; giroV = 0; giroParado = 0; zoomPeixe = 1;
-  ui.captura({ peixe, peso, cm, porte, lugar: reg.top.findIndex((q) => q.kg === +peso.toFixed(3)) + 1, novo, recorde: recorde && !novo, dourado, moedas, xp, subiu, doDia, doEvento: doEvento && evento.nome, isca: iscaDe(peixe) === iscaUsada, regiaoCompleta, novaRegiao, missoes });
+  ui.captura({ peixe, peso, cm, porte, lugar: reg.top.findIndex((q) => q.kg === +peso.toFixed(3)) + 1, novo, recorde: recorde && !novo, dourado, moedas, xp, subiu, doDia, doEvento: doEvento && evento.nome, isca: iscaDe(peixe) === iscaUsada, regiaoCompleta, novaRegiao, missoes, maestria: mestre > mestreAntes ? mestre : 0 });
 }
 
 // ---------- peixe na cena, mira e toque na isca ----------
@@ -1107,7 +1108,7 @@ function passo(dt) {
       const k = 1 - Math.max(0, salto) / SALTO;
       pos.y += Math.sin(k * Math.PI) * 1.7;
       { const y_ = lado > 0 ? 0.25 : Math.PI - 0.25, e_ = Math.cos(k * Math.PI) * 0.9; eixoP.set(Math.cos(y_) * Math.cos(e_), Math.sin(e_), -Math.sin(y_) * Math.cos(e_)); porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 20, aumento: 1.45, pressa: 14 }); }
-      if (salto <= 0) { fx.respingo(pos, 12, 0.9); fx.onda(pos, 1.5); som.agua(); }
+      if (salto <= 0) { fx.respingo(pos, 12, 0.9); fx.onda(pos, 1.5); som.salto(); }
     } else if (naFlor = progresso > (naFlor ? 0.36 : 0.46)) { // cansado, aparece na flor d'água
       // vem de focinho para a linha; na corrida, vira de lado e leva
       pos.y = NIVEL_AGUA + 0.02 + Math.sin(tempo * 8) * 0.06; eixoP.subVectors(pescador.ponta, pos).setY(0).normalize().applyAxisAngle(CIMA, lado * puxada * 1.9 + Math.sin(nado * 0.7) * 0.3); eixoP.y = 0.3 * (1 - puxada) + Math.sin(tempo * 7) * 0.12;
@@ -1123,7 +1124,7 @@ function passo(dt) {
       if (!cheio) { vibrar('fisguei'); som.pegou(); } cheio += dt; progresso = 1; tensao = Math.min(tensao, 0.6);
       if (cheio > 0.35) {
         cheio = 0; origem.copy(pos).setY(Math.max(NIVEL_AGUA - 0.1, pos.y)); armarPose(); mudar('puxando');
-        fx.respingo(origem, 9, 0.7); fx.onda(origem, 1.6); som.agua(); vibrar('saiu'); tremor = 0;
+        fx.respingo(origem, 9, 0.7); fx.onda(origem, 1.6); som.salto(); vibrar('saiu'); tremor = 0;
         ui.pescando('', true);
       }
     } else if (tem('soltou')) falhar('A linha ficou frouxa. Volte a puxar assim que ele parar de correr.', 'O anzol soltou');

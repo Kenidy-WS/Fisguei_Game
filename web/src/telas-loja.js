@@ -63,7 +63,7 @@ export function telasDaLoja(kit, telas) {
   function varas() {
     return VARAS.map((v, i) => [v, i]).sort((a, b) => a[0].preco - b[0].preco).map(([v, i]) => {
       const tem = estado.varas.includes(i), niv = estado.nivel >= v.nivel;
-      return fileira({ desenho: figura(() => acoes.fotoVara(i, estado.roupa.vara)), titulo: v.nome, texto: v.texto,
+      return fileira({ desenho: figura(() => acoes.fotoVara(i, v.colecao ? 'original' : estado.roupa.vara)), titulo: v.nome, texto: v.texto,
         extra: `<div class="barras">${['Força', 'Rapidez', 'Reflexo'].map((n, k) => `<div>${n}<p>${[1, 2, 3, 4, 5].map((q) => `<i class="${q <= v.barras[k] ? 'on' : ''}"></i>`).join('')}</p></div>`).join('')}</div>`,
         rotulo: tem ? 'É sua' : niv ? moedaTxt(v.preco) : `Nível ${v.nivel}`, ativo: !tem && niv && estado.moedas >= v.preco,
         fn: () => { pagar(v.preco); estado.varas.push(i); estado.vara = i; acoes.mudou(); topo(); loja('varas'); } });

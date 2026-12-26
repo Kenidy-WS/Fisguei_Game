@@ -7,14 +7,17 @@ export { hoje };
 export const VARAS = [
   { nome: 'Vara de bambu', preco: 0, nivel: 1, cor: '#a8823c', resistencia: 1, recolhe: 1, janela: 1, amortece: 1, pesado: 1, barras: [2, 2, 3], texto: 'Equilibrada. Boa para começar.' },
   { nome: 'Vara de fibra', preco: 600, nivel: 4, cor: '#8a3b24', resistencia: 1.25, recolhe: 1.08, janela: 1.1, amortece: 0.6, pesado: 1, barras: [3, 3, 3], texto: 'Amortece os puxões. A mais fácil de usar.' },
-  { nome: 'Vara de carbono', preco: 3200, nivel: 9, cor: '#243746', resistencia: 1.75, recolhe: 1.2, janela: 0.85, amortece: 1, pesado: 1, barras: [5, 3, 2], texto: 'Para peixes grandes. Exige fisgar rápido.' },
+  { nome: 'Vara de carbono', preco: 4800, nivel: 9, cor: '#243746', resistencia: 1.75, recolhe: 1.2, janela: 0.85, amortece: 1, pesado: 1, barras: [5, 3, 2], texto: 'Para peixes grandes. Exige fisgar rápido.' },
   { nome: 'Vara de mão', preco: 200, nivel: 2, cor: '#d9b45a', resistencia: 0.85, recolhe: 1.25, janela: 1.4, amortece: 1, pesado: 0.6, barras: [1, 3, 5], texto: 'Leve e fácil de fisgar. Fraca com peixes grandes.' },
-  { nome: 'Vara com carretilha', preco: 1600, nivel: 6, cor: '#2f7d8c', resistencia: 0.95, recolhe: 1.55, janela: 1, amortece: 1.15, pesado: 1, barras: [3, 5, 3], texto: 'Puxa muito rápido, mas a linha exige cuidado.' },
+  { nome: 'Vara com carretilha', preco: 2200, nivel: 6, cor: '#2f7d8c', resistencia: 0.95, recolhe: 1.55, janela: 1, amortece: 1.15, pesado: 1, barras: [3, 5, 3], texto: 'Puxa muito rápido, mas a linha exige cuidado.' },
+  // de colecionador: outra pegada, nunca mais fortes do que a carbono
+  { nome: 'Bambu negro', preco: 12000, nivel: 12, cor: '#2b2622', resistencia: 1.45, recolhe: 1.2, janela: 1.15, amortece: 0.8, pesado: 1, barras: [4, 3, 4], colecao: true, texto: 'De colecionador. Bambu escuro com fios de ouro. Equilibrada.' },
+  { nome: 'Rainha do rio', preco: 22000, nivel: 15, cor: '#b8860b', resistencia: 1.3, recolhe: 1.4, janela: 1.1, amortece: 0.85, pesado: 1, barras: [3, 5, 4], colecao: true, texto: 'De colecionador. Pintada em escamas de dourado. Rápida e precisa.' },
 ];
 
 // ---------- tralha: cinco peças, cada uma melhora uma coisa só ----------
 /** Preço e nível de jogador para chegar a cada grau (1 a 5). O grau 0 é o que todos têm. */
-export const GRAUS = { preco: [0, 90, 300, 900, 2200, 4800], nivel: [1, 2, 4, 6, 9, 12] };
+export const GRAUS = { preco: [0, 90, 300, 1100, 3400, 8500], nivel: [1, 2, 4, 6, 9, 12] };
 export const TRALHA = [
   { id: 'linha', nome: 'Linha', icone: 'linha', faz: 'Aguenta mais força', por: 8, sinal: '+', nomes: ['Barbante', 'Náilon fino', 'Náilon grosso', 'Fluorcarbono', 'Multifilamento', 'Trançada de aço'] },
   { id: 'molinete', nome: 'Molinete', icone: 'molinete', faz: 'Recolhe mais rápido', por: 7, sinal: '+', nomes: ['Carretel de lata', 'Molinete simples', 'Com rolamento', 'Freio macio', 'De alumínio', 'De competição'] },
@@ -53,11 +56,20 @@ export const RISCO = {
   fundo: 1.25, // prêmio da água funda
   frouxa: [0, 3.4, 3, 2.6, 2.2], solta: 2.2, // segundos de linha frouxa, por raridade, até avisar; e do aviso até escapar
 };
-export const xpNecessario = (nivel) => 120 + 420 * (nivel - 1);
+/** Até o nível 4 é uma reta; depois a subida fica mais longa (0.22.0, aprovado em 26/12). */
+export const xpNecessario = (nivel) => 120 + 420 * (nivel - 1) + 85 * Math.max(0, nivel - 4) ** 2;
 /** Moedas de um peixe, antes dos bônus do momento. */
 export const valorDe = (p, kg) => Math.round((5.8 + p.raridade ** 2 * 6.6) * (1 + (kg - p.min) / (p.max - p.min)));
 export const porteDe = (p, kg) => { const k = (kg - p.min) / (p.max - p.min); return k >= 0.72 ? 2 : k >= 0.32 ? 1 : 0; };
 export const PORTE = ['Pequeno', 'Bom', 'Troféu'];
+
+// ---------- maestria: cada espécie tem bronze, prata e ouro. Sai do álbum, sem campo novo ----------
+/** Capturas para bronze, prata e ouro, por raridade. O ouro pede também um troféu da espécie. */
+export const METAS_MAESTRIA = [0, [5, 20, 50], [4, 14, 35], [3, 9, 20], [2, 5, 10]];
+export const PREMIO_MAESTRIA = [{ moedas: 40, xp: 30 }, { moedas: 120, xp: 90 }, { moedas: 300, xp: 250 }];
+export function maestriaDe(p, reg) { if (!reg) return 0; const [a, b, c] = METAS_MAESTRIA[p.raridade]; return reg.qtd < a ? 0 : reg.qtd < b ? 1 : reg.qtd < c || !reg.trofeu ? 2 : 3; }
+/** Quantas espécies já chegaram a cada grau: [bronze ou mais, prata ou mais, ouro]. */
+export function maestrias(estado, regiao) { const n = [0, 0, 0]; for (const p of PEIXES) if (!regiao || p.regiao === regiao) { const g = maestriaDe(p, estado.album[p.id]); for (let i = 0; i < g; i++) n[i]++; } return n; }
 
 export function peixeDoDia(nivel, regiao) {
   // lendário nunca: é raro demais para um dia só
@@ -179,6 +191,7 @@ export const CONQUISTAS = [
   { g: 'Coleção', id: 'raros', nome: 'Caçador de raros', texto: 'Espécies raras ou lendárias', metas: [2, 8, 17], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade >= 3).length },
   { g: 'Coleção', id: 'lendas', nome: 'Lendário', texto: 'Espécies lendárias', metas: [1, 3, 6], conta: (e) => A(e).filter(([k]) => PX[k]?.raridade === 4).length },
   { g: 'Coleção', id: 'dourados', nome: 'Dourados', texto: 'Exemplares dourados', metas: [1, 6, 20], conta: (e) => A(e).filter(([, r]) => r.dourado).length },
+  { g: 'Coleção', id: 'maestria', nome: 'Especialista', texto: 'Graus de maestria nos peixes', metas: [10, 60, 150], conta: (e) => maestrias(e).reduce((a, b) => a + b, 0) },
   { g: 'Coleção', id: 'trofeus', nome: 'Sala de troféus', texto: 'Espécies com troféu', metas: [3, 15, 40], conta: (e) => A(e).filter(([, r]) => r.trofeu).length },
   { g: 'Habilidade', id: 'perfeitos', nome: 'Pontaria', texto: 'Lançamentos perfeitos', metas: [10, 60, 250], conta: (e) => e.conta.perfeitos },
   { g: 'Habilidade', id: 'seguidos', nome: 'Mão firme', texto: 'Peixes seguidos sem perder', metas: [8, 20, 50], conta: (e) => e.conta.melhorSerie || 0 },
@@ -203,6 +216,14 @@ export const grauDe = (c, estado) => c.metas.filter((m) => c.conta(estado) >= m)
 export const MOLDURAS = [
   { id: 'madeira', nome: 'Madeira', cor: ['#9a6238', '#5b3820'], pede: 0 }, { id: 'corda', nome: 'Corda', cor: ['#e3c58a', '#a57d42'], pede: 5 }, { id: 'agua', nome: 'Rio', cor: ['#4cc0c6', '#1a6a7c'], pede: 12 },
   { id: 'mata', nome: 'Mata', cor: ['#8cc653', '#3f6e25'], pede: 20 }, { id: 'prata', nome: 'Prata', cor: ['#eef3f4', '#8fa0a8'], pede: 32 }, { id: 'ouro', nome: 'Ouro', cor: ['#ffd95c', '#b4780f'], pede: 48 },
+  // por maestria: tantas espécies em ouro
+  { id: 'escama', nome: 'Escama', cor: ['#ffb347', '#8f3f12'], ouros: 3 }, { id: 'noite', nome: 'Noite no rio', cor: ['#5d7bd6', '#1a2350'], ouros: 12 }, { id: 'onca', nome: 'Onça', cor: ['#f0b65a', '#3a2010'], ouros: 30 },
+];
+export const temMoldura = (m, estado, medalhas) => (m.ouros ? maestrias(estado)[2] >= m.ouros : medalhas >= m.pede);
+/** Títulos que se ganham pela maestria. Quem não escolhe nenhum mostra o do nível. */
+export const TITULOS_MAESTRIA = [
+  ...REGIOES.map((r) => ({ id: r.id, nome: { lago: 'Mestre do Lago', jauru: 'Mestre do Jauru', pantanal: 'Mestre do Pantanal', amazonia: 'Mestre da Amazônia', litoral: 'Mestre do Litoral' }[r.id], pede: `Prata em todos os peixes: ${r.nome}`, tem: (e) => maestrias(e, r.id)[1] >= PEIXES.filter((p) => p.regiao === r.id).length })),
+  { id: 'ouro5', nome: 'Mão de ouro', pede: 'Ouro em 5 espécies', tem: (e) => maestrias(e)[2] >= 5 }, { id: 'ouro20', nome: 'Domador de rios', pede: 'Ouro em 20 espécies', tem: (e) => maestrias(e)[2] >= 20 }, { id: 'todos', nome: 'Grande mestre', pede: 'Ouro em todas as espécies', tem: (e) => maestrias(e)[2] >= PEIXES.length },
 ];
 
 // ---------- torneio da semana: contra pescadores do jogo ----------
