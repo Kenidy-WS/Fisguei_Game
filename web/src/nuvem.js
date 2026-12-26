@@ -186,7 +186,7 @@ export function criarNuvem(estado, jogo) {
   const conferirCodigo = async (type, email, token, opc) => lerSessao(await chamar('/auth/v1/verify', { corpo: { type, email: email.trim().toLowerCase(), token }, ...opc }));
   const trocarFormas = (s) => { if (guarda) guardar({ ...guarda, formas: s.formas }); abrirSessao(s); jogo.mudou?.(); return { ok: true }; };
 
-  const presentes = criarPresentes(estado, { pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
+  const presentes = criarPresentes(estado, { pedir: async (nome, corpo = {}) => { const r = await comSessao(`/rest/v1/rpc/${nome}`, { corpo }); if (['semInternet', 'erro'].includes(situacao)) conferir(); return r; }, pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
   return {
     disponivel, precisaEntrar: () => disponivel() && !guarda?.usuario, formasDisponiveis: () => [...aceitas],
     situacao: () => (situacao === 'salvo' && importa(estado) !== importa(guarda.base) ? 'conferindo' : situacao), ultimo: () => ultimo,
