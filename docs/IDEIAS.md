@@ -306,3 +306,14 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | Atualizar um artefato com as propostas para avaliar antes de subir; apagar os artefatos antigos do Fisguei e deixar um | protótipo pronto; apagar aguarda a confirmação dele |
 | Ver se faltam outras ondas de design e incluir na mesma análise | feito: Viveiro e tamanho mínimo de letra |
 | 17:17: telas de amizade com todos os fluxos prontos (ter amigo, bloquear, desbloquear etc.), criando as que faltam | protótipo |
+
+## Pedidos ao Chat Visual, 26/12, 17:43
+"Eu aprovo tudo." Botões da tela do jogo: **opção C**.
+
+| Ideia | Situação |
+|---|---|
+| Perfil: peixe grande demais, ficou seco; conquistas e medalhas bem exibidas, minimalista e bonito | novo protótipo, a avaliar |
+| Viveiro: menos água, ações maiores, tudo visível sem rolar (nem para o lado) | novo protótipo, a avaliar |
+| Passar ao Chat Nuvem o que falta para bloquear e desbloquear | pedido em `NUVEM.md` §11 |
+| Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
+| Apagar os sete artefatos antigos | feito |

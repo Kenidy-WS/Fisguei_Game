@@ -16,7 +16,8 @@
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
-## Telas novas em avaliação (26/12, 18:30)
+## Telas novas em avaliação (26/12, 17:50)
+**Aprovado às 17:43:** botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes (falta colocar no jogo). **Em nova avaliação:** Perfil (conquistas em destaque, sem o peixe grande) e Viveiro (aquário menor, 8 vagas visíveis, sem rolagem).
 Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, loja, meus itens, amigos, viveiro e ajustes, com "Como está / Proposta". **Nada disso está no jogo; só entra com a aprovação dele.** A escolher: botões da tela do jogo (A, B, C), nome no lugar de "Armário", formato do perfil e da loja. Recomendado: A, "Meus itens", Carteira, Vitrine.
 
 Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.

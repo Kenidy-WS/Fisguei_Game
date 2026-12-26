@@ -257,4 +257,13 @@ O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **N
 - O progresso vem do aparelho e pode ser adulterado: tudo o que vai para outra pessoa é limpo e tem teto. Nível e álbum de amigo não provam nada.
 
 **Testes:** `supabase/testes/amigos.sql` (depois de `regras.sql`, 44 conferências), `amigos_ao_mesmo_tempo.py` (pedidos no mesmo instante) e `PARTE=3` de `ponta_a_ponta.py` (o jogo com dois aparelhos). Rodar as partes uma de cada vez: juntas, a máquina atrasa e dá falha falsa.
-| 26/12 18:30 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
+| 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
+
+## 11. Desbloquear jogador (pedido do Chat Visual, 26/12; tela aprovada pelo Kenidy)
+Migração nova `0006_desbloquear.sql`, sem mudar o que já existe no app:
+1. **`lista_de_amigos`** passa a devolver também `bloqueados: [{ id, nome }]`: só quem **eu** bloqueei, do mais recente ao mais antigo. `id` é o público e `nome` passa por `nome_limpo`. Versões antigas do jogo ignoram o campo.
+2. **`desbloquear_jogador(p_id uuid)`**: apaga só a linha em `bloqueios` com `quem = eu`. Usa `eu_jogador(true)` e responde `amigos_certo(eu)`. Repetir ou mandar id desconhecido também responde certo. **Não** refaz a amizade. Se o outro também me bloqueou, o bloqueio dele continua.
+3. Permissão: `revoke` de `public` e `anon`, `grant execute` para `authenticated`, `security definer`, `search_path` vazio.
+4. No app: `nuvem-amigos.js` guarda `bloqueados` em `lista()` e ganha `desbloquear(id)`; `conta-falsa.js` imita os dois.
+
+**Pronto quando:** A bloqueia B e vê B na lista; desbloqueia e a lista esvazia; B volta a conseguir enviar pedido; ninguém desbloqueia o bloqueio de outra pessoa (conferir em `supabase/testes/amigos.sql`). A tela é do Chat Visual.
