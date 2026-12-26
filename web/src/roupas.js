@@ -32,7 +32,7 @@ function pondo(r, v) {
 }
 const PECAS = ['camisa', 'colete', 'calca'], pecasDe = (id) => Object.fromEntries(PECAS.map((k, i) => [k, TRAJES[id][i]]));
 /** A roupa com um item trocado. */
-export const com = (roupa, cat, v) => (cat === 'traje' ? { ...roupa, ...pecasDe(v) } : cat === 'acessorio' ? pondo(roupa, v) : { ...roupa, [cat]: v });
+export const com = (roupa, cat, v) => (cat === 'traje' ? { ...roupa, ...pecasDe(v) } : cat === 'acessorio' ? pondo(roupa, v) : cat === 'corpo' ? { ...roupa, corpo: v, cabelo: v === 'ela' && roupa.cabelo === 'curto' ? 'longo' : v === 'ele' && roupa.cabelo === 'longo' ? 'curto' : roupa.cabelo } : { ...roupa, [cat]: v });
 /** O que está em uso nesta categoria. */
 export const emUso = (roupa, cat) => (cat === 'traje' ? Object.keys(TRAJES).find((id) => TRAJES[id].every((v, i) => roupa[PECAS[i]] === v)) : roupa[cat]);
 /** Este item está vestido? É daqui que saem todas as marcas de "Em uso". */

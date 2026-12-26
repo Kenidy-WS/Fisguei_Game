@@ -26,6 +26,21 @@ function ler(bytes) {
   });
 }
 
+/** Corpo da pescadora: as mesmas peças, remodeladas. Rosto fino embaixo, ombros estreitos, cintura e quadril. */
+const sino = (v, c, l) => Math.exp(-(((v - c) / l) ** 2)), sobe = (v, a, b) => THREE.MathUtils.smoothstep(v, a, b);
+function feminina(grupo, mat, geo) {
+  const g = geo.clone(), p = g.attributes.position, bracos = grupo === 'aceno' || (grupo === 'tronco' && geo.boundingBox.max.z > 0.5);
+  const c = geo.boundingBox.getCenter(new THREE.Vector3()); const muda = (f) => { for (let i = 0; i < p.count; i++) { const [x, y, z] = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, x, y, z); } };
+  if (grupo === 'cabeca' && mat === 'pele') muda((x, y, z) => { const q = 1 - sobe(y, -0.42, 0.05); return [x * (1 - 0.05 * q), y * (y < 0 ? 0.97 : 1), z * (1 - 0.2 * q)]; });
+  else if (grupo === 'cabeca' && mat === 'barba' && c.x > 0.3) muda((x, y, z) => [x, c.y + 0.03 + (y - c.y) * 0.5 - Math.abs(z) * 0.06, z * 0.94]); // sobrancelha fina
+  else if (grupo === 'cabeca' && mat === 'boca') muda((x, y, z) => [x + 0.004, c.y + (y - c.y) * 1.2, z * 0.72]);
+  else if (bracos) { const e = grupo === 'aceno' ? -1 : 1; muda((x, y, z) => [x * 0.97, 0.63 + (y - 0.63) * 0.95, z * 0.9 - e * 0.028]); }
+  else if (grupo === 'tronco' && mat === 'pele') muda((x, y, z) => [x * 0.86, y, z * 0.8]);
+  else if (grupo === 'tronco') muda((x, y, z) => { const k = 1 - 0.2 * sino(y, 0.2, 0.17) - 0.13 * sobe(y, 0.5, 0.8), b = x > 0 ? 0.075 * sino(y, 0.47, 0.13) * (sino(z, 0.15, 0.13) + sino(z, -0.15, 0.13)) : 0; return [x * (1 - 0.12 * sino(y, 0.2, 0.17)) + b, y, z * k]; });
+  else if (grupo === 'raiz') muda((x, y, z) => [x * (1 + 0.05 * sino(y, 0.92, 0.1)), y, z * (0.9 + 0.17 * sino(y, 0.9, 0.12))]);
+  else if (grupo.startsWith('perna')) { const s = grupo === 'perna0' ? -1 : 1; muda((x, y, z) => { const f = mat === 'calca' ? 0.84 + 0.18 * sobe(y, 0.6, 1) : 0.86; return [x * (mat === 'calca' ? f : 0.92), y, s * 0.185 + (z - s * 0.2) * f]; }); }
+  g.computeBoundingSphere(); return g;
+}
 /** Pescador olhando para +X local. */
 const QUENTE = new THREE.Color(0.8, 0.68, 0.64);
 export function criarPescador(cena) {
@@ -54,8 +69,8 @@ export function criarPescador(cena) {
   const ombro = V(0, 0.63, -0.4), braco = new THREE.Group();
   aceno.position.copy(ombro); braco.position.copy(ombro).negate(); aceno.add(braco); tronco.add(aceno);
   cabeca.position.set(0.02, 1.175, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.88); tronco.add(cabeca); cabeca.add(topete);
-  const DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
-  for (const [grupo, mat, geo] of ler(escultura)) { const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); }
+  const esculpidas = [], DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
+  for (const [grupo, mat, geo] of ler(escultura)) { geo.computeBoundingBox(); const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); esculpidas.push([o, geo, feminina(grupo, mat, geo)]); }
 
   const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' }), branquinho = lam({ color: '#fffdf8', emissive: '#6b665e' }), iris = lam({ color: '#7a4522', emissive: '#2a1408' }), palpebra = lam({ color: '#ffcfa8', emissive: '#4d2c1a' }), pupila = new THREE.MeshBasicMaterial({ color: '#170d08' }), olhos = [];
   for (const s of [-1, 1]) {
@@ -72,7 +87,7 @@ export function criarPescador(cena) {
     m(G_, bola, pano, V(-0.336, 0.45, 0.02), V(0.012, 0.062, 0.115)); m(G_, new THREE.ConeGeometry(0.07, 0.09, 3), pano, V(-0.332, 0.45, -0.125), V(0.16, 1, 1), [Math.PI / 2, 0, 0]); m(G_, bola, jeans2, V(-0.347, 0.462, 0.085), V(0.006, 0.013, 0.013));
     m(G_, new THREE.TorusGeometry(0.09, 0.012, 6, 20), ouro, V(-0.16, -0.12, -0.36), null, [Math.PI / 2, 0, 0]); const rede = m(G_, new THREE.ConeGeometry(0.085, 0.2, 10, 4, true), new THREE.MeshBasicMaterial({ color: '#efe6cf', wireframe: true }), V(-0.16, -0.23, -0.36), null, [Math.PI, 0, 0]); rede.castShadow = false; m(G_, cap(0.013, 0.12), cinto, V(-0.16, 0.03, -0.36)); }
   // cadeirinha de praia: baixa, de lona listrada e braço de madeira
-  const cadeira = new THREE.Group(); let sentado = 0, montada = 0, cobertoV = false; cadeira.visible = false; raiz.add(cadeira);
+  const cadeira = new THREE.Group(); let sentado = 0, montada = 0, cobertoV = false; cadeira.visible = false; cena.add(cadeira); // fica no cenário: ele levanta e ela continua lá
   { const ma = lam('#c08a55'), cil_ = (a, b, r = 0.026) => { const d = b.clone().sub(a), o = m(cadeira, new THREE.CylinderGeometry(r, r, d.length(), 8), ma, a.clone().addScaledVector(d, 0.5)); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
     for (const s of [-0.42, 0.42]) { cil_(V(0.42, 0, s), V(-0.36, 0.44, s)); cil_(V(-0.4, 0, s), V(0.4, 0.42, s)); cil_(V(-0.3, 0.38, s), V(-0.62, 1.2, s)); cil_(V(-0.44, 0.72, s), V(0.3, 0.7, s), 0.036); cil_(V(0.26, 0.38, s), V(0.28, 0.7, s)); }
     cil_(V(0.4, 0.42, -0.44), V(0.4, 0.42, 0.44)); cil_(V(-0.62, 1.2, -0.44), V(-0.62, 1.2, 0.44));
@@ -148,7 +163,8 @@ export function criarPescador(cena) {
   };
   const G_tufo = new THREE.IcosahedronGeometry(1, 2);
   const brincos = (cor) => { for (const s of [-1, 1]) m(pelo, new THREE.TorusGeometry(0.05, 0.014, 6, 16), cor, V(0.02, -0.18, s * 0.475)); };
-  const cilios = []; for (const [i, s] of [-1, 1].entries()) for (let k = 0; k < 3; k++) { const c = m(olhos[i], cil(0.004, 0.012, 0.065), preto, V(0.012, 0.085 - Math.abs(k - 0.6) * 0.012, s * (0.028 + k * 0.022)), null, [s * (0.45 + k * 0.4), 0, -0.35]); c.visible = false; cilios.push(c); }
+  const boca_ = new THREE.Color(), corado = new THREE.MeshLambertMaterial({ color: '#ff8f86', emissive: '#5a1f1c', transparent: true, opacity: 0.34, depthWrite: false });
+  const cilios = []; for (const [i, s] of [-1, 1].entries()) for (let k = 0; k < 3; k++) { const c = m(olhos[i], cil(0.004, 0.016, 0.085), preto, V(0.014, 0.088 - Math.abs(k - 0.6) * 0.012, s * (0.034 + k * 0.022)), null, [s * (0.45 + k * 0.4), 0, -0.35]); c.visible = false; cilios.push(c); }
   // estampas da camisa, pintadas na própria roupa
   const estampa = { tipo: { value: 0 }, cor2: { value: new THREE.Color() } };
   for (const q of [TINTA.camisa]) { q.onBeforeCompile = (sh) => { contorno(sh); Object.assign(sh.uniforms, estampa); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoupa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoupa = position;');
@@ -195,8 +211,11 @@ export function criarPescador(cena) {
     for (const g of [chapeu, naCara, noCorpo, pelo]) g.clear();
     topete.visible = false; CABELOS[r.cabelo](['nenhum', 'viseira', 'flores', 'ipe'].includes(r.chapeu));
     const ela = r.corpo === 'ela'; for (const c of cilios) c.visible = ela; if (ela) brincos(ouro);
-    for (const o of tronco.children) if (o.isMesh) o.scale.set(ela ? 0.93 : 1, 1, ela ? 0.88 : 1); aceno.position.z = ela ? -0.35 : -0.4; pernas.forEach((q) => { q.scale.z = ela ? 0.92 : 1; });
-    for (const [c, de] of pintadas) c.color.copy(de.color);
+    for (const [o, dele, dela] of esculpidas) o.geometry = ela ? dela : dele;
+    for (const [i, o] of olhos.entries()) { o.userData.tam = ela ? 1.13 : 1; o.scale.set(1.05, 1.26 * o.userData.tam, 1.16 * o.userData.tam); o.position.z = (i ? 1 : -1) * (ela ? 0.15 : 0.158); }
+    if (ela) { TINTA.boca.color.set('#c4465a'); boca_.set('#c4465a'); for (const s of [-1, 1]) m(naCara, bola, corado, V(0.405, -0.105, s * 0.232), V(0.03, 0.042, 0.062), [0, -s * 0.5, 0]).castShadow = false; }
+    if (ela && r.cabelo === 'longo') for (const s of [-1, 1]) { m(pelo, bola, fio, V(0.13, -0.36, s * 0.4), V(0.12, 0.4, 0.1), [s * -0.06, 0, 0.1]); m(pelo, bola, fio, V(0.17, -0.72, s * 0.37), V(0.1, 0.17, 0.09)); }
+    for (const [c, de] of pintadas) c.color.copy(de.color); if (ela) TINTA.boca.color.copy(boca_);
     CHAPEUS[r.chapeu](); const usa = acessoriosDe(r); for (const a of usa) ACESSORIOS[a]?.(); if (r.polarizado && !usa.includes('oculos')) ACESSORIOS.polarizado(); fazerVultos();
   }
   cena.add(raiz);
@@ -216,11 +235,15 @@ export function criarPescador(cena) {
     coberto(v) { if (v === cobertoV) return; cobertoV = v; for (const o of vultos) o.visible = v; },
     /** Senta na cadeirinha (0 em pé, 1 sentado). */
     sentar(v) { sentado = v; },
-    /** A cadeirinha abre quando ele vai pescar e some na hora em que ele anda: nunca o acompanha. */
-    montarCadeira(v, dt) { montada += ((v ? 1 : 0) - montada) * (1 - Math.exp(-dt * (v ? 7 : 45))); cadeira.visible = montada > 0.03; const k = montada * 1.22; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k); },
+    /** aberta: existe no cenário. junto: ele está no lugar dela, então ela acompanha a direção dele. nova: acabou de mudar de lugar. */
+    cadeirinha(aberta, junto, nova, dt) {
+      if (nova) montada = 0; montada += ((aberta ? 1 : 0) - montada) * (1 - Math.exp(-dt * (aberta ? 8 : 14))); cadeira.visible = montada > 0.03;
+      const k = montada * 1.22 * raiz.scale.x; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k);
+      if (junto) { const a = raiz.rotation.y, r = -0.62 * (1 - sentado) * raiz.scale.x; cadeira.rotation.y = a; cadeira.position.set(raiz.position.x + Math.cos(a) * r, altura, raiz.position.z - Math.sin(a) * r); }
+    },
     acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
-    aprumar() { cadeira.visible = false; aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
+    aprumar() { aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
     /** Arremesso: ângulo da vara, quanto a ponta verga (sinal: para trás ou para a frente) e o peso do gesto. */
     lancar(ang, verga, peso) { gAng = ang; gVerga = verga; gPeso = peso; },
     recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
@@ -241,13 +264,13 @@ export function criarPescador(cena) {
       const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
       aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7 + (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
       const balanca = Math.sin(passada) * 0.66 * andando, tras = (gAng - 0.9) * gPeso, passoG = -tras * 0.2; // tras: positivo armando, negativo no golpe
-      pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); }); cadeira.position.set(-0.62 * (1 - sentado), sentado * 0.5, 0);
-      raiz.position.y = altura - sentado * 0.5 + Math.abs(Math.cos(passada)) * 0.055 * andando;
+      pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); });
+      raiz.position.y = altura - sentado * 0.38 + Math.abs(Math.cos(passada)) * 0.055 * andando;
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando - tras * 0.2;
       tronco.rotation.z = -0.07 * andando - balanco * 0.22 + curva * 0.14 + sentado * 0.14 + tras * 0.17 + Math.sin(t * 1.8) * 0.012;
       tronco.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
       cabeca.rotation.z = Math.sin(t * 0.9) * 0.03; for (const o of chapeu.children) if (o.userData.gira) o.rotation.y = t * 7;
-      const pisca = t % 3.7; for (const o of olhos) o.scale.y = pisca < 0.14 ? 0.12 + Math.abs(pisca - 0.07) * 12 : 1; // pisca
+      const pisca = t % 3.7; for (const o of olhos) o.scale.y = (pisca < 0.14 ? 0.12 + Math.abs(pisca - 0.07) * 12 : 1) * (o.userData.tam || 1); // pisca
       raiz.updateMatrixWorld(true);
       const base = tronco.localToWorld(V(0.55, 0.3, 0.22));
       const frente = tronco.localToWorld(V(1.55, 1.55 - balanco * 0.2, -0.3)).sub(base).normalize();

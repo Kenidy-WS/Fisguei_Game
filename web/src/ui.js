@@ -16,7 +16,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.21.1';
+export const VERSAO = '0.21.2';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -67,18 +67,18 @@ export function criarUI(estado, acoes) {
     if (m === modoBotao) return;
     modoBotao = m;
     if (!m) return; // some com calma, sem trocar o desenho
-    $('#segundo').hidden = m !== 'esperar' || artificial || !estado.licao;
     botao.className = m; $('#fio').classList.toggle('fora', m !== 'recolher'); $('#metros').hidden = m !== 'recolher';
     rotular(...ROTULO[m === 'esperar' && artificial ? 'artificial' : m]);
   }
   /** Entra e sai com transição. */
+  let cadeiraFora = false, noMenu = false;
   const ver = (id, sim) => $(id).classList.toggle('fora', !sim);
   const mostrar = (id, semTopo) => {
     $('#alerta').hidden = true;
     acao(id === '#luta' ? 'recolher' : '');
     fecharIscas();
     for (const n of ['#menu', '#luta']) ver(n, n === id);
-    ver('#btCadeira', id === '#menu' && 'cadeira' in estado.equip); $('#btCadeira').classList.toggle('guardada', !estado.equip.cadeira);
+    noMenu = id === '#menu'; ver('#btCadeira', noMenu && cadeiraFora);
     ver('#topo', id === '#menu'); // ajustes e perfil só com a linha fora da água
   };
   const falar = (txt, forte, some) => {
@@ -117,7 +117,7 @@ export function criarUI(estado, acoes) {
   function palco(armar, titulo, ...corpo) { entrando = true; vendo = true; armar(); janela.classList.add('palco'); abrir(titulo, ...corpo); entrando = false; }
   function abrir(titulo, ...corpo) {
     clearTimeout(fechando); janela.classList.remove('saindo');
-    fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
+    fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); noMenu = false; ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
     folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) || (titulo === 'Loja' && !janela.classList.contains('baixa')) ? 'firme' : ''; folha.classList.remove('ficha3d');
     if (janela.classList.contains('baixa') && titulo !== 'Armário' && titulo !== 'Loja') { janela.classList.remove('baixa'); acoes.provador(false); }
     if (vendo && !entrando) { vendo = false; janela.classList.remove('palco'); acoes.fecharVitrine(); }
@@ -295,7 +295,7 @@ export function criarUI(estado, acoes) {
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
-  $('#btCadeira').innerHTML = placa('cadeira', 46, 3); $('#btCadeira').onclick = () => { som.toque(); acoes.cadeira(); };
+  $('#btCadeira').setAttribute('aria-label', 'Guardar a cadeirinha'); $('#btCadeira').innerHTML = placa('cadeira', 46, 3); $('#btCadeira').onclick = () => { som.toque(); acoes.cadeira(); };
   $('#nivelAnel').onclick = () => { som.toque(); telas.perfil(); };
   let canto = null; const montarCanto = () => acoes.mapinha($('#cantinho'), { escala: 3.1, volta: 1.6, toque: () => { som.toque(); abrirMapa(); } });
   $('#btRegiao').onclick = () => { som.toque(); abrirMapa(); };
@@ -365,7 +365,7 @@ export function criarUI(estado, acoes) {
     puxando: ['solta', 'Solte!', 'solte'], esticada: ['solta', 'Solte!', 'solte'], pulou: ['solta', 'Solte!', 'solte'], correndo: ['relogio', 'Espere', 'correndo'], noAr: ['relogio', 'Espere', 'correndo'], travou: ['dedo', 'Toque', 'toques'], esquerda: ['arrasta', 'Arraste', 'praEsquerda'], direita: ['arrasta', 'Arraste', 'praDireita'], pego: ['certo', 'Pegou!', 'pego'] };
   const LANCE = { pulou: 'Saltou!', noAr: 'Saltou!', travou: 'Travou no fundo!', esquerda: 'Rumo à galhada!', direita: 'Rumo à galhada!', boa: 'Muito bem!', errou: 'Ele recuperou o fôlego', tomou: 'A linha escorregou', soltando: 'O anzol está soltando' };
   const dizerLance = (txt, ms = 1300) => { const d = $('#dica'); d.textContent = txt; d.classList.remove('fora'); clearTimeout(lanceSome); lanceSome = setTimeout(() => d.classList.add('fora'), ms); };
-  let breveSome = 0, metrosAntes = '', faixaAntes = 'x', lutaAntes = '', lanceSome = 0, cantoVisivel = false; const recados = [];
+  let ultimaDica = -1e9, breveSome = 0, metrosAntes = '', faixaAntes = 'x', lutaAntes = '', lanceSome = 0, cantoVisivel = false; const recados = [];
   function proximaFaixa() {
     const f = $('#faixa'), p = recados[0]; if (!p) return;
     f.innerHTML = `${icone(p.titulo === 'Conquista' ? 'medalha' : 'certo', 26)}<div><b>${p.titulo}</b><span>${p.texto}</span></div>`; f.classList.remove('fora'); som.moeda(); topo();
@@ -394,7 +394,7 @@ export function criarUI(estado, acoes) {
     /** Na espera: com o peixe provando a isca, o botão manda parar. */
     espera(como) { if (modoBotao !== 'esperar' || artificial) return; const b = como === 'belisca'; if (botao.classList.contains('parado') === b) return; botao.classList.toggle('parado', b); rotular(...(b ? ['relogio', 'Espere'] : ROTULO.esperar)); },
     /** Recolhendo a linha com o botão seguro: metros que faltam, ou null quando soltou. */
-    recolhendo(m) { if (modoBotao !== 'esperar') return; const sim = m != null; $('#metros').hidden = !sim; $('#segundo').hidden = sim; if (sim) { botao.classList.remove('parado'); $('#metros').textContent = `${Math.max(1, Math.round(m * 1.6))} m`; } rotular('molinete', sim ? 'Recolhendo' : 'Mexer'); },
+    recolhendo(m) { if (modoBotao !== 'esperar') return; const sim = m != null; $('#metros').hidden = !sim; if (sim) { botao.classList.remove('parado'); $('#metros').textContent = `${Math.max(1, Math.round(m * 1.6))} m`; } rotular('molinete', sim ? 'Recolhendo' : 'Mexer'); },
     pescando(msg, semTopo) { mostrar(null, semTopo); falar(msg); $('#cartaz').classList.add('fora'); },
     fisgada() { acao('fisgar'); falar('Mordeu!', true); $('#alerta').hidden = false; },
     esperando(comArtificial = false) { artificial = !!comArtificial; acao('esperar'); if (!artificial && estado.licao && !this.dica('toque', 'Dê um toque de vez em quando para chamar o peixe')) this.dica('segure', 'Quer trazer a linha de volta? Segure o botão.'); },
@@ -403,16 +403,18 @@ export function criarUI(estado, acoes) {
     /** Fala do tutorial: fica até o próximo passo. */
     ensinar(txt) { falar(txt); },
     dizer(txt) { falar(txt, false, true); },
-    /** Dica de aprendizado: depois de algumas vezes, some. */
-    dica(chave, txt, vezes = 2, tempo = true) {
-      const n = estado.dicas[chave] || 0;
-      if (n >= vezes) return false;
-      estado.dicas[chave] = n + 1; falar(txt, false, tempo); return true;
+    /** Dica de aprendizado: aparece uma vez só, salvo as poucas em que a repetição ajuda. O contador fica no progresso. */
+    dica(chave, txt, vezes = 1, tempo = true) {
+      const n = estado.dicas[chave] || 0, agora = performance.now();
+      if (n >= vezes || (agora - ultimaDica < 20000 && !/^(belisca|cedo_|v_|guardou)/.test(chave))) return false; // uma por vez, com folga; o que explica um erro na hora passa
+      ultimaDica = agora; estado.dicas[chave] = n + 1; falar(txt, false, tempo); return true;
     },
     /** Uma ou duas palavras sobre o que acabou de acontecer. Não é dica: some em um segundo. */
     breve(txt) { const b = $('#breve'); b.textContent = txt; b.classList.remove('fora'); clearTimeout(breveSome); breveSome = setTimeout(() => b.classList.add('fora'), 1200); },
     lance: (txt) => dizerLance(txt, 1500),
     /** Depois da primeira pescaria, uma vez: a aparência é livre e pode mudar quando quiser. */
+    /** O botão da cadeirinha só existe enquanto ela está aberta no cenário. */
+    cadeira(v) { if (v === cadeiraFora) return; cadeiraFora = v; ver('#btCadeira', noMenu && v); },
     suaCara() {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();
       const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Continuar pescando');
@@ -444,7 +446,7 @@ export function criarUI(estado, acoes) {
     /** Primeiras vezes de cada truque: o tempo anda devagar e a tela diz o que fazer. */
     truque(l) { falar({ salta: 'O peixe saltou: solte o botão', trava: 'O peixe travou no fundo: dê toques rápidos no botão', enrosca: 'Ele foi para a galhada: segure e arraste o botão para o lado da seta' }[l.tipo], false, 3); },
     /** Andamento de verdade do carregamento, de 0 a 1. */
-carga(k) { const v = 0.55 + 0.45 * k, u = $('.cheioCarga'), b = $('.boiaCarga'); u.style.animation = b.style.animation = 'none'; u.style.transform = `scaleX(${v.toFixed(3)})`; b.style.transform = `translateX(${((v - 1) * 100).toFixed(1)}%)`; },
+carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a tela é pronto()
     convite, contaMudou: telas.contaMudou,
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() {
