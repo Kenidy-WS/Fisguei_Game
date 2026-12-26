@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.21.2"
+    MARKETING_VERSION: "0.21.3"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Fisguei:
@@ -33,7 +33,7 @@ targets:
           - pt-BR
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
+        UILaunchStoryboardName: LaunchScreen
         NSPhotoLibraryAddUsageDescription: O Fisguei guarda nas suas Fotos as imagens das capturas que você escolher salvar.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

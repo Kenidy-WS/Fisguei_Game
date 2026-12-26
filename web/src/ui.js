@@ -17,7 +17,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.21.2';
+export const VERSAO = '0.21.3';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -447,8 +447,10 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     convite, contaMudou: telas.contaMudou,
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() {
-      const a = $('#abertura'), v = a.querySelector('.arte'); if (!a.classList.contains('carregando')) return; a.classList.add('cheia');
-      setTimeout(() => a.classList.remove('carregando'), 260); setTimeout(() => { v?.pause?.(); v?.removeAttribute('src'); v?.load?.(); v?.remove(); }, 1700); // solta o vídeo da memória
+      const a = $('#abertura'), arte = a.querySelector('.arte'), v = arte?.querySelector('video'); if (!a.classList.contains('carregando') || a.dataset.vai) return; a.dataset.vai = 1;
+      for (const e of a.querySelectorAll('.corda i, .corda u')) { const x = getComputedStyle(e).transform; e.style.animation = 'none'; e.style.transform = x; e.getBoundingClientRect(); e.style.transition = 'transform .5s cubic-bezier(.3,.1,.3,1)'; e.style.transform = 'none'; } // completa a partir de onde está, sem salto
+      setTimeout(() => { v?.pause?.(); a.classList.remove('carregando'); }, 640); // vídeo parado durante a passagem: a cena fica com a máquina só para ela
+      setTimeout(() => { v?.removeAttribute('src'); v?.load?.(); arte?.remove(); }, 2600); // solta o vídeo da memória
     },
     lugarDaPlaca([x, y, l, h]) { const s = $('#abertura').style; s.setProperty('--px', `${x * 100}%`); s.setProperty('--py', `${y * 100}%`); s.setProperty('--pl', `${l * 100}%`); s.setProperty('--ph', `${h * 100}%`); },
     /** A água sobe e cobre a tela, o barco leva até a região enquanto ela é montada, e a água segue subindo. */

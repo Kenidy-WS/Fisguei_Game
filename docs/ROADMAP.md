@@ -19,6 +19,7 @@ Atualizado em 26/12/2026, na 0.21.2. Plano aprovado pelo Kenidy em 25/12. Uma on
 | N2 e N3 | Hora do servidor; presentes e códigos | 0.21.0 |
 | Correções | Botão único, acessórios combinados, abas | 0.21.1 |
 | Som e início | Telas de início, captura e recados do Visual, música por mapa, pescadora, cadeirinha no cenário | 0.21.2 |
+| Fluidez da abertura | Imagem desde o toque no ícone, barra sem salto, viagem só abre com a cena firme, linha em curva | 0.21.3 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -36,8 +37,10 @@ Atualizado em 26/12/2026, na 0.21.2. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Social. Perfil público, amigos, dupla | não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Agora: 0.21.2 no TestFlight
-Kenidy testa e manda o relatório.
+## 2. Agora: 0.21.3 no TestFlight
+Carregamento sem piscar e linha sem quinas. Kenidy confere no iPhone e escolhe os sons de recolher e do peixe na água.
+
+**Ordem decidida por ele em 26/12:** progressão, depois perfil e amigos. Login com Google e e-mail e a prova do presente ficam parados.
 
 ## 3. Próximas ondas
 | Ordem | Onda | Entrega | Quem | Pronto quando |
@@ -69,7 +72,7 @@ Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda d
 
 **Conclusão:** começo bom, fim curto. Quem joga muito acaba em duas semanas e as moedas perdem a função.
 
-**Proposta, à espera do Kenidy. Nada disto está no código:**
+**Aprovada por ele em 26/12, 11:20, com as quatro partes. É a próxima onda; nada disto está no código ainda:**
 1. Manter a primeira semana como está, com os prêmios de chegada.
 2. Esticar só depois do nível 5: níveis, graus 3 a 5 da tralha e varas de topo. Primeira conta testada: XP `120 + 420(n-1) + 85·max(0, n-4)²`, graus 90, 300, 1.100, 3.400 e 8.500, carbono 4.800, carretilha 2.200. Resultado: 60 espécies no dia 40 (15 min) e 14 (45 min); tralha no dia 51 e 22.
 3. Só preço não basta para quem joga muito. Criar **maestria por peixe** (bronze, prata e ouro, por quantidade e troféu), com molduras e títulos. São 180 metas com os mesmos 60 peixes.

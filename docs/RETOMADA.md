@@ -1,25 +1,25 @@
 # Retomada
 
-Atualizado em 26/12/2026, 11:10. Documentos revisados contra o código nesta data.
+Atualizado em 26/12/2026, 11:50. Documentos revisados contra o código nesta data.
 
 ## Onde paramos
-**0.21.2 está no TestFlight** (commit `351a8dd`), com tudo dos três chats. O `main` tem a mais só os documentos, o robô de teste e um ajuste do Visual (a palavra curta some quando o peixe morde), que sai na próxima versão.
+**0.21.3 enviada ao TestFlight** (resultado em `PUBLICACAO.md`). Traz o carregamento sem piscar e a linha sem quinas. Os sons são os mesmos da 0.21.2.
 
-**Testado no navegador:** abertura, briga, captura, foto, Armário e Loja, avisos, volumes, tutorial, robô nas regiões, junção de progresso. **Falta no iPhone:** tudo da 0.21.2, em especial a fluidez do Litoral e o vídeo da abertura.
+**Testado no navegador:** abertura quadro a quadro, viagem, arremesso, recolhimento, briga, captura, foto. **Falta no iPhone:** a passagem da tela nativa para a página, a fluidez da abertura e do Litoral.
 
-## Próximo passo
-1. **Decisão do Kenidy, pendente:** aprovar ou não a mudança na progressão (`ROADMAP.md`, seção 4). Não implementar antes.
-2. Ele testa a 0.21.2 e manda o relatório: `quadros por segundo` e `quadros lentos` dizem a região. Correções viram a 0.21.3.
-3. Aumentar o Litoral (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`).
-4. Kenidy configura Google e e-mail com o Chat Nuvem e prova um presente.
-5. Som de moeda melhor e variações, com amostras para ele aprovar.
+## Próximo passo (ordem dele, 26/12)
+1. **Sons:** ele escolhe entre as amostras de `arte/sons/amostras.py` (recolher A, B ou C; peixe A, B ou C). Depois, trocar `recolhe`, `salto` e `puxao` em `sistema.js` e `sons.js`.
+2. **Onda 2, progressão:** aprovada, com as quatro partes (`ROADMAP.md`, seção 4). Ainda não começou.
+3. **Onda 3, perfil e amigos:** liberada. Exige servidor: combinar com o Chat Nuvem.
+4. Depois: aumentar o Litoral (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`).
+5. **Parado a pedido dele:** login com Google e e-mail, prova do presente.
 
 **Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
 
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | espera a decisão da progressão e o teste da 0.21.2 |
+| Jogo | `main` | progressão (aprovada); espera a escolha dos sons |
 | Nuvem | `nuvem` | tudo no `main`; falta configurar o login (`CONFIGURAR-LOGIN.md`) |
 | Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
@@ -45,6 +45,8 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.2. Os ramo
 - **Carregamento e início:** `arte/telas/`. **Fala e bilhete:** `arte/avisos/`. **Tela do mapa:** `arte/mapa/gerar.py`.
 
 ## Armadilhas conhecidas
+- **Tela de abertura do iPhone:** `App/LaunchScreen.storyboard` e `Abertura` em `Assets.xcassets` usam a mesma imagem de `web/src/img/abertura.webp`. Trocou uma, troque a outra (e o primeiro quadro do vídeo), senão pisca. A página avisa com a mensagem `capa` e o app tira a imagem de cima.
+- **Linha:** `fio` são os pontos com peso; `traco` é a cópia alisada, que é a desenhada. Boia e rumo seguem `traco`.
 - **Nada montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()`. Era a causa das quedas de fluidez.
 - **O que tapa a câmera some inteiro** (`solto` em `mundo.js`). Cortar pela metade fez o tuiuiú perder o corpo.
 - **Letreiros e objetos grandes** podem tapar o peixe na captura: conferir com foto.
@@ -58,6 +60,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.21.2. Os ramo
 - **Robô no navegador** (`ferramentas/robo/`, precisa de Chrome, `pip install playwright pillow` e do jogo montado; fotos em `saida/`):
   - `pescar.py REGIAO`: pesca sozinho e acusa travas e erros. `tutorial.py`: conta nova.
   - `telas.py`: todas as abas e itens. `inicio.py`: abertura, captura e foto.
+  - `carga.py REGIAO`: filma o carregamento. `linha.py REGIAO`: mede as quinas da linha.
   - `avisos.py`: quantas vezes cada aviso aparece. `som.py`: volume que sai. `desenho.py`: peso de cada região.
 - **Capturas para avaliar o visual** (`ferramentas/visual/LEIAME.md`): qualquer região, hora e ângulo; peixe quadro a quadro; confere se a fala cobre a ação.
 - **Economia e pescaria:** topo de `ferramentas/economia.js` e de `ferramentas/pesca.js`.

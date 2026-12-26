@@ -61,6 +61,7 @@ struct JogoView: UIViewRepresentable {
         web.allowsLinkPreview = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
 
+        context.coordinator.cobrir(web)
         if let pagina = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "dist") {
             web.loadFileURL(pagina, allowingReadAccessTo: pagina.deletingLastPathComponent())
         }
@@ -78,6 +79,29 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private let vibrador = Vibrador()
     private let conta = Conta()
     private var observador: NSObjectProtocol?
+    private weak var capa: UIImageView?
+
+    /// A imagem da tela de abertura do iPhone continua por cima até a página desenhar a mesma imagem: nada pisca.
+    func cobrir(_ web: WKWebView) {
+        capa?.removeFromSuperview()
+        let nova = UIImageView(image: UIImage(named: "Abertura"))
+        nova.contentMode = .scaleAspectFill
+        nova.clipsToBounds = true
+        nova.frame = web.bounds
+        nova.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        web.addSubview(nova)
+        capa = nova
+        // se a página não avisar, a imagem sai sozinha
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self, weak nova] in
+            if let nova, nova === self?.capa { self?.descobrir() }
+        }
+    }
+
+    private func descobrir() {
+        guard let saindo = capa else { return }
+        capa = nil
+        UIView.animate(withDuration: 0.3, animations: { saindo.alpha = 0 }, completion: { _ in saindo.removeFromSuperview() })
+    }
 
     /// Avisa o jogo quando ele sai da tela ou volta.
     func observarTela(_ web: WKWebView) {
@@ -119,6 +143,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         Ponte.entregarProgresso(webView.configuration.userContentController)
         webView.configuration.userContentController.addUserScript(
             WKUserScript(source: "window.fisgueiRecarregado = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cobrir(webView)
         webView.reload()
     }
 
@@ -134,6 +159,8 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let corpo = message.body as? [String: Any], let tipo = corpo["tipo"] as? String else { return }
         switch tipo {
+        case "capa":
+            descobrir()
         case "vibrar":
             vibrador.tocar(corpo["forca"] as? String ?? "leve", corpo["intensidade"] as? Double ?? 1)
         case "foto":
@@ -164,6 +191,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             // progresso trocado pelo da nuvem: a página recomeça já com ele
             guard let web = message.webView else { return }
             Ponte.entregarProgresso(web.configuration.userContentController)
+            cobrir(web)
             web.reload()
         case "nuvemGuardar":
             // o que este aparelho sabe da nuvem anda junto com o progresso: os dois no mesmo lugar

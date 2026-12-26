@@ -44,15 +44,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 /* ----- carregamento e início (26/12): arte do pôr do sol que se dissolve na cena ao vivo ----- */
 #abertura{padding-top:max(calc(var(--topo) + 8px),9.500vh);background:none}#abertura::before,#abertura::after{display:none}#abertura.entrando::after{display:block}
 #abertura.carregando{background:#c9a0a8}
-#abertura .arte{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;opacity:0;transform:scale(1.050);transition:opacity 1.100s ease-in-out,transform 1.400s ease-in;will-change:opacity,transform}#abertura.carregando .arte{opacity:1;transform:none;transition:none}
+#abertura .arte{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s ease-in-out;will-change:opacity}#abertura.carregando .arte{opacity:1;transition:none}
+.arte img,.arte video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.arte video{opacity:0;transition:opacity .5s}.arte video.anda{opacity:1}
+#abertura .marca{transition:opacity .45s ease-out}
 #abertura .marca,.carregando .marca{width:82%;max-width:360px;transform:none}
-#abertura .carga{position:absolute;z-index:2;left:50%;width:min(76%,340px);transform:translateX(-50%);bottom:calc(var(--base) + 5vh);text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}#abertura.carregando .carga{opacity:1;transition:none}
+#abertura .carga{position:absolute;z-index:2;left:50%;width:min(76%,340px);transform:translateX(-50%);bottom:calc(var(--base) + 5vh);text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}#abertura.carregando .carga{opacity:1;transition:opacity .45s ease-out}#abertura.chegando .marca,#abertura.chegando .carga{opacity:0}
 .frase{display:flex;align-items:flex-end;justify-content:center;min-height:46px;margin-bottom:23px;font:400 20px/1.14 Lilita;color:#fff8e8;-webkit-text-stroke:5.500px #4a2510;paint-order:stroke fill;text-wrap:balance}
 .corda{position:relative;height:19px;margin:0 5px 9px;border-radius:12px;background:#2a1508;box-shadow:inset 0 4px 0 #170a03,0 0 0 4px #8a5a2e,0 0 0 7px #3d2110,0 10px 0 2px rgba(30,14,5,.5)}
 .corda p{position:absolute;inset:3px 0;margin:0;border-radius:9px;overflow:hidden}.corda i{position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(115deg,#f0d8a4 0 7px,#b98a4c 7px 9.500px);box-shadow:inset 0 -3px 0 rgba(90,50,15,.35)}
 .corda u{position:absolute;inset:0 10px;text-decoration:none}.corda svg{position:absolute;right:-21px;top:-19px;width:42px;animation:balanca 1.300s ease-in-out infinite alternate;transform-origin:50% 60%}
-.corda i,.corda u{transform:translateX(-14%);transition:transform .25s ease-out;animation:puxaCorda 3.600s cubic-bezier(.25,.6,.35,1) backwards;will-change:transform}.cheia .corda i,.cheia .corda u{transform:none;animation:none}
-@keyframes puxaCorda{from{transform:translateX(-97%)}38%{transform:translateX(-56%)}60%{transform:translateX(-44%)}to{transform:translateX(-14%)}}
+.corda i,.corda u{transform:translateX(-14%);animation:puxaCorda 9s linear both;will-change:transform}.chegando .corda i,.chegando .corda u{animation-play-state:paused}
+/* anda rápido no começo e nunca para de todo; quem completa é pronto(), a partir de onde ela estiver */
+@keyframes puxaCorda{from{transform:translateX(-97%);animation-timing-function:cubic-bezier(.3,.5,.6,.9)}22%{transform:translateX(-46%);animation-timing-function:cubic-bezier(.3,.45,.6,1)}50%{transform:translateX(-22%);animation-timing-function:ease-out}to{transform:translateX(-5%)}}
 .naPlaca{position:absolute!important;z-index:3;left:var(--px,10%);top:var(--py,82%);width:var(--pl,79%);height:var(--ph,11%);background:none}.carregando .naPlaca,.saindo .naPlaca{visibility:hidden}
 #abertura .versao{color:rgba(255,255,255,.7);text-shadow:0 1px 2px rgba(0,0,0,.4)}
 @media (max-height:700px){.frase{font-size:18px;min-height:40px;margin-bottom:21px}}

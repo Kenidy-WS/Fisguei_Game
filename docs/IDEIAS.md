@@ -105,7 +105,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 26/12 | Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois; destino para as moedas | proposta pronta, **falta ele aprovar** |
+| 26/12 | Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois; destino para as moedas | aprovada em 26/12, 11:20; onda 2 |
 | 26/12 | Litoral lento ao arrastar o mapa | água aliviada na 0.21.2; **falta ele confirmar no iPhone** |
 | 26/12 | Litoral pequeno; depois, expandir os outros mapas como o Lago | onda "Mapas maiores" |
 | 25/12 | Som de moeda melhor, "mais moeda mesmo" | a procurar; só entra com aprovação dele |
@@ -220,6 +220,18 @@ A briga "até que tá interessante".
 | Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | 0.21.2 |
 | Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | escolha dele: fala do pescador para dicas, bilhete no anzol para novidades; 0.21.2 |
 | Avisos não podem cobrir o pescador nem a ação, e devem surgir com transição mais lenta (26/12, 09:58) | 0.21.2 |
+
+## Teste da 0.21.2, 26/12, 11:20
+| Ideia ou defeito | Situação |
+|---|---|
+| Som de recolher é "um chiado muito esquisito"; quer algo mais limpo | amostras enviadas (`arte/sons/amostras.py`); espera a escolha dele |
+| Som do peixe na água também é um chiado | amostras enviadas (`arte/sons/amostras.py`); espera a escolha dele |
+| Primeiro carregamento entra só com a barra, pisca e depois mostra as imagens | 0.21.3; confirmar no iPhone |
+| Telas de carregamento ainda não estão boas: sempre dão uma travadinha, falta fluidez | 0.21.3; confirmar no iPhone |
+| Linha forma quinas ao arremessar e ao recolher; deve parecer uma linha | 0.21.3; confirmar no iPhone |
+| Progressão: **aprovou as quatro partes** da proposta | onda 2 |
+| Perfil e amigos: já pode desenvolver | onda 3 |
+| Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
 
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.

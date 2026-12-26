@@ -31,8 +31,8 @@
 <div id="premio" hidden></div>
 <div id="foto" hidden></div>
 <div id="viagem" hidden><svg class="crista" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 60V28q50-28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v32z"/></svg><div class="mar"></div><div class="cartao"></div><svg class="crista baixo" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 0v32q50 28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V0z"/></svg></div>
-<div id="abertura" class="carregando">
-  <video class="arte" src="abertura.mp4" poster="abertura.webp" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+<div id="abertura" class="carregando chegando">
+  <div class="arte" aria-hidden="true"><img src="<!--arte-->" alt="" decoding="sync"><video src="abertura.mp4" muted loop playsinline autoplay preload="auto"></video></div>
   <div class="marca"><!--logo--></div>
   <div class="carga"><b class="frase"></b><div class="corda" role="progressbar" aria-label="Carregando"><p><i></i></p><u><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2v12" stroke="#ffc93d" stroke-width="5" stroke-linecap="round"/><path d="M5 27a15 15 0 0 1 30 0z" fill="#e8473f"/><path d="M5 27a15 15 0 0 0 30 0z" fill="#fdf3dc"/><circle cx="20" cy="27" r="15" fill="none" stroke="#4a2812" stroke-width="2.600"/><path d="M10 22a11 11 0 0 1 6-6" stroke="#fff" stroke-width="2.600" stroke-linecap="round" fill="none" opacity=".85"/></svg></u></div></div>
   <div id="capa"></div>
@@ -42,10 +42,21 @@
   var F = ['O pintado sai para caçar à noite', 'Lambari nada em cardume, perto da margem', 'O dourado gosta de água corrente', 'Sombra na água: há peixe por perto', 'Na piracema, o peixe sobe o rio para desovar', 'O pirarucu sobe à tona para respirar', 'O tucunaré caça durante o dia', 'Pise leve: o peixe sente a vibração na margem', 'Galhada na água é abrigo de peixe'], n = Math.floor(Math.random() * F.length);
   try { n = (+localStorage.getItem('fisguei-frase') + 1 || n) % F.length; localStorage.setItem('fisguei-frase', n); } catch (x) {}
   document.querySelector('.frase').textContent = F[n];
-  var v = document.querySelector('.arte'), p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); // no Modo Pouca Energia fica a imagem parada
+  var A = document.getElementById('abertura'), v = A.querySelector('video'), p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); // no Modo Pouca Energia fica a imagem parada
+  v.addEventListener('playing', function () { v.classList.add('anda'); }, { once: true }); // o vídeo só aparece quando já tem quadro, por cima da mesma imagem
+  // primeiro a imagem e a letra prontas, depois a marca e a barra; só então o jogo, que é pesado, começa a montar
+  var foi = false;
+  function mostrar() {
+    if (foi) return; foi = true;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      try { webkit.messageHandlers.fisguei.postMessage({ tipo: 'capa' }); } catch (x) {}
+      A.classList.remove('chegando');
+      setTimeout(function () { var s = document.createElement('script'); s.src = 'jogo.js'; document.body.appendChild(s); }, 60);
+    }); });
+  }
+  var i = A.querySelector('.arte img'), nada = function () {};
+  Promise.all([i.decode ? i.decode().catch(nada) : 0, document.fonts ? document.fonts.load('20px Lilita').catch(nada) : 0]).then(mostrar); setTimeout(mostrar, 1500);
 })();
-// a abertura aparece primeiro; só depois o jogo, que é pesado, começa a montar
-requestAnimationFrame(function () { setTimeout(function () { var s = document.createElement('script'); s.src = 'jogo.js'; document.body.appendChild(s); }, 60); });
 </script>
 </body>
 </html>

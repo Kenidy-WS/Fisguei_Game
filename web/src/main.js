@@ -113,9 +113,9 @@ aplicarLuz();
 const tralha = criarBoia(), boia = tralha.grupo;
 cena.add(boia, tralha.chicote);
 let placa = criarPlaca(); placa.grupo.visible = false; cena.add(placa.grupo); // botão da tela de início
-const PONTOS = 24;
+const PONTOS = 24, FINO = 4, TRACOS = (PONTOS - 1) * FINO + 1; // pontos com peso e pontos desenhados: a curva passa pelos primeiros
 // linha com espessura na tela: a de 1 pixel sumia no iPhone
-const linhaGeo = new LineGeometry().setPositions(new Array(PONTOS * 3).fill(0));
+const linhaGeo = new LineGeometry().setPositions(new Array(TRACOS * 3).fill(0));
 const linha = new Line2(linhaGeo, new LineMaterial({ color: '#fbfdff', linewidth: 0.85, transparent: true, opacity: 0.85 }));
 linha.frustumCulled = false; cena.add(linha);
 // atrás de capim, junco ou árvore a linha continua aparecendo, bem leve
@@ -158,7 +158,7 @@ const ui = criarUI(estado, {
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
-  viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); }),
+  viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); await Promise.race([assentar(), new Promise((ok) => setTimeout(ok, 2500))]); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
@@ -1250,7 +1250,10 @@ function passo(dt) {
 }
 // linha de verdade: pontos com peso, presos na ponta da vara e na boia, que boiam na água
 const fio = Array.from({ length: PONTOS }, () => ({ p: new THREE.Vector3(), a: new THREE.Vector3() }));
-let fioPronto = false, firme = 0; const piso = new Float32Array(PONTOS).fill(-9);
+let fioPronto = false, firme = 0; const sobeFio = new Float32Array(PONTOS), traco = Array.from({ length: PONTOS }, () => new THREE.Vector3()), dFio = new THREE.Vector3();
+const fioP = []; const SINO = Array.from({ length: 7 }, (_, i) => Math.cos((i / 7) * Math.PI / 2) ** 2);
+/** Tira as dobras: cada ponto cede para o meio dos vizinhos. */
+function alisar(pts, vezes, k) { for (let v = 0; v < vezes; v++) for (let i = 1; i < pts.length - 1; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1]; b.x += ((a.x + c.x) / 2 - b.x) * k; b.y += ((a.y + c.y) / 2 - b.y) * k; b.z += ((a.z + c.z) / 2 - b.z) * k; } }
 function simularLinha(fim, folga, dt) {
   const ini = pescador.ponta, ate = fim;
   if (!fioPronto) { fio.forEach((n, i) => { n.p.lerpVectors(ini, ate, i / (PONTOS - 1)); n.a.copy(n.p); }); fioPronto = true; }
@@ -1260,7 +1263,7 @@ function simularLinha(fim, folga, dt) {
     n.a.copy(n.p); n.p.add(v); n.p.y -= 14 * q * q;
   }
   fio[0].p.copy(ini); fio[PONTOS - 1].p.copy(ate);
-  const d = new THREE.Vector3();
+  const d = dFio;
   for (let it = 0; it < 24; it++) {
     for (let i = 0; i < PONTOS - 1; i++) {
       const a = fio[i].p, b = fio[i + 1].p;
@@ -1272,21 +1275,32 @@ function simularLinha(fim, folga, dt) {
       a.addScaledVector(d, pa); b.addScaledVector(d, -pb);
     }
   }
+  for (let i = 0; i < PONTOS; i++) fioP[i] = fio[i].p; alisar(fioP, 3, 0.4); // fio tem corpo: não dobra em ponta
   if (firme > 0.001) { // com peso na ponta, a linha é reta, com uma barriga mínima
     const D = ini.distanceTo(ate); for (let i = 1; i < PONTOS - 1; i++) { const k = i / (PONTOS - 1), n = fio[i]; d.lerpVectors(ini, ate, k); d.y -= Math.sin(k * Math.PI) * D * 0.008; n.p.lerp(d, firme); n.a.lerp(d, firme); }
   }
+  // o que se desenha é uma cópia alisada: o cálculo dos pontos não herda os empurrões do terreno
+  for (let i = 0; i < PONTOS; i++) traco[i].copy(fio[i].p); alisar(traco, fase === 'arremesso' || fase === 'livre' ? 22 : 6, 0.6); // no ar ela chicoteia: precisa de mais
+  // por cima de barranco, ponte e deck, nunca por baixo; a subida se espalha em sino pelos vizinhos, sem degrau
+  let alto = 0; for (let i = 0; i < PONTOS; i++) { sobeFio[i] = i && i < PONTOS - 1 ? Math.max(0, alturaDe(mapa, traco[i].x, traco[i].z, NIVEL_AGUA) + 0.05 - traco[i].y) : 0; alto = Math.max(alto, sobeFio[i]); }
+  if (alto > 0) { for (let i = 1; i < PONTOS - 1; i++) { let q = 0; for (let j = Math.max(0, i - 6); j <= Math.min(PONTOS - 1, i + 6); j++) q = Math.max(q, sobeFio[j] * SINO[Math.abs(i - j)]); traco[i].y += q; } alisar(traco, 2, 0.5); }
   const pontas = linhaGeo.attributes.instanceStart.data, arr = pontas.array;
-  // por cima de barranco, ponte e deck, nunca por baixo; a subida é repartida com os vizinhos para não quebrar a curva
-  for (let i = 1; i < PONTOS - 1; i++) piso[i] = alturaDe(mapa, fio[i].p.x, fio[i].p.z, NIVEL_AGUA) + 0.03;
-  for (let i = 1; i < PONTOS - 1; i++) { const n = fio[i].p, alto = Math.max(piso[i], (piso[i - 1] || -9) - 0.12, (piso[i + 1] || -9) - 0.12); if (n.y < alto) n.y = alto; }
-  for (let i = 0; i < PONTOS - 1; i++) { fio[i].p.toArray(arr, i * 6); fio[i + 1].p.toArray(arr, i * 6 + 3); }
+  for (let i = 0, n = 0; i < PONTOS - 1; i++) { // curva suave (Catmull-Rom) que passa por todos os pontos
+    const a = traco[Math.max(0, i - 1)], b = traco[i], c = traco[i + 1], e = traco[Math.min(PONTOS - 1, i + 2)];
+    for (let j = 0; j < FINO; j++, n++) {
+      const u = j / FINO, u2 = u * u, u3 = u2 * u, A = (-u3 + 2 * u2 - u) / 2, B = (3 * u3 - 5 * u2 + 2) / 2, C = (-3 * u3 + 4 * u2 + u) / 2, D = (u3 - u2) / 2, o = n * 6;
+      arr[o] = a.x * A + b.x * B + c.x * C + e.x * D; arr[o + 1] = a.y * A + b.y * B + c.y * C + e.y * D; arr[o + 2] = a.z * A + b.z * B + c.z * C + e.z * D;
+      if (n) { arr[o - 3] = arr[o]; arr[o - 2] = arr[o + 1]; arr[o - 1] = arr[o + 2]; }
+    }
+  }
+  traco[PONTOS - 1].toArray(arr, (TRACOS - 2) * 6 + 3);
   pontas.needsUpdate = true;
 }
 /** Ponto da linha a uma distância do anzol e o rumo dela ali: a boia corre na linha e se inclina com ela. */
 function noLinha(dist, em, rumo_) {
-  let falta = Math.min(dist, fio[0].p.distanceTo(fio[PONTOS - 1].p) * 0.6);
-  for (let i = PONTOS - 1; i > 0; i--) { const a = fio[i].p, b = fio[i - 1].p, c = a.distanceTo(b); if (falta <= c || i === 1) { em.lerpVectors(a, b, c ? Math.min(1, falta / c) : 0); break; } falta -= c; }
-  rumo_.subVectors(fio[Math.max(0, PONTOS - 8)].p, fio[PONTOS - 1].p); if (rumo_.lengthSq() < 1e-6) rumo_.copy(CIMA); rumo_.normalize();
+  let falta = Math.min(dist, traco[0].distanceTo(traco[PONTOS - 1]) * 0.6);
+  for (let i = PONTOS - 1; i > 0; i--) { const a = traco[i], b = traco[i - 1], c = a.distanceTo(b); if (falta <= c || i === 1) { em.lerpVectors(a, b, c ? Math.min(1, falta / c) : 0); break; } falta -= c; }
+  rumo_.subVectors(traco[PONTOS - 8], traco[PONTOS - 1]); if (rumo_.lengthSq() < 1e-6) rumo_.copy(CIMA); rumo_.normalize();
 }
 /** Segue o alvo como uma mola sem rebote (tempo em segundos). */
 function amortecer(v, quer, vel, s, dt) {
@@ -1318,6 +1332,10 @@ function medir(dt) {
 }
 let desenhados = 0, quadro = 0, preparando = false, aquecendo = 0, firmes = 0, quadroAntes = 0;
 function abrir() { preparando = false; aquecendo = 0; setTimeout(() => ui.pronto(), Math.max(0, 1900 - performance.now())); } // dá tempo de ler a frase
+// materiais compilados em paralelo, antes do primeiro quadro: desenhar logo travava o aparelho inteiro, com a tela de carregar junto
+let compilando = true; const compilou = () => { compilando = false; }; renderer.compileAsync(cena, camera).then(compilou, compilou); setTimeout(compilou, 5000);
+/** Resolve quando a cena roda alguns quadros seguidos sem engasgo: só então a viagem descobre a tela. */
+let assentando = null; const assentar = () => new Promise((ok) => { assentando = { firmes: 0, n: 0, ok }; });
 renderer.setAnimationLoop(() => {
   const agora = performance.now();
   medir((agora - antes) / 1000);
@@ -1331,13 +1349,15 @@ renderer.setAnimationLoop(() => {
   if (!parado && !esperando) adiantarPeixes();
   if (vitrine.ativa) { if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
   renderer.shadowMap.needsUpdate = ++quadro % (fase === 'livre' || fase === 'espera' ? 3 : 2) === 0;
+  if (compilando) { quadroAntes = agora; return; }
   if (!window.__semDesenho && !preparando) renderer.render(cena, camera); // enquanto prepara, a tela de carregar fica com a máquina só para ela
   if (++desenhados === 3) { preparando = true; setTimeout(abrir, 12000); prepararTudo().catch((e) => anotar('preparo falhou:', String(e))).then(() => { preparando = false; aquecendo = 1; }); } // nunca fica preso no carregamento
   // só abre depois de alguns quadros seguidos sem engasgo: a subida da água não trava
   if (aquecendo) { firmes = agora - quadroAntes < 34 ? firmes + 1 : 0; if (firmes >= 8 || ++aquecendo > 70) abrir(); }
+  if (assentando) { const s = assentando; s.firmes = agora - quadroAntes < 34 ? s.firmes + 1 : 0; if (s.firmes >= 6 || ++s.n > 60) { assentando = null; s.ok(); } }
   quadroAntes = agora;
 });
 
 // usado nos testes automáticos
-window.__fisguei = { nuvem, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
+window.__fisguei = { nuvem, get linha() { return [...linhaGeo.attributes.instanceStart.data.array]; }, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
   lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: tecnicaDe(peixe), ritmo: 2 }); largarPeixe(); } };
