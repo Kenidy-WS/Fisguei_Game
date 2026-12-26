@@ -54,6 +54,10 @@ Carregamento sem piscar e linha sem quinas. Kenidy confere no iPhone e escolhe o
 | 7 | Nome e beta externo | INPI; grupo de testadores | Kenidy | Um amigo jogando |
 | 8 | 11D, Loja | Exigências da Apple, ficha, capturas (`PUBLICACAO.md`) | todos | Aprovado pela Apple |
 
+**Entraram em 26/12, 11:52 (ordem sugerida, a confirmar com ele):**
+- **Peixes novos**, depois da progressão. Pesquisar em fonte confiável antes de criar. Candidatos: trairão, tucunaré-azul, apapá, piranha-preta, pirapitinga, poraquê, arraia de rio, camurupim, olho-de-boi, dourado-do-mar, atum, marlim-azul. Mexe na meta do álbum e na economia: rodar a simulação de novo.
+- **Barco**, junto ou depois de "Mapas maiores". Partes: 1. embarcar e desembarcar no trapiche; 2. guiar tocando na água, com caminho só por água; 3. lançar, brigar e mostrar o peixe a bordo; 4. balanço, rastro, som e modelos de barco. Peixes de mar aberto combinam com ele.
+
 A onda 4 estava para depois do lançamento. Pode continuar lá: não trava a loja. Se entrar antes, exige bloquear, denunciar e filtro de nome.
 
 Depois do lançamento: amigo online, pescar em dupla, torneio entre amigos, eventos pelo servidor, Android. Adiado por ele: soltar ou vender o peixe.
