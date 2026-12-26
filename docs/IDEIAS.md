@@ -233,6 +233,7 @@ A briga "até que tá interessante".
 | Perfil e amigos: já pode desenvolver | onda 3 |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
 | Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro); **falta ele escolher** |
+| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções; **falta ele escolher** |
 
 ## Pedidos de 26/12, 11:52 a 11:54
 Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.

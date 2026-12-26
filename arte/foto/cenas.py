@@ -16,11 +16,16 @@ def vestir(q,r=ROUPA):
 import subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
 C={'pantanal':('pantanal','2026-12-26T11:50:00-04:00','dourado',20),'jauru':('jauru','2026-12-26T17:40:00-04:00','piraputanga',2.1),'lago':('lago','2026-12-26T21:00:00-04:00','lambari',None),'amazonia':('amazonia','2027-08-05T09:30:00-04:00','pirarucu',None),'litoral':('litoral','2027-08-05T10:30:00-04:00','robalo',None)}
+# acha um ponto em terra, perto do pinheiro/enfeites, com água por perto
+def terra(q,k):
+    return q.evaluate("""(k)=>{const m=__mapa(),a=__peAgora(),l=[];for(let x=-14;x<14;x+=.5)for(let z=-14;z<14;z+=.5){const d=m.d(a[0]+x,a[2]+z);if(d<-.5&&d>-.95)l.push([a[0]+x,a[2]+z,Math.hypot(x,z)])}l.sort((p,q)=>p[2]-q[2]);const p=l[k];let b=0,g=[0,1];for(let i=0;i<32;i++){const t=i/32*6.283,v=m.d(p[0]+Math.cos(t)*4,p[1]+Math.sin(t)*4);if(v>b){b=v;g=[Math.cos(t),Math.sin(t)]}}__porEm(p[0],p[1],...g);return [p,g,l.length]}""",k)
 S=sys.argv[1:] or list(C)
 if __name__=='__main__':
     with sync_playwright() as p:
         for n in S:
             r,d,pe,k=C[n];b,q=abrir(p,r,d,pe,k);vestir(q,ROUPA if n!='jauru' else dict(corpo='ela',cabelo='longo',chapeu='palha',camisa='#1f8fa0|flor|#ffe08a',colete='#e8e2d2',calca='#f0e6cf',acessorios=['colar'],acessorio='colar'));q.wait_for_timeout(500)
+            if n=='pantanal':
+                q.evaluate("[...document.querySelectorAll('#premio button')].pop()?.click();for(let i=0;i<30;i++)__passo(1/30)");terra(q,30);q.evaluate("for(let i=0;i<20;i++)__passo(1/30);__pega('dourado',20);for(let i=0;i<330;i++)__passo(1/30)")
             print(n,q.evaluate("__giro()"))
             q.evaluate("[...document.querySelectorAll('#premio button')].find(x=>/foto/i.test(x.getAttribute('aria-label')||''))?.click()");q.wait_for_timeout(300)
             salva(q.evaluate("document.querySelector('#foto img').src"),f'{n}-0.jpg')

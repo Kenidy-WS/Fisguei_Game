@@ -1,32 +1,22 @@
 // Protótipo da foto da captura (Chat Visual). Entra no fim de main.js da cópia de teste, por preparar-foto.sh.
-// Duas camadas: o fundo do lugar, desfocado como lente de retrato, e por cima só o pescador, a vara e o peixe, nítidos.
+// Cenário nítido e inteiro (ele recusou o fundo desfocado, 26/12): some o que passa na frente, o capim de perto abaixa e a distância ganha ar.
 const RF = 1080, HF = 1920, COR_LUZ = { dia: ['#fff1d2', 1.0], tarde: ['#ffd09a', 1.05], noite: ['#ffe2b4', 0.9] };
 let lente = null;
 function criarLente() {
   const alvo_ = new THREE.WebGLRenderTarget(RF, HF, { type: THREE.HalfFloatType, samples: 4 }); alvo_.depthTexture = new THREE.DepthTexture(RF, HF);
-  const alvoB = new THREE.WebGLRenderTarget(RF, HF, { type: THREE.HalfFloatType });
-  const vs = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', tela = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); tela.frustumCulled = false;
-  const borra = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { cor: { value: null }, fundo: { value: null }, perto: { value: 1 }, longe: { value: 100 }, foco: { value: 8 }, raio: { value: 30 }, min_: { value: 0.3 }, chao: { value: 0 }, luz: { value: 1 } }, vertexShader: vs,
-    fragmentShader: `varying vec2 u; uniform sampler2D cor, fundo; uniform float perto, longe, foco, raio, min_, luz, chao;
-      float dist(vec2 p){ float z = texture2D(fundo, p).r*2.0 - 1.0; return 2.0*perto*longe/(longe + perto - z*(longe - perto)); }
-      float coc(vec2 p){ float d = dist(p); return raio*clamp(min_ + (1.0 - min_)*smoothstep(foco, foco*2.3, d), 0.0, 1.0); }
-      vec2 dobra(vec2 p){ return p.y < chao ? vec2(p.x, 2.0*chao - p.y) : p; } // embaixo não há chão desenhado: espelha, como água
-      void main(){ float eu = coc(dobra(u)); vec3 s = vec3(0.0); float t = 0.0; vec2 px = vec2(1.0/1080.0, 1.0/1920.0);
-        for (int i = 0; i < 220; i++) { float r = sqrt((float(i) + 0.5)/220.0), a = float(i)*2.39996; vec2 o = vec2(cos(a), sin(a))*r*raio; vec2 p = clamp(dobra(u + o*px), vec2(0.002), vec2(0.998));
-          float c = min(coc(p), max(eu*1.6, 2.0)), w = smoothstep(r*raio - 2.0, r*raio + 1.0, max(c, eu*0.85)); vec3 k = min(texture2D(cor, p).rgb, vec3(4.0)); float b = max(k.r, max(k.g, k.b)), sat = b - min(k.r, min(k.g, k.b));
-          w *= 1.0 + luz*7.0*smoothstep(0.55, 1.5, b)*smoothstep(0.25, 0.7, sat); s += k*w; t += w; } // a luz pequena vira disco macio
-        gl_FragColor = vec4(s/max(t, 0.001), 1.0); }` });
-  const revela = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { cor: { value: null }, sol: { value: new THREE.Color() }, centro: { value: new THREE.Vector2(0.5, 0.6) }, clarao: { value: 0.2 }, veu: { value: 0.1 } }, vertexShader: vs,
-    fragmentShader: `varying vec2 u; uniform sampler2D cor; uniform vec3 sol; uniform vec2 centro; uniform float clarao, veu;
-      void main(){ vec3 c = texture2D(cor, u).rgb; vec2 q = (u - centro)*vec2(1.0, 1.45); float d = length(q);
-        c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.22); c = mix(max(c, 0.0), sol, veu); c += sol*clarao*exp(-d*d*5.0); // claro atrás dos dois, para recortar o contorno
-        c *= mix(1.0, 0.62, smoothstep(0.35, 1.05, d)); gl_FragColor = vec4(c, 1.0);
+  const tela = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); tela.frustumCulled = false;
+  // o cenário continua nítido: só ganha ar conforme a distância, como numa pintura, e um clarão atrás dos dois
+  const revela = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { cor: { value: null }, fundo: { value: null }, perto: { value: 1 }, longe: { value: 100 }, foco: { value: 8 }, ar: { value: new THREE.Color() }, sol: { value: new THREE.Color() }, centro: { value: new THREE.Vector2(0.5, 0.6) }, nevoa: { value: 0.4 }, clarao: { value: 0.1 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `varying vec2 u; uniform sampler2D cor, fundo; uniform float perto, longe, foco, nevoa, clarao; uniform vec3 ar, sol; uniform vec2 centro;
+      void main(){ vec3 c = texture2D(cor, u).rgb; float z = texture2D(fundo, u).r, d = 2.0*perto*longe/(longe + perto - (z*2.0 - 1.0)*(longe - perto)), ceu = step(0.99999, z), atras = smoothstep(foco*1.12, foco*3.6, d)*(1.0 - ceu);
+        float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, mix(1.14, 0.86, atras)); // perto, cor viva; longe, cor calma
+        c = mix(c, ar, nevoa*atras); vec2 q = (u - centro)*vec2(1.0, 1.4); float e = length(q); c += sol*clarao*exp(-e*e*4.5)*max(atras, ceu*0.6);
+        c *= mix(1.0, 0.74, smoothstep(0.45, 1.1, e)); gl_FragColor = vec4(max(c, 0.0), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
-  return { alvo_, alvoB, tela, borra, revela, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), cena: new THREE.Scene().add(tela) };
+  return { alvo_, tela, revela, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), cena: new THREE.Scene().add(tela) };
 }
-/** opc: caixa [x0,y0,x1,y1] da folha (0 a 1, de cima para baixo) em que os dois precisam caber; raio do desfoque. */
 /** Quanto a câmera vira para o lado do peixe: o maior giro em que a vara não cruza o rosto e o peixe não tapa o pescador. */
 function melhorGiro() {
   const cab = new THREE.Vector3(0, 1.2, 0).multiplyScalar(pescador.raiz.scale.x).add(pescador.raiz.position), mao = window.__vara().getWorldPosition(new THREE.Vector3()), p = pescador.ponta, comp = tam(), R_ = 0.36 * pescador.raiz.scale.x;
@@ -38,9 +28,8 @@ function melhorGiro() {
   return bom;
 }
 window.__fotoNova = (opc = {}) => {
-  const { caixa = [0.07, 0.17, 0.92, 0.69], raio = 34 } = opc; lente ||= criarLente();
-  const a = { asp: camera.aspect, fov: camera.fov, near: camera.near, olho: camera.position.clone(), quat: camera.quaternion.clone() }, vara_ = cena.children.find((o) => o.visible && o.getObjectByProperty?.('name', 'vara'));
-  const frente = new Set([pescador.raiz, boia, tralha.chicote, linha, peixe3d.grupo, window.__vara()].filter(Boolean)), luzes = (o) => o.isLight || o === sol.target;
+  const { caixa = [0.07, 0.17, 0.92, 0.69] } = opc; lente ||= criarLente();
+  const a = { asp: camera.aspect, fov: camera.fov, near: camera.near, olho: camera.position.clone(), quat: camera.quaternion.clone() };
   // o corpo todo entra na conta, menos as pernas: retrato da cintura para cima
   const cab = pescador.raiz.getObjectByName('cabeca_') || (() => { let c; pescador.raiz.traverse((o) => { if (!c && o.isGroup && Math.abs(o.position.y - 1.175) < 1e-3) c = o; }); if (c) c.name = 'cabeca_'; return c; })();
   const rot = cab.rotation.clone(), P = pescador.raiz.position, comp = tam();
@@ -56,29 +45,25 @@ window.__fotoNova = (opc = {}) => {
   camera.clearViewOffset(); camera.aspect = RF / HF; camera.fov = opc.fov ?? 40; camera.near = 0.1;
   // acha distância e centro em que tudo cabe na caixa
   let c = pts.reduce((v, p) => v.add(p), new THREE.Vector3()).divideScalar(pts.length), D = 8; const v = new THREE.Vector3();
-  const mede = () => { camera.position.copy(c).addScaledVector(dir, D); camera.position.y += D * 0.035; camera.lookAt(c); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return [x0, x1, y0, y1]; };
+  const mede = () => { camera.position.copy(c).addScaledVector(dir, D); camera.position.y += D * (opc.alto ?? 0.1); camera.lookAt(c); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return [x0, x1, y0, y1]; };
   const bx = [caixa[0] * 2 - 1, caixa[2] * 2 - 1], by = [1 - caixa[3] * 2, 1 - caixa[1] * 2];
   for (let i = 0; i < 24; i++) { const [x0, x1, y0, y1] = mede(); const k = Math.max((x1 - x0) / (bx[1] - bx[0]), (y1 - y0) / (by[1] - by[0])); D *= 1 + (k - 1) * 0.7; const h = Math.tan(camera.fov * Math.PI / 360) * D; c.addScaledVector(lado, ((x0 + x1) / 2 - (bx[0] + bx[1]) / 2) * h * camera.aspect * 0.7); c.y += ((y0 + y1) / 2 - (by[0] + by[1]) / 2) * h * 0.7; }
   mede();
   const foco = Math.max(...pts.map((p) => v.copy(p).sub(camera.position).dot(dir) * -1)), centro = v.copy(c).project(camera).clone();
   renderer.setPixelRatio(1); renderer.setSize(RF, HF, false);
-  const vis = new Map(cena.children.map((o) => [o, o.visible])), w_ = furo.value.w, cond = [renderer.autoClear, sol.intensity, hemi.intensity, sol.position.clone(), sol.color.clone(), sol.target.position.clone()];
-  // 1. fundo: sem os dois, sem poeira no ar, sem nada na frente deles e sem objeto meio transparente
-  for (const o of cena.children) if (frente.has(o) || o === linhaAtras || o.isPoints) o.visible = false;
-  furo.value.w = 0; camera.near = foco * 0.97; camera.far = 260; camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true;
-  renderer.setRenderTarget(lente.alvo_); renderer.clear(); renderer.render(cena, camera);
-  const B = lente.borra.uniforms; B.cor.value = lente.alvo_.texture; B.fundo.value = lente.alvo_.depthTexture; B.perto.value = camera.near; B.longe.value = camera.far; B.foco.value = foco; B.raio.value = raio; B.min_.value = opc.min ?? 0.45;
-  { const n = camera.position.clone().addScaledVector(dir, -camera.near * 1.03), terra_ = mapa.d(n.x, n.z) < 0; n.y = terra_ ? 0.02 : NIVEL_AGUA; n.project(camera); B.chao.value = THREE.MathUtils.clamp((n.y + 1) / 2 + 0.006, 0, 0.45); }
-  lente.tela.material = lente.borra; renderer.setRenderTarget(lente.alvoB); renderer.render(lente.cena, lente.cam);
-  const R = lente.revela.uniforms, [tomLuz, k_] = COR_LUZ[periodo] || COR_LUZ.dia; R.cor.value = lente.alvoB.texture; R.sol.value.set(tomLuz); R.centro.value.set((centro.x + 1) / 2, (centro.y + 1) / 2 + 0.04); R.clarao.value = periodo === 'noite' ? 0.08 : 0.13; R.veu.value = periodo === 'noite' ? 0.0 : 0.03;
-  lente.tela.material = lente.revela; renderer.setRenderTarget(null); renderer.render(lente.cena, lente.cam);
-  // 2. frente: luz de estúdio vinda de cima, do lado da câmera
-  for (const o of cena.children) o.visible = luzes(o) ? vis.get(o) : frente.has(o) && vis.get(o);
-  sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 9).addScaledVector(lado, -7).setY(c.y + 9); sol.color.set(tomLuz); sol.intensity = (opc.sol ?? 2.5) * k_; hemi.intensity = (opc.geral ?? 1.9);
-  camera.near = 0.5; camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; renderer.autoClear = false; renderer.clearDepth(); const ceu_ = cena.background; cena.background = null; renderer.render(cena, camera); cena.background = ceu_;
+  const [tomLuz] = COR_LUZ[periodo] || COR_LUZ.dia, furoEra = furo.value.clone(), vis = new Map(cena.children.map((o) => [o, o.visible])), cond = [renderer.autoClear, sol.intensity, hemi.intensity, sol.position.clone(), sol.color.clone(), sol.target.position.clone()];
+  // uma cena só, com a mesma luz e as sombras de verdade: os dois pertencem ao lugar
+  for (const o of cena.children) if (o === linhaAtras || o.isPoints || (o.isInstancedMesh && !o.frustumCulled) || (o.isMesh && o.geometry?.type === 'RingGeometry')) o.visible = false;
+  { const n = P.clone().setY(chaoY + 0.9).applyMatrix4(camera.matrixWorldInverse); furo.value.set(n.x, n.y, n.z, 1); } fotoLigada.value.copy(new THREE.Vector4(...noCorpo(0.5).applyMatrix4(camera.matrixWorldInverse).toArray(), 1));
+  const vidro_ = cena.getObjectByProperty('position', mundo.lampiao), vidroEra = vidro_?.visible; if (vidro_) vidro_.visible = false; // o lampião fica fora da foto
+  camera.near = 0.5; camera.far = 260; camera.updateProjectionMatrix(); mundo.vista(true);
+  sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 11).addScaledVector(lado, -9).setY(c.y + 13); sol.color.set(tomLuz); sol.intensity = cond[1] * (periodo === 'noite' ? 1.4 : 1.12); hemi.intensity = cond[2] * (periodo === 'noite' ? 1.25 : 0.95);
+  renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(lente.alvo_); renderer.clear(); renderer.render(cena, camera);
+  const R = lente.revela.uniforms; R.cor.value = lente.alvo_.texture; R.fundo.value = lente.alvo_.depthTexture; R.perto.value = camera.near; R.longe.value = camera.far; R.foco.value = foco; R.ar.value.copy(bruma.cor.value); R.sol.value.set(tomLuz); R.nevoa.value = opc.nevoa ?? (periodo === 'noite' ? 0.22 : 0.42); R.clarao.value = periodo === 'noite' ? 0.05 : 0.13; R.centro.value.set((centro.x + 1) / 2, (centro.y + 1) / 2);
+  lente.tela.material = lente.revela; renderer.setRenderTarget(null); renderer.render(lente.cena, lente.cam); fotoLigada.value.w = 0; if (vidro_) vidro_.visible = vidroEra;
   const t = document.createElement('canvas'); t.width = RF; t.height = HF; t.getContext('2d').drawImage(renderer.domElement, 0, 0);
   // devolve tudo
-  for (const [o, q] of vis) o.visible = q; furo.value.w = w_; [renderer.autoClear, sol.intensity, hemi.intensity] = cond; sol.position.copy(cond[3]); sol.color.copy(cond[4]); sol.target.position.copy(cond[5]); cab.rotation.copy(rot); gP.position.copy(eraP[0]); gP.quaternion.copy(eraP[1]);
+  for (const [o, q] of vis) o.visible = q; furo.value.copy(furoEra); [renderer.autoClear, sol.intensity, hemi.intensity] = cond; sol.position.copy(cond[3]); sol.color.copy(cond[4]); sol.target.position.copy(cond[5]); cab.rotation.copy(rot); gP.position.copy(eraP[0]); gP.quaternion.copy(eraP[1]);
   camera.aspect = a.asp; camera.fov = a.fov; camera.near = a.near; camera.position.copy(a.olho); camera.quaternion.copy(a.quat); camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true;
   if (opc.tela) return t;
   return t.toDataURL(opc.png ? 'image/png' : 'image/jpeg', 0.92);
@@ -118,7 +103,7 @@ window.__acabar = (estilo, opc = {}) => {
     x.drawImage(f, 0, 0); const g = x.createLinearGradient(0, 1240, 0, HF); g.addColorStop(0, 'rgba(38,20,9,0)'); g.addColorStop(0.42, 'rgba(38,20,9,.78)'); g.addColorStop(1, 'rgba(30,15,6,.96)'); x.fillStyle = g; x.fillRect(0, 1240, RF, HF - 1240);
     x.font = cabe(x, d.nome, 128, 610); x.fillStyle = BEGE; x.fillText(d.nome, 72, 1572); x.font = '64px Lilita'; x.fillStyle = '#ffd34d'; x.fillText(d.medidas, 72, 1656); x.font = '600 38px Baloo'; x.fillStyle = 'rgba(255,250,240,.85)'; x.fillText([d.rar, d.selo].filter(Boolean).join(' · '), 72, 1452 - 0); x.fillText(d.pe, 72, 1722); porMarca(x, 736, 1478, 280);
   } else if (estilo === 2) { // foto revelada, presa na corda
-    x.save(); x.filter = 'none'; const s = document.createElement('canvas'); s.width = 27; s.height = 48; const y = s.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(f, 0, 0, 27, 48); x.imageSmoothingQuality = 'high'; x.drawImage(s, -60, -100, RF + 120, HF + 200); x.fillStyle = 'rgba(40,22,10,.42)'; x.fillRect(0, 0, RF, HF); x.restore();
+    for (let i = 0; i < 4; i++) tabua(x, i * 270 + 3, -30, 264, HF + 60, 5 + i * 7); x.fillStyle = 'rgba(52,26,10,.62)'; x.fillRect(0, 0, RF, HF);
     const fio = Array.from({ length: 91 }, (_, i) => [i * 12, 262 + Math.sin(i / 90 * Math.PI) * 46]); 
     x.save(); x.translate(RF / 2, 300); x.rotate(-0.022); x.translate(-RF / 2, -300); x.save(); x.shadowColor = 'rgba(15,8,3,.6)'; x.shadowBlur = 46; x.shadowOffsetY = 26; borda(x, 84, 300, 912, 1376, semente(31), 4); x.fillStyle = '#fbf0d8'; x.fill(); x.restore();
     const r = semente(9); x.save(); borda(x, 84, 300, 912, 1376, semente(31), 4); x.clip(); const pg = x.createLinearGradient(84, 300, 996, 1676); pg.addColorStop(0, 'rgba(255,255,255,.5)'); pg.addColorStop(1, 'rgba(190,140,80,.25)'); x.fillStyle = pg; x.fillRect(84, 300, 912, 1376); for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(150,105,55,${0.05 + r() * 0.1})`; x.fillRect(84 + r() * 912, 300 + r() * 1376, 2 + r() * 7, 2); } x.restore();

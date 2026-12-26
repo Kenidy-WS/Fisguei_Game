@@ -27,9 +27,10 @@
 5. Quadros por segundo, em especial no Litoral.
 
 **Pedido aberto: foto da captura** (26/12, 11:56). Ele achou a foto confusa e geométrica. Protótipo em `arte/foto/` e no artefato "Fisguei: foto da captura" (antes, "avisos do jogo"): 1 Retrato, 2 Varal, 3 Quadro. **Espera a escolha dele; nada entrou no jogo.**
-- Base comum: fundo desfocado, sem nada na frente, câmera que escolhe o ângulo (`melhorGiro`), luz de retrato e marca no rodapé.
-- **Para entrar no jogo:** trocar `fotografar()` (`main.js`) por `foto-nova.js`; expor a vara em `pescador.js`; compilar os dois materiais da lente em `prepararTudo()`; medir no iPhone o tempo da foto e a memória.
-- **Testado no navegador:** cinco regiões, dia, tarde e noite, cinco peixes, pescador e pescadora. **Não testado:** iPhone, chuva, neblina, objeto achado, pescar em terra e sentado.
+- **Recusado por ele (12:24): fundo desfocado.** Não voltar com desfoque.
+- Base comum: cenário inteiro e nítido, uma cena só com a mesma luz e sombras; a distância ganha ar (sem desfoque); some o que passa na frente ou fica colado atrás dos dois; luzinhas menores; câmera que escolhe o ângulo (`melhorGiro`); marca no rodapé.
+- **Para entrar no jogo:** trocar `fotografar()` (`main.js`) por `foto-nova.js`; levar para `mundo.js`, `festas.js` e `pescador.js` as mudanças que `preparar-foto.sh` faz na cópia de teste (`fotoLigada`, lampião, lâmpada redonda); compilar em `prepararTudo()`; medir no iPhone o tempo da foto e a memória.
+- **Testado no navegador:** cinco regiões, dia, tarde e noite, cinco peixes, pescador e pescadora. **Não testado:** iPhone, chuva, neblina, objeto achado e sentado. Em terra, só no Pantanal.
 
 Em pausa: cor trocável de roupa.
 

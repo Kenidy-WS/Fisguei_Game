@@ -24,13 +24,14 @@ button[aria-pressed=true]{background:var(--fogo);color:#fff}button:focus-visible
 <section class="palco"><h1>Foto da captura</h1><div class="foto" id="foto"></div><div class="op" id="op"></div><p id="diz" aria-live="polite"></p><div class="cenas" id="cenas"></div></section>
 <style>.muda{margin-top:30px;max-width:640px;margin-inline:auto}.muda ul{padding:0;margin:12px 0 0;list-style:none;display:grid;gap:12px}.muda b{display:block;color:var(--sol);font:400 19px/1.2 "Lilita One"}</style>
 <section class="muda"><h2>O que muda nas três</h2><ul>
-<li><b>Fundo desfocado</b>Folhas e luzes deixam de disputar atenção. As luzinhas de Natal viram discos macios.</li>
-<li><b>Nada na frente</b>Capim, taboa e poste saem do caminho. Some o objeto meio transparente.</li>
+<li><b>Cenário inteiro e nítido</b>Sem desfoque. Só a distância ganha um pouco de ar, como numa pintura, e o peixe continua em destaque.</li>
+<li><b>Tudo na mesma cena</b>Peixe, pescador e lugar recebem a mesma luz e fazem sombra no chão.</li>
+<li><b>Caminho limpo</b>Sai o que passa na frente ou fica colado atrás dos dois. Nada fica meio transparente.</li>
+<li><b>Luzinhas menores e redondas</b>Enfeitam a cena em vez de parecer pedras no ar.</li>
 <li><b>Os dois aparecem</b>A câmera escolhe o ângulo, o peixe vem para a frente e o rosto fica livre.</li>
-<li><b>Luz própria</b>Peixe e pescador ganham luz de retrato, também à noite.</li>
 <li><b>Marca no rodapé</b>Ela sai de cima da vara e do peixe.</li></ul></section>
 </main><script>{
-const OP=[['Hoje','Como a foto sai na versão atual.'],['1. Retrato','Foto limpa, em tela cheia. O nome fica sobre a sombra de baixo.'],['2. Varal','Foto de papel presa na corda, com o fundo do lugar atrás.'],['3. Quadro','Moldura de madeira, com nome e peso marcados a fogo.']];
+const OP=[['Hoje','Como a foto sai na versão atual. A do Pantanal é a que você enviou.'],['1. Retrato','Foto limpa, em tela cheia. O nome fica sobre a sombra de baixo.'],['2. Varal','Foto de papel presa na corda, sobre a parede de madeira.'],['3. Quadro','Moldura de madeira, com nome e peso marcados a fogo.']];
 const CE=[['pantanal','Pantanal'],['jauru','Jauru, tarde'],['lago','Lago, noite'],['amazonia','Amazônia'],['litoral','Litoral']],$=i=>document.getElementById(i);let o=1,c=0,vez=0;
 $('op').innerHTML=OP.map((q,i)=>`<button id="op${i}">${q[0]}</button>`).join('');$('cenas').innerHTML=CE.map((q,i)=>`<button id="ce${i}"><img src="${q[0]}-1.jpg" alt="">${q[1]}</button>`).join('');
 const mostra=async()=>{const n=++vez,m=new Image();m.src=`${CE[c][0]}-${o}.jpg`;m.alt=`${OP[o][0]}, ${CE[c][1]}`;OP.forEach((_,i)=>$('op'+i).setAttribute('aria-pressed',i===o));CE.forEach((_,i)=>$('ce'+i).setAttribute('aria-pressed',i===c));$('diz').textContent=OP[o][1];try{await m.decode()}catch{}if(n!==vez)return;m.className='r'+o;const f=$('foto');f.append(m);while(f.children.length>2)f.firstChild.remove()};
