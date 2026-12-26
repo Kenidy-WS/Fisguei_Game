@@ -11,7 +11,7 @@ Atualizado em 26/12/2026, 15:20. Documentos revisados contra o código nesta dat
 
 ## Próximo passo
 1. Ele avalia o som do peixe e diz se a abertura ficou fluida.
-2. **Chat Nuvem:** aplicar a `0005` (amigos), já testada; falta a confirmação do Kenidy no Supabase. Depois, conferir no servidor com duas contas de teste.
+2. **Amigos:** no ar no servidor desde 26/12 (`0005`). Falta provar com duas contas em dois iPhones.
 3. **Mapas maiores**, Litoral primeiro (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`).
 4. **Barco** (partes em `ROADMAP.md`, seção 3).
 5. **Parado a pedido dele:** login com Google e e-mail, prova do presente.
@@ -22,7 +22,7 @@ Atualizado em 26/12/2026, 15:20. Documentos revisados contra o código nesta dat
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | mapas maiores; espera o teste da 0.22.0 |
-| Nuvem | `nuvem` | amigos prontos e testados; falta aplicar a `0005` no Supabase |
+| Nuvem | `nuvem` | amigos no ar no servidor; sem entrega pendente |
 | Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
