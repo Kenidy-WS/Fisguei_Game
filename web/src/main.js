@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { criarMundo, NIVEL_AGUA, furo, bruma } from './mundo.js';
-import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao, passarelas } from './mapas.js';
+import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
@@ -1027,7 +1027,6 @@ function passo(dt) {
     corrida += (puxada * vigor * (1.4 + peixe.forca * 2.2) - corrida) * (1 - Math.exp(-dt * (puxando ? 2.4 : 0.9))); // dispara rápido, volta devagar
     const total = Math.max(0.8, alvo.distanceTo(perto)), quanto = Math.max(-sobra / total, (trazido - INICIO) * 1.2 - corrida / total);
     pos.lerpVectors(alvo, perto, quanto).setY(NIVEL_AGUA);
-    const metros = Math.max(1, Math.round(pos.distanceTo(perto) * 1.6));
     pos.x += rumo + Math.sin(nado) * 0.22;
     pos.z += Math.cos(nado * 0.8) * (0.15 + puxada * 0.15);
     pos.y -= 0.12 + (preso ? 0.35 : 0);

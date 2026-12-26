@@ -3,7 +3,6 @@ import { criarPeixe3D } from './peixe3d.js';
 import { RUIDO } from './mundo.js';
 
 // Palco debaixo d'água para ver peixes de perto: a ficha do álbum e o viveiro.
-const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 
 export function criarVitrine() {
   let cena = null, cam = null, tempo = 0, fundo = null, bolhas = [], peixes = [], modo = '', gx = 0, gy = 0, vx = 0, parado = 9, zoom = 1;

@@ -190,8 +190,6 @@ h3{margin:18px 4px 8px;font:400 18px/1.1 Lilita;color:var(--casca)}
 .numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .numeros div{background:var(--creme);border-radius:16px;padding:10px 4px 9px;text-align:center;box-shadow:0 3px 0 #dcc393}
 .numeros b{display:block;font:400 23px/1.1 Lilita}.numeros span{font-size:12.500px;color:var(--suave);line-height:1.1}
-.linhaRegiao{display:flex;justify-content:space-between;align-items:baseline;margin:0}.linhaRegiao b{font-size:15px}.item .linhaRegiao span{margin:0}
-.linhaRegiao+.trilho{margin:3px 0 12px}
 
 /* ajustes */
 .grupo{margin-bottom:16px}.grupo h3{margin:4px 6px 7px}
@@ -298,7 +296,6 @@ body.aprendendo #btRecolhe{display:none}body.aprendendo #aviso{font-size:25px;ma
 .semfundo{flex:none}.semfundo small{display:block;margin-top:5px;font-size:12px;color:var(--suave)}
 .retrato{position:relative;width:88px;height:88px;border-radius:50%;padding:7px;background:linear-gradient(150deg,var(--m1),var(--m2));box-shadow:0 4px 8px rgba(60,32,12,.35)}.retrato img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#a5dad4}.retrato i{position:absolute;right:-3px;bottom:-2px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:var(--laranja);border:3px solid var(--creme);color:#fff;font:400 15px/24px Lilita;text-align:center}
 .molduras{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.molduras button{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:18px;border:3px solid transparent;background:var(--creme);box-shadow:0 3px 0 #dcc393}.molduras .sel{border-color:var(--ouro)}.molduras button:disabled{opacity:.5}.molduras .retrato{width:66px;height:66px;padding:5px}.molduras .retrato i{display:none}.molduras b{font-size:14px;margin-top:6px}.molduras span{font-size:12px;color:var(--suave)}
-.atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.atalhos button{display:flex;flex-direction:column;align-items:center;padding:11px 4px 10px;border-radius:18px;background:var(--madeira);color:#fff3da;--furo:var(--madeira);box-shadow:0 4px 0 var(--casca)}.atalhos b{font:400 16px/1.1 Lilita;margin-top:5px}.atalhos span{font-size:12px;color:#ffdc9a}
 
 /* ---------- loja ---------- */
 .balcao{justify-content:center;margin-bottom:10px}.saldo{font-size:24px}

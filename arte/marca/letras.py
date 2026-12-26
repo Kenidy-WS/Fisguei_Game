@@ -44,23 +44,3 @@ def frase(t,tam,f=2):
         x+=larg(c,tam)+f
     return A.translate(unary_union(g),-(x-f)/2,0)
 def cub(*p,q=40):return[tuple((1-t)**3*p[0][j]+3*t*(1-t)**2*p[1][j]+3*t*t*(1-t)*p[2][j]+t**3*p[3][j] for j in(0,1)) for t in[i/q for i in range(q+1)]]
-def fita(pts,w):
-    """traço de largura variável; w(u)->largura"""
-    L=[0]
-    for a,b in zip(pts,pts[1:]):L.append(L[-1]+math.dist(a,b))
-    ds=[Point(p).buffer(max(.4,w(l/L[-1])/2),32) for p,l in zip(pts,L)]
-    return unary_union([a.union(b).convex_hull for a,b in zip(ds,ds[1:])])
-def macio(g,r):return g.buffer(-r).buffer(2*r).buffer(-r)
-def anzolF(tam=240,desce=62,raio=52,lado=-1,ponta=58):
-    """F cuja haste vira anzol: desce, faz a volta e termina em farpa."""
-    g=glifo('F',tam);x0,y0,x1,y1=g.bounds
-    # haste: largura medida perto da base
-    b=g.intersection(box(-99,y1-30,999,y1-22)).bounds;wl=b[2]-b[0]-2;cx=(b[0]+b[2])/2;s=lado
-    yb=y1+desce
-    pts=[(cx,y1-40),(cx,y1-10)]+[(cx,y1-10+(desce+10)*i/8) for i in range(1,9)]
-    pts+=[(cx+s*raio*(1-math.cos(a)),yb+raio*math.sin(a)) for a in[math.pi*i/50 for i in range(1,51)]]
-    xe=cx+s*2*raio;pts+=[(xe,yb-ponta*i/10) for i in range(1,11)]
-    k=fita(pts,lambda u:wl if u<.38 else wl-(wl*.62)*((u-.38)/.62)**.9)
-    yt=yb-ponta
-    farpa=Polygon([(xe-wl*.23,yt+14),(xe,yt-wl*.75),(xe+wl*.23,yt+14),(xe+wl*.2,yt+wl*1.0),(xe-s*wl*.98,yt+wl*.78)] if False else [(xe+s*wl*.24,yt+wl*.9),(xe+s*wl*.1,yt-wl*.72),(xe-s*wl*.95,yt+wl*.62),(xe-s*wl*.1,yt+wl*.5)]).buffer(2.5)
-    return unary_union([g,k,farpa]).buffer(1.2).buffer(-1.2)

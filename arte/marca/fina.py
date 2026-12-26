@@ -3,13 +3,6 @@ DY=[0,-9,3,-4,5,-6,2];GI=[-4,3,-3,2,-2,3,-3]
 LL=compor(lambda i:(DY[i],GI[i],-60),glifo('F',240))
 def boiaL(cx,cy,r,ang):
     return f'<g transform="translate({cx} {cy}) rotate({ang})"><path d="M0-{n(r*1.78)}V-{n(r*.9)}" stroke="#ffc93d" stroke-width="{n(r*.34)}" stroke-linecap="round"/><circle r="{r}" fill="#f3dfbd"/><path d="M-{r} 0a{r} {r} 0 0 1 {2*r} 0z" fill="#e8473f"/><path d="M-{n(r*.62)}-{n(r*.36)}A{n(r*.72)} {n(r*.72)} 0 0 1-{n(r*.2)}-{n(r*.69)}" stroke="#fff" stroke-opacity=".8" stroke-width="{n(r*.16)}" stroke-linecap="round" fill="none"/></g>'
-def antes():
-    t=unary_union(LL);p=Point(146,-182).buffer(22,64);r=28
-    som=A.translate(t.buffer(23,32),0,10);cr=unary_union([t,p]).buffer(17,32)
-    tag=A.translate(frase('Pesca e Cole\u00e7\u00e3o',50,2),390,112)
-    b=f'<g transform="translate(728 -172) rotate(12)"><path d="M0-{r*1.9}V0" stroke="#fffaf0" stroke-width="{r*.62}" stroke-linecap="round"/><path d="M0-{r*1.85}V-{r}" stroke="#ffd34d" stroke-width="{r*.3}" stroke-linecap="round"/><circle r="{r*1.18}" fill="#fffaf0"/><path d="M-{r} 0a{r} {r} 0 0 1 {2*r} 0z" fill="#e8473f"/><ellipse cx="-{r*.35}" cy="-{r*.45}" rx="{r*.28}" ry="{r*.16}" fill="#fff" opacity=".75" transform="rotate(-30)"/></g>'
-    return f'<path d="{d(som)}" fill="#5b2f16"/><path d="{d(cr)}" fill="#fffaf0"/><path d="{d(unary_union([t,p]))}" fill="#ef6a2c"/>{b}<path d="{d(tag.buffer(6.5,32))}" fill="#5b2f16"/><path d="{d(tag)}" fill="#fffaf0"/>'
-vaos=[a.distance(b) for a,b in zip(LL,LL[1:])]
 def marca():
     alvo=19.5;o=[LL[0]];
     for g in LL[1:]:

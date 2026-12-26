@@ -61,7 +61,6 @@ export const valorDe = (p, kg) => Math.round((4 + p.raridade ** 2 * 4.5) * (1 + 
 export const porteDe = (p, kg) => { const k = (kg - p.min) / (p.max - p.min); return k >= 0.72 ? 2 : k >= 0.32 ? 1 : 0; };
 export const PORTE = ['Pequeno', 'Bom', 'Troféu'];
 
-export const regiaoAberta = (nivel, id) => REGIOES.find((r) => r.id === id).nivel <= nivel;
 export function peixeDoDia(nivel, regiao) {
   // lendário nunca: é raro demais para um dia só
   const ok = PEIXES.filter((p) => p.regiao === regiao && p.raridade < 4 && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));

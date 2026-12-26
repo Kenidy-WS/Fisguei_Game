@@ -1,87 +1,89 @@
 # Projeto do jogo
 
-Atualizado em 25/12/2026, versão 0.19.0. Análise que deu origem às ondas: `ANALISE.md`.
+Regras em vigor. Atualizado em 25/12/2026, versão 0.19.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 
-## Regras decididas
-- Híbrido por escolha de risco: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
+## Regras que não mudam
+- Risco por escolha: no raso, peixe comum e briga fácil; no fundo, peixe raro e forte.
 - O que entrou no álbum nunca se perde.
+- O jogo inteiro funciona sem internet depois da primeira entrada.
 
-## Implementado (0.14.0, ajustável após teste)
-- Tocar na água lança ali. Manter o dedo, ou arrastar a partir da água ao alcance, mostra o alvo: soltar com os círculos juntos é lançamento perfeito, soltar no chão cancela, e perto da borda a vista acompanha. O mapa anda arrastando a partir do chão, com dois dedos ou pelo mapinha (0.15.0).
-- Na espera, "Dar toque" mexe a isca e adianta a mordida, quantas vezes quiser. Tocar em outro ponto da água lança de novo ali.
-- Na briga, segurar puxa; botão vermelho é para soltar. O anel é a tensão da linha; o número, a distância. Arrastar para o lado contrário cansa o peixe (opcional).
-- O peixe aparece em 3D: salta, chega à flor d'água e sai pendurado na linha.
-- Modo único. O risco vem da água e do peixe: no raso a linha escorrega duas vezes antes de arrebentar; no fundo arrebenta logo e paga 25% a mais. Lendário só no fundo. Pesca assistida (Ajustes) alivia sem tirar conteúdo. Números em `RISCO` (`regras.js`).
-- Linha frouxa por 2 a 3 s avisa e, 2,2 s depois, o peixe escapa. Fora das sombras: 75% mordida, 10% achado, 15% vazio, nunca dois vazios seguidos. Perto de sombra ou cardume, mordida garantida; em cima da sombra, assusta. Sombra grande, peixe grande.
-- Lançar tem prioridade sobre andar: até 15 de distância, por cima de ponte e de até 7 de terra. Só anda se não alcançar, pela margem mais perto a pé.
-- 60 peixes em 5 regiões: Lago 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10 (níveis).
-- Cada peixe morde mais em um horário do relógio real; é valor de jogo, não dado científico. Nunca bloqueia.
-- Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
-- Andar: tocar no chão leva o pescador; tocar numa água distante faz ele ir à melhor margem e lançar. Cada região tem pontes, decks, trilhas, cabanas e acampamento. O caminho desvia do que é sólido (`caminho.js`).
-- Cardume: um ponto do mapa que borbulha, com mais peixe raro e mordida mais rápida; muda após 3 capturas ali.
-- Vibração: um desenho próprio e discreto por momento (`desenho` em `FisgueiApp.swift`). Só funciona com Acessibilidade > Toque > Vibração ligada no iPhone; o Kenidy prefere deixar desligada no dele.
-- Perfil (tocar no nível): retrato com moldura, nome, título, conquistas, viveiro, maiores, números e achados. Lançamentos, fugas, dias e moedas contam a partir da 0.9.2.
-- 5 varas, 5 iscas (cada peixe tem a preferida, na ficha dele), roupas e conjuntos, peixe do dia.
-- Dois dedos aproximam, tocar no pescador faz acenar.
-- Som mesmo com o iPhone no silencioso, com volumes e desligar nos ajustes; vibração com teste; luz automática, dia ou noite; registro de eventos com copiar.
-- Progresso salvo no aparelho (UserDefaults), que é sempre a cópia de trabalho; a nuvem é a segunda cópia (onda 11).
+## Regiões e peixes
+60 espécies, 12 por região. Níveis para abrir: Lago da Fazenda 1, Rio Jauru 2, Pantanal 4, Amazônia 7, Litoral 10.
+- Cada peixe morde mais em um horário do relógio real, e tem uma isca preferida. Nunca bloqueia. É valor de jogo, não dado científico.
+- **Cardume:** ponto que borbulha, com mais peixe raro e mordida mais rápida; muda após 3 capturas ali.
+- **Peixe do dia** paga em dobro; nunca é lendário. **Lendário** só no fundo.
+- O Lago tem o mapa ampliado. Troca de região sempre pela viagem, com a montagem coberta.
 
-- Varas: cada modelo tem forma própria (cabo, passadores, molinete). A pintura troca só as cores, vale para qualquer vara e não muda o desempenho.
-- Árvore e telhado são sempre sólidos; quando tapam o pescador, aparece a silhueta clara dele (`coberto` em `pescador.js`). Só na câmera de perto (captura, provador) o que passa na frente some. Nada alto nasce na frente do armazém e do trapiche. À noite, a luz dele vem da lanterna no cinto.
-- Troca de região sempre pela viagem (água sobe, cartão-postal, barco); a montagem acontece coberta.
+## Pescar
+- **Lançar:** tocar na água lança ali. Manter o dedo, ou arrastar a partir da água, mostra o alvo: soltar com os círculos juntos é lançamento perfeito; soltar no chão cancela.
+- Alcance de 15, por cima de ponte e de até 7 de terra. Lançar tem prioridade sobre andar.
+- **Mapa:** anda arrastando a partir do chão, com dois dedos ou pelo minimapa. Dois dedos aproximam.
+- **Andar:** tocar no chão leva o pescador; tocar numa água distante faz ele ir à melhor margem e lançar. O caminho desvia do que é sólido (`caminho.js`).
+- **Espera:** "Dar toque" mexe a isca e adianta a mordida. Tocar em outro ponto lança de novo.
+- **Resultado do arremesso** fora das sombras: 75% mordida, 10% achado, 15% vazio, nunca dois vazios seguidos. Perto de sombra ou cardume, mordida garantida; em cima da sombra, assusta. Sombra grande, peixe grande.
 
-### Entrou na 0.13.0
-- **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
-- **Economia** (`ferramentas/economia.js`, 15 min por dia): Pantanal no 2º dia, Amazônia no 8º, Litoral no 17º, 60 espécies perto do 27º. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
-- **Diário:** 3 missões por dia (uma de cada dificuldade, só possíveis), missão e carimbo da semana, torneio contra pescadores do jogo, 22 conquistas de 3 medalhas, evento. Prêmio de missão não recebido é pago na virada do dia.
-- **Brindes:** sete primeiros dias; dia perdido não volta (decisão dele).
-- **Relógio:** voltar a data do aparelho não renova nada (`relogio.js`).
-- **Clima:** muda a cada 3 horas por região. Chuva: mordida mais rápida e mais peixe de couro. Neblina: mais troféu. Lua cheia de verdade.
-- **Eventos:** um por semana, e festas com data (Natal, Semana da Água, arraial, ipê) que enfeitam o trapiche e dão peça exclusiva.
-- **Captura:** o peixe fica na cena; arrastar gira, pinça aproxima, foto salva ou compartilha. Sem soltar ou vender (decisão dele).
-- **Armazém:** prédio em todas as regiões. No balcão há oferta do dia e isca da região; o botão Loja continua.
+## Briga (`briga.js`, números em `RISCO` de `regras.js`)
+- **O anel do botão é o quanto do peixe já é seu.** Ele só sai da água com o anel cheio.
+- **A barra "Linha" é a tensão.** Se encher: no raso a linha escorrega duas vezes antes de arrebentar; no fundo arrebenta logo, e a captura paga 25% a mais.
+- Segurar puxa, soltar alivia. Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
+- **Peixe comum só corre.** Os outros têm no máximo dois truques: salta, trava no fundo ou enrosca. Nunca o mesmo duas vezes seguidas. Acertar cansa o peixe; errar aperta a linha, mas o truque sozinho nunca arrebenta.
+- Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
+- O começo de cada arrancada (0,45 s) puxa menos a linha: tempo de uma pessoa reagir.
+- Arrastar para o lado contrário ao da corrida cansa mais o peixe (opcional).
+- Linha frouxa por 2 a 3 s avisa e, 2,2 s depois, o peixe escapa.
+- **Lendários:** três etapas, com nome na tela e três bolinhas.
+- O jeito de brigar de cada espécie aparece na ficha do álbum depois de pescar.
+- **Pesca assistida** (Ajustes) alivia a linha, dá mais tempo e reduz a cobrança do erro, sem tirar conteúdo. No tutorial não há truques.
+
+## Captura e álbum
+- O peixe fica na cena: arrastar gira, pinça aproxima. Foto em pé, 1080x1920, para salvar ou compartilhar.
+- Porte pequeno, bom ou troféu, e dourado. Ficam guardados os 5 maiores de cada espécie.
+- Sem soltar ou vender (decisão dele).
 - **Viveiro:** peixes do álbum num aquário, com moedas por dia.
 
-### Entrou na 0.14.0
-- **Festas** (`FESTAS` em `regras.js`, decoração em `festas.js`): Natal 01 a 27/12, Virada 28/12 a 08/01, Carnaval (11 dias antes da terça até a Quarta de Cinzas), Páscoa (16 dias antes até a segunda seguinte), Semana da Água 18 a 26/03, Arraial 01/06 a 05/07, Ipê setembro, Criançada 03 a 13/10, Noite das Bruxas 17/10 a 02/11. Data do aparelho; Carnaval e Páscoa são calculados. Se duas coincidirem, vale a primeira da lista. Cada uma tem peça exclusiva.
-- **Óculos polarizado** (650, nível 3): sombras nítidas e mostradas no mapa. **Cadeirinha** (380, nível 2): senta ao lançar, 10% a mais de XP. Ligam e desligam em `estado.equip`.
-- **Mapa** (`mapinha.js`): desenhado uma vez e só deslizado; arrasta, amplia, e o do canto volta sozinho ao pescador.
-- **Arremesso:** a vara arma atrás do ombro, chicoteia e a ponta, uma mola, verga e treme até parar (`vergar` em `main.js`).
-- **Andar:** 4,2 a 7,8 por segundo (antes 2,9 a 5).
-- **Fotos das telas** saem de um desenhista próprio, sempre em 3x.
-- **Avisos no celular** (`avisos.js`, marcados pelo `Avisos` em `FisgueiApp.swift`): locais, sem servidor. No máximo um por dia, entre 9h e 20h, nenhum no dia em que já jogou; ausência é lembrada no 1º, 3º, 6º e 10º dia e depois só nas festas. Convite dentro do jogo antes da pergunta do iPhone.
-- **Foto** em pé, 1080x1920, com margem para os botões dos stories.
-- **Carregar:** debaixo d'água, no rio e na hora do jogador, com o nome dele; pronto, a câmera sobe e a superfície revela o jogo. Só `transform` e opacidade.
-- **Perfil** cabe numa tela; Achados e Números são páginas à parte.
+## Progressão
+- **Varas:** 5 modelos, cada um com forma própria. A pintura muda só as cores.
+- **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
+- **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): senta ao lançar, 10% a mais de XP.
+- **5 iscas**, roupas, conjuntos e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
+- **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, feita na 0.13.0): Pantanal no 2º dia, Amazônia no 8º, Litoral no 17º, 60 espécies perto do 27º. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
 
-### Entrou na 0.17.0
-- **Briga com personalidade** (`briga.js`). O botão é um só e cada truque pede uma resposta: saltou, solte; cabeçadas, segure firme; travou no fundo, dê toques; correu para a galhada, arraste para o lado contrário; corrida, solte. Nunca vêm dois truques iguais seguidos.
-- Acertar cansa o peixe e alivia a linha; errar devolve fôlego e aperta a linha, mas o truque sozinho nunca arrebenta.
-- Nove jeitos de brigar para os 54 peixes que não são lendários (`JEITOS` e `DE`), mostrados na ficha do álbum depois de pescar. O campo `estilo` de `peixes.js` ficou só para eventos.
-- **Lendários** têm briga própria em três etapas (`LENDARIOS`), com nome de cada etapa e três bolinhas na tela.
-- Soltar durante a corrida nunca mais acaba com a briga sozinho: antes, Xaréu e Mero eram impossíveis mesmo jogando certo.
-- Na Pesca assistida, os truques dão mais tempo e o erro custa a metade. No tutorial não há truques.
+## Voltar todo dia
+- **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio contra pescadores do jogo; 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
+- **Prêmio diário:** sete primeiros dias; dia perdido não volta (decisão dele).
+- **Relógio:** voltar a data do aparelho não renova nada (`relogio.js`). Falta a hora do servidor (11C).
+- **Clima:** muda a cada 3 horas por região. Chuva: mordida mais rápida e mais peixe de couro. Neblina: mais troféu. Lua cheia de verdade.
+- **Festas** (`FESTAS` em `regras.js`, decoração em `festas.js`), com peça exclusiva cada uma: Natal 01 a 27/12, Virada 28/12 a 08/01, Carnaval (11 dias antes da terça até a Quarta de Cinzas), Páscoa (16 dias antes até a segunda seguinte), Semana da Água 18 a 26/03, Arraial 01/06 a 05/07, Ipê setembro, Criançada 03 a 13/10, Noite das Bruxas 17/10 a 02/11. Se duas coincidirem, vale a primeira da lista. Fora delas, um evento por semana.
+- **Notificações** (`avisos.js`): locais, sem servidor. No máximo uma por dia, entre 9h e 20h, nenhuma no dia em que já jogou. Quem some é lembrado cada vez menos. Convite dentro do jogo antes da pergunta do iPhone.
 
-### Entrou na 0.19.0 (vale sobre o que a 0.17.0 dizia da briga)
-- **Uma regra só na briga:** o anel do botão é o quanto do peixe já é seu, e ele só sai da água com o anel cheio; a barra "Linha" é a tensão, e se encher arrebenta. Antes o anel mostrava a tensão, e parecia que o peixe era pego antes da hora.
-- Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
-- **Peixe comum não tem truque.** Os outros têm no máximo dois: salta, trava no fundo ou enrosca. As cabeçadas saíram. Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
-- O começo de cada arrancada (0,45 s) puxa menos a linha: tempo de uma pessoa reagir.
-- **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não voltar a criar objetos 3D com o jogo rodando.
-- **Início:** carregamento com barra real, capa só com jogador e "Pescar". Nada de frase de efeito.
-- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta. Submenu tem seta de voltar no alto (`comVolta`).
-- **Transições:** janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas, botões do menu surgem em sequência.
-- **Tom dos textos: profissional, claro e curto** (pedido dele em 25/12). Dizer o que fazer ou o que acontece. Sem gíria, piada ou causo na interface; as lendas dos peixes lendários continuam.
+## Telas
+- **Início:** carregamento debaixo d'água com barra real; capa só com o jogador e "Pescar".
+- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta, a pedido dele; apagar precisa voltar antes da loja (`PUBLICACAO.md`).
+- **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.
+- Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
+- **Perfil** (tocar no nível) cabe numa tela; Objetos encontrados e Estatísticas são páginas à parte.
+
+## Som e vibração
+- O som toca mesmo com o iPhone no silencioso e só com o jogo na tela. Hoje tudo é gerado por código, com trilha por região; a troca por gravações é a próxima onda.
+- Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.
+
+## Conta e progresso
+Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. Hoje só pela Apple; Google e e-mail entram na 11B. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
+
+## Regras técnicas de fluidez e cena
+- **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
+- Se o aparelho não acompanhar, a nitidez baixa sozinha (`NITIDEZ`). O relatório registra "quadros lentos" e a fase.
+- Árvore e telhado são sempre sólidos; quando tapam o pescador, aparece a silhueta clara dele. Nada alto nasce na frente do armazém e do trapiche.
+- Fotos das telas saem de um desenhista próprio, sempre em 3x. O mapa é desenhado uma vez e só deslizado.
 
 ## Preferências do Kenidy
-- Telas condensadas: mais informação em menos espaço, sem figura maior que o necessário (25/12).
-- Textos: formais em ajustes e avisos sérios; de pescador, com gíria leve, no resto (25/12).
+- **Textos em tom profissional, claro e curto** (25/12, vale sobre o pedido anterior de gíria leve). Dizer o que fazer ou o que acontece. Sem gíria, piada ou frase de efeito na interface; as lendas dos peixes lendários continuam.
+- Telas condensadas: mais informação em menos espaço.
+- Tela limpa, com cara de jogo e não de aplicativo.
 - Visual profissional, sem cara de IA nem excesso de ícones.
-- Tela limpa e jogável, com cara de jogo e não de aplicativo (24/12).
-- Som só com o jogo na tela (24/12).
 - Completo e profundo, sem ser maçante nem carregado.
 - Gráfico, física e fluidez bem feitos.
 
@@ -97,6 +99,8 @@ Referência enviada em 24/12:
 - Cartão inferior com silhuetas dos peixes, álbum e botão grande "Jogar a linha".
 - Arte própria: a referência guia o estilo, sem copiar.
 
+As regras de gráfico em vigor (desenho bonito, sem realismo) estão em `VISUAL.md`.
+
 ## Monetização (proposta)
 Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Primeira versão: anúncio opcional com recompensa e compra para remover anúncios.
@@ -107,11 +111,5 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Sem energia que trava o jogo e sem punição por sumir.
 - Revisar regras de anúncio para menores antes de ligar anúncios.
 
-## Conta e progresso entre aparelhos (decidido, em desenvolvimento)
-Conta obrigatória (Apple, Google ou e-mail) com progresso no Supabase, e jogo funcionando sem internet depois da primeira entrada (decisão do Kenidy em 25/12). Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
-
-## Nome
-"Fisguei: Pesca e Coleção", provisório. Marca e lojas ainda sem verificação formal.
-
-## Marca
-Aprovada em 25/12: a Pescador original com ajuste fino (`arte/marca/fina.py`). Ícone: boia na água com a sombra do peixe por baixo (1A). Arquivos finais em `arte/marca/final/`.
+## Nome e marca
+"Fisguei: Pesca e Coleção", provisório: falta a busca no INPI. Marca aprovada em 25/12: a Pescador original com ajuste fino. Ícone: boia na água com a sombra do peixe por baixo. Onde estão os arquivos: `RETOMADA.md`.

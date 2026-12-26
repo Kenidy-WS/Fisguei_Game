@@ -38,14 +38,8 @@ export function criarPescador(cena) {
   };
   const bola = new THREE.SphereGeometry(1, 20, 14);
   const cap = (r, h) => new THREE.CapsuleGeometry(r, h, 6, 16);
-  const membro = (pai, a, b, r, mat) => {
-    const d = b.clone().sub(a), o = m(pai, cap(r, d.length()), mat, a.clone().addScaledVector(d, 0.5));
-    o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
-  };
   const pintadas = [];
-  const sola = lam('#2c1c12'), cinto = lam('#4a2e1c'), camisaEsc = lam('#256a76'), botao = lam('#fbf3e2');
-  const bloco = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
-  const torno = (pontos, ini = 0, arco = Math.PI * 2) => new THREE.LatheGeometry(pontos.map(([x, y]) => new THREE.Vector2(x, y)), 28, ini, arco);
+  const sola = lam('#2c1c12'), cinto = lam('#4a2e1c'), camisaEsc = lam('#256a76');
   // corpo esculpido (arte/pescador.py): cada peça já vem com cor de sombra nas reentrâncias
   const TINTA = { calca: jeans, bota, sola, fita, camisa, colete: jeans2, ouro, cinto, pele, barba, palha, boca: lam('#8c4334') };
   for (const k of Object.keys(TINTA)) { const c = comLuz(TINTA[k].clone()); c.vertexColors = true; pintadas.push([c, TINTA[k]]); TINTA[k] = c; }

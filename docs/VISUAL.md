@@ -13,11 +13,12 @@
 - `main.js`: criação do `renderer`, luzes, `aplicarLuz()` e as chamadas a `mundo.luz` e `mundo.polarizado`.
 - `telas-conta.js`: a aparência. O fluxo e o contrato com a nuvem são do Chat Jogo.
 
-**Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. **Combinado com o Kenidy (25/12):** a 0.15.0 é a versão estável de volta (`estavel-0.15.0`). O Chat Visual faz as ondas 1 a 5 no ramo `visual`, junta ao `main` ele mesmo e envia tudo **numa versão só, a 0.16.0**. Quem precisar lançar antes usa 0.15.x.
+**Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
 ## Direção (decisão do Kenidy, 25/12)
 - Desenho bonito, **não realismo**, inclusive no pescador e nos peixes. Colorido e aconchegante.
 - Beleza vem de luz, água e material, não de mais peças. Peça nova só se fizer falta.
+- **Nada é montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()` (`main.js`). Criar no meio do jogo era a causa das quedas de fluidez (0.19.0).
 - Ferramentas externas só grátis e com licença que permita vender o jogo.
 
 ## Ondas
@@ -28,12 +29,12 @@
 | 3 | Vegetação, chão e fundo | na 0.16.0 |
 | 4 | Noite, clima e vida | na 0.16.0 |
 | 5 | Pescador refeito | na 0.16.0 |
-| 6 | Telas de entrada e conta | na 0.16.0, escondidas até a nuvem entrar |
+| 6 | Telas de entrada e conta | na 0.16.0; no ar desde a 0.18.0, textos e Ajustes revistos na 0.19.0 |
 
-Falta em todas: ele aprovar no iPhone e medir os quadros por segundo.
+No ar desde a 0.16.0. Falta em todas: a aprovação dele e a medida de fluidez no iPhone.
 
 ## O que mudou
-### Onda 1 (25/12, ramo `visual`)
+### Onda 1 (25/12, 0.16.0)
 - **Luz** (`aplicarLuz`): sol mais forte que a luz geral, cores próprias de dia, tarde e noite, `NeutralToneMapping`.
 - **Água** (`materialAgua`): reflexo do céu, brilho do sol ou da lua, fundo claro no raso, espuma irregular. Cores do céu por período em `CEU_AGUA`. Com chuva ou neblina o brilho cai.
 - **Óculos polarizado** agora tira o reflexo da água, como o de verdade (`mundo.polarizado`).
@@ -53,11 +54,12 @@ Falta em todas: ele aprovar no iPhone e medir os quadros por segundo.
 ### Onda 6: telas de entrada e conta (25/12, 0.16.0)
 - **Entrada:** cartão de papel igual ao da capa, sem escurecer o rio; o botão tocado vira "Entrando..." com a boia.
 - **E-mail, código e nome:** folha solta logo abaixo da marca, para caber acima do teclado; seis casas para o código (um campo só por baixo, para o iPhone preencher sozinho); retrato ao lado do nome.
-- **Conta:** retrato, nível, peixes e selo; símbolos da Apple, do Google e do e-mail; botões Ligar e Ligada. Sair e Apagar com desenho e o que se perde.
+- **Conta:** retrato, nível, peixes e selo; símbolos da Apple, do Google e do e-mail; botões Ligar e Ligada. Sair com desenho e o que se perde (o botão de apagar saiu na 0.19.0).
 - **Testado** com `conta-falsa.js` em 393x852 e 375x667. **Falta:** teclado de verdade no iPhone.
 
 ### Testado na 0.16.0 (navegador)
 Cinco regiões, dia, tarde, noite e chuva, quatro festas, lançar, fisgar e brigar, captura, foto, loja, brindes e as telas de conta, sem erros. **Não testado:** iPhone, as outras cinco festas, todas as roupas.
 
 ## Recados
-- **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo. Nuvem: ao entrar, usem estas telas.
+- **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
+- Recados novos ficam na seção 9 de `NUVEM.md`.

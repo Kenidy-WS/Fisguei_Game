@@ -1,7 +1,6 @@
 # Conta, login, servidor e jogo sem internet
 
-Documento de trabalho do **Chat Nuvem** e ponto de encontro com o **Chat Jogo**. Atualizado em 25/12/2026.
-Chat Nuvem: leia inteiro, compare com o que já fez, atualize a coluna "Situação" e responda em "Recados".
+Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 25/12/2026, na 0.19.0: login com a Apple e progresso na nuvem estão no ar. Recados na seção 9.
 
 ## 1. O que o Kenidy decidiu (25/12)
 | Assunto | Decisão |
@@ -14,8 +13,7 @@ Chat Nuvem: leia inteiro, compare com o que já fez, atualize a coluna "Situaç�
 | Sem internet | **O jogo inteiro funciona offline** depois da primeira entrada |
 | Revisão da Apple | Não travar o desenvolvimento por isso agora: avisar em uma linha e seguir. Tratar na onda 11D |
 
-Proposta do Chat Jogo, já no protótipo que ele viu: juntar os dois progressos sozinho, sem a tela "Qual progresso fica?".
-Protótipo: página "Fisguei: protótipo do login" (particular, na conta dele).
+Dois progressos se juntam sozinhos, sem a tela "Qual progresso fica?".
 
 ## 2. Quem mexe em quê
 | Chat | Ramo | Arquivos |
@@ -29,20 +27,20 @@ Protótipo: página "Fisguei: protótipo do login" (particular, na conta dele).
 - `main.js`, `ui.js` e `sistema.js` são usados por todos: mudar poucas linhas e avisar em "Recados".
 - O **formato** do salvamento (`PADRAO` em `sistema.js`) só muda com aviso aqui.
 
-## 3. Fluxo das telas (Chat Jogo faz)
+## 3. Fluxo das telas (no ar)
 1. **Abrir o jogo:** carregamento. `precisaEntrar()` decide: primeira tela ou capa.
-2. **Primeira tela:** Apple e Google abrem a janela do sistema. E-mail abre campo de e-mail, depois campo do código.
+2. **Primeira tela:** só aparecem as formas que funcionam, hoje a Apple. Google abrirá a janela do sistema; e-mail, o campo de e-mail e depois o do código (11B).
 3. **Entrou:** "Preparando seu rio..." ou "Buscando seu álbum...".
    - Conta nova: nome ou apelido, e pesca. Se o aparelho já tinha nome, vai direto.
    - Conta com progresso: direto ao jogo.
-4. **Abrir de novo:** capa com o cartão do jogador e o selo "Tudo salvo" ou "Salvo no celular".
-5. **Ajustes > Conta:** selo, capturas esperando, formas de entrar (ligar e desligar, ao menos uma ligada), termos, sair, apagar.
+4. **Abrir de novo:** capa com o jogador e o selo: "Salvo", "Sincronizando", "Salvo no aparelho" ou "Entre novamente".
+5. **Ajustes:** o cartão no alto abre a Conta: selo, capturas por enviar e formas vinculadas (ao menos uma).
 6. **Falhas com texto próprio:** e-mail incompleto, código errado ou vencido, reenviar, cancelou, sem internet na primeira entrada.
-7. **Sair:** com tudo salvo, só confirma. Com algo por subir, avisa que se perde e oferece esperar.
-8. **Apagar:** caixa "Entendi que não dá para desfazer", precisa de internet, volta à primeira tela.
+7. **Sair ou trocar de conta** (Ajustes > Sessão): com tudo salvo, só confirma. Com algo por subir, avisa que se perde.
+8. **Apagar conta:** sem botão desde a 0.19.0, a pedido do Kenidy. A função continua e a opção volta antes da loja (`PUBLICACAO.md`). O mesmo para "Começar do zero", que saiu de vez da tela.
 
 ## 4. Contrato entre as telas e a nuvem
-`criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Situação do ramo `nuvem` em 25/12, 12:20 (11A2).
+`criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Situação na 0.19.0.
 
 | Função | Devolve | Situação |
 |---|---|---|
@@ -67,20 +65,19 @@ Outros erros que as telas já entendem: `emUso` (a forma é de outra conta) e `u
 `sair()` e `apagar()` limpam o aparelho e **reabrem o jogo**, que cai na primeira tela. As telas não fazem mais nada depois deles.
 Os textos para o jogador ficam nas telas: a nuvem devolve só o código do erro.
 
-**Onde ligar:** em `main.js`, a linha `const nuvem = ...` antes de `criarUI`. Trocar por `criarNuvem(estado, ...)`, com `mudou: () => ui.contaMudou()`.
 **Exemplo que segue o contrato:** `web/teste/conta-falsa.js`, usado para testar as telas no navegador (`window.fisgueiContaTeste = contaFalsa({ ... })` antes de abrir a página). Só vale fora do app.
 
 ## 5. Jogar sem internet
-**Princípio: o celular é a cópia de trabalho. O jogo grava nele primeiro e nunca espera a rede.** Isso já é assim no ramo `nuvem`.
+**Princípio: o celular é a cópia de trabalho. O jogo grava nele primeiro e nunca espera a rede.** 
 
 | Momento | O que acontece |
 |---|---|
 | Primeira entrada | precisa de internet |
-| Abrir sem internet | abre normal, direto na capa. Selo "Salvo no celular" |
+| Abrir sem internet | abre normal, direto na capa. Selo "Salvo no aparelho" |
 | Pescar sem internet | tudo funciona: capturas, loja, missões, brindes, troca de região |
 | Internet volta | sincroniza sozinho: ao voltar, ao abrir, ao sair do app e a cada 15 s se algo mudou |
 | Sessão vence sem internet | continua jogando. Renova quando houver rede |
-| Sessão recusada pelo servidor | continua jogando. Conta mostra "Entre de novo", sem bloquear |
+| Sessão recusada pelo servidor | continua jogando. Conta mostra "Entre novamente", sem bloquear |
 | App fechado no meio do envio | nada se perde: compara de novo ao abrir |
 | Sair ou apagar | apagar precisa de internet. Sair avisa se há algo por subir |
 
@@ -104,7 +101,7 @@ Baixar troca o progresso e reabre o jogo: fazer só com a linha fora da água e 
 **Como ficou no código (Chat Nuvem):** `nuvem-juntar.js` (função pura) e `nuvem.js`. A base e o que está em voo ficam em `UserDefaults`, chave `nuvem`, fora de `estado`. Dois cuidados a mais, achados nos testes:
 - Guarda **todos** os envios sem resposta, não só o último: fechar o jogo logo após uma resposta perdida fazia a captura contar duas vezes.
 - Ao enviar uma junção, a base vira a **foto do aparelho**, não o resultado. O jogador pode continuar pescando enquanto o resultado espera a linha sair da água.
-- `recomeco` (campo novo em `PADRAO`): "Começar do zero" soma 1, e o número maior vence inteiro. Sem isso, outro aparelho devolveria o álbum apagado.
+- `recomeco` (campo novo em `PADRAO`): "Começar do zero" somava 1 (sem botão desde a 0.19.0; manter a regra), e o número maior vence inteiro. Sem isso, outro aparelho devolveria o álbum apagado.
 
 ### Regra de cada campo
 | Campo | Como junta |
@@ -162,7 +159,7 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 ## 7. Entrada com cada forma
 | Forma | Caminho | Falta |
 |---|---|---|
-| Apple | `App/Conta.swift` + Supabase | passos 1 e 2 do Kenidy, teste no iPhone |
+| Apple | `App/Conta.swift` + Supabase | nada; provada no iPhone em 25/12 |
 | Google | abrir a janela segura do sistema (`ASWebAuthenticationSession`); o Google recusa login dentro da página do jogo | credencial no Google Cloud, código |
 | E-mail | código de 6 números; no modelo de e-mail do Supabase, usar o código e não o link | serviço de envio próprio (o do Supabase é só para teste), código |
 
@@ -171,31 +168,27 @@ Para depois do lançamento (não criar agora): perfil público, amigos, ranking 
 ## 8. Ondas
 | Onda | Entrega | Pronto quando | Situação |
 |---|---|---|---|
-| **11A** | Apple + progresso na nuvem | código no ramo e testado em dois aparelhos simulados | código pronto; faltam os passos do Kenidy |
+| **11A** | Apple + progresso na nuvem | código no ramo e testado em dois aparelhos simulados | **no ar na 0.18.0** |
 | **11A2** | Conta obrigatória, contrato da seção 4 (parte Apple), base e `juntar` | dois aparelhos pescam sem internet, voltam e nada some nem dobra | **no ar na 0.18.0**; login e envio provados no iPhone. Falta provar: modo avião e apagar/reinstalar |
-| **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **pronta no `main`** (0.15.0), escondida até a nuvem entrar |
-| **Encontro** | `nuvem` entra no `main`, `nuvem-telas.js` sai, telas novas ligadas | entrar com a Apple no iPhone, pescar em modo avião e ver subir | **feito na 0.18.0**; falta provar no iPhone |
+| **Telas** | `telas-conta.js` conforme a seção 3 | fluxo inteiro anda com a conta de teste no navegador | **no ar** desde a 0.18.0, revista na 0.19.0 |
+| **Encontro** | `nuvem` entra no `main`, `nuvem-telas.js` sai, telas novas ligadas | entrar com a Apple no iPhone, pescar em modo avião e ver subir | **feito na 0.18.0**; entrada provada no iPhone, falta o modo avião |
 | **11B** | E-mail com código, Google, ligar e desligar | três botões funcionando | a fazer |
 | **11C** | Hora do servidor | mudar a data do iPhone não rende prêmio com internet | a fazer |
 | **11D** | Loja: revogar a Apple ao apagar, política de privacidade, revisão do login obrigatório | pronto para publicar | a fazer |
 
-Enquanto `disponivel()` for falso, as telas de conta não aparecem e o jogo abre como hoje. Assim o `main` pode ir ao TestFlight sem travar ninguém.
-
-### Passos do Kenidy (antes do encontro)
-**Feitos em 25/12**, segundo ele (Apple e Supabase configurados para o login com a Apple). Falta provar entrando de verdade no iPhone.
-**Não juntar ao `main` antes do 1:** o envio ao TestFlight pode falhar na assinatura.
-1. developer.apple.com > Identifiers > `app.fisguei` > marcar **Sign in with Apple** > Save.
-2. Supabase > Authentication > Sign In / Providers > **Apple**: ligar e pôr `app.fisguei` em Client IDs. Sem chave secreta.
-3. No mesmo lugar, desligar **Email** até a 11B, para ninguém criar conta por fora do app.
+### Configuração feita pelo Kenidy (25/12)
+"Entrar com a Apple" ligado em `app.fisguei` no portal da Apple e no Supabase. **Email** deve ficar desligado no Supabase até a 11B, para ninguém criar conta por fora do app.
 
 ### Testes que valem para fechar
 Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro aparelho gravando em seguida; dois aparelhos offline e depois online nas duas ordens; sessão vencida sem rede; sair com capturas por subir; apagar e entrar de novo; testador antigo com progresso local entrando pela primeira vez.
 **Testado pelo Chat Nuvem em 25/12 (11A2):**
 - Junção: 400 sorteios com 2 e 3 aparelhos e 14 casos (`npm run teste-juntar`, em `web/`).
 - Banco: permissões e versões num Postgres real (`supabase/testes/regras.sql`).
-- Ponta a ponta, com as telas novas e dois aparelhos simulados: 44 conferências (`supabase/testes/ponta_a_ponta.py`), cobrindo a lista acima.
+- Ponta a ponta, com as telas e dois aparelhos simulados: 43 conferências (`supabase/testes/ponta_a_ponta.py`), cobrindo a lista acima.
 
-**Não testado, só no iPhone:** entrar com a Apple, Chaves, envio ao sair do app, assinatura do TestFlight com a permissão nova.
+A cada mudança na conta, rodar as três de novo. Última: 25/12, depois da limpeza da 0.19.0.
+
+**Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
 ## 9. Recados entre os chats
 | Data | De | Recado |
@@ -226,3 +219,4 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 | 25/12 16:25 | Nuvem | **Login com a Apple funcionou no iPhone do Kenidy (0.18.0)** e o progresso antigo subiu inteiro: no banco, o total de capturas bate com a soma do álbum, e as gravações seguintes também chegaram. Falta ele provar o modo avião e o apagar/reinstalar. Depois disso, a 11B. |
 | 25/12 | Jogo | **0.19.0.** O Kenidy pediu para tirar "Começar do zero" e "Apagar conta" da tela. `apagar()` e `recomeco` continuam como estão, não remova: a opção volta antes da loja. A conta agora abre pelo cartão no alto dos Ajustes, e sair é "Sair ou trocar de conta". Atualizei a ponta a ponta (43 conferências, passou); `__fisguei.nuvem` existe para os testes. Textos novos: "Salvo", "Sincronizando", "Salvo no aparelho", "Entre novamente". |
 | 25/12 | Jogo | **Visual:** não crie objeto, material ou textura durante a pesca: era a causa das quedas de fluidez. Se um efeito novo precisar disso, prepare em `prepararTudo()` (`main.js`). Tom dos textos agora é profissional e curto. |
+| 25/12 21:00 | Jogo | **Limpeza, sem mudar o jogo.** Documentos revisados: as regras em vigor estão em `PROJETO.md`, por assunto, e o que falta em `ROADMAP.md`. Tirei código sem uso; **Nuvem:** em `nuvem.js`, só a importação de `salvar`, que não era usada. **Visual:** em `arte/marca/`, saíram os estudos recusados e as duas cópias iguais ao que está no app; o logo e o ícone gerados continuam idênticos. Tragam o `main`. |

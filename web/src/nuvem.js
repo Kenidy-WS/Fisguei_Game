@@ -6,7 +6,7 @@
 //   envios           [{ num, aparelho, dados }] sem resposta ainda. Qualquer um pode ter chegado: o servidor diz qual em dados.recebidos.
 //                    Só saem da lista quando a versão do servidor muda, porque aí nenhum dos velhos entra mais
 import { URL_NUVEM, CHAVE_NUVEM } from './nuvem-config.js';
-import { nativo, salvar, aoSalvar, trocarProgresso, novoEstado } from './sistema.js';
+import { nativo, aoSalvar, trocarProgresso, novoEstado } from './sistema.js';
 import { juntar, retrato, DAQUI } from './nuvem-juntar.js';
 import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';

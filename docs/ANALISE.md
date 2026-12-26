@@ -1,8 +1,10 @@
-# Análises
+# Análises (histórico)
 
-> Histórico: análise de 25/12 (versão 0.11.0) que deu origem às ondas 6 a 11. O estado atual está em `PROJETO.md` e `ROADMAP.md`.
+> Análise de 25/12 sobre a 0.11.0, que deu origem às ondas 6 a 11, e os testes anteriores. **Não é regra atual:** vale o que está em `PROJETO.md`, e o andamento está em `ROADMAP.md`.
+>
+> Mudou depois: a conta é **obrigatória**, sem visitante; o botão de apagar conta saiu da tela; o anel da briga mostra o progresso, não a tensão; soltar ou vender o peixe foi adiado.
 
-# Análise geral para nível de estúdio (25/12, sobre a 0.11.0). APROVADA em 25/12
+## Análise geral para nível de estúdio (25/12, sobre a 0.11.0). APROVADA em 25/12
 
 **Decisões do Kenidy (25/12):** tudo aprovado, inclusive modo único com Pesca assistida, ritmo mais lento, giro 360 do peixe e foto da captura. Exceções: **soltar ou vender o peixe não entra** (definir outra hora). "Encontrar no mapa" era achar os estabelecimentos; ver outros jogadores e ter amigos fica para depois do lançamento.
 
@@ -192,7 +194,7 @@ A economia entra junto da onda 8 porque depende da nova chance de mordida, defin
 2. Ritmo: primeira região completa em uns 2 dias e Litoral em 2 a 3 semanas, jogando 15 minutos por dia?
 4. "Ser encontrado no mapa" era achar lugares ou ver outros jogadores?
 
-# Análise dos testes
+## Análise dos testes
 
 ## Teste da 0.7.0 (24/12), resolvido na 0.8.0
 | Ponto | Causa | O que mudou |

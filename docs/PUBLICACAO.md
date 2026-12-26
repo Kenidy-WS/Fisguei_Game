@@ -17,9 +17,9 @@ Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. 
 
 Última versão enviada: 0.19.0 (25/12/2026).
 
-Se o envio aparecer cancelado com "job was not acquired by Runner", é falta de máquina macOS no GitHub, não erro do jogo: enviar um novo commit ao ramo `testflight`.
+As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 
-Alternativa que funcionou em 24/12: trocar `runs-on: macos-15` por `macos-15-intel` só no ramo `testflight` (fila separada, uns 10 min). O GitHub encerra essas máquinas em 2027.
+O envio só sai se o app assinado tiver a permissão "Entrar com a Apple".
 
 ## Beta externo
 1. App Store Connect > Fisguei > TestFlight. Precisa existir um grupo interno.
@@ -29,11 +29,15 @@ Alternativa que funcionou em 24/12: trocar `runs-on: macos-15` por `macos-15-int
 
 Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas compilações da mesma versão.
 
-## Pendências antes da loja
-- Conferir nome e marca (lojas e INPI).
-- Política de privacidade e suporte.
-- Enquadramento da empresa para faturar (confirmar com contador).
-
-## Repor antes de enviar para a loja
-- **Apagar conta dentro do app:** a Apple exige (regra 5.1.1v) quando há criação de conta. O Kenidy pediu para tirar o botão em 25/12; `nuvem.apagar()` continua pronta e testada. Falta só devolver a opção em Ajustes > Conta.
-- Termos de uso e política de privacidade.
+## Falta antes da loja
+| Item | Situação |
+|---|---|
+| **Apagar conta dentro do app** (regra 5.1.1(v) da Apple) | Botão retirado em 25/12 a pedido do Kenidy. `nuvem.apagar()` está pronta e testada: falta devolver a opção em Ajustes > Conta |
+| Revogar o acesso da Apple ao apagar a conta | a fazer (11D em `NUVEM.md`) |
+| Conta obrigatória | A Apple pode questionar login exigido para jogar. Preparar a justificativa ou uma alternativa |
+| Entrar com Google | Se entrar, manter a opção da Apple ao lado |
+| Política de privacidade, termos de uso e página de suporte | a fazer |
+| Nome e marca | conferir nas lojas e no INPI |
+| Ficha da loja | descrição, palavras-chave, capturas, classificação etária e questionário de privacidade |
+| Conta para a revisão da Apple testar | a definir na 11D |
+| Empresa para faturar | confirmar com contador |

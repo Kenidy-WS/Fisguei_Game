@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { extensao, passarelas, armazem } from './mapas.js';
 
 // Mapa da região. O desenho é feito uma vez; andar só desliza a folha, então o mapinha acompanha quadro a quadro sem pesar.
