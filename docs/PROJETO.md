@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 26/12/2026, versão 0.21.2. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
+Regras em vigor. Atualizado em 26/12/2026, versão 0.21.2. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `ANALISE.md`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -66,7 +66,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre no Armário > Aparência.
 - **Peixes em mais de uma região** (`tambem` em `peixes.js`): dourado, pintado, piraputanga e pacu também vivem no Jauru; cachara e pacu, também no Pantanal. Contam no álbum da região de origem.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
-- **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita em 26/12): Pantanal no 2º dia, Amazônia no 8º, Litoral no 17º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 17 mil. O fim está curto: proposta de mudança em `ROADMAP.md`, seção 4, à espera dele.
+- **Economia** (`ferramentas/economia.js`, simulação de 15 min por dia, refeita na 0.21.0, porque a briga ficou mais longa): Pantanal no 2º dia, Amazônia no 8º, Litoral no 18º, 60 espécies perto do 28º. Com menos peixe por hora, cada um passou a valer uns 15% mais. A mordida sai de `ferramentas/pesca.js`. Cerca de 1.600 moedas por dia; tralha toda 41 mil, varas 5,6 mil, roupas 16 mil.
 
 ## Voltar todo dia
 - **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio contra pescadores do jogo; 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
@@ -77,8 +77,8 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Notificações** (`avisos.js`): locais, sem servidor. Até duas por dia, de assuntos diferentes e com pelo menos 4 horas entre elas, das 9h às 20h; nenhuma no dia em que já jogou. Quem some é lembrado cada vez menos. O convite aparece uma vez, ao receber o prêmio diário, e só para quem ainda não ativou.
 
 ## Telas
-- **Avisos, três níveis:** o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica e truque na **fala do pescador**, um balão que não cobre a ação; missão, conquista e novidade no **bilhete no anzol**, ao lado do minimapa (`recados.js`, escolha dele em 26/12). Peixe perdido: a fala diz o motivo e o conselho. Nada fixo no canto.
-- **Início:** carregamento com arte de pôr do sol e barra de corda com boia; depois, a cena ao vivo no mapa e na hora do jogo, com a placa "Pescar" em 3D. Sem cartão de perfil, saudação nem botão de som.
+- **Avisos, quatro níveis** (26/12, escolha dele): o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica e motivo da fuga na **fala do pescador**, que nunca cobre ele nem a ação; missão, conquista e objeto no **bilhete preso no anzol**, ao lado do mapinha e fora da briga. Nada fixo no canto. Detalhe em `VISUAL.md`.
+- **Início** (26/12, aprovado): carregamento com arte fixa de pôr do sol, barra de corda e frases de pesca; dissolve para a cena ao vivo, no mapa e na hora do jogo, com a placa "Pescar" em 3D; tocar leva direto ao mapa.
 - **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta, a pedido dele; apagar precisa voltar antes da loja (`PUBLICACAO.md`).
 - **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
@@ -96,7 +96,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.
 
 ## Conta e progresso
-Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. Hoje só pela Apple; Google e e-mail estão prontos no código e aparecem quando forem configurados (`CONFIGURAR-LOGIN.md`). Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
+Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. Hoje só pela Apple; Google e e-mail entram na 11B. Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
 
 ## Regras técnicas de fluidez e cena
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.

@@ -1,10 +1,10 @@
 // Simula semanas de jogo com as regras de verdade. Uso, dentro de web/:
-//   npx esbuild ../ferramentas/economia.js --bundle --format=esm --platform=node --outfile=/tmp/eco.mjs && node /tmp/eco.mjs   (MIN=45 antes de node: minutos por dia)
+//   npx esbuild ../ferramentas/economia.js --bundle --format=esm --platform=node --outfile=/tmp/eco.mjs && node /tmp/eco.mjs
 import { PEIXES, REGIOES, naHora } from '../web/src/peixes.js';
 import { VARAS, ISCAS, TRALHA, GRAUS, RISCO, xpNecessario, valorDe, porteDe, iscaDe, CONQUISTAS, PREMIO_MEDALHA } from '../web/src/regras.js';
 import { CATEGORIAS } from '../web/src/roupas.js';
 
-const BRIGA = [0, 14, 23, 36, 56], FUGA = { raso: 0.04, fundo: 0.12 }, MIN = +process.env.MIN || 15, MORDE = 0.7;
+const BRIGA = [0, 14, 23, 36, 56], FUGA = { raso: 0.04, fundo: 0.12 }, MIN = 15, MORDE = 0.7;
 function vida(dias) {
   const e = { nivel: 1, xp: 0, moedas: 50, album: {}, tralha: {}, varas: [0], total: 0, regiao: 'lago', premios: [] }, marcos = {}, foto = {}; let ganho = 0, gasto = 0;
   const paga = (n) => { e.moedas += n; ganho += n; }, marca = (k, d) => { marcos[k] ??= d; };
