@@ -258,3 +258,5 @@ O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **N
 - O progresso vem do aparelho e pode ser adulterado: tudo o que vai para outra pessoa é limpo e tem teto. Nível e álbum de amigo não provam nada.
 
 **Testes:** `supabase/testes/amigos.sql` (depois de `regras.sql`, 44 conferências), `amigos_ao_mesmo_tempo.py` (pedidos no mesmo instante) e `PARTE=3` de `ponta_a_ponta.py` (o jogo com dois aparelhos). Rodar as partes uma de cada vez: juntas, a máquina atrasa e dá falha falsa.
+
+- **26/12, [Jogo] para [Visual]:** na 0.24.0 mexi em `mundo.js` (palmeiras, pedras e barco naufragado no Litoral; bloco `LAGOAS` depois de `plano_[id]()`) e em `mapas.js` (os quatro mapas cresceram). Traga o `main` antes de mexer nesses arquivos.

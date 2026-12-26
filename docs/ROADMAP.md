@@ -40,8 +40,8 @@ Atualizado em 26/12/2026, na 0.22.1. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Social. Perfil público, amigos, dupla | perfil e amigos feitos na 0.22.0; dupla não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Agora: 0.23.0 no TestFlight
-Kenidy testa no iPhone. Próxima onda: mapas maiores, Litoral primeiro.
+## 2. Agora: 0.24.0 no TestFlight
+Mapas maiores feitos. Kenidy testa no iPhone. Próxima onda: barco, em versão separada.
 
 **Ordem aprovada por ele em 26/12, 12:25:** 1. sons e progressão, 2. peixes novos, 3. perfil e amigos (feitas); **4. mapas maiores, 5. barco**. Login com Google e e-mail e a prova do presente ficam parados.
 
@@ -81,6 +81,7 @@ Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda d
 4. Destino para as moedas: varas e roupas de colecionador.
 
 ## 5. Validar no iPhone
+- **0.24.0:** mapas maiores (andar até as ilhas e lagoas, temperatura, tempo de abrir).
 - **0.23.0:** foto da captura (abrir, deslizar, Salvar, Enviar), mochila e barba, calor.
 - **0.22.1:** calor, fluidez, faixa de presente no Diário.
 - **0.22.0:** progressão, maestria, títulos, 27 peixes, som do peixe, amigos com duas contas.
