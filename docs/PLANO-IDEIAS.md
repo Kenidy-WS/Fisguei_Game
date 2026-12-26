@@ -11,6 +11,8 @@
 
 **Como ler:** "confirmado no código" é o que li nos arquivos. "Estimativa" é conta minha a partir das regras do código (não joguei no iPhone e não rodei a briga). "Inferência" é opinião de design ou conhecimento geral que precisa ser conferido.
 
+> **Decisões do Kenidy em 25/12, 21:58:** aprovadas as ondas 1, 2 e 4 da análise do Chat Jogo, numa versão só. Meta de 70 a 80% de mordida jogando bem e cerca de metade no automático. Iscas **sem** limite no modo principal. Pesca tranquila paga as moedas inteiras. Som separado, por depender de gravações de fora. Beta, monetização e loja ficam para o final.
+
 ---
 
 ## 1. Por que a pesca está fácil (diagnóstico)
