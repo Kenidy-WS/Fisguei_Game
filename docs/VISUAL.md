@@ -87,7 +87,8 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 
 ### Testado e não testado (telas e captura, já com a 0.21.1 dentro)
 **No navegador, sem erros:** início em cinco regiões, em horas variadas; três tamanhos de tela; entrada por e-mail até o jogo; briga com salto dos dois lados do trapiche; sete peixes e cinco iscas; objeto achado; foto.
-**Não testado:** iPhone (vídeo, fluidez da passagem, quadros por segundo) e o tutorial saindo da tela nova.
+Jogador novo: entra da tela nova e lança a linha. O ramo compila para iPhone (GitHub).
+**Não testado:** iPhone (vídeo, fluidez da passagem, quadros por segundo).
 
 ## Recados
 - **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
