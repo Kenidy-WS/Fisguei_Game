@@ -14,6 +14,12 @@ window.contaFalsa = (op = {}) => (estado, mudou) => {
     async confirmarCodigo(e, c) { anota('confirmarCodigo', e, c); await espera(); return rede() || (c === '000000' ? { erro: 'codigo' } : entrar('email')); },
     async ligarEmail(e) { anota('ligarEmail', e); await espera(); return rede() || { ok: true }; }, async confirmarEmail(e, c) { anota('confirmarEmail', e, c); await espera(); return rede() || (c === '000000' ? { erro: 'codigo' } : (q.formas.email = true, mudou(), { ok: true })); },
     presentes: { lista: () => q.presentes || [], buscar: async () => true, async receber(id) { await espera(); const p = (q.presentes || []).find((x) => x.id === id); q.presentes = q.presentes.filter((x) => x !== p); return rede() || { ok: true, presente: p }; }, async resgatar(c) { anota('resgatar', c); await espera(); return rede() || (q.codigo?.[c.toUpperCase()] ? { ok: true, presente: q.codigo[c.toUpperCase()] } : { erro: 'codigo' }); } },
+    // q.amigos = { codigo, amigos, pedidos, enviados }, q.perfis = { id: perfil }. Segue a seção 10 de docs/NUVEM.md.
+    amigos: { existe: () => !!q.amigos, lista: () => q.amigos, async buscar() { await espera(); return q.net; },
+      async pedir(c) { anota('pedir', c); await espera(); if (!q.net) return rede(); const p = q.gente?.[c.replace(/[^a-z0-9]/gi, '').toUpperCase()]; if (!p) return { erro: 'codigo' }; q.amigos.enviados.push(p); mudou(); return { ok: true }; },
+      async responder(id, sim) { await espera(); const p = q.amigos.pedidos.find((x) => x.id === id); q.amigos.pedidos = q.amigos.pedidos.filter((x) => x !== p); if (sim) q.amigos.amigos.push(p); mudou(); return rede() || { ok: true }; },
+      async remover(id) { anota('remover', id); await espera(); for (const k of ['amigos', 'enviados']) q.amigos[k] = q.amigos[k].filter((x) => x.id !== id); mudou(); return rede() || { ok: true }; }, async bloquear(id) { return this.remover(id); }, async denunciar(id, m) { anota('denunciar', id, m); await espera(); return rede() || { ok: true }; },
+      async ver(id) { await espera(); return rede() || (q.perfis?.[id] ? { ok: true, perfil: q.perfis[id] } : { erro: 'recusou' }); } },
     async ligar(f) { await espera(); return rede() || (q.formas[f] = true, { ok: true }); }, async desligar(f) { await espera(); return rede() || (q.formas[f] = false, { ok: true }); },
     async agora() {}, async sair() { anota('sair'); await espera(); q.saiu = true; }, async apagar() { anota('apagar'); await espera(); return q.net ? (q.apagou = true) : false; },
   };

@@ -159,7 +159,7 @@ Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmoheg
 | Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
 
 **Não é preciso tabela nova para o jogo offline:** a junção acontece no aparelho e o controle por `versao` já evita sobrescrever.
-Para depois do lançamento (não criar agora): perfil público, amigos, ranking e dupla. Precisam de dados conferidos pelo servidor, não deste salvamento.
+Para depois do lançamento (não criar agora): ranking e dupla. Ranking e dupla precisam de dados conferidos pelo servidor, não deste salvamento. **Amigos foi liberado pelo Kenidy em 26/12:** seção 10.
 
 **Segurança (manter):**
 - Cada um só lê a própria linha; gravar só pela função; visitante não acessa nada.
@@ -216,3 +216,29 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 11:10 | Jogo | **Nuvem, em aberto com o Kenidy:** configurar Google e e-mail (`CONFIGURAR-LOGIN.md`), provar um presente de verdade e o modo avião no iPhone. Depois: perfil público e amigos (`ROADMAP.md`). |
 | 26/12 11:25 | Visual | **Sem entrega pendente.** Documentos do Visual atualizados (situação no topo de `VISUAL.md`) e capturas para avaliar o visual em `ferramentas/visual/`. **Jogo:** o commit 410e7e6 passou por cima dos seus documentos no `main`; desfiz em seguida e conferi que ficaram idênticos aos seus. Se você puxou nesse intervalo, puxe de novo. O Kenidy abre um chat Visual novo, que continua do topo de `VISUAL.md`. |
 | 26/12 11:50 | Jogo | **0.21.3.** **Visual:** mexi, por pedido do Kenidy, no carregamento: `index.html` (`.arte` agora é uma caixa com imagem embutida e vídeo por cima), `visual.css` (`puxaCorda`, `.chegando`), `pronto()` e a tela nativa (`LaunchScreen.storyboard`). E em `simularLinha`: a linha desenhada é `traco`. Traga o `main`. **Nuvem:** o Kenidy liberou perfil e amigos; Google, e-mail e a prova do presente ficam parados. |
+| 26/12 13:10 | Jogo | **0.22.0: progressão, 27 peixes e amigos.** **Nuvem:** criar as funções da seção 10; arquivo novo `nuvem-amigos.js` e 4 linhas em `nuvem.js` (importar, criar, buscar ao abrir e ao voltar). São seus daqui em diante. `xpNecessario` mudou: a junção usa a mesma função, então segue valendo. **Visual:** formatos novos em `peixe3d.js`, duas varas e três pinturas em `varas3d.js`, cinco roupas em `roupas.js`. Traga o `main`. |
+
+## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
+O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **Enquanto as funções não existirem, o jogo recebe 404 e não mostra nada.** Criou no banco, aparece sozinho.
+
+| Função (RPC) | Recebe | Devolve |
+|---|---|---|
+| `meus_amigos()` | nada | **lista** (abaixo). Cria o código do jogador na primeira chamada |
+| `pedir_amizade(p_codigo text)` | código sem traço | `{ ok, lista }` ou `{ ok: false, erro }`: `codigo`, `voce`, `ja`, `cheio`, `espera` |
+| `responder_amizade(p_id uuid, p_aceita boolean)` | quem pediu | `{ ok, lista }` ou `{ ok: false, erro }`: `recusou`, `cheio` |
+| `remover_amigo(p_id uuid)` | amigo, ou pedido enviado que se quer cancelar | `{ ok, lista }` |
+| `bloquear_jogador(p_id uuid)` | desfaz a amizade e impede pedidos dos dois lados | `{ ok, lista }` |
+| `denunciar_jogador(p_id uuid, p_motivo text)` | `nome`, `passar` ou `outro` | `{ ok }` |
+| `perfil_do_amigo(p_id uuid)` | só amigo aceito | `{ ok, perfil }` ou `{ ok: false, erro: 'recusou' }` |
+
+- **lista** = `{ codigo, amigos: [pessoa], pedidos: [pessoa], enviados: [pessoa] }`.
+- **pessoa** = `{ id, nome, nivel, titulo, moldura, roupa, especies, total }`, lidos de `progresso.dados` (`especies` = quantas chaves tem `album`). Nada além disso.
+- **perfil** = pessoa + `album: { id: { qtd, recorde, dourado, trofeu } }`. Sem `top` (tem datas), moedas, conta ou qualquer outro campo.
+- `id`: não usar o `auth.uid()`; criar um identificador público por jogador, para o de verdade não sair do banco.
+
+**Regras:** código de 8 caracteres `A-Z` e `2-9`, sem letras que se confundem (`I`, `L`, `O`), único. Até 50 amigos e 30 pedidos em aberto. Dois pedidos cruzados viram amizade. 20 códigos errados por hora: `espera`. Bloqueado recebe `codigo`, como se não existisse. Denúncia: uma por par e motivo, visível no painel do Supabase. Nome vazio vira "Pescador"; nome com palavrão sai trocado por "Pescador" para os outros. Apagar a conta leva tudo junto (cascata). Mesma segurança das outras: RLS sem política, `security definer`, `search_path` vazio, permissão só para `authenticated`.
+
+**Campo novo em `estado`:** `titulo` (texto, `''` por padrão), com a regra "escolha". Maestria não tem campo: sai de `album`.
+
+**Pronto quando:** duas contas de teste se adicionam pelo código, uma vê o álbum da outra, bloquear e apagar a conta funcionam, e quem não é amigo recebe `recusou`. Exemplo que segue o contrato: `amigos` em `web/teste/conta-falsa.js`; teste das telas: `ferramentas/robo/amigos.py`.
+

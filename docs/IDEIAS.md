@@ -224,13 +224,13 @@ A briga "até que tá interessante".
 ## Teste da 0.21.2, 26/12, 11:20
 | Ideia ou defeito | Situação |
 |---|---|
-| Som de recolher é "um chiado muito esquisito"; quer algo mais limpo | amostras enviadas (`arte/sons/amostras.py`); espera a escolha dele |
-| Som do peixe na água também é um chiado | amostras enviadas (`arte/sons/amostras.py`); espera a escolha dele |
+| Som de recolher é "um chiado muito esquisito"; quer algo mais limpo | recusou 7 amostras; **0.22.0 sem som**, ideia dele: na vida real quase não faz barulho |
+| Som do peixe na água também é um chiado | 0.22.0: amostra F (bolhas gravadas), para ele avaliar no jogo |
 | Primeiro carregamento entra só com a barra, pisca e depois mostra as imagens | 0.21.3; confirmar no iPhone |
 | Telas de carregamento ainda não estão boas: sempre dão uma travadinha, falta fluidez | 0.21.3; confirmar no iPhone |
 | Linha forma quinas ao arremessar e ao recolher; deve parecer uma linha | 0.21.3; confirmar no iPhone |
-| Progressão: **aprovou as quatro partes** da proposta | onda 2 |
-| Perfil e amigos: já pode desenvolver | onda 3 |
+| Progressão: **aprovou as quatro partes** da proposta | 0.22.0 |
+| Perfil e amigos: já pode desenvolver | 0.22.0 no jogo; falta o servidor (`NUVEM.md`, seção 10) |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
 
 ## Pedidos de 26/12, 11:52 a 11:54
@@ -239,9 +239,10 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 | Ideia | Situação |
 |---|---|
 | Pirarucu | já existe: lendário da Amazônia, nível 9 |
-| Pesquisar peixes ícones que faltam e adicionar; expandir ao máximo espécies e variações | onda "Peixes novos", em `ROADMAP.md` |
+| Pesquisar peixes ícones que faltam e adicionar; expandir ao máximo espécies e variações | 0.22.0: 27 novos, 87 no total. Variações de cor: a propor |
 | Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | onda "Barco", em `ROADMAP.md` |
 | Lançamento perfeito dá vantagem? | dá (explicado a ele); hoje a tela não mostra o que ele ganha |
+| 26/12 12:25: aprovou a ordem (progressão, peixes, amigos, mapas maiores, barco) e pediu as três primeiras direto | 0.22.0 |
 
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
