@@ -9,34 +9,17 @@
 | Nuvem | `nuvem` | servidor e login (`NUVEM.md`) |
 | Visual | `visual` | luz, água, materiais, cenário, peixes, pescador e marca |
 
-**Arquivos do Chat Visual:** `mundo.js`, `peixe3d.js`, `pescador.js`, `animais.js`, `vila.js`, `efeitos.js`, `varas3d.js`, `placa.js`, `recados.js`, `icones.js`, `logo.svg`, `visual.css`, `img/abertura.*`, `arte/` (menos `musica`), `ferramentas/visual/` e este arquivo. Nos arquivos divididos, só estes trechos:
-- `main.js`: criação do `renderer`, luzes, `aplicarLuz()`, câmera do início (`VISTA_CAPA`), posição do peixe e da linha (`porPeixe`, `tralha.js`) e `cenaNaTela()`.
-- `ui.js` e `index.html`: `#abertura`, `capa()`, `pronto()` e a aparência dos recados. A regra de quantas vezes um aviso aparece (`dica()`) é do Chat Jogo.
+**Arquivos do Chat Visual:** `mundo.js`, `peixe3d.js`, `pescador.js`, `animais.js`, `vila.js`, `efeitos.js`, `varas3d.js`, **`visual.css`** (luz sobre a cena e desenho das telas de entrada e conta), `arte/` e este arquivo. Nos arquivos divididos, só estes trechos:
+- `main.js`: criação do `renderer`, luzes, `aplicarLuz()` e as chamadas a `mundo.luz` e `mundo.polarizado`.
 - `telas-conta.js`: a aparência. O fluxo e o contrato com a nuvem são do Chat Jogo.
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
-
-## Situação em 26/12/2026
-**Tudo o que ele pediu está entregue e no TestFlight, na 0.21.2.** No ramo `visual` só resta uma linha por juntar: "Mordeu!" esconde a palavra curta anterior ("Peixe grande!"), para não ficarem uma sobre a outra.
-
-**Falta ver no iPhone:**
-1. Passagem do carregamento (vídeo) para o início, sem travar.
-2. Entrada no mapa. No Jauru, a câmera passa entre folhas de palmeira; se incomodar, desviar o caminho.
-3. Alinhamento de linha, boia, anzol, isca e peixe na captura.
-4. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
-5. Quadros por segundo, em especial no Litoral.
-
-**Sem pedido aberto.** Em pausa: cor trocável de roupa. O próximo trabalho sai do teste dele.
 
 ## Direção (decisão do Kenidy, 25/12)
 - Desenho bonito, **não realismo**, inclusive no pescador e nos peixes. Colorido e aconchegante.
 - Beleza vem de luz, água e material, não de mais peças. Peça nova só se fizer falta.
 - **Nada é montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()` (`main.js`). Criar no meio do jogo era a causa das quedas de fluidez (0.19.0).
 - Ferramentas externas só grátis e com licença que permita vender o jogo.
-- **Identidade rústica:** madeira, corda, papel e marca a fogo. Nada chapado colado sobre a cena; recado e botão parecem objetos do lugar.
-- **Movimento suave:** entra e sai com transição, sem estourar. Nada cobre o pescador nem a ação.
-- **Nada de tela sem propósito:** ele tirou saudação, cartão de perfil e botão de som do início.
-- **Como ele aprova:** protótipo em movimento sobre cenas do próprio jogo, com duas ou três opções; depois entra no jogo. As fontes ficam em `arte/telas/` e `arte/avisos/`.
 
 ## Ondas
 | Onda | Entrega | Situação |
@@ -48,7 +31,9 @@
 | 5 | Pescador refeito | na 0.16.0 |
 | 6 | Telas de entrada e conta | na 0.16.0; no ar desde a 0.18.0, textos e Ajustes revistos na 0.19.0 |
 
-No ar desde a 0.16.0. Falta em todas: a aprovação dele e a medida de fluidez no iPhone.
+No ar desde a 0.16.0. No iPhone, a 0.21.0 rodou a 55 a 57 quadros por segundo. Falta medir a 0.21.2, em especial o Litoral.
+
+**Tudo do ramo `visual` está no `main`, na 0.21.2.** Sem entrega pendente. O tamanho dos mapas é do Chat Jogo.
 
 ## O que mudou
 ### Onda 1 (25/12, 0.16.0)
@@ -95,7 +80,7 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 - **iPhone:** `FisgueiApp.swift` libera vídeo na própria página e sem toque. A cor de fundo combina com a arte.
 - **Login:** cartões abaixo do slogan; em tela baixa a marca some enquanto a folha está aberta.
 - **Recusado:** carregamento debaixo d'água, faixa de água embaixo, placa desenhada por cima, saudação, botão de som.
-- Fontes da arte em `arte/telas/`. Os caminhos ali são do ambiente em que foram feitas; ajustar antes de rodar.
+- Fontes da arte em `arte/telas/`.
 
 ### Captura alinhada (26/12, na 0.21.2, pedido dele)
 - Ponta da vara, linha, boia, anzol com isca, boca e corpo formam uma corrente só. Cada peixe informa a própria boca (`peixe3d.js`).
@@ -113,12 +98,8 @@ Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa
 - **Bilhete no anzol:** missão, conquista, objeto achado e novidades. Desce ao lado do mapinha. Puxar balança; empurrar para cima guarda; tocar em missão ou conquista abre o Diário. Moedas de objeto voam até o contador. Durante a briga ele sai, e os novos esperam a vez.
 - **Ritmo:** a fala leva cerca de 0,7 s para surgir e o bilhete cerca de 1 s para descer, sem estourar. O tempo na tela cresce com o texto.
 - **Continua sem moldura:** "Mordeu!", nome do peixe, palavras curtas e tutorial.
-- **Quantas vezes:** uma, com 20 s de folga (regra de `dica()`, do Chat Jogo). **Usar:** `ui.dica`, `ui.dizer`, `ui.falha`, `ui.faixa` como antes; `ui.bilhete({ titulo, texto, ic, moedas, dura })`. `ui.livre()` não recebe mais texto.
+- **Usar:** `ui.dica`, `ui.dizer`, `ui.falha`, `ui.faixa` como antes; `ui.bilhete({ titulo, texto, ic, moedas, dura })`. `ui.livre()` não recebe mais texto.
 - **Testado no navegador:** cinco regiões, 393x852 e 375x667, parado, na espera e na briga; toques, objeto achado e tutorial. **Não testado:** iPhone.
 
-## Como testar
-Capturas no navegador: `ferramentas/visual/LEIAME.md`. Não medem fluidez; isso só no iPhone. Compilação do app a partir do ramo: `gh workflow run build.yml --ref visual`.
-
 ## Recados
-- **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.
-- Recados novos ficam na seção 9 de `NUVEM.md`.
+Ficam na seção 9 de `NUVEM.md`.

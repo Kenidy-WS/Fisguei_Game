@@ -20,7 +20,7 @@ Atualizado em 26/12/2026, na 0.21.2. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Correções | Botão único, acessórios combinados, abas | 0.21.1 |
 | Som e início | Telas de início, captura e recados do Visual, música por mapa, pescadora, cadeirinha no cenário | 0.21.2 |
 
-### Ondas propostas em `PLANO-IDEIAS.md`
+### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
 |---|---|
 | 1. Briga e captura legíveis | feita |
@@ -56,7 +56,7 @@ A onda 4 estava para depois do lançamento. Pode continuar lá: não trava a loj
 Depois do lançamento: amigo online, pescar em dupla, torneio entre amigos, eventos pelo servidor, Android. Adiado por ele: soltar ou vender o peixe.
 
 ## 4. Progressão: avaliação de 26/12
-Simulação de `ferramentas/economia.js`, sem ajuda de compra ou presente.
+Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda de compra ou presente.
 
 | Marco | 15 min por dia | 45 min por dia |
 |---|---|---|
@@ -69,7 +69,7 @@ Simulação de `ferramentas/economia.js`, sem ajuda de compra ou presente.
 
 **Conclusão:** começo bom, fim curto. Quem joga muito acaba em duas semanas e as moedas perdem a função.
 
-**Proposta, à espera do Kenidy:**
+**Proposta, à espera do Kenidy. Nada disto está no código:**
 1. Manter a primeira semana como está, com os prêmios de chegada.
 2. Esticar só depois do nível 5: níveis, graus 3 a 5 da tralha e varas de topo. Primeira conta testada: XP `120 + 420(n-1) + 85·max(0, n-4)²`, graus 90, 300, 1.100, 3.400 e 8.500, carbono 4.800, carretilha 2.200. Resultado: 60 espécies no dia 40 (15 min) e 14 (45 min); tralha no dia 51 e 22.
 3. Só preço não basta para quem joga muito. Criar **maestria por peixe** (bronze, prata e ouro, por quantidade e troféu), com molduras e títulos. São 180 metas com os mesmos 60 peixes.
@@ -82,6 +82,7 @@ Simulação de `ferramentas/economia.js`, sem ajuda de compra ou presente.
 - **Antes:** modo avião, apagar e reinstalar.
 
 ## 6. Melhorias, sem travar o lançamento
+- Som de moeda melhor e variações de cada som.
 - Mais varas, pinturas e roupas. Outros prédios, como oficina e roupeiro.
 - À espera do Kenidy: opção de qualidade gráfica ou economia de bateria; vibração própria para cada truque da briga.
 
