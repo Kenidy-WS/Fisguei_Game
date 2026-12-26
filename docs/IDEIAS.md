@@ -232,6 +232,7 @@ A briga "até que tá interessante".
 | Progressão: **aprovou as quatro partes** da proposta | onda 2 |
 | Perfil e amigos: já pode desenvolver | onda 3 |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
+| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro); **falta ele escolher** |
 
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.

@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Fisguei: foto da captura</title>
+<meta name="claude:search" content="Protótipo da foto da captura do jogo de pesca Fisguei. Compara a foto de hoje com três acabamentos: retrato, varal e quadro de madeira, em cinco cenas do próprio jogo. A pessoa toca para trocar de versão e de cena.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a180d;--ink:#fdf1da;--madeira:#4a2d1a;--fogo:#e2562b;--sol:#ffd34d}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",sans-serif;overflow-x:clip}
+h1,h2{font:400 26px/1.1 "Lilita One",sans-serif;margin:0}main{max-width:1000px;margin:auto;padding:14px 16px 36px}
+button{font:600 16px/1.1 "Baloo 2",sans-serif;color:var(--ink);background:var(--madeira);border:0;border-radius:11px;min-height:46px;padding:6px 4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--fogo);color:#fff}button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.palco{display:grid;gap:14px;justify-items:center}.foto{position:relative;height:min(66svh,820px);aspect-ratio:9/16;max-width:100%;border-radius:18px;overflow:hidden;background:#1c0f07;box-shadow:0 14px 34px #0009}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.r1{animation:r1 1.1s cubic-bezier(.2,.7,.2,1) both}@keyframes r1{from{opacity:0;transform:scale(1.09)}}
+.r2{transform-origin:50% 15%;animation:r2 2.6s ease-out both}@keyframes r2{0%{opacity:0;transform:scale(1.09) translateY(-6%) rotate(-4deg)}16%{opacity:1}30%{transform:scale(1.07) rotate(2.4deg)}50%{transform:scale(1.05) rotate(-1.5deg)}70%{transform:scale(1.03) rotate(.7deg)}100%{transform:none}}
+.r3{animation:r3 .9s cubic-bezier(.2,.8,.3,1) both}@keyframes r3{from{opacity:0;transform:translateY(7%) scale(1.05)}}
+.r0{animation:r0 .5s both}@keyframes r0{from{opacity:0}}
+.op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;max-width:520px}.op button{font-family:"Lilita One";font-weight:400}
+#diz{margin:0;min-height:3em;max-width:520px;text-align:center}
+.cenas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;max-width:520px}.cenas button{padding:0 0 6px;font-size:13px;overflow:hidden;display:grid;gap:5px}.cenas img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 38%;display:block}
+</style>
+<section class="palco"><h1>Foto da captura</h1><div class="foto" id="foto"></div><div class="op" id="op"></div><p id="diz" aria-live="polite"></p><div class="cenas" id="cenas"></div></section>
+<style>.muda{margin-top:30px;max-width:640px;margin-inline:auto}.muda ul{padding:0;margin:12px 0 0;list-style:none;display:grid;gap:12px}.muda b{display:block;color:var(--sol);font:400 19px/1.2 "Lilita One"}</style>
+<section class="muda"><h2>O que muda nas três</h2><ul>
+<li><b>Fundo desfocado</b>Folhas e luzes deixam de disputar atenção. As luzinhas de Natal viram discos macios.</li>
+<li><b>Nada na frente</b>Capim, taboa e poste saem do caminho. Some o objeto meio transparente.</li>
+<li><b>Os dois aparecem</b>A câmera escolhe o ângulo, o peixe vem para a frente e o rosto fica livre.</li>
+<li><b>Luz própria</b>Peixe e pescador ganham luz de retrato, também à noite.</li>
+<li><b>Marca no rodapé</b>Ela sai de cima da vara e do peixe.</li></ul></section>
+</main><script>{
+const OP=[['Hoje','Como a foto sai na versão atual.'],['1. Retrato','Foto limpa, em tela cheia. O nome fica sobre a sombra de baixo.'],['2. Varal','Foto de papel presa na corda, com o fundo do lugar atrás.'],['3. Quadro','Moldura de madeira, com nome e peso marcados a fogo.']];
+const CE=[['pantanal','Pantanal'],['jauru','Jauru, tarde'],['lago','Lago, noite'],['amazonia','Amazônia'],['litoral','Litoral']],$=i=>document.getElementById(i);let o=1,c=0,vez=0;
+$('op').innerHTML=OP.map((q,i)=>`<button id="op${i}">${q[0]}</button>`).join('');$('cenas').innerHTML=CE.map((q,i)=>`<button id="ce${i}"><img src="${q[0]}-1.jpg" alt="">${q[1]}</button>`).join('');
+const mostra=async()=>{const n=++vez,m=new Image();m.src=`${CE[c][0]}-${o}.jpg`;m.alt=`${OP[o][0]}, ${CE[c][1]}`;OP.forEach((_,i)=>$('op'+i).setAttribute('aria-pressed',i===o));CE.forEach((_,i)=>$('ce'+i).setAttribute('aria-pressed',i===c));$('diz').textContent=OP[o][1];try{await m.decode()}catch{}if(n!==vez)return;m.className='r'+o;const f=$('foto');f.append(m);while(f.children.length>2)f.firstChild.remove()};
+OP.forEach((_,i)=>$('op'+i).onclick=()=>{o=i;mostra()});CE.forEach((_,i)=>$('ce'+i).onclick=()=>{c=i;mostra()});mostra();
+}</script></body></html>

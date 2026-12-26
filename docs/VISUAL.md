@@ -26,7 +26,12 @@
 4. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
 5. Quadros por segundo, em especial no Litoral.
 
-**Sem pedido aberto.** Em pausa: cor trocável de roupa. O próximo trabalho sai do teste dele.
+**Pedido aberto: foto da captura** (26/12, 11:56). Ele achou a foto confusa e geométrica. Protótipo em `arte/foto/` e no artefato "Fisguei: foto da captura" (antes, "avisos do jogo"): 1 Retrato, 2 Varal, 3 Quadro. **Espera a escolha dele; nada entrou no jogo.**
+- Base comum: fundo desfocado, sem nada na frente, câmera que escolhe o ângulo (`melhorGiro`), luz de retrato e marca no rodapé.
+- **Para entrar no jogo:** trocar `fotografar()` (`main.js`) por `foto-nova.js`; expor a vara em `pescador.js`; compilar os dois materiais da lente em `prepararTudo()`; medir no iPhone o tempo da foto e a memória.
+- **Testado no navegador:** cinco regiões, dia, tarde e noite, cinco peixes, pescador e pescadora. **Não testado:** iPhone, chuva, neblina, objeto achado, pescar em terra e sentado.
+
+Em pausa: cor trocável de roupa.
 
 ## Direção (decisão do Kenidy, 25/12)
 - Desenho bonito, **não realismo**, inclusive no pescador e nos peixes. Colorido e aconchegante.
