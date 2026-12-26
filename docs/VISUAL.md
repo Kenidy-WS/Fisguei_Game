@@ -70,12 +70,25 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 - **Foto da captura:** corrigido o defeito da 0.20.0 (`let tam` escondia a função `tam()` em `fotografar`).
 - **Testado no navegador:** abertura, pesca no Jauru, foto. **Não testado:** iPhone.
 
-### Telas de carregamento e início: protótipo, espera a escolha dele (26/12)
-Pedido dele: sem cartão de perfil, com identidade rústica, slogan maior. O início usa a cena do próprio jogo ao pôr do sol, com a placa de madeira "Pescar".
-- **1. Fundo do rio:** o carregamento é debaixo d'água; a câmera sobe pela linha até a boia.
-- **2. Trapiche:** o carregamento é o trapiche visto de cima; depois abre o pôr do sol, com a placa presa em dois postes.
-- Fontes em `arte/telas/` (cenas, filmagem e página). Os caminhos são os do ambiente do Chat Visual.
-- **No jogo:** o carregamento seria um vídeo curto (0,3 a 1,4 MB), que segue liso enquanto o jogo monta; o início seria a cena ao vivo. **Não ligado no jogo ainda.**
+### Telas de carregamento e início (26/12, ramo `visual`, aprovadas por ele)
+- **Carregamento:** arte fixa de pôr do sol (`img/abertura.mp4`, 2,3 MB, com `abertura.webp` de reserva), barra de corda com a boia e uma frase de pesca por vez, em ordem. Fica no mínimo 1,9 s.
+- **Início:** dissolve para a cena ao vivo, no mapa e na hora do jogo. Placa "Pescar" em 3D (`placa.js`), que também recebe o toque (`.naPlaca`). Sem cartão de perfil, saudação ou botão de som.
+- **Entrada:** a placa afunda e a câmera segue até o pescador, sem corte. O prêmio diário espera 2,6 s.
+- **Câmera por região:** `VISTA_CAPA` em `main.js`. Corte de perto em 5,3 só na capa; a placa é desenhada à frente das folhas próximas.
+- **iPhone:** `FisgueiApp.swift` libera vídeo na própria página e sem toque. A cor de fundo combina com a arte.
+- **Login:** cartões abaixo do slogan; em tela baixa a marca some enquanto a folha está aberta.
+- **Recusado:** carregamento debaixo d'água, faixa de água embaixo, placa desenhada por cima, saudação, botão de som.
+- Fontes da arte em `arte/telas/`.
+
+### Captura alinhada (26/12, ramo `visual`, pedido dele)
+- Ponta da vara, linha, boia, anzol com isca, boca e corpo formam uma corrente só. Cada peixe informa a própria boca (`peixe3d.js`).
+- O anzol acompanha o tamanho do peixe, e a isca fica nele. A boia inclina com a linha.
+- Com peixe, a linha fica reta; o peixe gira em torno da boca (`porPeixe` em `main.js`).
+
+### Testado e não testado (telas e captura, já com a 0.21.1 dentro)
+**No navegador, sem erros:** início em cinco regiões, em horas variadas; três tamanhos de tela; entrada por e-mail até o jogo; briga com salto dos dois lados do trapiche; sete peixes e cinco iscas; objeto achado; foto.
+Jogador novo: entra da tela nova e lança a linha. O ramo compila para iPhone (GitHub).
+**Não testado:** iPhone (vídeo, fluidez da passagem, quadros por segundo).
 
 ## Recados
 - **Para os Chats Jogo e Nuvem (25/12):** o ramo `visual` entrou no `main` na 0.16.0. Tragam o `main` antes de continuar. Em `telas-conta.js` só mudou a aparência: o contrato da seção 4 de `NUVEM.md` é o mesmo.

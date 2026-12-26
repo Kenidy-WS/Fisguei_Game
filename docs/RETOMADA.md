@@ -12,7 +12,7 @@ Atualizado em 26/12/2026.
 
 ## Próximo passo
 1. **Kenidy testa a 0.21.1** e manda o relatório de Ajustes > Relatar um problema. Perguntar: a briga tem emoção? os sons gravados mantêm o nível do cenário?
-2. Chat Visual: tela de início nova e ícone de iscas.
+2. Chat Jogo: juntar o ramo `visual` (telas de início e captura alinhada) e enviar.
 3. Chat Nuvem: ajudar o Kenidy a configurar Google e e-mail; provar um presente.
 4. Chat Jogo: ajustes do teste; som de moeda melhor e variações.
 
@@ -27,7 +27,7 @@ O que falta até a loja está em `ROADMAP.md`.
 |---|---|---|
 | Jogo | `main` | 0.21.1 enviada; próximo, trilhas |
 | Nuvem | `nuvem` | junto na 0.21.0. Falta o Kenidy configurar Google e e-mail (`CONFIGURAR-LOGIN.md`) |
-| Visual | `visual` | tela de início nova e ícone de iscas |
+| Visual | `visual` | telas de início e captura alinhada, prontas para juntar |
 
 Recados entre eles: seção 9 de `NUVEM.md`. Quem sobe o número da versão é quem envia.
 

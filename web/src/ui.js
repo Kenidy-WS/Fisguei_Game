@@ -345,13 +345,11 @@ export function criarUI(estado, acoes) {
 
   // ----- capa -----
   function capa() {
-    const c = $('#capa'), novo = !estado.total && estado.nivel === 1, jogar = html('button', 'jogar', `<b>Pescar</b>`), partes = []; jogar.onclick = comecar;
-    if (!novo) {
-      const r = REGIOES.find((x) => x.id === estado.regiao), card = el('div', 'cartaoCapa quem');
-      card.append(telas.quadroDele(), html('div', '', `<b></b><span>Nível ${estado.nivel} · ${r.nome}</span>`)); card.querySelector('b').textContent = estado.nome || telas.titulo(); const s_ = telas.selo(); if (s_) card.lastElementChild.append(s_);
-      partes.push(card);
+    const conta = telas.entrada(); acoes.comPlaca(!conta);
+    if (!conta) { // a placa é desenhada na cena; aqui fica só a área do toque
+      const b = el('button', 'naPlaca'); b.setAttribute('aria-label', 'Pescar'); b.onclick = comecar;
+      b.onpointerdown = () => acoes.apertarPlaca(1); b.onpointerup = b.onpointerleave = b.onpointercancel = () => acoes.apertarPlaca(0); $('#abertura').append(b);
     }
-    if (!telas.entrada()) c.replaceChildren(...partes, jogar);
     $('#abertura').append(el('span', 'versao', VERSAO));
   }
   queueMicrotask(capa);
@@ -449,7 +447,11 @@ export function criarUI(estado, acoes) {
 carga(k) { const v = 0.55 + 0.45 * k, u = $('.cheioCarga'), b = $('.boiaCarga'); u.style.animation = b.style.animation = 'none'; u.style.transform = `scaleX(${v.toFixed(3)})`; b.style.transform = `translateX(${((v - 1) * 100).toFixed(1)}%)`; },
     convite, contaMudou: telas.contaMudou,
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
-    pronto() { $('#abertura').classList.remove('carregando'); },
+    pronto() {
+      const a = $('#abertura'), v = a.querySelector('.arte'); if (!a.classList.contains('carregando')) return; a.classList.add('cheia');
+      setTimeout(() => a.classList.remove('carregando'), 260); setTimeout(() => { v?.pause?.(); v?.removeAttribute('src'); v?.load?.(); v?.remove(); }, 1700); // solta o vídeo da memória
+    },
+    lugarDaPlaca([x, y, l, h]) { const s = $('#abertura').style; s.setProperty('--px', `${x * 100}%`); s.setProperty('--py', `${y * 100}%`); s.setProperty('--pl', `${l * 100}%`); s.setProperty('--ph', `${h * 100}%`); },
     /** A água sobe e cobre a tela, o barco leva até a região enquanto ela é montada, e a água segue subindo. */
     viagem(id, trocar) {
       const v = $('#viagem'), r = REGIOES.find((x) => x.id === id), lista = PEIXES.filter((p) => p.regiao === id), n = lista.filter((p) => estado.album[p.id]).length;

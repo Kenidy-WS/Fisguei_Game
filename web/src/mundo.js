@@ -739,7 +739,7 @@ function criarHorizonte(cena) {
     fragmentShader: `uniform vec3 alto, baixo; uniform float t; varying vec3 v; ${RUIDO}
       uniform float noite, poente; uniform vec3 nuvemCor, nuvemSombra;
       void main(){ float h = max(0.0, v.y); vec3 c = mix(baixo, alto, smoothstep(0.0, 0.42, h));
-        if (noite > 0.5) { vec2 e = vec2(atan(v.x, -v.z)*34.0, h*60.0), ce = floor(e); float a = acaso(ce), d = length(fract(e) - vec2(0.3 + 0.4*a, 0.5)); c += vec3(0.8,0.88,1.0)*step(0.82, a)*smoothstep(0.16*a, 0.0, d)*smoothstep(0.05, 0.25, h)*(0.6 + 0.4*sin(t*1.5 + a*60.0));
+        if (noite > 0.5) { vec2 e = vec2(atan(v.x, -v.z)*34.0, h*60.0), ce = floor(e); float a = acaso(ce), ce_ = sqrt(max(0.05, 1.0 - h*h)), d = length((fract(e) - vec2(0.3 + 0.4*a, 0.5))*vec2(1.76*ce_, 1.0/ce_)); c += vec3(0.8,0.88,1.0)*step(0.82, a)*smoothstep(0.16*a, 0.0, d)*smoothstep(0.05, 0.25, h)*(0.6 + 0.4*sin(t*1.5 + a*60.0));
           float m = distance(v, normalize(vec3(0.16, 0.255, -1.0))); c = mix(c, vec3(1.0, 0.97, 0.86), smoothstep(0.052, 0.047, m)); c += vec3(0.5,0.58,0.8)*exp(-m*7.0)*0.45; }
         if (poente > 0.5) { float m = distance(v, normalize(vec3(-0.40, 0.125, -0.9))); c += vec3(1.0,0.50,0.16)*exp(-m*3.6)*0.42; c = mix(c, vec3(1.0, 0.84, 0.46), smoothstep(0.066, 0.061, m)); }
         vec2 q = vec2(atan(v.x, -v.z)*3.4 + t*0.004, h*8.5); float n = nuvem(q*vec2(1.0, 1.5)), n2 = nuvem(q*vec2(1.0, 1.5) + vec2(0.05, 0.16)), massa = smoothstep(0.53, 0.60, n)*smoothstep(0.02, 0.10, h)*smoothstep(0.75, 0.35, h);

@@ -34,27 +34,17 @@
 <div id="faixa" class="fora"></div>
 <div id="viagem" hidden><svg class="crista" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 60V28q50-28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v32z"/></svg><div class="mar"></div><div class="cartao"></div><svg class="crista baixo" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 0v32q50 28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V0z"/></svg></div>
 <div id="abertura" class="carregando">
-  <div class="fundoCarga"><!-- debaixo d'água, no rio onde ele parou; quando o jogo fica pronto, a câmera sobe e a superfície passa -->
-    <svg class="tona" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 60V28q50-28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v32z"/></svg>
-    <div class="fundura"><i class="raio"></i><i class="raio"></i><i class="raio"></i>
-      <div class="nada longe n1"><b><img alt=""></b></div>
-      <div class="nada meio"><b><img alt=""></b></div>
-      <div class="isca"><svg viewBox="0 0 60 520" width="60" height="520"><path d="M30 0V452" stroke="#eafcff" stroke-width="1.600" opacity=".75"/><path d="M30 452v22c0 24-26 24-26 2l0-8" fill="none" stroke="#dfeeee" stroke-width="4" stroke-linecap="round"/><path d="M4 468l-4 11 9-2z" fill="#dfeeee"/><path d="M8 480c-3 10 12 8 9 18s8 10 6 19" fill="none" stroke="#e8867a" stroke-width="6" stroke-linecap="round"/></svg></div>
-      <div class="nada perto"><b><img alt=""></b></div>
-      <svg class="leito" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"><g class="alga"><path d="M24 300C-2 237 48 184 20 90C58 174 32 237 42 300z" fill="#0b3f4d"/></g><g class="alga"><path d="M58 300C32 255 82 218 54 150C92 210 66 255 76 300z" fill="#0e4a59"/></g><g class="alga"><path d="M96 300C70 271 120 247 92 204C130 242 104 271 114 300z" fill="#0b3f4d"/></g><g class="alga"><path d="M306 300C280 264 330 234 302 180C340 228 314 264 324 300z" fill="#0e4a59"/></g><g class="alga"><path d="M346 300C320 243 370 196 342 110C380 186 354 243 364 300z" fill="#0b3f4d"/></g><g class="alga"><path d="M382 300C356 229 406 170 378 64C416 158 390 229 400 300z" fill="#0e4a59"/></g><path d="M0 300V262C60 240 120 268 190 256C260 244 330 272 400 250V300z" fill="#082f3b"/><ellipse cx="92" cy="268" rx="44" ry="20" fill="#0a3846"/><ellipse cx="300" cy="266" rx="56" ry="24" fill="#0a3846"/></svg>
-      <i class="bolha"></i><i class="bolha"></i><i class="bolha"></i><i class="bolha"></i><i class="bolha"></i>
-    </div>
-  </div>
+  <video class="arte" src="abertura.mp4" poster="abertura.webp" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
   <div class="marca"><!--logo--></div>
-  <div class="barraCarga" role="progressbar" aria-label="Carregando"><i class="fioCarga"></i><u class="cheioCarga"></u><s class="boiaCarga"><svg viewBox="0 0 40 52" width="34" height="44"><path d="M20 2v12" stroke="#ffd447" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="29" r="15" fill="#fdf6e6"/><path d="M5 29a15 15 0 0 1 30 0z" fill="#e8473f"/><path d="M11 23c1-3 4-6 7-6.500" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/></svg></s></div>
+  <div class="carga"><b class="frase"></b><div class="corda" role="progressbar" aria-label="Carregando"><p><i></i></p><u><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2v12" stroke="#ffc93d" stroke-width="5" stroke-linecap="round"/><path d="M5 27a15 15 0 0 1 30 0z" fill="#e8473f"/><path d="M5 27a15 15 0 0 0 30 0z" fill="#fdf3dc"/><circle cx="20" cy="27" r="15" fill="none" stroke="#4a2812" stroke-width="2.600"/><path d="M10 22a11 11 0 0 1 6-6" stroke="#fff" stroke-width="2.600" stroke-linecap="round" fill="none" opacity=".85"/></svg></u></div></div>
   <div id="capa"></div>
 </div>
 <script>
-(function () { // quem joga, onde parou e que horas são: a tela já é do rio dele antes de o jogo abrir
-  var e = {}, h = new Date().getHours(), $ = function (q) { return document.querySelector(q); }; try { e = JSON.parse(window.fisgueiSalvo || localStorage.getItem('fisguei-v1') || '{}'); } catch (x) {}
-  var R = { lago: ['blackbass', 'tilapia', '#3aa9b4', '#0c4d61'], jauru: ['piraputanga', 'piavucu', '#5d9a78', '#173f36'], pantanal: ['dourado', 'pintado', '#4c9a86', '#123f3d'], amazonia: ['tucunare', 'pirarucu', '#9a6a3a', '#2a1a10'], litoral: ['robalo', 'xareu', '#2f9fd0', '#0a3a66'] }, r = R[e.regiao] || R.lago, f = $('.fundoCarga'), noite = h >= 19 || h < 5;
-  f.style.setProperty('--raso', r[2]); f.style.setProperty('--fundo', r[3]); if (noite) f.classList.add('noite');
-  [['.perto', r[0]], ['.meio', r[1]], ['.n1', 'lambari']].forEach(function (q) { $('.nada' + q[0] + ' img').src = 'nado-' + q[1] + '.webp'; });
+(function () { // uma frase por carregamento, na ordem, sem repetir a última
+  var F = ['O pintado sai para caçar à noite', 'Lambari nada em cardume, perto da margem', 'O dourado gosta de água corrente', 'Sombra na água: há peixe por perto', 'Na piracema, o peixe sobe o rio para desovar', 'O pirarucu sobe à tona para respirar', 'O tucunaré caça durante o dia', 'Pise leve: o peixe sente a vibração na margem', 'Galhada na água é abrigo de peixe'], n = Math.floor(Math.random() * F.length);
+  try { n = (+localStorage.getItem('fisguei-frase') + 1 || n) % F.length; localStorage.setItem('fisguei-frase', n); } catch (x) {}
+  document.querySelector('.frase').textContent = F[n];
+  var v = document.querySelector('.arte'), p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); // no Modo Pouca Energia fica a imagem parada
 })();
 // a abertura aparece primeiro; só depois o jogo, que é pesado, começa a montar
 requestAnimationFrame(function () { setTimeout(function () { var s = document.createElement('script'); s.src = 'jogo.js'; document.body.appendChild(s); }, 60); });

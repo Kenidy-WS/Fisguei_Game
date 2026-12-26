@@ -186,6 +186,12 @@ A briga "até que tá interessante".
 | Tela desliza e volta ao trocar de aba | 0.21.1, em todas as janelas |
 | Mais músicas de fundo, uma mais animada, talvez uma por mapa; gosta da atual, "reflexiva" | amostras para ele escolher; entra depois da aprovação |
 
+## Pedidos ao Chat Visual, 26/12
+| Ideia ou defeito | Situação |
+|---|---|
+| Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | aprovado; pronto no ramo `visual` |
+| Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | pronto no ramo `visual` |
+
 ## Sugestões do Duet, não são pedidos dele
 Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 
