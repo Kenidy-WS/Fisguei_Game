@@ -157,12 +157,12 @@ const ui = criarUI(estado, {
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
   viveiro: (lista) => vitrine.viveiro(lista),
-  continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(r || '', 5); ensinar(); },
+  continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 2, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); }),
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') ui.livre(r, 6); }, 2600); },
+  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') novidade(r); }, 2600); },
 });
 queueMicrotask(() => vestirPescador(estado.roupa));
 let vestido = estado.roupa;
@@ -316,6 +316,7 @@ function renovarMissoes() {
   return diario.virar();
 }
 let recado = renovarMissoes();
+const novidade = (texto) => ui.bilhete({ titulo: 'Novidade', texto, ic: 'missoes', dura: 6 });
 /** Mostra os botões certos para a fase atual. É a única fonte de verdade da tela. */
 function telaDaFase() {
   if (fase === 'livre') return ui.livre();
@@ -485,13 +486,13 @@ function guardarAchado() {
   const a = achado, novo = !estado.achados[a.id], vale = a.moedas * (evento.id === 'aguas' ? 3 : 1), m_ = diario.medalhasAntes(); achado = null;
   estado.achados[a.id] = (estado.achados[a.id] || 0) + 1; estado.moedas += vale; estado.conta.moedas += vale;
   if (evento.id === 'aguas') estado.evento.feito++;
-  let msg = `${novo ? 'Novo objeto! ' : ''}${a.nome}: +${vale} moedas`;
+  const bilhetes = [{ titulo: novo ? 'Novo objeto' : 'Você achou', texto: a.nome, ic: 'lupa', moedas: vale }];
   if (a.id === 'garrafa') { // pista de um peixe que falta por aqui
     const p = PEIXES.filter((q) => q.regiao === estado.regiao && q.nivel <= estado.nivel && !estado.album[q.id]).sort(() => Math.random() - 0.5)[0];
-    if (p) msg = `Bilhete: "${p.nome} morde das ${p.horas[0]}h às ${p.horas[1]}h${p.zona === 'fundo' ? ', no fundo' : p.zona === 'raso' ? ', no raso' : ''}"`;
+    if (p) bilhetes.push({ titulo: 'Bilhete na garrafa', texto: `${p.nome} morde das ${p.horas[0]}h às ${p.horas[1]}h${p.zona === 'fundo' ? ', no fundo' : p.zona === 'raso' ? ', no raso' : ''}.`, ic: 'peixe', dura: 6 });
   }
-  if (novo && ACHADOS.every((q) => estado.achados[q.id])) { estado.moedas += PREMIO_ACHADOS; estado.conta.moedas += PREMIO_ACHADOS; msg = `Coleção de objetos completa! +${PREMIO_ACHADOS} moedas`; }
-  largarPeixe(); som.toque(); mudar('livre'); ui.livre(msg, 5); contar({ tipo: 'achado', id: a.id }, m_); salvar(estado);
+  if (novo && ACHADOS.every((q) => estado.achados[q.id])) { estado.moedas += PREMIO_ACHADOS; estado.conta.moedas += PREMIO_ACHADOS; bilhetes.push({ titulo: 'Coleção completa', texto: 'Todos os objetos encontrados', ic: 'medalha', moedas: PREMIO_ACHADOS }); }
+  largarPeixe(); som.toque(); mudar('livre'); ui.livre(); bilhetes.forEach(ui.bilhete); contar({ tipo: 'achado', id: a.id }, m_); salvar(estado);
 }
 /** O que este arremesso vai render. As chances estão em isca.js; depois de dois vazios, a mordida é certa. */
 function decidirSorte() {
@@ -545,7 +546,7 @@ function ensinar() {
 }
 function aprendeuAndar() {
   estado.licao = 9; estado.moedas += 50; salvar(estado); document.body.classList.remove('aprendendo'); farol.visible = false; som.pegou();
-  ui.livre('Muito bem! +50 moedas. As sombras na água são peixes: lance perto delas.', 7); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.suaCara(); }, 7200);
+  ui.livre(); ui.bilhete({ titulo: 'Muito bem!', ic: 'certo', moedas: 50 }); ui.dizer('As sombras na água são peixes. Lance perto delas.', 6); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.suaCara(); }, 7200);
 }
 /** Ajuda escondida depois de fugas seguidas: 0 a 0,36. */
 const ajuda = () => Math.min(estado.fugas, 3) * 0.12;
@@ -952,6 +953,16 @@ function aguaDaCapa() {
   return null;
 }
 let antes = performance.now(), tempo = 0, conferido = 0;
+// O que a fala do pescador não pode cobrir, em pontos da tela: ele, a vara, a linha, a boia e o peixe.
+const naTela_ = new THREE.Vector3(), ponto_ = (x, y, z) => { naTela_.set(x, y, z).project(camera); return [(naTela_.x + 1) / 2 * innerWidth, (1 - naTela_.y) / 2 * innerHeight]; };
+function cenaNaTela() {
+  const topo_ = ponto_(pe.x, chaoY + 1.75, pe.z), pes = ponto_(pe.x, chaoY, pe.z), alto = Math.max(20, Math.hypot(topo_[0] - pes[0], topo_[1] - pes[1])), r = Math.min(90, alto * 0.42), evitar = [], linha_ = [];
+  for (const k of [0, 0.5, 1]) evitar.push([topo_[0] + (pes[0] - topo_[0]) * k, topo_[1] + (pes[1] - topo_[1]) * k, r + 8]);
+  const mao = [(topo_[0] + pes[0]) / 2, (topo_[1] + pes[1]) / 2], p = pescador.ponta, ponta = ponto_(p.x, p.y, p.z), fim = ponto_(pos.x, pos.y, pos.z);
+  for (let i = 1; i <= 6; i++) { const k = i / 6; linha_.push([mao[0] + (ponta[0] - mao[0]) * k, mao[1] + (ponta[1] - mao[1]) * k, 14], [ponta[0] + (fim[0] - ponta[0]) * k, ponta[1] + (fim[1] - ponta[1]) * k, 14]); }
+  const comp = peixe3d?.grupo.visible ? tam() * alto / 1.75 : 0; evitar.push(...linha_, [fim[0], fim[1], Math.max(34, Math.min(120, comp * 0.8 + 20))]);
+  return { boca: topo_, pes, raio: r, evitar, linha: linha_ };
+}
 function passo(dt) {
   tempo += dt; tf += dt;
   let balanco = 0, curva = 0;
@@ -1307,7 +1318,7 @@ renderer.setAnimationLoop(() => {
   const esperando = ui.aberta() && fase !== 'livre' && fase !== 'resultado';
   if (!parado && !esperando && (tempo * 2 | 0) !== conferido) { conferido = tempo * 2 | 0; if (!ui.confere(fase)) { anotar('tela consertada na fase', fase); telaDaFase(); } }
   if (!parado && !esperando) { // o relógio do quadro oscila um pouco: suaviza para a câmera não tremer
-    const q = Math.min((agora - antes) / 1000, 0.05); dtS = Math.abs(q - dtS) < 0.008 ? dtS + (q - dtS) * 0.15 : q; if (lento > 0) lento -= dtS; passo(lento > 0 && fase === 'briga' ? dtS * 0.3 : dtS);
+    const q = Math.min((agora - antes) / 1000, 0.05); dtS = Math.abs(q - dtS) < 0.008 ? dtS + (q - dtS) * 0.15 : q; if (lento > 0) lento -= dtS; passo(lento > 0 && fase === 'briga' ? dtS * 0.3 : dtS); if (!naCapa) ui.recados(dtS, fase, cenaNaTela);
   }
   antes = agora;
   if (!parado && !esperando) adiantarPeixes();

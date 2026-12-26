@@ -191,7 +191,8 @@ A briga "até que tá interessante".
 |---|---|
 | Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | aprovado; pronto no ramo `visual` |
 | Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | pronto no ramo `visual` |
-| Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | protótipo com três opções; espera a escolha dele |
+| Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | escolha dele: fala do pescador para dicas, bilhete no anzol para novidades; pronto no ramo `visual` |
+| Avisos não podem cobrir o pescador nem a ação, e devem surgir com transição mais lenta (26/12, 09:58) | pronto no ramo `visual` |
 
 ## Sugestões do Duet, não são pedidos dele
 Detalhe em `PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
