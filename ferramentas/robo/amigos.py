@@ -30,6 +30,6 @@ j.g.click('#menu [data-menu=amigos]'); j.g.wait_for_timeout(600); b('Amigos','#f
 j.g.locator('#folha .fechar').click(); j.e("__conta.amigos.amigos=[]; __conta.amigos.pedidos=[]"); j.g.wait_for_timeout(400); j.g.click('#menu [data-menu=amigos]'); j.g.wait_for_timeout(600); f('semninguem')
 j.g.locator('#folha .fechar').click(); j.g.wait_for_timeout(400)
 j.e("__conta.amigos.mostrar_online=true")
-j.g.click('#topo [aria-label="Ajustes"], #btAjustes, [data-menu=ajustes]'); j.g.wait_for_timeout(900); f('ajustes'); j.g.click('#folha [role=switch]'); j.g.wait_for_timeout(600); print('mostrar_online:',j.e("__conta.amigos.mostrar_online")); f('ajustes2')
+j.g.click('#menu [data-menu=amigos]'); j.g.wait_for_timeout(600); b('Amigos','#folha .abas'); j.g.click('#folha [role=switch]'); j.g.wait_for_timeout(600); print('mostrar_online:',j.e("__conta.amigos.mostrar_online")); f('chave')
 print(j.er)
 o=Image.new('RGB',(393*7,852*((len(fs)+6)//7))); [o.paste(Image.open(SAIDA+n+'.png'),((i%7)*393,(i//7)*852)) for i,n in enumerate(fs)]; o.resize((o.width//2,o.height//2)).save(SAIDA+'amigos.png'); j.fim()

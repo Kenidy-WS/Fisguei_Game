@@ -5,7 +5,7 @@ Atualizado em 27/12/2026, na 0.26.0.
 ## Onde paramos
 **0.26.0.** Conta opcional (nome e tutorial sem entrar; convite ao fim e uma vez por dia); telas novas de carregamento e login (ramo `visual`); rancho com telhado de duas águas aprovado, sem toalhas e com pergolado sempre visível; braços soltos esculpidos; toque no pescador com área fixa; torneio por marcas de peso; entrada na pescaria sem travada (mapinha preparado no carregamento). **Não testado no iPhone.**
 
-**Aguardando decisão dele:** ritmo de progressão no beta (simulado, não aplicado: XP x2,2 e moedas por peixe x0,65); botão de status online só na tela de Amigos.
+**No main, ainda não enviado:** ritmo do beta (meio-termo) e status online só em Amigos. **Segurar o TestFlight** até o Chat Nuvem entregar o torneio com jogadores reais (NUVEM.md, seção 13); depois fazer a tela e enviar tudo junto.
 
 **0.25.7: rancho e mãos.** Rancho do Jauru 15% maior, telhado de uma água, alto na varanda (leitura do pedido "girar 180 graus"; conferir com ele). Sem a vara os braços descem ao lado do corpo (sentado, vão para o colo) e o aceno saiu. O app mantém a página parada quando o teclado abre. Testado no navegador; **não testado no iPhone** (o teclado só dá para provar lá).
 
