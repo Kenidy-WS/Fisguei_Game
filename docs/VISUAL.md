@@ -197,5 +197,6 @@ Ficam na seção 9 de `NUVEM.md`.
 - Protótipo no artefato "Fisguei: protótipo de telas": artes A (dourado), B (dupla) e C (fim de tarde), cartão maior e textos novos.
 - Recusado: render 3D do jogo como arte de entrada (aspecto de massinha, liso) e composição cheia.
 - Recusado: silhueta (perde a identidade do jogo).
-- Atual: mundo e personagem do jogo no fim de tarde, câmera aberta, acabamento de desenho (traço fino, grão) em arte/entrada/acaba.py. Uma cena por momento: abertura (dourado), entrar (canoa e capivara), e-mail/código (rancho).
+- Recusado: traço de tinta e grão por cima do render.
+- Atual: render original do jogo com acabamento só para imagem parada (arte/entrada/rico.py): textura por material no shader, sombra de contato pela profundidade, sombra em 4096 e superamostragem.
 - Nada entra no jogo antes da escolha do Kenidy.

@@ -388,3 +388,4 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (27/12 09:33) Gostou do fim de tarde; textura 3D "massinha", composição pesada; quer 2 ou 3 telas diferentes, uma por momento | [Visual] cenas desenhadas (A traço, B silhueta) no protótipo, aguardando escolha |
 | (27/12 09:37) Gostou da silhueta desenhada; alinhar os elementos (peixe) e fazer outras imagens no mesmo estilo para momentos diferentes | [Visual] 5 cenas no protótipo (abertura tarde/manhã/noite, entrar, e-mail), aguardando aprovação |
 | (27/12 10:11) A silhueta perdeu a identidade do jogo | [Visual] cenas com o cenário e o personagem do jogo, câmera aberta e acabamento de desenho, aguardando aprovação |
+| (27/12 10:22) Estilo desenhado ficou ruim: voltar ao visual original do jogo, imagens estáticas bem trabalhadas e com menos textura de massinha | [Visual] teste de acabamento em uma cena (antes e depois), aguardando aprovação |
