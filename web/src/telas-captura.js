@@ -28,7 +28,7 @@ export function telaDaCaptura(kit, telas) {
       mostrar(null, true); falar('');
       const p = r.peixe, selos = [];
       if (r.dourado) selos.push(['ouro', 'Dourado!']);
-      if (r.novo) selos.push(['novo', 'Novo!']); else if (r.recorde) selos.push(['recorde', 'Recorde!']); else if (r.lugar && r.lugar <= 3) selos.push(['posto', `${r.lugar}º maior`]);
+      if (r.novo) selos.push(['novo', 'Novo!']); else if (r.recorde) selos.push(['recorde', 'Recorde!']); else if (r.lugar && r.lugar <= 3) selos.push(['posto', `Torneio: ${['ouro', 'prata', 'bronze'][r.lugar - 1]}`]);
       if (r.porte === 2) selos.push(['trofeu', 'Troféu']);
       const c = html('div', `cartaoPeixe${r.dourado ? ' dourado' : ''}`, `<div class="selos">${selos.map(([k, t]) => `<i class="${k}">${t}</i>`).join('')}</div>
         <span class="etiqueta" style="background:${COR_RARIDADE[p.raridade]}">${RARIDADE[p.raridade]}</span><h2>${p.nome}</h2>

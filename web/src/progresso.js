@@ -1,6 +1,6 @@
 // Tudo que acontece na pescaria passa por aqui e vira missão, conquista, torneio, brinde.
 import { PEIXES } from './peixes.js';
-import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, eventoDeHoje, hoje } from './regras.js';
+import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, lugarPorPeso, eventoDeHoje, hoje } from './regras.js';
 import { numeroDoDia, numeroDaSemana } from './relogio.js';
 
 /** Dá um prêmio: { moedas, isca e qtd, item: [categoria, valor] }. Usado pelas regras do jogo e pelos presentes do servidor. */
@@ -27,7 +27,7 @@ export function criarProgresso(estado, salvar) {
     // fecha o torneio que passou
     const t = estado.torneio;
     if (t && t.semana !== numeroDaSemana()) {
-      if (t.kg && t.lugar) { pagar(PREMIO_TORNEIO[t.lugar - 1]); if (t.lugar <= 3) estado.conta.podios = (estado.conta.podios || 0) + 1; avisos.push(`Torneio: ${t.lugar}º lugar, +${PREMIO_TORNEIO[t.lugar - 1]} moedas!`); }
+      if (t.kg && t.lugar) { const m = PREMIO_TORNEIO[t.lugar - 1] || 0; pagar(m); if (t.lugar <= 3) estado.conta.podios = (estado.conta.podios || 0) + 1; avisos.push(`Torneio da semana: ${['medalha de ouro', 'medalha de prata', 'medalha de bronze', 'participação'][t.lugar - 1]}, +${m} moedas.`); }
       estado.torneio = null;
     }
     if (!estado.torneio) { estado.torneio = { semana: numeroDaSemana(), nivel: estado.nivel, kg: 0, peixe: null, lugar: 0 }; }
@@ -65,7 +65,7 @@ export function criarProgresso(estado, salvar) {
     for (const q of CONQUISTAS) { const g = grauDe(q, estado); if (g > (antes[q.id] || 0)) prontos.push({ titulo: 'Conquista', texto: `${q.nome}: ${['bronze', 'prata', 'ouro'][g - 1]}` }); }
     return prontos;
   }
-  function lugarNoTorneio() { const T = torneio(estado); estado.torneio.lugar = estado.torneio.kg ? 1 + T.lista.filter((r) => r.kg > estado.torneio.kg).length : 0; return estado.torneio.lugar; }
+  function lugarNoTorneio() { estado.torneio.lugar = lugarPorPeso(torneio(estado), estado.torneio.kg); return estado.torneio.lugar; }
   // ----- receber -----
   const receber = {
     missao(m) { if (m.pago || m.feito < m.total) return 0; m.pago = true; pagar(m.premio); estado.conta.missoes = (estado.conta.missoes || 0) + 1; salvar(); return m.premio; },

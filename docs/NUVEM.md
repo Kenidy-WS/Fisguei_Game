@@ -292,3 +292,10 @@ Migração nova, sem mudar o que já existe no app:
 
 **Pronto quando:** A vê B online com o jogo aberto e offline até 2 min depois de fechar; com o status escondido, B aparece sempre offline; quem não é amigo não recebe nada.
 | 27/12 00:30 | Jogo | 0.25.2: exclusão de conta no app com código por e-mail (`/auth/v1/otp` com `create_user:false`); conferir se o modelo de e-mail de código serve também para isso. Faltava `contaGoogle` em `FisgueiApp.swift`: na 0.25.1 o botão do Google não abria. Segue pendente revogar o acesso da Apple ao apagar (11D) |
+
+## 13. Torneio semanal com jogadores reais (pedido do Kenidy, 27/12)
+O jogo tirou os nomes inventados e usa marcas de peso. Para a classificação real (ver também `ROADMAP.md`, seção 8):
+1. Um torneio por semana e por mapa; o servidor define início e fim pelo relógio dele.
+2. `enviar_marca(regiao, peixe, kg)`: aceita só dentro da semana, confere o peso máximo da espécie e a frequência de envios, e guarda a maior marca de cada jogador.
+3. `classificacao(regiao)`: os primeiros colocados (nome por `nome_limpo`, peso) e a posição de quem chamou. Bloqueados não aparecem entre si.
+4. O prêmio é registrado e entregue pelo servidor. Sem internet, o jogo mostra só as marcas.
