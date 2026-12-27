@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.25.3';
+export const VERSAO = '0.25.4';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -312,6 +312,7 @@ export function criarUI(estado, acoes) {
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
+  $('#btSentar').onclick = () => { som.toque(); acoes.sentar(); };
   $('#btEscada').onclick = () => { som.toque(); acoes.escada(); };
   $('#btCadeira').setAttribute('aria-label', 'Guardar a cadeirinha'); $('#btCadeira').innerHTML = placa('cadeira', 46, 3); $('#btCadeira').onclick = () => { som.toque(); acoes.cadeira(); };
   $('#nivelAnel').onclick = () => { som.toque(); telas.perfil(); };
@@ -427,7 +428,7 @@ export function criarUI(estado, acoes) {
     lance: (txt) => dizerLance(txt, 1500),
     /** Depois da primeira pescaria, uma vez: a aparência é livre e pode mudar quando quiser. */
     /** O botão da cadeirinha só existe enquanto ela está aberta no cenário. */
-    escada(txt) { const b = $('#btEscada'), v = noMenu && !!txt; if (txt && b.textContent !== txt) b.textContent = txt; b.classList.toggle('fora', !v); },
+    escada(txt, sentar) { const b = $('#btEscada'), v = noMenu && !!txt; if (txt && b.textContent !== txt) b.textContent = txt; b.classList.toggle('fora', !v); $('#btSentar').classList.toggle('fora', !(v && sentar)); $('#botoesCasa').classList.toggle('dois', !!sentar); },
     cadeira(v) { if (v === cadeiraFora) return; cadeiraFora = v; ver('#btCadeira', noMenu && v); },
     suaCara() {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();

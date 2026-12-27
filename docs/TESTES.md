@@ -33,4 +33,5 @@ Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daq
 7. Excluir conta (0.25.2): **usar uma conta nova de teste, nunca a sua**. Conferir Face ID, chegada do código e a volta à tela de entrada.
 8. Privacidade e termos abrem no navegador.
 9. Rancho (0.25.3): telhado fechado ao passar por fora; Subir, andar na varanda, Descer e tocar fora estando em cima.
-10. Diário: o número aparece na aba certa.
+10. Varanda (0.25.4): Sentar, ver a casa de frente, Levantar.
+11. Diário: o número aparece na aba certa.

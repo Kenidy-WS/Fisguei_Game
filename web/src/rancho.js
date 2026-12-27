@@ -325,6 +325,12 @@ export function criarRancho() {
     /** O ponto pedido está na varanda? Devolve o caminho até ele, ou null. */
     naVaranda(x, z) { const [i, k] = noRancho(x, z); return i > -2.7 && i < 2.7 && k > 0.4 && k < 2.8 ? ponto(Math.max(-2.1, Math.min(2.1, i)), Math.max(1.0, Math.min(1.85, k)), EM_CIMA) : null; },
     altura: EM_CIMA,
+    /** A cadeira da varanda: onde ele senta, para onde olha e de onde a câmera o vê, abaixo do beiral. */
+    assento: ponto(0, 1.55, EM_CIMA), frente: Math.atan2(-C, S),
+    vista(aspecto, fov, olho, mira) {
+      const d = Math.max(9.5, 3.5 / (Math.tan((fov * Math.PI) / 360) * aspecto)), g = GIRO - 0.2, [x, z] = noMapa(0, 1.5);
+      mira.set(x, 2.7, z); olho.set(x + Math.sin(g) * d, 2.7 + d * 0.09, z + Math.cos(g) * d);
+    },
     /** modo: '' de fora, 'dentro' no térreo, 'cima' no andar de cima: o que está por cima dele sai da frente. */
     cortar(modo, dt = 1) { some(mAlto, !!modo, dt); some(mPiso, modo === 'dentro', dt); some(mFrente, modo === 'dentro', dt); },
   };
