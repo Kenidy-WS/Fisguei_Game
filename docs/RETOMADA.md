@@ -21,7 +21,7 @@ Atualizado em 26/12/2026, na 0.24.2.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | correções do teste dele |
-| Nuvem | `nuvem` | tudo no `main`; Google e e-mail ligados; site em `site/`; próximo: ligar o site ao GitHub |
+| Nuvem | `nuvem` | tudo no `main`; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
 | Visual | `visual` | tudo no `main`; sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
