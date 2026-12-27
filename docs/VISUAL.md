@@ -16,6 +16,25 @@
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
+## Revisão gráfica (27/12): em análise, nada aprovado
+Pedido dele: rever design e gráficos e ver o que aproveitar de um vídeo com 12 técnicas para deixar um jogo realista. Aqui o estilo desenho continua: serve a técnica, não o realismo.
+
+**Pontos fracos vistos nas capturas da 0.27.0:** copas com cara de bola (ipês), chão borrado e vazio, tarde que iguala grama e terra, lampião fraco à noite, Amazônia com chuva sem separação de tons, madeira e pedra lisas de perto.
+
+| Técnica | Parecer |
+|---|---|
+| Correção de cor | usar primeiro; por região e horário, dentro dos materiais, sem passada extra |
+| Oclusão de ambiente | usar pintada nos pontos das peças (copas, telhado, trapiche), não em tela cheia |
+| Luz volumétrica | usar só no lampião e em raios de sol na mata, com malha simples |
+| Ruído procedural | já existe; melhorar o chão |
+| Mapa de normais | testar leve em madeira e pedra; `mapaRuido` já guarda a inclinação |
+| Dispersão de luz | versão simples nas folhas contra o sol |
+| Rugosidade | só diferença de brilho entre molhado e seco |
+| Partículas, sombras suaves | já existem; ajuste fino |
+| Reflexo planar, céu HDRI, desfoque de movimento | não usar: custo alto ou pouco efeito com a câmera de cima |
+
+Lembrar: na arte de entrada ele recusou textura por material e sombra de contato (ficou borrado).
+
 ## Telas novas em avaliação (26/12, 17:50)
 **Aprovado às 17:43:** botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes (falta colocar no jogo). **Em nova avaliação:** Perfil (conquistas em destaque, sem o peixe grande) e Viveiro (aquário menor, 8 vagas visíveis, sem rolagem).
 Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, loja, meus itens, amigos, viveiro e ajustes, com "Como está / Proposta". **Nada disso está no jogo; só entra com a aprovação dele.** A escolher: botões da tela do jogo (A, B, C), nome no lugar de "Armário", formato do perfil e da loja. Recomendado: A, "Meus itens", Carteira, Vitrine.
