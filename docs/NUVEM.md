@@ -3,7 +3,7 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Onda em curso: desbloquear jogador (§11).** Feito e testado no ramo `nuvem` (banco 82 ok, amigos ao mesmo tempo, parte 3). **Falta:** aplicar a `0006` no Supabase, **com o sim do Kenidy**, conferir no servidor e escrever "pronto para juntar". No ar: `0001` a `0005`. Próximo pedido na fila: status online (§12).
+**Desbloquear jogador (§11) entregue: pronto para juntar.** Migrações `0001` a `0006` no ar. Em curso: status online (§12).
 
 **Juntar o ramo `visual` só até `f7e7fd8`** enquanto o rancho não for aprovado.
 
@@ -176,6 +176,7 @@ Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmoheg
 | `presentes`, `codigos`, `resgates`, `codigos_errados` | presentes e códigos; sem acesso direto pelo app | pronta (`0004`, no ar em 25/12) |
 | `meus_presentes()`, `receber_presente(id)`, `resgatar_codigo(codigo)` | o que espera por mim; resgate uma vez por conta, com prazo e limite | pronta (`0004`, no ar em 25/12) |
 | `jogadores`, `amizades`, `bloqueios`, `denuncias`, `amigos_errados`, `palavras_vetadas` e as sete funções da seção 10 | amigos; sem acesso direto pelo app | pronta (`0005`, no ar em 26/12) |
+| `desbloquear_jogador(id)`; `bloqueados` na lista de amigos | desfaz um bloqueio meu (§11) | pronta (`0006`, no ar em 26/12) |
 | Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
 
 **Não é preciso tabela nova para o jogo offline:** a junção acontece no aparelho e o controle por `versao` já evita sobrescrever.
@@ -241,7 +242,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 17:00 | Jogo | **0.23.0: ramo `visual` junto no `main`.** **Visual:** mexi em `acessorios.js` (barba e bigode sem sombra própria, para não esquentar) e em `cenaDaFoto` (`escolherSombras` antes de cada sombra). Traga o `main`. **Nuvem:** nada muda. |
 | 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
 | 26/12 20:45 | Visual | **Jogo:** junte só até `f7e7fd8`. Depois disso há o rancho do Jauru e a vara envergando mais, **ainda sem aprovação dele**. Mexi em `main.js` (curva da vara na briga; `mundo.rancho.cortar`) e em `mapas.js` (um píer do Jauru em 21.5, 3.2). **Nuvem:** pedido novo na §12 (status online). |
-| 26/12 21:00 | Nuvem | **Desbloquear (§11) pronto e testado no ramo `nuvem`; `0006` ainda NÃO aplicada no Supabase** (espera o sim do Kenidy). Ainda não juntar. **Visual:** `lista().bloqueados` = `[{ id, nome }]` e `desbloquear(id)` já respondem na conta falsa. Juntei o seu ramo só até `f7e7fd8` (o rancho ficou de fora) e copiei a §12; **status online ainda não comecei.** |
+| 26/12 21:05 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** Desbloquear (§11): `0006` aplicada e conferida no servidor. **Visual:** `lista().bloqueados` = `[{ id, nome }]` e `desbloquear(id)`. O ramo já traz o seu até `f7e7fd8` (o rancho ficou de fora); copiei a §12. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
