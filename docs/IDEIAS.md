@@ -308,3 +308,10 @@ Situação em 26/12: mapas maiores entregues na 0.24.0; sons de moeda esperando 
 
 Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e mais ilhas.
 - (21:12) Bug com foto: lançou para a outra margem (11 m) e, na briga, a câmera ficou no meio da linha, sem mostrar ele nem o peixe. Quer afastar até caber os dois e aproximar conforme o peixe vem. Corrigido na 0.24.2.
+
+## Pedidos ao Chat Jogo, 26/12, 22:02
+| Ideia ou pedido | Situação |
+|---|---|
+| Listar todos os testes pendentes; juntar Nuvem e Visual e enviar ao TestFlight; limpeza; documentação e sequência em dia | em andamento (0.25.0) |
+| Barco fica para depois | adiado |
+| Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | a responder |
