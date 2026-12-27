@@ -146,7 +146,7 @@ const ui = criarUI(estado, {
   acharPescador: () => enquadrar(),
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
   /** Botão da cadeirinha: guarda, ou abre ali mesmo. */
-  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Armário, Pesca, Equipamento.', 1, 5)) ui.breve('Cadeirinha guardada'); },
+  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Itens, Equipam.', 1, 5)) ui.breve('Cadeirinha guardada'); },
   abrirCadeira: () => { abrirAqui = true; },
   cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
@@ -159,7 +159,7 @@ const ui = criarUI(estado, {
   fotoVara: (i, pintura) => fotoVara(renderer, i, pintura),
   segurar: (v) => { segurando = v; },
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
-  retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
+  retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z), irAoArmazem: () => irALoja(),
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); await Promise.race([assentar(), new Promise((ok) => setTimeout(ok, 2500))]); }),

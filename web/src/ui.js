@@ -55,7 +55,7 @@ export function criarUI(estado, acoes) {
     const cl = acoes.clima(); $('#tempo').innerHTML = cl === 'limpo' ? '' : icone(cl, 26); $('#tempo').hidden = cl === 'limpo';
     marcarDiario();
   }
-  function marcarDiario() { const q = acoes.diario.pendentes(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
+  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
   const botao = $('#btAcao'), ROTULO = { esperar: ['molinete', 'Mexer'], fisgar: ['fisgar', 'Fisgue!'], recolher: ['molinete', 'Segure'], artificial: ['molinete', 'Recolher'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
@@ -122,8 +122,9 @@ export function criarUI(estado, acoes) {
   function abrir(titulo, ...corpo) {
     clearTimeout(fechando); janela.classList.remove('saindo');
     fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); noMenu = false; ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
-    folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) || (titulo === 'Loja' && !janela.classList.contains('baixa')) ? 'firme' : ''; folha.classList.remove('ficha3d');
-    if (janela.classList.contains('baixa') && titulo !== 'Armário' && titulo !== 'Loja') { janela.classList.remove('baixa'); acoes.provador(false); }
+    folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) ? 'firme' : ''; folha.classList.remove('ficha3d');
+    if (janela.classList.contains('baixa') && !folha.dataset.prova) { janela.classList.remove('baixa'); acoes.provador(false); }
+    delete folha.dataset.prova; folha.querySelector('.maisItens')?.remove();
     if (vendo && !entrando) { vendo = false; janela.classList.remove('palco'); acoes.fecharVitrine(); }
     const volta = voltaPara; voltaPara = null; const eraTitulo = !janela.hidden && folha.querySelector('h2')?.textContent;
     const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 20));
@@ -136,7 +137,7 @@ export function criarUI(estado, acoes) {
     const antes = folha.querySelector('.corpo'), manter = !janela.hidden && folha.querySelector('h2')?.textContent === titulo && !rumo ? antes?.scrollTop : 0, tiraX = folha.querySelector('.abas.rolar')?.scrollLeft || 0;
     // de uma janela para outra o conteúdo desliza: para a frente vem da direita, para trás vem da esquerda
     if (eraTitulo && eraTitulo !== titulo) { area.classList.add(rumo < 0 ? 'vemEsq' : rumo > 0 || volta ? 'vemDir' : 'vemCima'); cab.querySelector('h2').classList.add('surge'); }
-    else if (eraTitulo && rumo) for (const c of area.children) if (!c.matches('.abas,.balcao')) c.classList.add('surge'); // trocar de aba: nada desliza, só o conteúdo aparece
+    else if (eraTitulo && rumo) for (const c of area.children) if (!c.matches('.abas,.balcao,.saldo')) c.classList.add('surge'); // trocar de aba: nada desliza, só o conteúdo aparece
     rumo = 0; folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
   function fechar() {
@@ -289,13 +290,13 @@ export function criarUI(estado, acoes) {
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
 
   // ----- menu fixo -----
-  const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 50], ['camisa', 'Armário', () => telas.armario(), 'visual', 50], ['loja', 'Loja', () => telas.loja(), 'loja', 50], ['album', 'Álbum', () => telas.album(), 'album', 62], ['mapa', 'Mapa', abrirRegioes, 'mapa', 62]];
+  const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 56], ['viveiro', 'Viveiro', () => telas.viveiro(), 'viveiro', 56], ['camisa', 'Itens', () => telas.armario(), 'visual', 56], ['loja', 'Loja', () => telas.loja(), 'loja', 56], ['amigos', 'Amigos', () => telas.abrirAmigos(), 'amigos', 48], ['album', 'Álbum', () => telas.album(), 'album', 66], ['mapa', 'Mapa', abrirRegioes, 'mapa', 66]];
   $('#menu').prepend(...MENU.map(([ic, nome, fn, id, tam], n) => {
     const b = html('button', null, `${placa(ic, tam, n)}<span>${nome}</span>`); b.dataset.menu = id;
     b.onclick = () => { som.toque(); fn(); };
     return b;
   }));
-  const btIsca = html('button', null, `${placa('iscas', 62, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
+  const btIsca = html('button', null, `${placa('iscas', 66, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
@@ -418,7 +419,7 @@ export function criarUI(estado, acoes) {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();
       const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Continuar pescando');
       sim.onclick = () => { som.toque(); telas.armario('corpo'); }; nao.onclick = () => { som.toque(); fechar(); };
-      c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, no Armário.'), sim, nao); abrir('Seu pescador', c);
+      c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, em Itens.'), sim, nao); abrir('Seu pescador', c);
     },
     /** Posição do sinal sobre a boia e tempo que resta para fisgar (1 a 0). */
     sinal(x, y, resta) {
@@ -468,7 +469,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
         janela.hidden = true; janela.classList.remove('saindo'); Promise.resolve(trocar()).then(() => setTimeout(() => { v.classList.add('saindo'); som.arremesso(); setTimeout(() => { v.hidden = true; }, 720); }, Math.max(400, 2300 - (performance.now() - inicio))));
       }, 760);
     },
-    captura: telas.captura, brindes: telas.brindes, loja: (balcao) => telas.loja('tralha', balcao),
+    captura: telas.captura, brindes: telas.brindes, loja: (balcao) => telas.loja('', balcao),
     /** Novidades no bilhete: missão, conquista, objeto. Um de cada vez. */
     faixa(lista) { for (const p of lista) recados.bilhete({ titulo: p.titulo, texto: p.texto, ic: p.titulo === 'Conquista' ? 'medalha' : 'certo', diario: true }); topo(); },
     bilhete: (r) => recados.bilhete(r),
@@ -476,7 +477,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     recados(dt, fase, cena) {
       if (!recados.ativo()) return;
       recados.animar(dt, () => {
-        const c = cena(), L = innerWidth, A = innerHeight, t = $('#topo').offsetTop - 6, livre_ = fase === 'livre'; c.alto = t + (livre_ ? 58 : 14); c.telas = livre_ ? [[0, 0, 104, t + 214], [L - 74, A - 340, L, A], [0, A - 116, L, A]] : [[0, A - 312, L, A]];
+        const c = cena(), L = innerWidth, A = innerHeight, t = $('#topo').offsetTop - 6, livre_ = fase === 'livre'; c.alto = t + (livre_ ? 58 : 14); c.telas = livre_ ? [[0, 0, 104, t + 214], [L - 68, t + 50, L, t + 126], [L - 80, A - 420, L, A], [0, A - 116, L, A]] : [[0, A - 312, L, A]];
         const b = recados.ocupa(); if (b) c.telas.push(b); return c;
       }, janela.hidden && ['livre', 'arremesso', 'espera'].includes(fase));
     },

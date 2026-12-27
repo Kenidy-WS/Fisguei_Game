@@ -22,6 +22,12 @@ Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, l
 
 Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
 
+## Telas aprovadas entrando no jogo (26/12, 20:57)
+- Onda 2 (botões, Loja em vitrine, Meus itens): no ramo `visual`. Testado com `ferramentas/robo/telas.py` (110 toques, sem falha) e capturas; não testado no iPhone.
+- Botões: Loja, Itens, Viveiro e Diário à direita; Amigos no alto, só com o recurso ligado. O óculos polarizado é vendido e usado em Vestuário > Acessórios.
+- Diferenças do protótipo, para não perder informação: as varas mantêm as barras de Força, Rapidez e Reflexo; pinturas e boias ficam em abas dentro de Varas.
+- Falta: Ajustes, Perfil, Viveiro, Amigos e status online.
+
 ## Rancho do Jauru e vara (26/12, noite): aprovados às 20:57
 Ajuste pedido ao aprovar: mais afastado do rio (`RANCHO.z = -4.6`), terreiro livre até perto da água.
 - `web/src/rancho.js`: o rancho de verdade dele, feito pela foto (a foto **não** vai para o repositório). Planta corrigida por ele (20:46): varanda **só na frente**, com as portas dos dois quartos; porta de entrada e pergolado na **lateral esquerda**; uma janela em cada lateral. O conjunto é girado (`GIRO`) para a câmera ver a quina, como na foto. Veio de madeira gerado no aparelho (`veio()`), sem arquivo. Duas malhas, cerca de 78 mil triângulos.

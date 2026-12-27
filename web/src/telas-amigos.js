@@ -60,9 +60,9 @@ export function telasDosAmigos(kit, telas) {
   function denunciar(p) { const l = el('div', 'cartela'); for (const [id, t] of [['nome', 'Nome ofensivo'], ['passar', 'Finge ser outra pessoa'], ['outro', 'Outro motivo']]) { const b = html('button', 'linha', `<b>${t}</b><i class="seta"></i>`); b.onclick = async () => { som.toque(); b.disabled = true; const r = await A().denunciar(p.id, id); if (titulo() === 'Denunciar') amigos(r.ok ? 'Denúncia enviada. Obrigado por avisar.' : erroDe(r.erro)); }; l.append(b); } abrir('Denunciar', comVolta(() => abrirPerfil(p)), el('p', 'detalhe centro', `O que há de errado com ${p.nome}? A denúncia é analisada por nós, e a pessoa não é avisada.`), l); }
 
   /** Marca de pedidos à espera, no nível (que abre o perfil). */
-  function pintarAmigos() { const n = tem() ? A().lista().pedidos.length : 0, a = $('#nivelAnel'); let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
+  function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
-    pintarAmigos,
+    pintarAmigos, abrirAmigos,
     /** O código, para mostrar embaixo do nome no Perfil. Um toque copia. Nada enquanto o servidor não o entregar. */
     codigoNoPerfil() {
       const c = tem() && A().lista().codigo; if (!c) return []; const b = el('button', 'codigoPerfil'), t = el('b', null, comTraco(c)), s = el('span', null, 'Copiar'); b.append(t, s); b.setAttribute('aria-label', 'Copiar seu código de amigo');
