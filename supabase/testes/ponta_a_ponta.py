@@ -66,7 +66,7 @@ class H(BaseHTTPRequestHandler):
                     if any(corpo['email'] in I.values() for I in S['ident'].values()): return self.manda(422, {'error_code': 'email_exists'})
                     S['correio'].append((corpo['email'], '654321', u))
                 return self.manda(200, self.pessoa(u))
-            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',))):
+            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',))):
                 if S.get('semAmigos') and f in self.path and 'ami' in f: return self.manda(404, {'code': 'PGRST202'})
                 if f in self.path:
                     v = banco(f"select public.{f}({','.join(['%s' + ('::uuid' if x == 'p_id' else '') for x in a])})", [corpo[x] for x in a], u)[0][0]

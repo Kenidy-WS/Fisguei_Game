@@ -16,7 +16,7 @@ do $$ declare t text; begin foreach t in array array['jogadores', 'amizades', 'b
 select falha('select public.pessoa(auth.uid(), true)', '42501'), falha('select public.lista_de_amigos(auth.uid())', '42501'), falha('select public.eu_jogador(true)', '42501'), falha($$select public.nome_vetado('x')$$, '42501');
 select sou(98); select vale((public.meus_amigos() ->> 'codigo') = cod(98), 'a primeira chamada já traz o código');
 select sou(1); select vale((public.meus_amigos() ->> 'codigo') ~ '^[A-HJKMNP-Z2-9]{8}$' and public.meus_amigos() ->> 'codigo' = cod(1), 'código criado uma vez, sem letras que se confundem');
-select sou(2); select vale(public.meus_amigos() - 'codigo' = '{"amigos":[],"pedidos":[],"enviados":[]}', 'lista vazia');
+select sou(2); select vale(public.meus_amigos() - 'codigo' = '{"amigos":[],"pedidos":[],"enviados":[],"bloqueados":[]}', 'lista vazia');
 select vale(public.perfil_do_amigo(pub(1)) = '{"ok":false,"erro":"recusou"}', 'estranho não vê o perfil');
 select vale(public.pedir_amizade(cod(2)) ->> 'erro' = 'voce' and public.pedir_amizade('ZZZZZZZZ') ->> 'erro' = 'codigo' and public.pedir_amizade(null) ->> 'erro' = 'codigo', 'próprio código, código errado e nulo');
 select vale((public.pedir_amizade(lower(left(cod(1), 4)) || '-' || right(cod(1), 4)) -> 'lista' -> 'enviados' -> 0) @> '{"nome":"Ana","nivel":9,"titulo":"","especies":0,"total":0}', 'pedido com traço e minúscula; ainda não amigo: sem título, espécies nem total');
@@ -44,6 +44,21 @@ select vale(nomes(public.bloquear_jogador(pub(1)) -> 'lista' -> 'amigos') = '' a
 select vale(public.pedir_amizade(cod(1)) = '{"ok":false,"erro":"codigo"}' and public.perfil_do_amigo(pub(1)) ->> 'erro' = 'recusou', 'quem bloqueou também não pede'); select vale(public.denunciar_jogador(pub(1), 'passar') = '{"ok":true}', 'ainda pode denunciar quem bloqueou');
 select sou(1); select vale(public.pedir_amizade(cod(2)) = public.pedir_amizade('ZZZZZZZZ') and nomes(public.meus_amigos() -> 'amigos') = '' and public.perfil_do_amigo(pub(2)) ->> 'erro' = 'recusou', 'bloqueado: igual a código inexistente');
 reset role; select vale((select count(*) from public.denuncias) = 3 and (select count(*) from public.amigos_errados where usuario = conta(1)) = 2, 'uma denúncia por par e motivo; bloqueado conta como erro'); set role authenticated;
+-- desbloquear: aqui o 2 bloqueou o 1
+select sou(2); select vale(public.meus_amigos() -> 'bloqueados' = jsonb_build_array(jsonb_build_object('id', pub(1), 'nome', 'Ana')), 'quem bloqueou vê o bloqueado, só id e nome');
+select sou(1); select vale(public.meus_amigos() -> 'bloqueados' = '[]', 'o bloqueado não vê nada na própria lista');
+select vale((public.desbloquear_jogador(pub(2)) ->> 'ok')::boolean and public.pedir_amizade(cod(2)) ->> 'erro' = 'codigo', 'o bloqueado não desfaz o bloqueio');
+select sou(3); select public.desbloquear_jogador(pub(1)); select sou(2); select vale(jsonb_array_length(public.meus_amigos() -> 'bloqueados') = 1, 'nem um terceiro');
+select vale((public.desbloquear_jogador(null) ->> 'ok')::boolean and (public.desbloquear_jogador(gen_random_uuid()) ->> 'ok')::boolean and jsonb_array_length(public.meus_amigos() -> 'bloqueados') = 1, 'id nulo ou desconhecido responde certo e não mexe');
+reset role; insert into public.bloqueios (quem, alvo) values (conta(1), conta(2)); set role authenticated; select sou(2);
+select vale(public.desbloquear_jogador(pub(1)) -> 'lista' -> 'bloqueados' = '[]' and (public.desbloquear_jogador(pub(1)) ->> 'ok')::boolean and nomes(public.meus_amigos() -> 'amigos') = '', 'desbloqueia, repetir não quebra e a amizade não volta');
+select vale(public.pedir_amizade(cod(1)) ->> 'erro' = 'codigo', 'o bloqueio do outro continua');
+select sou(1); select public.desbloquear_jogador(pub(2));
+select vale((public.pedir_amizade(cod(2)) ->> 'ok')::boolean, 'sem bloqueio, volta a poder pedir');
+select public.remover_amigo(pub(2));
+reset role; select vale((select count(*) from public.bloqueios) = 0, 'nenhum bloqueio sobrou'); set role authenticated;
+select falha('select public.lista_de_amigos(auth.uid())', '42501');
+set role anon; select falha('select public.desbloquear_jogador(gen_random_uuid())', '42501'); set role authenticated;
 -- limites
 select sou(4); do $$ begin for i in 1..20 loop perform public.pedir_amizade('ERRADO' || i); end loop; end $$; select vale(public.pedir_amizade(cod(3)) ->> 'erro' = 'espera', '20 códigos errados: espera');
 do $$ begin for k in 5..99 loop perform sou(k); perform public.meus_amigos(); end loop; end $$;

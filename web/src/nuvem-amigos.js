@@ -23,12 +23,12 @@ function perfil(p) {
 
 /** rede: { pedir(funcao, corpo), pronto(), mudou() } */
 export function criarAmigos(rede) {
-  let dados = { codigo: '', amigos: [], pedidos: [], enviados: [] }, tem = false, visto = 0, buscando = null; const fichas = new Map();
+  let dados = { codigo: '', amigos: [], pedidos: [], enviados: [], bloqueados: [] }, tem = false, visto = 0, buscando = null; const fichas = new Map();
   try { tem = localStorage.getItem(CHAVE) === '1'; } catch {}
   const existe = (v) => { if (v === tem) return; tem = v; try { localStorage.setItem(CHAVE, v ? '1' : '0'); } catch {} };
   const falha = (e) => { if (e.status === 404) existe(false); anotar('amigos: falhou', e.status || 0, e.message); return { erro: e.status ? 'recusou' : 'semInternet' }; };
   /** Toda ação responde já com a lista nova. */
-  const guardar = (r) => { if (!r || typeof r !== 'object') return; const l = r.lista || r; if (typeof l.codigo !== 'string') return; existe(true); visto = Date.now(); const q = (v) => (Array.isArray(v) ? v : []).slice(0, 100).map(pessoa).filter((p) => p.id); dados = { codigo: l.codigo.slice(0, 12), amigos: q(l.amigos), pedidos: q(l.pedidos), enviados: q(l.enviados) }; rede.mudou(); };
+  const guardar = (r) => { if (!r || typeof r !== 'object') return; const l = r.lista || r; if (typeof l.codigo !== 'string') return; existe(true); visto = Date.now(); const q = (v) => (Array.isArray(v) ? v : []).slice(0, 100).map(pessoa).filter((p) => p.id); dados = { codigo: l.codigo.slice(0, 12), amigos: q(l.amigos), pedidos: q(l.pedidos), enviados: q(l.enviados), bloqueados: (Array.isArray(l.bloqueados) ? l.bloqueados : []).slice(0, 100).map((p) => ({ id: String(p?.id || ''), nome: String(p?.nome || 'Pescador').slice(0, 16) })).filter((p) => p.id) }; rede.mudou(); };
   const agir = async (nome, corpo) => { try { const r = await rede.pedir(nome, corpo); guardar(r); return r?.ok ? { ok: true, ja: !!r.ja } : { erro: r?.erro || 'recusou' }; } catch (e) { return falha(e); } };
   return {
     existe: () => tem, lista: () => dados,
@@ -42,6 +42,7 @@ export function criarAmigos(rede) {
     responder: (id, aceita) => agir('responder_amizade', { p_id: id, p_aceita: aceita }),
     remover: (id) => { fichas.delete(id); return agir('remover_amigo', { p_id: id }); },
     bloquear: (id) => { fichas.delete(id); return agir('bloquear_jogador', { p_id: id }); },
+    desbloquear: (id) => agir('desbloquear_jogador', { p_id: id }),
     denunciar: (id, motivo) => agir('denunciar_jogador', { p_id: id, p_motivo: motivo }),
     /** Perfil e álbum de um amigo. Sem internet, vale o último visto com o jogo aberto. */
     async ver(id) { try { const r = await rede.pedir('perfil_do_amigo', { p_id: id }); if (!r?.ok) { fichas.delete(id); this.buscar(true); return { erro: r?.erro || 'recusou' }; } const p = perfil(r.perfil); fichas.set(id, p); return { ok: true, perfil: p }; } catch (e) { const f = falha(e); return fichas.has(id) ? { ok: true, perfil: fichas.get(id), antigo: true } : f; } },
