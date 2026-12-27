@@ -353,3 +353,4 @@ Teste da 0.23.0: "o que eu testei tá legal".
 
 Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e mais ilhas.
 - (21:12) Bug com foto: lançou para a outra margem (11 m) e, na briga, a câmera ficou no meio da linha, sem mostrar ele nem o peixe. Quer afastar até caber os dois e aproximar conforme o peixe vem. Corrigido na 0.24.2.
+| 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |

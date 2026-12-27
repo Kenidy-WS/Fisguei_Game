@@ -529,3 +529,15 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 .acoesSobre{position:absolute;inset:0;background:#2a180a99;display:flex;align-items:flex-end;z-index:30;pointer-events:auto}.acoesSobre>div{width:100%;background:var(--papel);border-radius:26px 26px 0 0;padding:16px 16px calc(20px + var(--base));display:flex;flex-direction:column;gap:10px}.acoesSobre h3{margin:0;text-align:center;font:400 22px Lilita}.acoesSobre button{width:100%;margin:0}
 .acoesSobre .secundario{min-height:46px;border-radius:14px;background:var(--creme);color:var(--tinta);font:400 17px Lilita;box-shadow:0 3px 0 #dcc393}
 #breve.baixo{top:auto;bottom:calc(var(--base) + 120px)}
+/* Amigos em três abas (26/12) */
+.abas button{position:relative}.abas button em{position:absolute;top:-5px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e5402d;border:2px solid #fff;color:#fff;font:400 12px/16px Lilita;font-style:normal}
+.amigo>.meio{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}.amigo .meio b{display:block}.amigo .meio span{display:block}
+.amigo .retrato{position:relative;overflow:visible}.bola{position:absolute;right:-4px;top:-4px;width:17px;height:17px;border-radius:50%;border:3px solid var(--creme);background:#a9a196;z-index:2}.bola.sim{background:#2fb24c}
+.status{display:block;font-size:13px;color:var(--suave)}.status.sim,.amigo .meio .status.sim{color:#1f8a3a;font-weight:800}
+.tresPontos{width:44px;height:44px;flex:none;display:grid;place-items:center;background:none;border:0;color:var(--casca)}
+.amigo.pedido{flex-wrap:wrap}.amigo .respostas{display:flex;gap:10px;width:100%}.amigo .respostas button{flex:1;width:auto;margin:0;min-height:44px}
+.respostas .secundario{border-radius:14px;background:var(--creme);color:var(--tinta);font:400 17px Lilita;box-shadow:0 0 0 2px #c99b5f}
+.semAmigos{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px 18px;border-radius:20px;background:var(--creme);box-shadow:0 3px 0 #dcc393;margin-bottom:12px;--furo:var(--creme);color:var(--casca)}.semAmigos b{font:400 22px Lilita;color:var(--tinta)}.semAmigos .principal{width:100%}
+.meuCodigo>div{flex:1}.meuCodigo>div b{display:block;font:400 28px/1.15 Lilita;letter-spacing:1.5px}
+.acoesSobre p{margin:0}.acoesSobre .cartela{margin:0}.acoesSobre .cartela button{text-align:left}.acoesSobre .principal.vermelho{background:#d5432c;box-shadow:0 4px 0 #992c1a}
+#folha .resgate{margin-bottom:14px}

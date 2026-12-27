@@ -17,7 +17,7 @@ const VAGAS = [0, 0, 0, 0, 200, 350, 600, 1000, 1600]; // preço da 4ª à 8ª v
 const dataCurta = (d) => (d ? d.split('-').reverse().slice(0, 2).join('/') : '');
 
 export function telasDoAlbum(kit, telas) {
-  const { el, html, kg, icone, moedaTxt, estado, acoes, abrir, palco, abas, comVolta, topo, som, vibrar, folha, figura } = kit;
+  const { el, html, kg, icone, moedaTxt, estado, acoes, abrir, palco, abas, comVolta, topo, som, vibrar, folha, figura, perguntar } = kit;
   const peixe = (p, opc = {}) => figura(() => acoes.fotoPeixe(p, opc));
   const PARTES = [['especies', 'Espécies'], ['recordes', 'Maiores']];
   const trocar = (q) => ({ especies: album, recordes })[q]();
@@ -97,13 +97,6 @@ export function telasDoAlbum(kit, telas) {
       vagas.append(b);
     }
     abrir('Viveiro', agua, renda, html('h3', 'tit', `Seus peixes<small>${ps.length} de ${v.vagas} vagas</small>`), vagas);
-  }
-  /** Folha pequena de ações por cima da janela. Some ao tocar fora ou quando a tela muda. */
-  function perguntar(titulo, opcoes) {
-    const fundo = el('div', 'acoesSobre'), c = el('div'); c.append(el('h3', null, titulo));
-    for (const [texto, fn, parado] of opcoes) { const b = html('button', 'principal', texto); b.disabled = !!parado; b.onclick = () => { som.toque(); fundo.remove(); fn(); }; c.append(b); }
-    const nao = el('button', 'secundario', 'Cancelar'); nao.onclick = () => { som.toque(); fundo.remove(); }; c.append(nao);
-    fundo.append(c); fundo.onclick = (e) => { if (e.target === fundo) fundo.remove(); }; folha.parentElement.append(fundo);
   }
   const menuDaVaga = (i, p) => perguntar(p.nome, [['Trocar de peixe', () => escolher(i)], ['Retirar do viveiro', () => { estado.viveiro.peixes.splice(i, 1); acoes.mudou(); viveiro(); }]]);
   function escolher(i) {

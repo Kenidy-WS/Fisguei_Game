@@ -163,6 +163,13 @@ export function criarUI(estado, acoes) {
     }
     return l;
   }
+  /** Folha pequena de ações por cima da janela. Some ao tocar fora ou quando a tela muda. opcoes: [texto, fn, parado, classe] ou um elemento pronto. */
+  function perguntar(titulo, opcoes, texto) {
+    const fundo = el('div', 'acoesSobre'), c = el('div'); c.append(el('h3', null, titulo)); if (texto) c.append(el('p', 'detalhe centro', texto));
+    for (const o of opcoes) { if (!Array.isArray(o)) { c.append(o); continue; } const [rotulo, fn, parado, cls = 'principal'] = o, b = html('button', cls, rotulo); b.disabled = !!parado; b.onclick = () => { som.toque(); fundo.remove(); fn(); }; c.append(b); }
+    const nao = el('button', 'secundario', 'Cancelar'); nao.onclick = () => { som.toque(); fundo.remove(); }; c.append(nao);
+    fundo.append(c); fundo.onclick = (e) => { if (e.target === fundo) fundo.remove(); }; folha.parentElement.append(fundo); return fundo;
+  }
   function abas(lista, atual, fn, parado) {
     const a = el('div', 'abas');
     for (const [id, nome] of lista) { const b = el('button', id === atual ? 'sel' : '', nome); b.onclick = () => { som.toque(); if (!parado) rumo = Math.sign(lista.findIndex((q) => q[0] === id) - lista.findIndex((q) => q[0] === atual)); fn(id); rumo = 0; }; a.append(b); }
@@ -227,7 +234,7 @@ export function criarUI(estado, acoes) {
   const maior = (g) => { g.querySelector('.cartela').classList.add('aj'); return g; };
   function abrirAjustes() {
     const presentes = telas.atalhoPresentes();
-    abrir('Ajustes', ...telas.atalhoConta(),
+    abrir('Ajustes', ...telas.atalhoConta(), ...telas.atalhoOnline(abrirAjustes),
       cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa, festas e luz', ajustesJogo),
         porta('som', 'Som e vibração', estado.som ? 'Volumes' : 'Som desligado', ajustesSom),
         porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos),
@@ -288,7 +295,7 @@ export function criarUI(estado, acoes) {
     abrir('Relatar um problema', comVolta(abrirAjustes), el('p', 'detalhe centro', 'Copie os dados abaixo e envie junto com a descrição do problema.'), b, el('pre', 'registro', tudo));
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }

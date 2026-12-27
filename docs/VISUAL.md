@@ -197,3 +197,9 @@ Ficam na seção 9 de `NUVEM.md`.
 - "Dias de pesca" no lugar de "dias seguidos": o jogo não guarda sequência de dias, e criar exigiria mexer no `nuvem-juntar.js`.
 - Viveiro saiu do perfil: aquário com peixes nadando, rendimento do dia e grade de 8 vagas, sem rolagem. Tocar no peixe abre Trocar ou Retirar (`.acoesSobre`).
 - `fotoPeixe(..., { solto: true })` gera o peixe sem fundo (PNG); as outras fotos seguem em JPEG.
+
+## Onda 4 concluída: Amigos (26/12)
+- Três abas (Amigos, Pedidos, Adicionar) com o número de pedidos. Abre em Pedidos quando há pedido novo. Sem seta de voltar: Amigos não passa mais pelo Perfil.
+- Menu de três pontos (remover, bloquear, denunciar) em folha de ações, sempre com confirmação. `perguntar()` agora vive em `ui.js`.
+- Lista de bloqueados com desbloquear; estado vazio; código com Copiar.
+- Status online e "Mostrar quando estou online" (aba Amigos e Ajustes) já desenhados, escondidos até o servidor entregar os dados.
