@@ -73,7 +73,7 @@ export function telasDaLoja(kit, telas) {
     const l = Object.entries(ISCAS).filter(([, i]) => i.preco).map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, ${i.pacote > 1 ? `pacote com ${i.pacote}` : 'vendida por unidade'}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
     return [...l, el('p', 'detalhe centro', 'A isca preferida de cada peixe aparece na ficha dele, no álbum.')];
   }
-  function ligar(id, v) { estado.equip[id] = v; if (id === 'polarizado') estado.roupa = v ? com(estado.roupa, 'acessorio', id) : semAcessorio(estado.roupa, id); acoes.mudou(); }
+  function ligar(id, v) { estado.equip[id] = v; if (id === 'cadeira' && v) acoes.abrirCadeira(); if (id === 'polarizado') estado.roupa = v ? com(estado.roupa, 'acessorio', id) : semAcessorio(estado.roupa, id); acoes.mudou(); }
   /** Veste e mantém o equipamento de acordo com o que se vê: pôr outros óculos guarda o polarizado. */
   function vestir(r) { estado.roupa = r; if ('polarizado' in estado.equip) estado.equip.polarizado = !!r.polarizado; acoes.mudou(); }
 
@@ -119,7 +119,7 @@ export function telasDaLoja(kit, telas) {
     return VARAS.map((v, i) => [v, i]).filter(([, i]) => estado.varas.includes(i)).map(([v, i]) => { const l = linhaDe(figura(() => acoes.fotoVara(i, estado.roupa.vara)), v.nome, v.texto, estado.vara === i, estado.vara === i ? 'Em uso' : 'Usar', () => { estado.vara = i; acoes.mudou(); provador('armario', 'modelo'); }); l.querySelector('button').disabled = estado.vara === i; return l; });
   }
   function seuEquipamento() {
-    const l = EQUIPAMENTO.filter((e) => e.id in estado.equip).map((e) => { const usa = !!estado.equip[e.id]; return linhaDe(`<span class="desenhoEquip">${icone(e.icone, 40)}</span>`, e.nome, e.texto, usa, usa ? 'Guardar' : 'Usar', () => { ligar(e.id, !usa); provador('armario', 'equip'); }); });
+    const l = EQUIPAMENTO.filter((e) => e.id in estado.equip).map((e) => { const usa = !!estado.equip[e.id]; const fechada = e.id === 'cadeira' && usa && !acoes.cadeiraAberta(); return linhaDe(`<span class="desenhoEquip">${icone(e.icone, 40)}</span>`, e.nome, fechada ? `${e.texto}<br><u>Recolhida: abre onde você lançar.</u>` : e.texto, usa, usa ? 'Guardar' : 'Usar', () => { ligar(e.id, !usa); provador('armario', 'equip'); }); });
     return l.length ? l : [el('p', 'detalhe centro', 'Você ainda não tem equipamento. Veja na loja: óculos polarizado e cadeirinha.')];
   }
   const armario = (cat) => provador('armario', cat);

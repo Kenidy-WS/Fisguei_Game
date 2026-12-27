@@ -149,6 +149,8 @@ const ui = criarUI(estado, {
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
   /** Botão da cadeirinha: guarda, ou abre ali mesmo. */
   cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Armário, Pesca, Equipamento.', 1, 5)) ui.breve('Cadeirinha guardada', true); },
+  abrirCadeira: () => { abrirAqui = true; },
+  cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
   provador: (v, comVara) => provar(v, comVara),
   fotoPeixe: (p, opc) => fotoPeixe(renderer, p, opc),
@@ -242,7 +244,7 @@ function irELancar(h) {
   const m = margemPara(h, Math.min(ANDA_MAX, 8 + Math.hypot(h.x - pe.x, h.z - pe.z)));
   return !!m && irPara(m.x, m.z, () => { const p = pontoDeLance(h); if (p) { perfeito = false; arremessar(p); } });
 }
-let montada = null; // onde a cadeirinha foi aberta
+let montada = null, abrirAqui = false; // onde a cadeirinha foi aberta; abrirAqui: acabou de escolher "Usar"
 function caminhar(dt) {
   const anda = rota.length && fase === 'livre' && !provando && !ui.aberta();
   andando += ((anda ? Math.min(1.15, 0.3 + passoV / 5) : 0) - andando) * (1 - Math.exp(-dt * 10));
@@ -267,7 +269,8 @@ function caminhar(dt) {
   // a cadeirinha: vem para onde ele lança; andar um pouco não mexe nela; longe demais, ela é recolhida
   const longeDela = montada ? Math.hypot(pe.x - montada.x, pe.z - montada.z) : 9; let nova = false;
   if (!estado.equip.cadeira || naCapa || (longeDela > 5 && montada)) montada = null;
-  if (estado.equip.cadeira && ['arremesso', 'espera', 'fisgada', 'briga'].includes(fase) && (!montada || longeDela > 0.05)) { montada = { x: pe.x, z: pe.z }; nova = true; }
+  if (estado.equip.cadeira && (abrirAqui || (['arremesso', 'espera', 'fisgada', 'briga'].includes(fase) && (!montada || longeDela > 0.05)))) { montada = { x: pe.x, z: pe.z }; nova = true; }
+  abrirAqui = false;
   const noLugar = !!montada && !rota.length && Math.hypot(pe.x - montada.x, pe.z - montada.z) < 0.05;
   ui.cadeira(!!montada);
   const senta = noLugar && !provando && fase !== 'puxando' && fase !== 'resultado' ? 1 : 0; // só levanta para andar ou mostrar o peixe

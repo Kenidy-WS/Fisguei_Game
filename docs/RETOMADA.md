@@ -13,11 +13,13 @@ Atualizado em 26/12/2026, na 0.24.2.
 
 **Ele ainda não testou com calma** a 0.21.3 em diante.
 
+**Chat Visual, 26/12:** cadeirinha e volumes corrigidos no ramo `visual` (falta juntar). Telas novas no artefato "Fisguei: protótipo de telas", **aguardando a escolha do Kenidy** (ver `VISUAL.md`).
+
 ## Próximo passo
 1. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0), primeiro no Litoral e talvez no Lago (mapa com muita ponte é ruim de navegar). Aprovado por ele em 26/12.
 2. O que vier do teste dele passa na frente.
 
-**Pequeno, em aberto:** não há tela para desbloquear um jogador (hoje, só pelo painel do Supabase). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
+**Pequeno, em aberto:** a tela para desbloquear um jogador é do Chat Visual (o servidor já faz: `0006`). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
 
 **Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
 

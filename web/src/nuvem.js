@@ -170,7 +170,7 @@ export function criarNuvem(estado, jogo) {
     if (guarda?.usuario && !voltou) { chamar('/auth/v1/logout?scope=local', { metodo: 'POST', acesso: s.acesso }).catch(() => {}); return { erro: 'emUso' }; } // o progresso daqui é de outra conta: não mistura
     abrirSessao(s); if (!voltou) guardar({ versao: 0, base: null, envios: [], ...(guarda?.tentou === s.usuario ? guarda : {}), usuario: s.usuario, formas: s.formas }); por('conferindo');
     const acerto = acertar(); ocupado = acerto.catch(() => {}).finally(() => { ocupado = null; });
-    try { const nova = await acerto; if (parado) await new Promise(() => {}); pegarHora(); presentes.buscar(); amigos.buscar(true); return { ok: true, nova }; }
+    try { const nova = await acerto; if (parado) await new Promise(() => {}); pegarHora(); presentes.buscar(); amigos.buscar(true).then(presenca); return { ok: true, nova }; }
     catch (e) { // sem o progresso resolvido a conta não entra neste aparelho; o que há nele fica como estava
       falhou(e); if (!voltou) { clearTimeout(relogio); relogio = 0; sessao = null; guardarChave(''); guardar({ ...guarda, usuario: '', tentou: s.usuario }); por('fora'); } return voltou ? { ok: true, nova: false } : { erro: e.status ? 'recusou' : 'semInternet' };
     }
@@ -189,6 +189,10 @@ export function criarNuvem(estado, jogo) {
 
   const presentes = criarPresentes(estado, { pedir: async (nome, corpo = {}) => { const r = await comSessao(`/rest/v1/rpc/${nome}`, { corpo }); if (['semInternet', 'erro'].includes(situacao)) conferir(); return r; }, pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
   const amigos = criarAmigos({ pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base, mudou: () => jogo.mudou?.() });
+  // ----- status online: ao abrir, ao voltar e a cada 60 s, só com o jogo na frente e sem insistir sem internet -----
+  let naFrente = true;
+  const presenca = () => { if (naFrente && navigator.onLine !== false && !['semInternet', 'expirou', 'fora'].includes(situacao)) amigos.presenca(); };
+  setInterval(presenca, 60e3);
   return {
     disponivel, precisaEntrar: () => disponivel() && !guarda?.usuario, formasDisponiveis: () => [...aceitas],
     situacao: () => (situacao === 'salvo' && importa(estado) !== importa(guarda.base) ? 'conferindo' : situacao), ultimo: () => ultimo,
@@ -201,7 +205,7 @@ export function criarNuvem(estado, jogo) {
       if (!guarda?.usuario) { if (r.chave) guardarChave(''); return; } // jogo reinstalado: as Chaves do iPhone sobrevivem, a conta entra de novo
       if (!aparelho) { anotar('nuvem: o iPhone não respondeu', r.erro || ''); return por('erro'); }
       if (!r.chave) return por('expirou');
-      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); presentes.buscar(); amigos.buscar();
+      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); presentes.buscar(); amigos.buscar().then(presenca);
     },
     presentes, amigos,
     /** { ok, nova } ou { erro }. Só responde com o progresso resolvido. */
@@ -247,6 +251,6 @@ export function criarNuvem(estado, jogo) {
       limpar(); return true;
     },
     /** Saiu da tela: manda já, antes de o iPhone congelar o app. Voltou: vê se outro aparelho jogou. */
-    tela(fora) { if (!disponivel()) return; if (!fora) { voltarAoRelogio(); pegarHora(); conferir().then(() => { presentes.buscar(); amigos.buscar(); }); return; } sairDoRelogio(); if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
+    tela(fora) { if (!disponivel()) return; naFrente = !fora; if (!fora) { voltarAoRelogio(); pegarHora(); conferir().then(() => { presentes.buscar(); amigos.buscar(); presenca(); }); return; } sairDoRelogio(); if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
   };
 }

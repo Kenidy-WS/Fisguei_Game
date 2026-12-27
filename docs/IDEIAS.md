@@ -232,13 +232,13 @@ A briga "até que tá interessante".
 | Progressão: **aprovou as quatro partes** da proposta | 0.22.0 |
 | Perfil e amigos: já pode desenvolver | 0.22.0; servidor no ar em 26/12, e ele viu a aba no jogo (16:04) |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
-| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro) |
-| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções |
-| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | no ramo `visual`, pronto para juntar |
-| Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47) |
-| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | no ramo `visual`, pronto para juntar |
-| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos, aprovados por ele em 26/12, 14:26; no ramo `visual`, pronto para juntar |
-| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | no ramo `visual`, pronto para juntar |
+| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | 0.23.0 |
+| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | 0.23.0, com o cenário nítido |
+| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | 0.23.0 |
+| Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47); 0.23.0 |
+| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | 0.23.0 |
+| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos, aprovados em 26/12, 14:26; 0.23.0 |
+| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | 0.23.0 |
 
 ## Pedidos de 26/12, 11:52 a 11:54
 Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
@@ -290,6 +290,36 @@ OpenGameArt, licença CC0; conferir a licença na página antes de usar.
 - Rio e pássaros de parque (content/park-ambiences); ondas (content/sea-and-river-wave-sounds); pássaros (content/ambient-bird-sounds); 40 sons de água (rubberduck).
 
 Situação em 26/12: mapas maiores entregues na 0.24.0; sons de moeda esperando a escolha; barco vem na 0.25.0.
+
+## Pedidos ao Chat Visual, 26/12, 17:16
+Teste da 0.23.0: "o que eu testei tá legal".
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Refazer o perfil: confuso, extenso, desalinhado (ex.: botão de copiar); mais objetivo e interessante | protótipo |
+| Viveiro fora do perfil, com ícone e botão próprios na tela do jogo (lateral direita ou onde for melhor) | protótipo |
+| Ícone de amigos: dois bonequinhos, no tema do jogo | protótipo |
+| Cadeirinha e acessórios difíceis de achar na Loja; separar o que se usa, o que se compra e o que é roupa | protótipo |
+| Não gosta do nome "Armário": quer outro, objetivo e profissional | protótipo (opções) |
+| Loja e Armário: muitas telas e rolagem, não se sabe que há mais itens nem onde cada um fica; análise profunda | protótipo |
+| Ajustes: fontes e elementos pequenos; rever organização | protótipo |
+| Cadeirinha instável: mostra "guardar" sem estar ativa, e no menu volta como para ativar | corrigido, falta juntar |
+| Volume: mira um pouco mais alta; arremesso bem pouco; toque na boia e na isca mais alto | ajustado, falta juntar e ouvir no iPhone |
+| Atualizar um artefato com as propostas para avaliar antes de subir; apagar os artefatos antigos do Fisguei e deixar um | protótipo pronto; apagar aguarda a confirmação dele |
+| Ver se faltam outras ondas de design e incluir na mesma análise | feito: Viveiro e tamanho mínimo de letra |
+| 17:17: telas de amizade com todos os fluxos prontos (ter amigo, bloquear, desbloquear etc.), criando as que faltam | protótipo |
+
+## Pedidos ao Chat Visual, 26/12, 17:43
+"Eu aprovo tudo." Botões da tela do jogo: **opção C**.
+
+| Ideia | Situação |
+|---|---|
+| Perfil: peixe grande demais, ficou seco; conquistas e medalhas bem exibidas, minimalista e bonito | novo protótipo, a avaliar |
+| Viveiro: menos água, ações maiores, tudo visível sem rolar (nem para o lado) | novo protótipo, a avaliar |
+| Passar ao Chat Nuvem o que falta para bloquear e desbloquear | pedido em `NUVEM.md` §11 |
+| Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
+| Apagar os sete artefatos antigos | feito |
+| 17:46: óculos polarizado é acessório: só em Vestuário > Acessórios (toque põe ou tira), sem botão próprio como a cadeirinha | no protótipo |
 
 ## Pedido de 26/12, 20:41 (testou a 0.24.0: "ficaram legais, achei bem divertido")
 - Pontes demais muito perto umas das outras: avaliar a distribuição, sem tirar todas. Gostou da ponte longa que cruza com outra.
