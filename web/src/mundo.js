@@ -886,7 +886,7 @@ export function criarMundo(cena) {
   let atual = null, tom = '#ffffff', qual = 'lago', periodo = 'dia', clima = 'limpo', feito = '', pol = false;
   const horizonte = criarHorizonte(cena);
   return {
-    get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
+    get grupo() { return atual.grupo; }, get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
     get caminho() { return atual.caminho; }, get fazSombra() { return atual.fazSombra; },
     get trilhas() { return atual.trilhas; }, get rancho() { return atual.rancho; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {

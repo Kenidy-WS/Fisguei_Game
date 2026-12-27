@@ -496,3 +496,6 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 .cartela.aj .linha>span{font-size:15px}
 .cartela.aj .linha>.ic{width:32px;height:32px}
 .cartela.aj .abas button{font-size:15px;min-height:42px}
+/* nomes dos lugares no mapa ampliado: só a letra com contorno (26/12) */
+.folhaMapa i.rot{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:3}
+.folhaMapa i.rot span{position:absolute;left:0;top:0;transform:translate(-50%,0);margin-top:9px;white-space:nowrap;text-align:center;font:400 12px/1.05 Lilita,'Lilita One',sans-serif;font-style:normal;color:#fff8e6;-webkit-text-stroke:3px #4a2b14;paint-order:stroke fill;text-shadow:0 1px 2px rgba(40,20,5,.5);pointer-events:none}

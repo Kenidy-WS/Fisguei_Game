@@ -184,6 +184,10 @@ Ficam na seção 9 de `NUVEM.md`.
 ## Placa do rancho e óculos polarizado no jogo (26/12, 21:18)
 - Aprovados. Placa: portal de duas linhas (`placa-rancho.js`, posta em `mundo.js` junto ao rancho, pilares com colisão).
 - Polarizado com desenho próprio: lente âmbar, armação marrom, cordão azul (`acessorios.js`, `pescador.js`).
-- Minimapa: aprovado com nomes leves (só contorno). Falta escolher vista real ou desenhado.
+- Minimapa: aprovado em vista real, com nomes só de contorno.
 - Não testado no iPhone; entrar no rancho pelo portal não foi testado.
+
+## Minimapa em vista real no jogo (26/12, 21:24)
+- `fotoDoMapa()` em `main.js` desenha o cenário de cima uma vez por região (dia, tempo limpo); `mapinha.js` usa essa foto e escreve os nomes no mapa ampliado.
+- Testado no computador (Jauru de dia e litoral à noite; a luz volta certa). No iPhone falta medir a pausa ao trocar de região e conferir as sombras.
 

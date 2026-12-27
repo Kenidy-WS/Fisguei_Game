@@ -870,7 +870,31 @@ function irALoja() {
   if (!irPara(a.porta.x, a.porta.z, entra)) ui.dizer('Não dá para chegar ao armazém daqui.');
 }
 // ---------- mapa da região, para o cantinho da tela e para a janela ----------
-const mapinha = criarMapinha({ mundo, regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
+/** O cenário visto de cima, com luz de dia e tempo limpo: a base do mapa, feita uma vez por região. Só o mundo aparece. */
+function fotoDoMapa(x0, z0, LW, LH, PPU) {
+  const cam = new THREE.OrthographicCamera(-LW / 2, LW / 2, LH / 2, -LH / 2, 1, 300); cam.position.set(x0 + LW / 2, 120, z0 + LH / 2); cam.up.set(0, 0, -1); cam.lookAt(x0 + LW / 2, 0, z0 + LH / 2); cam.updateMatrixWorld(true);
+  const sombra = sol.shadow.camera, era = { periodo, furo: furo.value.clone(), faixa: bruma.faixa.value.clone(), sol: sol.position.clone(), mira: sol.target.position.clone(), lados: [sombra.left, sombra.right, sombra.top, sombra.bottom, sombra.far], vis: cena.children.map((o) => [o, o.visible]) };
+  const c = document.createElement('canvas'); c.width = Math.round(LW * PPU); c.height = Math.round(LH * PPU);
+  const sombrear = (l, r, t, b, far) => { Object.assign(sombra, { left: l, right: r, top: t, bottom: b, far }); sombra.updateProjectionMatrix(); };
+  try {
+    for (const o of cena.children) if (o !== mundo.grupo && o !== hemi && o !== sol && o !== sol.target) o.visible = false;
+    mundo.luz('#ffffff', 'dia', 'limpo'); mundo.vista(true); furo.value.set(0, 0, -1, 0); bruma.faixa.value.set(900, 1000, 0);
+    hemi.color.set('#d3e6ff'); hemi.groundColor.set('#96894c'); hemi.intensity = 2.15; sol.color.set('#ffe3b2'); sol.intensity = 2.6;
+    sol.target.position.set(0, 0, z0 + LH / 2); sol.target.updateMatrixWorld(); sol.position.set(-60, 75, z0 + LH / 2 - 28); sombrear(-80, 80, 80, -80, 260);
+    renderer.setPixelRatio(1); renderer.setSize(c.width, c.height, false); escolherSombras(mundo.fazSombra, cam, new THREE.Vector3().copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; renderer.render(cena, cam);
+    const x = c.getContext('2d'); x.drawImage(renderer.domElement, 0, 0);
+    // um pouco mais de cor e contraste (o filtro do canvas não existe no iPhone)
+    const im = x.getImageData(0, 0, c.width, c.height), D = im.data;
+    for (let i = 0; i < D.length; i += 4) { const cinza = D[i] * 0.21 + D[i + 1] * 0.72 + D[i + 2] * 0.07; for (let k = 0; k < 3; k++) D[i + k] = (cinza + (D[i + k] - cinza) * 1.12 - 128) * 1.04 + 128; }
+    x.putImageData(im, 0, 0);
+  } finally { // devolve tudo, mesmo se algo falhar
+    for (const [o, q] of era.vis) o.visible = q; mundo.vista(false); furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.target.updateMatrixWorld(); sombrear(...era.lados);
+    periodo = null; aplicarLuz(); // repõe sol, céu e água do horário
+    renderer.setPixelRatio(NITIDEZ[nivelN]); renderer.setSize(innerWidth, innerHeight); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+  }
+  return c;
+}
+const mapinha = criarMapinha({ mundo, foto: fotoDoMapa, regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
 /** Toque no mapa: vai a pé até lá. */
 function irNoMapa(x, z) {
   const E = extensao(mapa), a = armazem(mapa); x = THREE.MathUtils.clamp(x, -E.x + 1, E.x - 1); z = THREE.MathUtils.clamp(z, E.z0 + 1, E.z1 - 1);
