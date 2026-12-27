@@ -33,9 +33,15 @@ Pedido dele: rever design e gráficos e ver o que aproveitar de um vídeo com 12
 | Partículas, sombras suaves | já existem; ajuste fino |
 | Reflexo planar, céu HDRI, desfoque de movimento | não usar: custo alto ou pouco efeito com a câmera de cima |
 
-**Onda 2 (27/12): protótipo pronto, aguardando a escolha dele.** Artefato "Fisguei: luz e cor": Hoje, Suave e Marcada em Jauru à tarde, Jauru à noite e Amazônia com chuva. Fontes em `arte/luz/` (`montar.sh`, depois `filma.py`; caminhos do ambiente em que foi feito). Nada disso está no jogo.
-- Para entrar no jogo: no protótipo a correção de cor é fixa no material; no jogo precisa virar uniforme, para trocar de horário sem compilar de novo. O facho entra em `prepararTudo()`.
-- Não medido no iPhone. Não testado: dia, neblina, outras regiões, captura e foto.
+**Aprovado por ele (27/12, 15:20) e já no ramo `visual`, falta juntar ao `main`:** Jauru à tarde na versão Suave; Jauru à noite e Amazônia com chuva na Marcada. Vale para o mapa inteiro.
+- `web/src/tons.js`: tabela de cor e luz por mapa, horário e clima, sombra pintada por mapa (`SOMBRA`) e facho do lampião. A linha da tabela vai para todos os materiais pelo `toneMappingExposure` do renderer (0 = cor original); por isso esse valor não pode ser usado para clarear a cena. Trocar de horário não compila nada.
+- `mundo.js`: sombra pintada em `peca` (feita na montagem, sem custo por quadro) e pé das coisas no chão (atributo `oc`).
+- Vitrine, foto dos peixes e minimapa usam a cor original.
+- Testado no navegador: as três cenas e a foto da captura nelas. **Não medido no iPhone.**
+
+**Em avaliação (artefato "Fisguei: luz e cor", abas Árvores e Mapas):** copa única ou em camadas, para todos os mapas; cor e luz dos outros mapas e horários. Fontes em `arte/luz/` (`montar.sh` e `filma.py`; o que não foi aprovado fica só em `copas.py`). Neblina, e chuva fora da Amazônia, usam a cor do horário e não foram vistas.
+
+**Defeito antigo a corrigir:** na foto da captura, sobram no trapiche restos achatados do balde e da caixa (`foto.w` em `abrirVista`: a parte abaixo de 0,36 não é recolhida).
 
 Lembrar: na arte de entrada ele recusou textura por material e sombra de contato (ficou borrado).
 

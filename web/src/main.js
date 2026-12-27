@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tomDe, criarFacho } from './tons.js';
 import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { emoldurar } from './molduras.js';
 import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
@@ -45,7 +46,7 @@ vibracaoLigada(estado.vibracao);
 // ---------- cena ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 0; // o número é a linha de cores em tons.js; 0 é a cor original
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // a sombra é refeita a cada 2 ou 3 quadros: menos trabalho, sem diferença visível
@@ -86,7 +87,8 @@ const luzDele = new THREE.PointLight('#ffc873', 0, 6.5, 0);
 const CINZA = new THREE.Color('#8fa6b4');
 // Luz do dia: segue o relógio do aparelho, ou o que o jogador escolher nos ajustes
 let hora = horaCerta();
-let periodo = '';
+let periodo = '', regiaoLuz = '', tomAgora = 0;
+const facho = criarFacho(); cena.add(facho);
 function periodoAgora() {
   hora = horaCerta();
   if (estado.luz === 'dia') return 'dia';
@@ -95,18 +97,21 @@ function periodoAgora() {
 }
 function aplicarLuz() {
   const p = periodoAgora(), c = climaDe(estado.regiao, hora);
-  if (p === periodo && c === clima) return;
-  periodo = p; clima = c;
+  if (p === periodo && c === clima && regiaoLuz === estado.regiao) return;
+  periodo = p; clima = c; regiaoLuz = estado.regiao;
   const L = {
     dia: ['#d3e6ff', '#96894c', 1.85, '#ffe3b2', 2.7, [-11, 13, 5], '#ffffff', '#98c656'],
     tarde: ['#d6cdea', '#93704a', 1.65, '#ff9c4c', 3.6, [-14, 9, 4], '#ffe0c8', '#98c656'],
     noite: ['#8fabe6', '#33406a', 1.75, '#b4ccff', 1.9, [8, 14, -4], '#8ea4e0', '#4a7058'],
   }[p];
+  const T = tomDe(regiaoLuz, p, c); tomAgora = T?.n || 0; renderer.toneMappingExposure = tomAgora;
+  if (T) [0, 1, 3, 6].forEach((i, j) => { const hex = T.luz[[0, 1, 3, 5][j]]; if (hex) L[i] = `#${new THREE.Color(L[i]).lerp(new THREE.Color(hex), T.forca).getHexString()}`; }), L[2] += (T.luz[2] - L[2]) * T.forca, L[4] += (T.luz[4] - L[4]) * T.forca;
+  [lampiao.intensity, lampiao.distance, lampiao.decay] = T?.lamp || [8.5, 9, 1.5]; facho.visible = !!T?.facho;
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2];
   sol.color.set(L[3]); sol.intensity = L[4]; luzDe.set(...L[5]);
   if (clima === 'chuva') { sol.intensity *= 0.62; hemi.intensity *= 1.02; hemi.color.lerp(CINZA, 0.28); L[6] = `#${new THREE.Color(L[6]).lerp(CINZA, 0.3).getHexString()}`; }
   if (clima === 'neblina') { sol.intensity *= 0.6; hemi.intensity *= 1.12; }
-  mundo.luz(L[6], p, c); cena.background.set(L[7]);
+  mundo.luz(L[6], p, c, T); cena.background.set(L[7]);
   if (p === 'noite') cena.add(lampiao, luzDele); else cena.remove(lampiao, luzDele);
   pescador.noite(p === 'noite');
   ambiente({ noite: p === 'noite', chuva: clima === 'chuva' });
@@ -155,7 +160,7 @@ const ui = criarUI(estado, {
   cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
   provador: (v, comVara) => provar(v, comVara),
-  fotoPeixe: (p, opc) => fotoPeixe(renderer, p, opc),
+  fotoPeixe: (p, opc) => { renderer.toneMappingExposure = 0; try { return fotoPeixe(renderer, p, opc); } finally { renderer.toneMappingExposure = tomAgora; } },
   vitrine: (p, dourado) => vitrine.peixe(p, dourado),
   fecharVitrine: () => vitrine.fechar(),
   fotografar: (moldura) => fotografar(moldura), soltarFoto: () => soltarFoto(),
@@ -350,7 +355,7 @@ function vestirRegiao() {
   queueMicrotask(esquecerPeixes);
   mundo.regiao(estado.regiao, festaNaCena()); if (camera.userData.base) ajustar();
   sombras.mudarMapa(mapa);
-  lampiao.position.copy(mundo.lampiao);
+  lampiao.position.copy(mundo.lampiao); facho.position.copy(mundo.lampiao);
   caminho = mundo.caminho;
   pe.copy(doca(mapa).ponta).addScaledVector(doca(mapa).dir, 0.2);
   rota = []; aoChegar = null; chaoY = 0.3; camPronta = false; emCima = false; olhando = false;
@@ -751,7 +756,7 @@ function cenaDaFoto(caixa, ponta_ = false) {
     mede(); const foco = Math.max(...pts.map((p) => -v.copy(p).sub(camera.position).dot(dir))), noite = periodo === 'noite';
     // caminho limpo, ar conforme a distância e luz do lado da câmera; as sombras são as da cena
     for (const o of cena.children) if (o === linhaAtras || o.isPoints || (o.isInstancedMesh && !o.frustumCulled) || o.geometry?.type === 'RingGeometry') o.visible = false;
-    mundo.vidro.visible = false; mundo.vista(true); v.copy(P).setY(chaoY + 0.9).applyMatrix4(camera.matrixWorldInverse); furo.value.set(v.x, v.y, v.z, 1); v.copy(noCorpo(0.5)).applyMatrix4(camera.matrixWorldInverse); naFoto.value.set(v.x, v.y, v.z, 1);
+    mundo.vidro.visible = facho.visible = false; mundo.vista(true); v.copy(P).setY(chaoY + 0.9).applyMatrix4(camera.matrixWorldInverse); furo.value.set(v.x, v.y, v.z, 1); v.copy(noCorpo(0.5)).applyMatrix4(camera.matrixWorldInverse); naFoto.value.set(v.x, v.y, v.z, 1);
     bruma.faixa.value.set(foco * 1.15, foco * 4, noite ? 0.24 : 0.5); sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 11).addScaledVector(lado, -9).setY(c.y + 13); sol.intensity = era.forca * (noite ? 1.4 : 1.12); hemi.intensity = era.geral * (noite ? 1.25 : 0.97);
     renderer.setPixelRatio(1); renderer.setSize(W, H, false); escolherSombras(mundo.fazSombra, camera, v.copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
     const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0); const g = x.createRadialGradient(W / 2, H * 0.45, W * 0.55, W / 2, H * 0.45, H * 0.72); g.addColorStop(0, 'rgba(10,20,30,0)'); g.addColorStop(1, 'rgba(10,20,30,.3)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -940,7 +945,7 @@ function fotoDoMapa(x0, z0, LW, LH, PPU) {
   const sombrear = (l, r, t, b, far) => { Object.assign(sombra, { left: l, right: r, top: t, bottom: b, far }); sombra.updateProjectionMatrix(); };
   try {
     for (const o of cena.children) if (o !== mundo.grupo && o !== hemi && o !== sol && o !== sol.target) o.visible = false;
-    mundo.luz('#ffffff', 'dia', 'limpo'); mundo.vista(true); furo.value.set(0, 0, -1, 0); bruma.faixa.value.set(900, 1000, 0);
+    renderer.toneMappingExposure = 0; mundo.luz('#ffffff', 'dia', 'limpo'); mundo.vista(true); furo.value.set(0, 0, -1, 0); bruma.faixa.value.set(900, 1000, 0);
     hemi.color.set('#d3e6ff'); hemi.groundColor.set('#96894c'); hemi.intensity = 2.15; sol.color.set('#ffe3b2'); sol.intensity = 2.6;
     sol.target.position.set(0, 0, z0 + LH / 2); sol.target.updateMatrixWorld(); sol.position.set(-60, 75, z0 + LH / 2 - 28); sombrear(-80, 80, 80, -80, 260);
     renderer.setPixelRatio(1); renderer.setSize(c.width, c.height, false); escolherSombras(mundo.fazSombra, cam, new THREE.Vector3().copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; renderer.render(cena, cam);
@@ -1392,7 +1397,7 @@ function passo(dt) {
   const ponto = 28 / 2048; paraLuz.lookAt(luzDe, ZERO, CIMA); deLuz.copy(paraLuz).invert();
   sombraEm.set(olhar.x, 0, olhar.z - (naCapa ? 0 : 2.6)).applyMatrix4(deLuz); sombraEm.x = Math.round(sombraEm.x / ponto) * ponto; sombraEm.y = Math.round(sombraEm.y / ponto) * ponto; sombraEm.applyMatrix4(paraLuz);
   sol.target.position.copy(sombraEm); sol.position.copy(luzDe).add(sombraEm);
-  lampiao.position.copy(mundo.lampiao);
+  lampiao.position.copy(mundo.lampiao); facho.position.copy(mundo.lampiao);
   luzDele.position.set(pe.x + 0.4, 1.5, pe.z + 1.3); luzDele.intensity = 1.15 * THREE.MathUtils.smoothstep(pe.distanceTo(mundo.lampiao), 2, 6); luzDele.distance = 6.5;
   if (periodo === 'noite' && (fase === 'puxando' || fase === 'resultado')) { luzDele.position.copy(camera.position).sub(pos).setLength(3.2).add(pos); luzDele.position.y += 0.6; luzDele.distance = 9; luzDele.intensity = 2.6 * Math.min(1, tf * 1.5 + (fase === 'resultado' ? 1 : 0)); } // a lanterna vira para o peixe
   tremor = Math.max(0, tremor - dt * 0.7);
@@ -1522,12 +1527,12 @@ renderer.setAnimationLoop(() => {
   }
   antes = agora;
   if (!parado && !esperando) adiantarPeixes();
-  if (vitrine.ativa) { if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
+  if (vitrine.ativa) { renderer.toneMappingExposure = 0; if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
   // atrás de uma janela, ou com o jogo largado há um tempo, 30 quadros bastam; com a cena parada, 4
   const calma = esperando || parado ? 240 : ui.aberta() || agora - ultimoToque > 25000 ? 30 : 0;
   if (calma && agora - ultimoDesenho < calma && desenhados > 60 && !aquecendo && !assentando && !preparando) { quadroAntes = agora; return; }
   if (ui.animando() && !provando && !aquecendo && !assentando && !preparando && desenhados > 60) { quadroAntes = agora; return; } // a janela está deslizando: fica o último quadro
-  ultimoDesenho = agora;
+  ultimoDesenho = agora; renderer.toneMappingExposure = tomAgora;
   renderer.shadowMap.needsUpdate = ++quadro % (fase === 'livre' || fase === 'espera' ? 3 : 2) === 0;
   if (renderer.shadowMap.needsUpdate) escolherSombras(mundo.fazSombra, camera, luzDe);
   if (compilando) { quadroAntes = agora; return; }
