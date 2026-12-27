@@ -23,7 +23,7 @@ Atualizado em 26/12/2026, na 0.24.1.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | barco |
-| Nuvem | `nuvem` | amigos no ar no servidor; sem entrega pendente |
+| Nuvem | `nuvem` | amigos no ar; sem entrega pendente. Retomada: seção 0 de `NUVEM.md` |
 | Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
@@ -63,7 +63,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.24.0. Os ramo
 
 ## Comandos
 - **Testar no navegador:** `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
-- **Junção de progresso:** `cd web && npm run teste-juntar`. **Hora:** `npm run teste-relogio`. **Conta de ponta a ponta:** topo de `supabase/testes/ponta_a_ponta.py`.
+- **Junção de progresso:** `cd web && npm run teste-juntar`. **Hora:** `npm run teste-relogio`. **Conta e servidor:** `supabase/testes/rodar.sh` (opções no topo do arquivo).
 - **Robô no navegador** (`ferramentas/robo/`, precisa de Chrome, `pip install playwright pillow` e do jogo montado; fotos em `saida/`):
   - `pescar.py REGIAO`: pesca sozinho e acusa travas e erros. `tutorial.py`: conta nova.
   - `telas.py`: todas as abas e itens. `inicio.py`: abertura, captura e foto.
