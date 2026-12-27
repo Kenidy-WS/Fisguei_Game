@@ -289,6 +289,8 @@ OpenGameArt, licença CC0; conferir a licença na página antes de usar.
 - Pesca, com molinete, água e mordida (node/87279), e trilha de banjo (comment/86182), de Memoraphile, "Just for the Halibut".
 - Rio e pássaros de parque (content/park-ambiences); ondas (content/sea-and-river-wave-sounds); pássaros (content/ambient-bird-sounds); 40 sons de água (rubberduck).
 
+Situação em 26/12: mapas maiores entregues na 0.24.0; sons de moeda esperando a escolha; barco vem na 0.25.0.
+
 ## Pedidos ao Chat Visual, 26/12, 17:16
 Teste da 0.23.0: "o que eu testei tá legal".
 

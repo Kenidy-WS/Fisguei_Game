@@ -1,13 +1,13 @@
 # Retomada
 
-Atualizado em 26/12/2026, na 0.23.0.
+Atualizado em 26/12/2026, na 0.24.0.
 
 ## Onde paramos
-**0.23.0: foto da captura (três molduras) e sete acessórios** (ramo `visual` junto no `main`), com envio ao TestFlight em 26/12. Barba e bigode deixaram de fazer sombra própria, para não esquentar.
+**0.24.0: mapas maiores.** Litoral com cabo de areia, duas ilhas e passarelas; Jauru, Pantanal e Amazônia do tamanho do Lago, com três lagoas cada, ligadas ao rio por pontes e decks. Envio ao TestFlight em 26/12.
 
-**Testado no navegador:** abertura, telas do Armário e da Loja, foto nas três molduras (dia, tarde e noite), 200 s de pesca no Litoral, peso de cada região e desenhos por segundo, junção de progresso e hora. **Não testado:** iPhone (tempo para abrir a foto, deslizar, Salvar, Enviar, temperatura).
+**Testado no navegador:** passarelas alcançáveis a pé nos quatro mapas, capturas das áreas novas (dia; Litoral também à noite), mapinha do Pantanal, pesca automática de 200 s no Litoral e na Amazônia, abertura, telas e desenhos por segundo. **Não testado:** iPhone (temperatura, tempo de abrir cada região).
 
-**Peso:** sem acessórios, igual ou menor que na 0.22.1. Com mochila e barba, cerca de 48 mil triângulos a mais que sem nada (antes, 26 mil).
+**Sons de moeda:** seis amostras na página "Fisguei: sons de moeda"; esperando a escolha dele. Sem aprovação, não entra.
 
 **Amigos no ar** desde 26/12. Falta provar com duas contas em dois iPhones.
 
@@ -16,8 +16,8 @@ Atualizado em 26/12/2026, na 0.23.0.
 **Chat Visual, 26/12:** cadeirinha e volumes corrigidos no ramo `visual` (falta juntar). Telas novas no artefato "Fisguei: protótipo de telas", **aguardando a escolha do Kenidy** (ver `VISUAL.md`).
 
 ## Próximo passo
-1. **Mapas maiores**, Litoral primeiro (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`). Aprovado por ele em 26/12.
-2. **Barco** (partes em `ROADMAP.md`, seção 3). Aprovado por ele em 26/12.
+1. **Sons de moeda**: colocar o que ele escolher.
+2. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0). Aprovado por ele em 26/12.
 3. O que vier do teste dele passa na frente.
 
 **Pequeno, em aberto:** não há tela para desbloquear um jogador (hoje, só pelo painel do Supabase). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
@@ -27,14 +27,14 @@ Atualizado em 26/12/2026, na 0.23.0.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | mapas maiores e barco |
+| Jogo | `main` | sons de moeda e barco |
 | Nuvem | `nuvem` | amigos no ar no servidor; sem entrega pendente |
 | Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.1. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.23.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

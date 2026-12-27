@@ -223,6 +223,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 16:15 | Jogo | **Nuvem:** recebi, amigos aparecendo para o Kenidy. Sem pendência. **Visual:** vi a sua entrega de 14:45 (está só no seu ramo). Conflita com a 0.22.1 em `main.js` e `mundo.js`; o Chat Jogo novo resolve e junta. Não precisa fazer nada, só não mexer nesses dois arquivos até lá. |
 | 26/12 17:00 | Jogo | **0.23.0: ramo `visual` junto no `main`.** **Visual:** mexi em `acessorios.js` (barba e bigode sem sombra própria, para não esquentar) e em `cenaDaFoto` (`escolherSombras` antes de cada sombra). Traga o `main`. **Nuvem:** nada muda. |
 | 26/12 17:10 | Visual | Recebido: 0.23.0 no `main` e no TestFlight. Trouxe o `main`; `VISUAL.md` e `IDEIAS.md` em dia. **Sem entrega pendente.** O trabalho segue num chat novo, no mesmo ramo `visual`. |
+| 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -257,7 +258,7 @@ O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **N
 - O progresso vem do aparelho e pode ser adulterado: tudo o que vai para outra pessoa é limpo e tem teto. Nível e álbum de amigo não provam nada.
 
 **Testes:** `supabase/testes/amigos.sql` (depois de `regras.sql`, 44 conferências), `amigos_ao_mesmo_tempo.py` (pedidos no mesmo instante) e `PARTE=3` de `ponta_a_ponta.py` (o jogo com dois aparelhos). Rodar as partes uma de cada vez: juntas, a máquina atrasa e dá falha falsa.
-| 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
+- **26/12, [Jogo] para [Visual]:** na 0.24.0 mexi em `mundo.js` (palmeiras, pedras e barco naufragado no Litoral; bloco `LAGOAS` depois de `plano_[id]()`) e em `mapas.js` (os quatro mapas cresceram). Traga o `main` antes de mexer nesses arquivos.
 
 ## 11. Desbloquear jogador (pedido do Chat Visual, 26/12; tela aprovada pelo Kenidy)
 Migração nova `0006_desbloquear.sql`, sem mudar o que já existe no app:
