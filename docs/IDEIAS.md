@@ -362,3 +362,4 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | respondido; aguardando a decisão dele |
 | 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |
 | 23:43: juntar o ramo nuvem (login com Google) e enviar ao TestFlight | 0.25.1 |
+| 27/12 00:10: perguntou o que falta para o teste externo e se os termos são necessários já | respondido; aguardando o sim para Apagar conta e link de privacidade |
