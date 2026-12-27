@@ -38,5 +38,5 @@ export function criarMapinha({ mundo, foto, regiao, mapa, pe, rumo, cardume, vis
     caixa.onpointerup = caixa.onpointercancel = (v) => { const tinha = dedos.delete(v.pointerId); solto = 0; if (tinha && !dedos.size && andou <= 6 && v.type === 'pointerup') { const b = caixa.getBoundingClientRect(); toque(pe.x + ox + (v.clientX - b.left - larg / 2) / e, pe.z + oz + (v.clientY - b.top - alt / 2) / e); } };
     return { seguir, centrar() { ox = oz = 0; seguir(); }, zoom(k) { e = Math.max(larg / (extensao(mapa()).x * 2 + 8), Math.min(18, e * k)); seguir(); }, sair() { vivo = false; } };
   }
-  return { montar, esquecer() { feito.id = null; } };
+  return { montar, preparar() { base(); }, esquecer() { feito.id = null; } };
 }

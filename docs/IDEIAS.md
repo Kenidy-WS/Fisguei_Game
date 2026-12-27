@@ -414,3 +414,6 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 - Torneios do jogo e torneios criados por jogadores (públicos ou privados, com código ou link), com nome e critérios de vitória que dá para ligar e desligar.
 - Segunda moeda mais rara (diamante), possivelmente paga, para inscrever e criar torneios.
 - Loja com dinheiro real: baús de diamantes em várias quantidades e pacotes (vara, carretilha, isca), com ofertas semanais. Decidir se usa a moeda atual ou uma nova.
+
+## 27/12 11:20
+- [ ] Começar direto no tutorial e pedir login só no fim (por causa da revisão da Apple). Sugerido: login opcional. **Aguardando a decisão dele.**

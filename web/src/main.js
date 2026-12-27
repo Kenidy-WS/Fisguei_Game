@@ -700,6 +700,9 @@ async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   await emagrecerSombras(() => mundo.fazSombra, folga); renderer.compile(cena, camera); await folga(); const vistas = new Set();
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
   for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
+  // o que só apareceria ao tocar na placa fica pronto aqui: o material sem recorte e a foto do mapinha
+  mundo.vista(false); renderer.compile(cena, camera); mundo.vista(true); await folga();
+  mapinha.preparar();
   passo_(1); await folga();
 }
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
