@@ -382,3 +382,6 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (00:41) Sentar na cadeirinha da varanda, sem cortar o telhado, só observando | 0.25.4: botão Sentar/Levantar, câmera de frente para a casa |
 | (00:51) Guardar a vara (andando, na varanda), sem encher a tela de botões; (00:52) às vezes ele precisa andar com ela | 0.25.4: toque no pescador guarda ou pega; na casa fica guardada; ao lançar volta |
 | (01:06) Em cima, a casa ficava sem telhado e sem parede (print) | 0.25.5: na varanda a casa fica inteira, com câmera de frente; porta do quarto aberta |
+| (27/12 09:22) Telas de criação de conta simples demais e personagem "pelado": usar imagem fixa com cenário pronto e personagem caprichado | [Visual] protótipo com 3 artes, aguardando escolha |
+| (27/12 09:22) Abertura com imagem fixa bem bonita no lugar do vídeo (mais leve) | [Visual] no mesmo protótipo |
+| (27/12 09:22) Cartão de entrar maior; textos de e-mail e código profissionais, sem "não precisa de senha" | [Visual] no mesmo protótipo |

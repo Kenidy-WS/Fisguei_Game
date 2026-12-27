@@ -192,3 +192,8 @@ Ficam na seção 9 de `NUVEM.md`.
 - Menu de três pontos (remover, bloquear, denunciar) em folha de ações, sempre com confirmação. `perguntar()` agora vive em `ui.js`.
 - Lista de bloqueados com desbloquear; estado vazio; código com Copiar.
 - Status online e "Mostrar quando estou online" (aba Amigos e Ajustes) já desenhados, escondidos até o servidor entregar os dados.
+
+## Telas de entrada com imagem fixa (27/12, em aprovação)
+- Protótipo no artefato "Fisguei: protótipo de telas": artes A (dourado), B (dupla) e C (fim de tarde), cartão maior e textos novos.
+- Artes renderizadas do próprio jogo (câmera em volta do pescador, sem poste, balde nem borboleta), cerca de 125 KB cada.
+- Nada entra no jogo antes da escolha do Kenidy.
