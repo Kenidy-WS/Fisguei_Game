@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
 import { erguerArmazem } from './vila.js';
 import { criarRancho, noTerreiro, RANCHO } from './rancho.js';
+import { criarPlacaRancho } from './placa-rancho.js';
 import { decorar } from './festas.js';
 import { criarCaminho } from './caminho.js';
 import { criarAnimais, criarAve, criarBorboleta } from './animais.js';
@@ -604,6 +605,9 @@ function montar(id, festa) {
   if (rancho) {
     for (const [x, z, r] of rancho.solidos) bate(x, z, r);
     portas.push(rancho.porta); grupo.add(rancho.grupo);
+    // o portal com o nome do rancho, entre o rio e o terreiro
+    const placa_ = criarPlacaRancho(), px = 16.2, pz = 2.2, giro = 0.2; placa_.grupo.position.set(px, 0, pz); placa_.grupo.rotation.y = giro; grupo.add(placa_.grupo);
+    for (const [x, z, r] of placa_.solidos) bate(px + x * Math.cos(giro) + z * Math.sin(giro), pz - x * Math.sin(giro) + z * Math.cos(giro), r);
     for (const [x, z, s, i] of [[13, -5, 1.15, 0.3], [25.5, -3.5, 1.3, -0.25], [22.5, -6.5, 1, 0.2], [16.5, -6, 0.9, -0.3], [26.5, 2.5, 1, 0.4]]) coqueiro(x, z, s, i, true);
   }
   // ----- vida nas lagoas dos fundos -----

@@ -181,3 +181,9 @@ Ficam na seção 9 de `NUVEM.md`.
 - Presentes e Sair entram como linhas nas cartelas (`telas-presentes.js`, `telas-conta.js`).
 - Falta: chave "Mostrar quando estou online" (onda 4) e conferir Ajustes com conta ligada.
 
+## Placa do rancho e óculos polarizado no jogo (26/12, 21:18)
+- Aprovados. Placa: portal de duas linhas (`placa-rancho.js`, posta em `mundo.js` junto ao rancho, pilares com colisão).
+- Polarizado com desenho próprio: lente âmbar, armação marrom, cordão azul (`acessorios.js`, `pescador.js`).
+- Minimapa: aprovado com nomes leves (só contorno). Falta escolher vista real ou desenhado.
+- Não testado no iPhone; entrar no rancho pelo portal não foi testado.
+

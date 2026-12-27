@@ -187,7 +187,7 @@ export function criarPescador(cena) {
     if (ela) { TINTA.boca.color.set('#c4465a'); boca_.set('#c4465a'); for (const s of [-1, 1]) m(naCara, bola, corado, V(0.405, -0.105, s * 0.232), V(0.03, 0.042, 0.062), [0, -s * 0.5, 0]).castShadow = false; }
     if (ela && r.cabelo === 'longo') for (const s of [-1, 1]) { m(pelo, bola, fio, V(0.13, -0.36, s * 0.4), V(0.12, 0.4, 0.1), [s * -0.06, 0, 0.1]); m(pelo, bola, fio, V(0.17, -0.72, s * 0.37), V(0.1, 0.17, 0.09)); }
     for (const [c, de] of pintadas) c.color.copy(de.color); if (ela) TINTA.boca.color.copy(boca_);
-    CHAPEUS[r.chapeu](); const usa = acessoriosDe(r); for (const a of r.polarizado && !usa.includes('oculos') ? [...usa, 'oculos'] : usa) acessorios[a]?.(NO_CORPO.includes(a) ? noCorpo : naCara, r.corCabelo); fazerVultos();
+    CHAPEUS[r.chapeu](); const usa = acessoriosDe(r); for (const a of r.polarizado && !usa.includes('oculos') ? [...usa, 'polarizado'] : usa) acessorios[a]?.(NO_CORPO.includes(a) ? noCorpo : naCara, r.corCabelo); fazerVultos();
   }
   cena.add(raiz);
 
