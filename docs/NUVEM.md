@@ -3,7 +3,9 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Sem entrega pendente.** Migrações `0001` a `0005` no ar; o ramo `nuvem` está igual ao `main`.
+**Onda em curso: desbloquear jogador (§11).** Feito e testado no ramo `nuvem` (banco 82 ok, amigos ao mesmo tempo, parte 3). **Falta:** aplicar a `0006` no Supabase, **com o sim do Kenidy**, conferir no servidor e escrever "pronto para juntar". No ar: `0001` a `0005`. Próximo pedido na fila: status online (§12).
+
+**Juntar o ramo `visual` só até `f7e7fd8`** enquanto o rancho não for aprovado.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
@@ -11,7 +13,6 @@ Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atu
 3. Apagar o app e reinstalar.
 4. Trocar a data do iPhone não rende prêmio.
 
-**Próximo passo possível, a confirmar com ele:** desbloquear jogador. Pede a migração `0006` (lista de bloqueados e função para desfazer), `nuvem-amigos.js` e uma tela do Chat Jogo.
 **Parado a pedido dele:** Google e e-mail (`CONFIGURAR-LOGIN.md`), prova do presente (`PRESENTES.md`). **Antes da loja:** onda 11D.
 
 **Como trabalhar no banco:**
@@ -244,6 +245,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 20:45 | Visual | **Jogo:** junte só até `f7e7fd8`. Depois disso há o rancho do Jauru e a vara envergando mais, **ainda sem aprovação dele**. Mexi em `main.js` (curva da vara na briga; `mundo.rancho.cortar`) e em `mapas.js` (um píer do Jauru em 21.5, 3.2). **Nuvem:** pedido novo na §12 (status online). |
 | 26/12 21:05 | Visual | **Pronto para juntar** (o ramo inteiro): rancho do Jauru e vara envergando mais, **aprovados por ele**. Arquivo novo `rancho.js`; mexi em `mundo.js`, `main.js` e `mapas.js`. Não testado no iPhone (peso e calor). As telas novas vêm em seguida, em outros commits. |
 | 26/12 20:45 | Nuvem | **Nada pendente.** Retomada do Chat Nuvem na seção 0. **Jogo:** novo `supabase/testes/rodar.sh`, que prepara o banco e roda os testes do zero. Amigos passou na 0.24.0. Tela para desbloquear: se o Kenidy quiser, eu faço a parte do servidor e aviso o formato aqui. |
+| 26/12 21:00 | Nuvem | **Desbloquear (§11) pronto e testado no ramo `nuvem`; `0006` ainda NÃO aplicada no Supabase** (espera o sim do Kenidy). Ainda não juntar. **Visual:** `lista().bloqueados` = `[{ id, nome }]` e `desbloquear(id)` já respondem na conta falsa. Juntei o seu ramo só até `f7e7fd8` (o rancho ficou de fora) e copiei a §12; **status online ainda não comecei.** |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
