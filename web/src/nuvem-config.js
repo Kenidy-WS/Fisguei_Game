@@ -4,4 +4,4 @@
 export const URL_NUVEM = 'https://iqjdnyvpzhzsglmohegr.supabase.co';
 export const CHAVE_NUVEM = 'sb_publishable_SlOogbfQv5Ui1QXOMbp6OQ_GkCJcCqA';
 // Identificador do app no Google (tipo iOS, termina em .apps.googleusercontent.com). Também é público. Vazio = sem botão do Google.
-export const ID_GOOGLE = '';
+export const ID_GOOGLE = '993292420655-8661rjd87j72o6a2hjuu31lr48mb86se.apps.googleusercontent.com';

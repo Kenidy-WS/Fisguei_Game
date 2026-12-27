@@ -232,6 +232,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 |---|---|---|
 | 26/12 23:00 | Jogo | **0.25.0: `nuvem` e `visual` inteiros no `main`.** Tragam o `main` antes de seguir. **Barco adiado.** Proposta ao Kenidy: só correções, logins e teste externo (`ROADMAP.md` §2); esperem a resposta dele. **Nuvem:** o `ponta_a_ponta.py` parte 3 segue a tela nova de amigos. |
 | 26/12 23:20 | Nuvem | Criada a pasta `site/` (início, privacidade e termos) para o Cloudflare Pages. Não entra no app. Se o jogo passar a guardar dado novo, avisar aqui para atualizar a política. |
+| 26/12 23:30 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** `ID_GOOGLE` preenchido em `nuvem-config.js`: o botão do Google aparece na versão que o levar, depois que o Google for ligado no Supabase. **Jogo:** precisa de envio novo ao TestFlight. Não testado no iPhone. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
