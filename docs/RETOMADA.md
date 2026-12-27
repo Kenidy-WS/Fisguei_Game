@@ -3,13 +3,13 @@
 Atualizado em 27/12/2026, na 0.27.0.
 
 ## Onde paramos
-**0.27.0.** Torneio semanal com jogadores reais (aba Semana: primeiros colocados, classificação completa, denunciar e bloquear; `telas-torneio.js`), ritmo do beta em meio-termo e status online só em Amigos. Testado no robô só o torneio (`torneio.py`) e a junção de progresso. **Não testado no iPhone**, nem com dois jogadores reais.
+**0.27.0.** Torneio semanal com jogadores reais (aba Semana: primeiros colocados, classificação completa, denunciar e bloquear; `telas-torneio.js`), ritmo do beta em meio-termo e status online só em Amigos. Validado por ele no iPhone em 27/12: conta nova do zero, vínculo com conta existente (dados recuperados), troca de contas e torneio com duas contas.
 
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. Kenidy testa a 0.27.0 no iPhone (torneio: `TESTES.md`).
-2. Teste externo do TestFlight: `ROADMAP.md`, seção 2.
+1. Kenidy envia a 0.27.0 para a análise do teste externo (`PUBLICACAO.md`, "Beta externo").
+2. Depois: lag em telas e transições e ajustes visuais.
 
 **Decisão pendente:** cada jogador disputa o mapa sorteado entre os que o nível dele já abriu, então níveis diferentes podem cair em torneios diferentes. Com poucos testadores, convém um mapa único por semana para todos. Perguntar antes de mudar (`torneio` em `regras.js`).
 

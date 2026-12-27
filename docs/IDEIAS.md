@@ -9,6 +9,8 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
+| 27/12 | Lag em algumas telas e transições; ajustes visuais | depois do beta externo |
 | 27/12 | Compras dentro do jogo, com validação no servidor | a desenvolver; `ROADMAP.md`, seção 8 |
 | 27/12 | Quem sai, joga sem conta e entra de novo soma recompensas repetidas | fechar no servidor antes das compras |
 | 26/12 | Tela de termos dentro do jogo, com o mesmo texto de `site/` | a fazer |

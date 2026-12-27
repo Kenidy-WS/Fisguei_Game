@@ -37,11 +37,8 @@ Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daq
 11. Vara: tocar no pescador, andar sem ela, lançar e ver a vara voltar.
 12. Diário: o número aparece na aba certa.
 
-- Conta opcional: jogar sem conta, entrar depois e conferir o progresso; entrar numa conta antiga depois de jogar sem conta; "Já tenho uma conta" na primeira tela.
-
 ## 5. Torneio semanal e ritmo (0.27.0)
-1. Pescar na região do torneio e ver o seu nome na classificação; com duas contas, a ordem pelo peso.
-2. Denunciar e bloquear alguém da classificação.
-3. Na segunda-feira, o prêmio chega em Presentes, sem pagar em dobro pelas marcas.
-4. Ritmo: os primeiros níveis não podem parecer lentos.
-5. A chave de status online aparece só em Amigos.
+1. Denunciar e bloquear alguém da classificação.
+2. Na segunda-feira, o prêmio chega em Presentes, sem pagar em dobro pelas marcas.
+3. Ritmo: os primeiros níveis não podem parecer lentos.
+4. A chave de status online aparece só em Amigos.

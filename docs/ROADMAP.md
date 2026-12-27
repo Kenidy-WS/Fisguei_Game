@@ -45,7 +45,7 @@ Atualizado em 27/12/2026, na 0.27.0. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Social. Perfil público, amigos, dupla | perfil e amigos feitos na 0.22.0; dupla não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Sequência proposta em 26/12 (aguardando o sim dele)
+## 2. Sequência até o teste externo (aprovada em 27/12)
 Sem features novas até o teste externo.
 
 | Ordem | Etapa | Entrega | Quem | Pronto quando |
