@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.24.2';
+export const VERSAO = '0.25.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -55,7 +55,7 @@ export function criarUI(estado, acoes) {
     const cl = acoes.clima(); $('#tempo').innerHTML = cl === 'limpo' ? '' : icone(cl, 26); $('#tempo').hidden = cl === 'limpo';
     marcarDiario();
   }
-  function marcarDiario() { const q = acoes.diario.pendentes(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
+  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
   const botao = $('#btAcao'), ROTULO = { esperar: ['molinete', 'Mexer'], fisgar: ['fisgar', 'Fisgue!'], recolher: ['molinete', 'Segure'], artificial: ['molinete', 'Recolher'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
@@ -122,8 +122,9 @@ export function criarUI(estado, acoes) {
   function abrir(titulo, ...corpo) {
     clearTimeout(fechando); janela.classList.remove('saindo');
     fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); noMenu = false; ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
-    folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) || (titulo === 'Loja' && !janela.classList.contains('baixa')) ? 'firme' : ''; folha.classList.remove('ficha3d');
-    if (janela.classList.contains('baixa') && titulo !== 'Armário' && titulo !== 'Loja') { janela.classList.remove('baixa'); acoes.provador(false); }
+    folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) ? 'firme' : ''; folha.classList.remove('ficha3d');
+    if (janela.classList.contains('baixa') && !folha.dataset.prova) { janela.classList.remove('baixa'); acoes.provador(false); }
+    delete folha.dataset.prova; folha.querySelector('.maisItens')?.remove(); folha.parentElement.querySelector('.acoesSobre')?.remove();
     if (vendo && !entrando) { vendo = false; janela.classList.remove('palco'); acoes.fecharVitrine(); }
     const volta = voltaPara; voltaPara = null; const eraTitulo = !janela.hidden && folha.querySelector('h2')?.textContent;
     const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 20));
@@ -136,7 +137,7 @@ export function criarUI(estado, acoes) {
     const antes = folha.querySelector('.corpo'), manter = !janela.hidden && folha.querySelector('h2')?.textContent === titulo && !rumo ? antes?.scrollTop : 0, tiraX = folha.querySelector('.abas.rolar')?.scrollLeft || 0;
     // de uma janela para outra o conteúdo desliza: para a frente vem da direita, para trás vem da esquerda
     if (eraTitulo && eraTitulo !== titulo) { area.classList.add(rumo < 0 ? 'vemEsq' : rumo > 0 || volta ? 'vemDir' : 'vemCima'); cab.querySelector('h2').classList.add('surge'); }
-    else if (eraTitulo && rumo) for (const c of area.children) if (!c.matches('.abas,.balcao')) c.classList.add('surge'); // trocar de aba: nada desliza, só o conteúdo aparece
+    else if (eraTitulo && rumo) for (const c of area.children) if (!c.matches('.abas,.balcao,.saldo')) c.classList.add('surge'); // trocar de aba: nada desliza, só o conteúdo aparece
     rumo = 0; folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
   function fechar() {
@@ -161,6 +162,13 @@ export function criarUI(estado, acoes) {
       l.append(b);
     }
     return l;
+  }
+  /** Folha pequena de ações por cima da janela. Some ao tocar fora ou quando a tela muda. opcoes: [texto, fn, parado, classe] ou um elemento pronto. */
+  function perguntar(titulo, opcoes, texto) {
+    const fundo = el('div', 'acoesSobre'), c = el('div'); c.append(el('h3', null, titulo)); if (texto) c.append(el('p', 'detalhe centro', texto));
+    for (const o of opcoes) { if (!Array.isArray(o)) { c.append(o); continue; } const [rotulo, fn, parado, cls = 'principal'] = o, b = html('button', cls, rotulo); b.disabled = !!parado; b.onclick = () => { som.toque(); fundo.remove(); fn(); }; c.append(b); }
+    const nao = el('button', 'secundario', 'Cancelar'); nao.onclick = () => { som.toque(); fundo.remove(); }; c.append(nao);
+    fundo.append(c); fundo.onclick = (e) => { if (e.target === fundo) fundo.remove(); }; folha.parentElement.append(fundo); return fundo;
   }
   function abas(lista, atual, fn, parado) {
     const a = el('div', 'abas');
@@ -221,25 +229,29 @@ export function criarUI(estado, acoes) {
     const b = html('button', 'linha' + (perigo ? ' perigo' : ''), `${icone(ic, 24)}<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b><i class="seta"></i>`);
     b.onclick = () => { som.toque(); fn(); }; return b;
   }
+  // Ajustes: letras e linhas maiores, em cartelas sem subtítulo
+  const cartela = (...linhas) => { const c = el('div', 'cartela aj'); c.append(...linhas); return c; };
+  const maior = (g) => { g.querySelector('.cartela').classList.add('aj'); return g; };
   function abrirAjustes() {
-    abrir('Ajustes', ...telas.atalhoConta(), ...telas.atalhoPresentes(),
-      grupo('Preferências',
-        porta('peixe', 'Jogo', 'Modo de pesca, minimapa, festas e iluminação', ajustesJogo),
-        porta('som', 'Som e vibração', estado.som ? 'Volume dos efeitos e do ambiente' : 'Som desligado', ajustesSom),
-        porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos)),
-      grupo('Ajuda',
-        porta('ajuda', 'Como jogar', 'Regras e dicas', () => abrirGuia()),
-        porta('missoes', 'Relatar um problema', 'Copia os dados técnicos do jogo', abrirRegistro)),
-      ...telas.saida(), el('p', 'detalhe centro', `Versão ${VERSAO}`));
+    const presentes = telas.atalhoPresentes();
+    abrir('Ajustes', ...telas.atalhoConta(), ...telas.atalhoOnline(abrirAjustes),
+      cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa, festas e luz', ajustesJogo),
+        porta('som', 'Som e vibração', estado.som ? 'Volumes' : 'Som desligado', ajustesSom),
+        porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos),
+        ...presentes),
+      cartela(porta('ajuda', 'Como jogar', 'Regras e dicas', () => abrirGuia()),
+        porta('missoes', 'Relatar um problema', 'Copia os dados técnicos do jogo', abrirRegistro),
+        ...telas.saida()),
+      el('p', 'detalhe centro', `Versão ${VERSAO}`));
   }
   function ajustesJogo() {
-    abrir('Jogo', comVolta(abrirAjustes), grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.')),
-      grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
+    abrir('Jogo', comVolta(abrirAjustes), maior(grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.'))),
+      maior(grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
         chave('presente', 'Tema das festas', 'temaFesta', () => { acoes.tema(); ajustesJogo(); }, 'Enfeites de Natal e das outras datas. Os prêmios do evento continuam.'),
-        escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.')));
+        escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.'))));
   }
   function ajustesSom() {
-    abrir('Som e vibração', comVolta(abrirAjustes), grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica')), grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga')));
+    abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))));
   }
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
@@ -248,7 +260,7 @@ export function criarUI(estado, acoes) {
   }
   function abrirAvisos(recusado = false) {
     const liga = (titulo, texto, valor, fn, apagada) => { const l = html('div', 'linha' + (apagada ? ' apagada' : ''), `<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b>`), b = el('button', 'chave' + (valor ? ' ligada' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-label', titulo); b.setAttribute('aria-checked', !!valor); b.disabled = !!apagada; b.onclick = () => { som.toque(); fn(!valor); }; l.append(b); return l; };
-    const A = estado.avisos, partes = [comVolta(abrirAjustes), grupo('Geral', liga('Permitir notificações', '', A.ligado, ligarAvisos)), grupo('Receber sobre', ...TIPOS.map(([id, nome, texto]) => liga(nome, texto, A[id], (v) => { A[id] = v; acoes.mudou(); marcar(estado); abrirAvisos(); }, !A.ligado))), el('p', 'detalhe centro', 'No máximo uma por dia, entre 9h e 20h, e nenhuma nos dias em que você já jogou.')];
+    const A = estado.avisos, partes = [comVolta(abrirAjustes), maior(grupo('Geral', liga('Permitir notificações', '', A.ligado, ligarAvisos))), maior(grupo('Receber sobre', ...TIPOS.map(([id, nome, texto]) => liga(nome, texto, A[id], (v) => { A[id] = v; acoes.mudou(); marcar(estado); abrirAvisos(); }, !A.ligado)))), el('p', 'detalhe centro', 'No máximo uma por dia, entre 9h e 20h, e nenhuma nos dias em que você já jogou.')];
     if (recusado) { const b = html('button', 'principal', 'Abrir Ajustes do iPhone'); b.onclick = () => { som.toque(); abrirAjustesDoIphone(); }; partes.splice(1, 0, el('p', 'detalhe centro', 'As notificações do Fisguei estão bloqueadas no iPhone. Ative nos Ajustes do aparelho.'), b); }
     abrir('Notificações', ...partes);
     if (A.ligado && !recusado) perguntar(false).then((r) => { if (r === 'nao' && folha.querySelector('h2')?.textContent === 'Notificações') abrirAvisos(true); });
@@ -283,20 +295,20 @@ export function criarUI(estado, acoes) {
     abrir('Relatar um problema', comVolta(abrirAjustes), el('p', 'detalhe centro', 'Copie os dados abaixo e envie junto com a descrição do problema.'), b, el('pre', 'registro', tudo));
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
 
   // ----- menu fixo -----
-  const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 50], ['camisa', 'Armário', () => telas.armario(), 'visual', 50], ['loja', 'Loja', () => telas.loja(), 'loja', 50], ['album', 'Álbum', () => telas.album(), 'album', 62], ['mapa', 'Mapa', abrirRegioes, 'mapa', 62]];
+  const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 56], ['viveiro', 'Viveiro', () => telas.viveiro(), 'viveiro', 56], ['camisa', 'Itens', () => telas.armario(), 'visual', 56], ['loja', 'Loja', () => telas.loja(), 'loja', 56], ['amigos', 'Amigos', () => telas.abrirAmigos(), 'amigos', 48], ['album', 'Álbum', () => telas.album(), 'album', 66], ['mapa', 'Mapa', abrirRegioes, 'mapa', 66]];
   $('#menu').prepend(...MENU.map(([ic, nome, fn, id, tam], n) => {
     const b = html('button', null, `${placa(ic, tam, n)}<span>${nome}</span>`); b.dataset.menu = id;
     b.onclick = () => { som.toque(); fn(); };
     return b;
   }));
-  const btIsca = html('button', null, `${placa('iscas', 62, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
+  const btIsca = html('button', null, `${placa('iscas', 66, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
@@ -419,7 +431,7 @@ export function criarUI(estado, acoes) {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();
       const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Continuar pescando');
       sim.onclick = () => { som.toque(); telas.armario('corpo'); }; nao.onclick = () => { som.toque(); fechar(); };
-      c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, no Armário.'), sim, nao); abrir('Seu pescador', c);
+      c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, em Itens.'), sim, nao); abrir('Seu pescador', c);
     },
     /** Posição do sinal sobre a boia e tempo que resta para fisgar (1 a 0). */
     sinal(x, y, resta) {
@@ -469,7 +481,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
         janela.hidden = true; janela.classList.remove('saindo'); Promise.resolve(trocar()).then(() => setTimeout(() => { v.classList.add('saindo'); som.arremesso(); setTimeout(() => { v.hidden = true; }, 720); }, Math.max(400, 2300 - (performance.now() - inicio))));
       }, 760);
     },
-    captura: telas.captura, brindes: telas.brindes, loja: (balcao) => telas.loja('tralha', balcao),
+    captura: telas.captura, brindes: telas.brindes, loja: (balcao) => telas.loja('', balcao),
     /** Novidades no bilhete: missão, conquista, objeto. Um de cada vez. */
     faixa(lista) { for (const p of lista) recados.bilhete({ titulo: p.titulo, texto: p.texto, ic: p.titulo === 'Conquista' ? 'medalha' : 'certo', diario: true }); topo(); },
     bilhete: (r) => recados.bilhete(r),
@@ -477,7 +489,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     recados(dt, fase, cena) {
       if (!recados.ativo()) return;
       recados.animar(dt, () => {
-        const c = cena(), L = innerWidth, A = innerHeight, t = $('#topo').offsetTop - 6, livre_ = fase === 'livre'; c.alto = t + (livre_ ? 58 : 14); c.telas = livre_ ? [[0, 0, 104, t + 214], [L - 74, A - 340, L, A], [0, A - 116, L, A]] : [[0, A - 312, L, A]];
+        const c = cena(), L = innerWidth, A = innerHeight, t = $('#topo').offsetTop - 6, livre_ = fase === 'livre'; c.alto = t + (livre_ ? 58 : 14); c.telas = livre_ ? [[0, 0, 104, t + 214], [L - 68, t + 50, L, t + 126], [L - 80, A - 420, L, A], [0, A - 116, L, A]] : [[0, A - 312, L, A]];
         const b = recados.ocupa(); if (b) c.telas.push(b); return c;
       }, janela.hidden && ['livre', 'arremesso', 'espera'].includes(fase));
     },

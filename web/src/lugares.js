@@ -128,6 +128,7 @@ export function povoar(id, c) {
     if (mapa.d(x, z) > -(r * 0.8 + recuo) || naDoca(mapa, x, z, r + 0.6)) return false;
     for (let a = 0; a < 6.28; a += 0.5236) if (mapa.d(x + Math.cos(a) * r, z + Math.sin(a) * r) > -0.5) return false;
     if (Math.hypot(x - A.x, z - A.z) < r + 4 || portas.some((p) => Math.hypot(x - p[0], z - p[1]) < r + 1)) return false;
+    if (reservas.some((q) => Math.hypot(x - q[0], z - q[1]) < r + q[2])) return false; // o rancho já tem dono
     return !solidos.some((s) => Math.hypot(x - s[0], z - s[1]) < r + s[2] + 0.5) && !postos.some((p) => Math.hypot(x - p[0], z - p[1]) < r + p[2] + afasta);
   };
   for (const tipo of [...(PLANO[id] || []), ...Array(MATAS[id] || 0).fill('mata')]) {

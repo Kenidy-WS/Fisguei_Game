@@ -59,11 +59,11 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Varas:** 5 modelos, cada um com forma própria. A pintura muda só as cores.
 - **Tralha:** linha, molinete, anzol, boia e caixa de iscas, graus 0 a 5. Cada peça mexe em uma coisa. `DUREZA` faz o peixe puxar mais em região adiantada; é aí que a tralha pesa.
 - **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): 10% a mais de XP. Abre onde ele lança e fica no cenário. Ele continua sentado depois de recolher; só levanta para andar ou mostrar o peixe. Andar até 5 unidades não mexe nela; mais que isso, ela é recolhida. Novo lançamento: ela vem para onde ele está. O botão embaixo do minimapa só existe com ela aberta e serve para guardar; volta em Armário > Pesca > Equipamento.
-- **Loja vende, Armário veste o que já é seu.** Loja: Varas, Equipamento, Iscas, Roupas. Armário: Roupa, Aparência, Pesca.
+- **Loja vende, "Itens" usa o que já é seu.** Loja em vitrine: Varas, Equipamentos, Iscas, Vestuário. Meus itens: Equipamentos, Vara, Vestuário, Pessoa. Viveiro tem tela e botão próprios.
 - **Roupa é um conjunto de cor fixa: outra cor é outra roupa** (decisão dele, 25/12). Trocam de cor só as peças lisas: chapéu, pintura da vara e boia. Pele, cabelo e cor do cabelo são livres.
 - **Acessórios se combinam por lugar:** rosto, olhos, pescoço e costas (`LUGAR` em `roupas.js`). Tocar de novo tira. O polarizado conta como óculos. Toda marca de "Em uso" sai de `usando()`.
 - **Pescadora:** corpo e rosto próprios, remodelados das mesmas peças (`feminina` em `pescador.js`), com cabelo longo ao escolher. Toda roupa serve nos dois.
-- **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre no Armário > Aparência.
+- **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre em Itens > Pessoa.
 - **Peixes em mais de uma região** (`tambem` em `peixes.js`): dourado, pintado, piraputanga e pacu também vivem no Jauru; cachara e pacu, também no Pantanal. Contam no álbum da região de origem.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
 - **Curva:** `xpNecessario` é reta até o nível 4 e depois sobe mais. Tralha graus 3 a 5: 1.100, 3.400 e 8.500.

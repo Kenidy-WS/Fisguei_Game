@@ -1,0 +1,31 @@
+# Testes pendentes no iPhone
+
+Atualizado em 26/12/2026, na 0.25.0. Lista única: ao validar, apague o item daqui.
+
+## 1. Telas e jogo (0.23.0 a 0.25.0)
+1. Lançamento longo, para a outra margem: a câmera mostra você e o peixe.
+2. Loja, Meus itens, Perfil, Viveiro, Ajustes e os botões novos da tela principal.
+3. Rancho no Jauru: entrar, andar, sombra e placa "Recanto do Guerreiro".
+4. Minimapa em vista real, ampliado e ao trocar de região.
+5. Vara envergando na briga.
+6. Mapas maiores: andar até as ilhas e lagoas; pontes, construções e bosques.
+7. Foto da captura: molduras, Salvar e Enviar. Mochila e barba juntas.
+8. Cadeirinha: abrir, guardar e o aviso mais baixo.
+9. Óculos polarizado e isca especial (ícone, brilho na boia).
+10. Desligar o "Tema das festas".
+
+## 2. Som
+1. Boia, isca artificial, volume da mira, do arremesso e da beliscada.
+2. Trilha começando em cerca de 1 segundo.
+
+## 3. Peso
+1. Calor e fluidez em 15 minutos seguidos, principalmente Litoral e rancho.
+2. Tempo de abrir o jogo e de entrar em cada mapa.
+
+## 4. Conta e amigos
+1. Duas contas em dois iPhones: pedir, aceitar, ver álbum, remover, bloquear e desbloquear.
+2. Status online, e esconder o status.
+3. Modo avião: pescar sem internet, voltar e ver subir.
+4. Apagar o app e reinstalar: o progresso volta.
+5. Trocar a data do iPhone não rende prêmio.
+6. Conta nova do zero: tutorial até o primeiro peixe.

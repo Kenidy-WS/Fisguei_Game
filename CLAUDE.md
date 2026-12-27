@@ -8,7 +8,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 3. Para envio à Apple, ler `docs/PUBLICACAO.md`.
 4. Há três chats no projeto: **Jogo** (`main`), **Nuvem** (`nuvem`) e **Visual** (`visual`). Ler `docs/NUVEM.md` (divisão de arquivos, contrato e recados) e assinar os commits com `[Jogo]`, `[Nuvem]` ou `[Visual]`.
 5. Se `docs/RETOMADA.md` apontar uma decisão pendente do Kenidy, perguntar antes de implementar.
-6. `docs/historico/` é só consulta: não é regra atual.
+6. `docs/historico/` é só consulta: não é regra atual. Testes pendentes no iPhone: `docs/TESTES.md`.
 
 ## Como trabalhar
 - Responder em português, tratando por "você", de forma direta (leitura no celular).

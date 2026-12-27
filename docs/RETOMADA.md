@@ -3,37 +3,29 @@
 Atualizado em 26/12/2026, na 0.24.2.
 
 ## Onde paramos
-**0.24.2: câmera no lançamento longo** (bug dele, com foto): na espera, fisgada e briga ela afasta até caber o pescador e o peixe (`caberOsDois` em `main.js`) e reaproxima conforme o peixe chega. Testado no robô (Jauru, Lago, Pantanal); falta ver no iPhone.
+**0.25.0: ramos `nuvem` e `visual` juntos no `main`.** Telas novas (botões, Loja em vitrine, Meus itens, Perfil, Viveiro, Amigos em três abas, Ajustes), rancho do Jauru com a placa "Recanto do Guerreiro", minimapa em vista real, óculos polarizado, vara envergando mais, desbloquear jogador (`0006`) e status online (`0007`). Inclui os ajustes da 0.24.1 e da 0.24.2.
 
-**0.24.1: ajustes do teste dele na 0.24.0.** Menos pontes em Jauru, Pantanal e Amazônia (ficam os cruzamentos longos); lugares montados (`lugares.js`) e bosques nas áreas vazias; botão "Tema das festas" nos Ajustes; isca especial com ícone próprio, bolinha dourada e estrelinhas na boia; sons `ploc_grave` (boia) e `ploc_duplo` (artificial), escolhidos por ele; trilha começando em cerca de 1 s; aviso da cadeirinha mais baixo. Moeda: fica o som antigo. Envio ao TestFlight em 26/12.
-
-**Testado no navegador:** caminho a pé nos mapas sem as pontes, capturas dos lugares, botão das festas, ícones, estrelinhas, telas, pesca automática no Litoral e em Jauru, desenhos por segundo, tempo da trilha. **Não testado:** iPhone (som, volume, temperatura).
-
-**Amigos no ar** desde 26/12. Falta provar com duas contas em dois iPhones.
-
-**Ele ainda não testou com calma** a 0.21.3 em diante.
-
-**Chat Visual, 26/12:** cadeirinha e volumes corrigidos no ramo `visual` (falta juntar). Telas novas no artefato "Fisguei: protótipo de telas", **aguardando a escolha do Kenidy** (ver `VISUAL.md`).
+**Testado no navegador:** telas (110 toques), amigos com conta falsa e ponta a ponta com dois aparelhos, banco (91 conferências), junção de progresso, relógio, pesca automática em Jauru, tutorial de conta nova, desenhos por segundo. **Não testado:** iPhone. A lista está em `TESTES.md`.
 
 ## Próximo passo
-1. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0), primeiro no Litoral e talvez no Lago (mapa com muita ponte é ruim de navegar). Aprovado por ele em 26/12.
-2. O que vier do teste dele passa na frente.
+1. Kenidy testa a 0.25.0 (`TESTES.md`).
+2. **Proposta feita a ele em 26/12, aguardando resposta:** parar features novas, corrigir bugs, fechar os logins e abrir o teste externo (`ROADMAP.md`, seção 2).
 
-**Pequeno, em aberto:** a tela para desbloquear um jogador é do Chat Visual (o servidor já faz: `0006`). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
+**Barco: adiado por ele** (26/12, 22:02).
 
 **Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
 
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | barco |
-| Nuvem | `nuvem` | amigos no ar; sem entrega pendente. Retomada: seção 0 de `NUVEM.md` |
-| Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
+| Jogo | `main` | correções do teste dele |
+| Nuvem | `nuvem` | tudo no `main`; próximo: Google e e-mail, quando ele liberar |
+| Visual | `visual` | tudo no `main`; sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.24.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.24.2. Os ramos `ensaio-nuvem` e `prova` são estudos antigos, fora do `main`.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

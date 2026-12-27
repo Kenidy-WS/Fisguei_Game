@@ -162,7 +162,7 @@ export function telasDaConta(kit, telas) {
     /** Mostra a entrada no lugar da capa, se este aparelho ainda não tem conta. */
     entrada: () => { if (!ligada() || !nuvem.precisaEntrar()) return false; entrada(); return true; }, selo,
     atalhoConta: () => (ligada() ? [cartaoConta()] : []),
-    saida: () => (ligada() ? [grupo('Sessão', porta('sair', 'Sair ou trocar de conta', '', () => sair(abrirAjustes)))] : []),
+    saida: () => (ligada() ? [porta('sair', 'Sair ou trocar de conta', '', () => sair(abrirAjustes))] : []),
     contaMudou() {
       document.querySelectorAll('.seloConta').forEach(pintarSelo);
       // o servidor ligou ou desligou uma forma de entrar com esta tela aberta

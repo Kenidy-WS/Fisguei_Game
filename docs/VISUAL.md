@@ -22,21 +22,26 @@ Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, l
 
 Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
 
-## Situação em 26/12/2026, 17:10
-**Tudo o que ele pediu ao Visual está no jogo e no TestFlight, na 0.23.0.** Sem entrega pendente e sem pedido aberto. A última entrega foi a foto da captura, com três molduras, e os sete acessórios.
+## Telas aprovadas entrando no jogo (26/12, 20:57)
+- Onda 2 (botões, Loja em vitrine, Meus itens): no ramo `visual`. Testado com `ferramentas/robo/telas.py` (110 toques, sem falha) e capturas; não testado no iPhone.
+- Botões: Loja, Itens, Viveiro e Diário à direita; Amigos no alto, só com o recurso ligado. O óculos polarizado é vendido e usado em Vestuário > Acessórios.
+- Diferenças do protótipo, para não perder informação: as varas mantêm as barras de Força, Rapidez e Reflexo; pinturas e boias ficam em abas dentro de Varas.
+- Falta: Ajustes, Perfil, Viveiro, Amigos e status online.
 
-**Próximo trabalho:** o que vier do teste dele no iPhone. O Chat Jogo segue com mapas maiores (Litoral primeiro) e depois o barco; os dois mexem em `mundo.js`, então traga o `main` antes de tocar nesse arquivo.
+## Rancho do Jauru e vara (26/12, noite): aprovados às 20:57
+Ajuste pedido ao aprovar: mais afastado do rio (`RANCHO.z = -4.6`), terreiro livre até perto da água.
+- `web/src/rancho.js`: o rancho de verdade dele, feito pela foto (a foto **não** vai para o repositório). Planta corrigida por ele (20:46): varanda **só na frente**, com as portas dos dois quartos; porta de entrada e pergolado na **lateral esquerda**; uma janela em cada lateral. O conjunto é girado (`GIRO`) para a câmera ver a quina, como na foto. Veio de madeira gerado no aparelho (`veio()`), sem arquivo. Duas malhas, cerca de 78 mil triângulos.
+- Ele recusou o primeiro: “com cara de bloco”. Pediu mais detalhe, principalmente na madeira.
+- Entrar: o andar de cima, o ripado da frente e da esquerda e o teto do pergolado somem quando ele está dentro, atrás ou sob o pergolado (`cobre`/`cortar`). Cadeiras não travam o caminho. O andar de cima é só visual.
+- Vara: `curva` na briga passou de `0.25 + tensao*0.75` para `0.3 + tensao*1.45` (+0.2 no salto), e a ponta desce mais no puxão forte (`varas3d.js`).
+- Testado no navegador (capturas, caminho até dentro da casa, robô das telas). Não testado no iPhone nem o aquecimento.
 
-**Falta ver no iPhone:**
-1. Foto: tempo para abrir, deslizar entre as molduras, Salvar e Enviar.
-2. Quadros por segundo e temperatura com mochila e barba juntas. Se pesar, reduzir primeiro essas duas.
-3. Passagem do carregamento para o início, sem travar.
-4. Entrada no mapa. No Jauru, a câmera passa entre folhas de palmeira; se incomodar, desviar o caminho.
-5. Alinhamento de linha, boia, anzol, isca e peixe na captura.
-6. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
-7. Quadros por segundo no Litoral.
+- Protótipo: cada tela tem “Aprovo / Ajustar”, observação e “Copiar minhas escolhas” (pedido dele).
 
-Em pausa: cor trocável de roupa.
+## Situação na 0.25.0
+**Tudo o que ele aprovou está no jogo** (Chat Jogo juntou o ramo em 26/12). Sem entrega pendente. O que falta ver no iPhone está em `TESTES.md`.
+
+Pedido ainda em aberto: povoar melhor o resto dos mapas (26/12, 20:35; a 0.24.1 fez parte). Em pausa: cor trocável de roupa e barco.
 
 ## Direção (decisão do Kenidy, 25/12)
 - Desenho bonito, **não realismo**, inclusive no pescador e nos peixes. Colorido e aconchegante.
@@ -152,3 +157,38 @@ Capturas no navegador para avaliar o visual: `ferramentas/visual/LEIAME.md`. Rob
 
 ## Recados
 Ficam na seção 9 de `NUVEM.md`.
+
+## Protótipo: placa do rancho, minimapa e óculos (26/12, aguardando aprovação)
+- Artefato "Fisguei: protótipo de telas", abas Placa, Minimapa e Óculos. Nada disso está no jogo.
+- Placa "Recanto do Guerreiro": portal (alta) ou placa baixa.
+- Minimapa: vista real (foto de cima, um desenho extra por região) ou mapa desenhado; nomes para Armazém e rancho.
+- Óculos: desenho próprio para o polarizado (âmbar, cordão azul) ou um item só.
+- Peso no iPhone não medido.
+
+## Onda 2 concluída: Ajustes (26/12)
+- Cartelas sem subtítulo na tela principal; títulos 19 px, explicações 15 px, linhas de 64 px, ícones de 32 px. Telas internas com as mesmas medidas (classe `.cartela.aj`).
+- Presentes e Sair entram como linhas nas cartelas (`telas-presentes.js`, `telas-conta.js`).
+- Falta: chave "Mostrar quando estou online" (onda 4) e conferir Ajustes com conta ligada.
+
+## Placa do rancho e óculos polarizado no jogo (26/12, 21:18)
+- Aprovados. Placa: portal de duas linhas (`placa-rancho.js`, posta em `mundo.js` junto ao rancho, pilares com colisão).
+- Polarizado com desenho próprio: lente âmbar, armação marrom, cordão azul (`acessorios.js`, `pescador.js`).
+- Minimapa: aprovado em vista real, com nomes só de contorno.
+- Não testado no iPhone; entrar no rancho pelo portal não foi testado.
+
+## Minimapa em vista real no jogo (26/12, 21:24)
+- `fotoDoMapa()` em `main.js` desenha o cenário de cima uma vez por região (dia, tempo limpo); `mapinha.js` usa essa foto e escreve os nomes no mapa ampliado.
+- Testado no computador (Jauru de dia e litoral à noite; a luz volta certa). No iPhone falta medir a pausa ao trocar de região e conferir as sombras.
+
+
+## Onda 3 concluída: Perfil e Viveiro (26/12)
+- Perfil cabe numa tela: identidade (avatar abre as molduras, lápis no nome, título), maior peixe em cartão pequeno, vitrine com as 5 conquistas mais altas e a próxima, números, barras por região, atalhos Objetos e Estatísticas.
+- "Dias de pesca" no lugar de "dias seguidos": o jogo não guarda sequência de dias, e criar exigiria mexer no `nuvem-juntar.js`.
+- Viveiro saiu do perfil: aquário com peixes nadando, rendimento do dia e grade de 8 vagas, sem rolagem. Tocar no peixe abre Trocar ou Retirar (`.acoesSobre`).
+- `fotoPeixe(..., { solto: true })` gera o peixe sem fundo (PNG); as outras fotos seguem em JPEG.
+
+## Onda 4 concluída: Amigos (26/12)
+- Três abas (Amigos, Pedidos, Adicionar) com o número de pedidos. Abre em Pedidos quando há pedido novo. Sem seta de voltar: Amigos não passa mais pelo Perfil.
+- Menu de três pontos (remover, bloquear, denunciar) em folha de ações, sempre com confirmação. `perguntar()` agora vive em `ui.js`.
+- Lista de bloqueados com desbloquear; estado vazio; código com Copiar.
+- Status online e "Mostrar quando estou online" (aba Amigos e Ajustes) já desenhados, escondidos até o servidor entregar os dados.

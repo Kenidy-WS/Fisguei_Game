@@ -1,26 +1,32 @@
-"""Clica em todas as abas e itens do Armário e das Roupas da Loja; confere seleção, deslize, recolher a linha e cadeirinha."""
+"""Clica em todas as abas e itens de Meus itens e da Loja; confere seleção, voltar, recolher a linha e cadeirinha."""
 from jogo import *
 from PIL import Image
 fs=[]
 def f(j,n,ms=900): j.foto(n,ms); fs.append(n)
 gr=["acessorio:"+x for x in "barba bigode colar lenco mochila oculos remo".split()]+["chapeu:palha","chapeu:gorro","corChapeu:#3f8a45","boia:#f2b441","vara:rio","camisa:#c23b3b|xadrez|#3a1f1a","colete:#8a3b24","calca:#3f6c9e"]
 j=Jogo(estado(regiao='pantanal',luz='noite',moedas=62000,guardaRoupa=gr,varas=[0,1,2],equip={"polarizado":True,"cadeira":True}))
-P="""(async()=>{const espera=(n)=>new Promise(r=>setTimeout(r,n)),R=[];const ab=()=>[...document.querySelectorAll('#folha .abas')],vis=(s)=>[...document.querySelectorAll(s)];
-const clica=async(b)=>{b.click();let m=0;for(let i=0;i<6;i++){await espera(35);for(const a of ab()){const x=a.getBoundingClientRect();m=Math.max(m,Math.abs(x.left-(innerWidth-x.width)/2)*(a.closest('.balcao')?0:1))}}return Math.round(m)};
-let falhas=0,cliques=0,mexe=0;
-const itens=async(onde)=>{const n=vis('#folha .roupa').length;for(let i=0;i<n;i++){const b=vis('#folha .roupa')[i],nome=b.querySelector('b').textContent;const antes=b.classList.contains('sel');await clica(b);cliques++;const s=vis('#folha .roupa.sel').map(x=>x.querySelector('b').textContent);const ac=vis('#folha .abas.rolar .sel')[0].textContent==='Acessórios'&&onde==='A';
- if(ac?s.includes(nome)===antes&&nome!=='Nenhum':!(s.length===1&&s[0]===nome)){falhas++;R.push([onde,nome,antes,s])}
- if(ac)R.push(nome+' => '+s.join('+'))}};
-for(const T of ['Armário','Loja']){[...document.querySelectorAll('#menu button')].find(b=>b.innerText.includes(T)).click();await espera(500);
- if(T==='Loja'){vis('#folha .abas button').find(b=>b.textContent==='Roupas').click();await espera(400)}
- const g=T==='Armário'?['Roupa','Aparência','Pesca']:['x'];
- for(const G of g){if(G!=='x')mexe=Math.max(mexe,await clica(vis('#folha .grupos button').find(b=>b.textContent===G)));
-  const t=vis('#folha .abas.rolar button').map(b=>b.textContent);for(const q of t){const m=await clica(vis('#folha .abas.rolar button').find(b=>b.textContent===q));mexe=Math.max(mexe,m);const s=vis('#folha .abas.rolar .sel').map(b=>b.textContent);if(s.length!==1||s[0]!==q){falhas++;R.push(['aba',q,s])}await itens(T[0])}}
- document.querySelector('.fechar').click();await espera(500)}
-return JSON.stringify({cliques,falhas,mexe,R})})()"""
+P="""(async()=>{const espera=(n)=>new Promise(r=>setTimeout(r,n)),R=[];const vis=(s)=>[...document.querySelectorAll(s)];let falhas=0,cliques=0;
+const bt=(sel,t)=>vis(sel).find(b=>b.textContent.includes(t)),clica=async(b)=>{if(!b){falhas++;R.push('botao ausente');return}b.click();cliques++;await espera(220)};
+const nomes=()=>vis('#folha .roupa').map(b=>b.querySelector('b').textContent);
+const itens=async(onde,aces)=>{const l=nomes();for(const nome of l){const b=vis('#folha .roupa').find(x=>x.querySelector('b').textContent===nome),antes=b.classList.contains('sel');await clica(b);const s=vis('#folha .roupa.sel').map(x=>x.querySelector('b').textContent);
+ if(aces&&onde==='itens'?s.includes(nome)===antes&&nome!=='Nenhum':!s.includes(nome)){falhas++;R.push([onde,nome,antes,s])}}};
+const cores=async()=>{const n=vis('#folha .paleta .cor').length;for(let i=0;i<n;i++){await clica(vis('#folha .paleta .cor')[i]);if(!vis('#folha .paleta .cor')[i]?.classList.contains('sel')){falhas++;R.push(['cor',i])}}};
+await clica(bt('#menu button','Itens'));
+await clica(bt('#folha .comIcone button','Vestuário'));
+for(const sub of ['Roupas','Chapéus','Acessórios']){await clica(bt('#folha .abas button',sub));await itens('itens',sub==='Acessórios')}
+await clica(bt('#folha .comIcone button','Pessoa'));await itens('pessoa');await cores();
+await clica(bt('#folha .comIcone button','Vara'));const nv=vis('#folha .fileira button:not(:disabled)').length;if(nv){await clica(vis('#folha .fileira button:not(:disabled)')[0])}
+await clica(bt('#folha .comIcone button','Equipam'));for(let i=0;i<2;i++)await clica(vis('#folha .chave')[0]);
+await clica(vis('#folha .fechar')[0]);await espera(400);
+await clica(bt('#menu button','Loja'));
+for(const c of ['Varas','Equipamentos','Iscas']){await clica(bt('#folha .ladr',c));await clica(vis('#folha .volta')[0]);if(vis('#folha .ladr').length!==4){falhas++;R.push(['voltar',c])}}
+await clica(bt('#folha .ladr','Varas'));await clica(bt('#folha .abas button','Pinturas'));await itens('loja');await clica(bt('#folha .abas button','Boias'));await cores();await clica(vis('#folha .volta')[0]);
+await clica(bt('#folha .ladr','Vestuário'));for(const sub of ['Roupas','Chapéus','Acessórios']){await clica(bt('#folha .abas button',sub));await itens('loja')}
+await clica(vis('#folha .fechar')[0]);await espera(500);
+return JSON.stringify({cliques,falhas,R,baixa:document.querySelector('#janela').classList.contains('baixa')})})()"""
 print(j.g.evaluate(P)[:2500]); print(j.er)
 def ab(t): j.g.locator('#folha button',has_text=t).first.click(); j.g.wait_for_timeout(400)
-j.g.locator('#menu button',has_text='Armário').click(); j.g.wait_for_timeout(500); ab('Roupa'); ab('Acessórios'); ab('Nenhum'); ab('Barba'); ab('Mochila'); ab('Óculos escuros'); ab('Colar'); f(j,'a1',1500)
+j.g.locator('#menu button',has_text='Itens').click(); j.g.wait_for_timeout(500); ab('Vestuário'); ab('Acessórios'); ab('Nenhum'); ab('Barba'); ab('Mochila'); ab('Óculos escuros'); ab('Colar'); f(j,'a1',1500)
 j.e("document.querySelector('.fechar').click()"); j.g.wait_for_timeout(700); f(j,'a2',800)
 # recolher
 def fase(): return j.e("__fisguei.fase")
