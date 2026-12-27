@@ -380,3 +380,4 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (00:19) Subir ao segundo andar do rancho | 0.25.3: botão Subir/Descer e varanda para andar |
 | (00:24) Aviso vermelho do Diário na aba Hoje com prêmio na Semana | 0.25.3 |
 | (00:41) Sentar na cadeirinha da varanda, sem cortar o telhado, só observando | 0.25.4: botão Sentar/Levantar, câmera de frente para a casa |
+| (00:51) Guardar a vara (andando, na varanda), sem encher a tela de botões; (00:52) às vezes ele precisa andar com ela | 0.25.4: toque no pescador guarda ou pega; na casa fica guardada; ao lançar volta |

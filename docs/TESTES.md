@@ -34,4 +34,5 @@ Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daq
 8. Privacidade e termos abrem no navegador.
 9. Rancho (0.25.3): telhado fechado ao passar por fora; Subir, andar na varanda, Descer e tocar fora estando em cima.
 10. Varanda (0.25.4): Sentar, ver a casa de frente, Levantar.
-11. Diário: o número aparece na aba certa.
+11. Vara: tocar no pescador, andar sem ela, lançar e ver a vara voltar.
+12. Diário: o número aparece na aba certa.

@@ -181,14 +181,14 @@ function vestirPescador(r) {
   pescador.vestir(r); pescador.vara(estado.vara, r.vara, estado.tralha.molinete || 0);
   tralha.cor(r.boia);
 }
+let varaProvada = false, varaGuardada = false;
 /** Câmera chega perto para ver a roupa. */
 function provar(v, comVara = false) {
-  if (v) pescador.mostrarVara(comVara);
+  varaProvada = v && comVara;
   if (provando === v) return;
   provando = v;
   if (v && fase === 'mirando') largarMira();
-  if (!v) { pescador.mostrarVara(true); vestirPescador(estado.roupa); } // o que só foi experimentado volta
-  linha.visible = linhaAtras.visible = !v; boia.visible = !v;
+  if (!v) vestirPescador(estado.roupa); // o que só foi experimentado volta
   pescador.raiz.rotation.y = v ? -1.25 : 2.25;
 }
 const ALCANCE = 15;
@@ -978,7 +978,7 @@ tela.addEventListener('pointerdown', (e) => {
   if (fase !== 'livre') return;
   const h = acharPonto(e);
   if (emCima || naLoja(e)) { /* decide ao soltar */ }
-  else if (raio.intersectObject(pescador.raiz, true).length) { pescador.acenar(); vibrar('leve'); som.toque(); gesto.andou = true; }
+  else if (raio.intersectObject(pescador.raiz, true).length) { varaGuardada = !varaGuardada; pescador.acenar(); vibrar('leve'); som.toque(); gesto.andou = true; ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
   else if (h && mapa.d(h.x, h.z) > 0.1 && !naDoca(mapa, h.x, h.z, 0)) { gesto.mira = true; gesto.h = h; }
 });
 tela.addEventListener('pointermove', (e) => {
@@ -1301,11 +1301,15 @@ function passo(dt) {
   rumoLinha.subVectors(pescador.ponta, pos).normalize();
   if (fisgado) { rumoLinha.lerp(noFio.subVectors(fio[PONTOS - 5].p, pos).normalize(), folga * 6).normalize(); tralha.prende(pos, rumoLinha, dorsoP.set(0, 1, 0).applyQuaternion(peixe3d.grupo.quaternion), tam(), fimLinha); }
   else { fimLinha.copy(pos); fimLinha.y += tralha.semBoia() ? 0.06 : 0.33; tralha.solta(pos); }
-  tralha.chicote.visible = !provando;
+  // a vara: ele guarda ou pega com um toque; dentro de casa fica guardada; para pescar, sempre volta
+  if (fase !== 'livre') varaGuardada = false;
+  const comVara = provando ? varaProvada : naCapa || fase !== 'livre' || !(varaGuardada || emCima || mundo.rancho?.dentro(pe.x, pe.z));
+  pescador.mostrarVara(comVara);
+  linha.visible = linhaAtras.visible = tralha.chicote.visible = comVara && !provando;
   firme += ((fisgado ? (fase === 'briga' ? Math.min(0.9, tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
   simularLinha(fimLinha, folga, dt);
   if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
-  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = !provando && !(fisgado && tralha.semBoia());
+  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = comVara && !provando && !(fisgado && tralha.semBoia());
   // câmera: visão do jogo ou de perto, no provador
   // olha um pouco à frente: para a água, ou para onde ele anda
   if (rota.length) rumoVista.set(Math.cos(rumoDele), 0, -Math.sin(rumoDele)).multiplyScalar(0.45 * passoV); else rumoVista.copy(praAgua).multiplyScalar(1.6);

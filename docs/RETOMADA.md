@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026, na 0.25.4.
 
 ## Onde paramos
-**0.25.4: sentar na varanda do rancho.** Em cima, "Sentar": telhado inteiro e câmera baixa de frente para a casa; "Levantar" ou um toque na tela voltam. Testado no navegador; **não testado no iPhone**.
+**0.25.4: sentar na varanda do rancho e guardar a vara** (toque no pescador; na casa é automático; ao lançar volta). Em cima, "Sentar": telhado inteiro e câmera baixa de frente para a casa; "Levantar" ou um toque na tela voltam. Testado no navegador; **não testado no iPhone**.
 
 **0.25.3: ajustes relatados em 27/12.** Rancho do Jauru: o telhado só abre dentro de casa; botão "Subir"/"Descer" leva à varanda, onde dá para andar (sem pescar lá de cima). Diário: o aviso da Semana fica na aba Semana. Testado no navegador; **não testado no iPhone**.
 
