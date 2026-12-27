@@ -104,7 +104,7 @@ Decisão do Kenidy em 25/12: por enquanto, as roupas têm cor fixa. Talvez, mais
 - **Testado no navegador:** abertura, pesca no Jauru, foto. **Não testado:** iPhone.
 
 ### Telas de carregamento e início (26/12, na 0.21.2, aprovadas por ele)
-- **Carregamento:** arte fixa de pôr do sol (`img/abertura.mp4`, 2,3 MB, com `abertura.webp` de reserva), barra de corda com a boia e uma frase de pesca por vez, em ordem. Fica no mínimo 1,9 s.
+- **Carregamento (trocado em 27/12):** imagem fixa de dia (`img/abertura.webp`, sem vídeo), barra de corda com a boia e uma frase de pesca por vez. Fica no mínimo 1,9 s. A mesma imagem está na tela nativa do iPhone.
 - **Início:** dissolve para a cena ao vivo, no mapa e na hora do jogo. Placa "Pescar" em 3D (`placa.js`), que também recebe o toque (`.naPlaca`). Sem cartão de perfil, saudação ou botão de som.
 - **Entrada:** a placa afunda e a câmera segue até o pescador, sem corte. O prêmio diário espera 2,6 s.
 - **Câmera por região:** `VISTA_CAPA` em `main.js`. Corte de perto em 5,3 só na capa; a placa é desenhada à frente das folhas próximas.
@@ -193,12 +193,12 @@ Ficam na seção 9 de `NUVEM.md`.
 - Lista de bloqueados com desbloquear; estado vazio; código com Copiar.
 - Status online e "Mostrar quando estou online" (aba Amigos e Ajustes) já desenhados, escondidos até o servidor entregar os dados.
 
-## Telas de entrada com imagem fixa (27/12, em aprovação)
+## Telas de entrada com imagem fixa (27/12, aprovadas, no jogo)
 - Protótipo no artefato "Fisguei: protótipo de telas": abertura e login com imagem fixa, cartão maior e textos novos.
 - Recusado: render 3D do jogo como arte de entrada (aspecto de massinha, liso) e composição cheia.
 - Recusado: silhueta (perde a identidade do jogo).
 - Recusado: traço de tinta e grão por cima do render.
 - Recusado: textura por material e sombra de contato (ficou borrado).
 - Recusado: cena montada à parte com sol, tuiuiú e outros elementos sobre o render.
-- Atual: base na tela inicial do jogo (27/12 11:00): sem placa, balde, poste e versão; acrescentados dourado saltando, vitórias-régias e garças; carregamento no fim de tarde e login de dia (invertido a pedido em 27/12 11:07), com o pescador acima do cartão e o dourado fisgado na ponta da linha. Imagens em arte/entrada/ (1179x2556); elementos em arte/entrada/elementos.js.
-- Nada entra no jogo antes da escolha do Kenidy.
+- Aprovado (27/12 11:14): carregamento de dia (`img/abertura.webp`) e login no fim de tarde (`img/entrada.webp`), a partir da tela inicial do jogo, com o dourado fisgado. Marca menor no login; cartão com cabeçalho de madeira e botões de 55 px; em tela baixa o cartão encolhe.
+- Para refazer as imagens: elementos em arte/entrada/elementos.js sobre a tela inicial sem placa, balde e poste, em 1179x2556.

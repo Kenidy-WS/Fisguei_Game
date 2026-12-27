@@ -392,6 +392,7 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (27/12 10:35) Acabamento com textura ficou borrado; usar o original como base, caprichar nos detalhes e pode acrescentar elementos que o jogo não tem, com cara de arte | [Visual] original em 1179x2556 com sol, vitórias-régias, tuiuiú, taboas, brilhos e linha até o peixe; aguardando aprovação |
 | (27/12 11:00) Usar a tela inicial do jogo como base (ele gostou dela), acrescentar pouco e tirar o que atrapalha; uma para o carregamento inicial e uma variação para o login | [Visual] feitas as duas e postas no protótipo (arte/entrada/); aguardando aprovação |
 | (27/12 11:07) Gostou; inverter: pôr do sol no carregamento e dia no login; corrigir o peixe desalinhado | [Visual] invertidas; dourado fisgado, com a linha saindo da vara até a boca; aguardando aprovação |
+| (27/12 11:14) Dia no carregamento e pôr do sol no login; aprovado | [Visual] no jogo (ramo visual): imagens fixas, vídeo removido, cartão maior e textos novos; pronto para juntar |
 
 ## 27/12 (testes das contas)
 - [x] Rancho um pouco mais alto, largo e maior; telhado virado, sem atravessar o boneco (0.25.7).

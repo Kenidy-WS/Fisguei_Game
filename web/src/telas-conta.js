@@ -35,7 +35,7 @@ export function telasDaConta(kit, telas) {
   // ----- entrada: a marca, o convite e as formas de entrar -----
   function entrada(recado = '') {
     fecharFolha(); abertura().classList.add('entrando');
-    const c = el('div', 'cartaoCapa entrada'); c.append(el('h2', null, 'Boas-vindas'), el('p', null, 'Entre para jogar e manter seu progresso salvo.'));
+    const c = el('div', 'cartaoCapa entrada'); c.append(el('h2', null, 'Boas-vindas'), el('p', null, 'Entre para começar a pescar. Seu progresso fica salvo na conta.'));
     const r = el('p', 'erroConta', recado); r.setAttribute('role', 'alert'); r.hidden = !recado; c.append(r);
     for (const f of nuvem.formasDisponiveis()) {
       const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`);
@@ -81,7 +81,7 @@ export function telasDaConta(kit, telas) {
   function pedirEmail(por = caminhos.entrar) {
     const i = campo('Seu e-mail', { type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'none', autocorrect: 'off', placeholder: 'voce@exemplo.com', maxlength: 120, enterkeyhint: 'send' }), e = aviso(), b = el('button', 'principal', 'Receber código');
     i.value = enderecoAtual; i.oninput = () => e.dizer('');
-    const area = por.folha(por.titulo, por.sair, i, e.p, b, el('p', 'detalhe centro', 'Enviaremos um código de 6 números. Não é preciso senha.'));
+    const area = por.folha(por.titulo, por.sair, el('label', null, 'Seu e-mail'), i, e.p, b, el('p', 'detalhe centro', 'Você receberá um código de 6 dígitos para confirmar o acesso.'));
     area.onsubmit = async (ev) => {
       ev.preventDefault(); if (b.disabled) return; som.toque(); enderecoAtual = i.value.trim();
       if (!/^\S+@\S+\.\S{2,}$/.test(enderecoAtual)) return e.dizer(ERRO.email);
@@ -92,13 +92,13 @@ export function telasDaConta(kit, telas) {
     focar(i);
   }
   function pedirCodigo(por) {
-    const i = campo('Código de 6 números', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '000000', pattern: '[0-9]*' }), e = aviso(), de = el('p', 'centro', 'Enviado para '), b = el('button', 'secundario', 'Reenviar código');
+    const i = campo('Código de 6 números', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '000000', pattern: '[0-9]*' }), e = aviso(), de = el('p', 'centro', 'Digite o código enviado para '), b = el('button', 'secundario', 'Reenviar código');
     const casas = el('div', 'casas'); for (let n = 0; n < 6; n++) casas.append(el('i')); casas.append(i);
     /** As seis casas são só desenho: quem recebe o toque, o teclado e o código do e-mail é o campo por cima. */
     const pintar = () => { [...casas.querySelectorAll('i')].forEach((c, n) => { c.textContent = i.value[n] || ''; c.className = n < i.value.length ? 'cheia' : n === i.value.length ? 'vez' : ''; }); };
     i.classList.add('codigo'); i.removeAttribute('placeholder'); pintar(); de.append(el('b', null, enderecoAtual)); b.type = 'button';
-    const area = por.folha('Digite o código', por.atras || (() => pedirEmail(por)), de, casas, e.p, b, ...(por.nota ? [el('p', 'detalhe centro', por.nota)] : [])); let conferindo = false, vez = 0;
-    const espera = (s) => { const n = ++vez; b.disabled = true; const passo = () => { if (n !== vez || !b.isConnected) return; if (s <= 0) { b.disabled = false; b.textContent = 'Reenviar código'; return; } b.textContent = `Reenviar em ${s--} s`; setTimeout(passo, 1000); }; passo(); };
+    const area = por.folha('Confirme o código', por.atras || (() => pedirEmail(por)), de, casas, e.p, el('p', 'detalhe centro', 'Não recebeu? Confira a caixa de spam.'), b, ...(por.nota ? [el('p', 'detalhe centro', por.nota)] : [])); let conferindo = false, vez = 0;
+    const espera = (s) => { const n = ++vez; b.disabled = true; const passo = () => { if (n !== vez || !b.isConnected) return; if (s <= 0) { b.disabled = false; b.textContent = 'Reenviar código'; return; } b.textContent = `Reenviar código em ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; s--; setTimeout(passo, 1000); }; passo(); };
     const conferir = async () => {
       if (conferindo || i.value.length < 6) return; conferindo = true; i.readOnly = true; e.dizer(''); area.classList.add('esperando');
       const r = await por.conferir(enderecoAtual, i.value).catch(() => ({ erro: 'recusou' })); conferindo = false; if (!area.isConnected) return; i.readOnly = false; area.classList.remove('esperando');

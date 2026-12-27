@@ -292,3 +292,4 @@ Migração nova, sem mudar o que já existe no app:
 
 **Pronto quando:** A vê B online com o jogo aberto e offline até 2 min depois de fechar; com o status escondido, B aparece sempre offline; quem não é amigo não recebe nada.
 | 27/12 00:30 | Jogo | 0.25.2: exclusão de conta no app com código por e-mail (`/auth/v1/otp` com `create_user:false`); conferir se o modelo de e-mail de código serve também para isso. Faltava `contaGoogle` em `FisgueiApp.swift`: na 0.25.1 o botão do Google não abria. Segue pendente revogar o acesso da Apple ao apagar (11D) |
+| 27/12 11:25 | Visual | **Pronto para juntar** (aprovado por ele): carregamento e login com imagem fixa. Sai `img/abertura.mp4`, entra `img/entrada.webp`; `package.json` mudou o build (sem `*.mp4`, `--external:entrada.webp`). Poucas linhas em `ui.js` (`pronto()`) e em `telas-conta.js` (textos de boas-vindas, e-mail e código). Trocou a `Abertura` nativa. Sem número de versão novo. |
