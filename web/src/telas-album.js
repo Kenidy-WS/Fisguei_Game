@@ -1,3 +1,4 @@
+import { nomeVetado } from './palavrao.js';
 import { jeitoDe } from './briga.js';
 import { TECNICAS, tecnicaDe } from './isca.js';
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora } from './peixes.js';
@@ -128,7 +129,7 @@ export function telasDoAlbum(kit, telas) {
     const alto = el('div', 'quemSou'), meio = html('div', 'meio', `<label><input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false">${icone('lapis', 18)}</label><button class="tituloDele">${titulo()}</button><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP</span>`);
     const r_ = el('button', 'semfundo'); r_.setAttribute('aria-label', 'Mudar a moldura'); r_.append(quadroDele()); r_.onclick = () => { som.toque(); molduras(); }; alto.append(r_, meio);
     meio.querySelector('.tituloDele').onclick = () => { som.toque(); titulos(); };
-    const nome = meio.querySelector('input'); nome.value = estado.nome || ''; nome.onchange = () => { estado.nome = nome.value.trim(); acoes.mudou(); }; nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
+    const nome = meio.querySelector('input'); nome.value = estado.nome || ''; nome.onchange = () => { const n = nome.value.trim(); if (nomeVetado(n)) { nome.value = ''; nome.placeholder = 'Escolha outro nome'; return; } estado.nome = n; acoes.mudou(); }; nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
     const partes = [alto];
     const trofeu = el('button', 'maiorPeixe');
     if (maior) { trofeu.append(peixe(maior.p, { dourado: maior.dourado, solto: true }), html('div', '', `<small>Seu maior peixe</small><b>${maior.p.nome}</b><small>${REGIOES.find((q) => q.id === maior.p.regiao).nome}</small>`), html('strong', '', kg(maior.recorde))); trofeu.onclick = () => { som.toque(); ficha(maior.p, () => perfil()); }; }

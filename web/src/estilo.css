@@ -542,3 +542,9 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 .meuCodigo>div{flex:1}.meuCodigo>div b{display:block;font:400 28px/1.15 Lilita;letter-spacing:1.5px}
 .acoesSobre p{margin:0}.acoesSobre .cartela{margin:0}.acoesSobre .cartela button{text-align:left}.acoesSobre .principal.vermelho{background:#d5432c;box-shadow:0 4px 0 #992c1a}
 #folha .resgate{margin-bottom:14px}
+
+#objetivo{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 14px);z-index:2;pointer-events:none;white-space:nowrap;text-align:center;background:#fff3d6;color:#5b3b25;border-radius:18px;padding:8px 20px 10px;box-shadow:0 3px 0 #c9a86a,0 6px 14px rgba(16,40,30,.3);transition:opacity .3s}
+#objetivo small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4622b}#objetivo b{font-size:17px}#objetivo.fora{opacity:0}
+#fio.olhe{animation:olheFio .7s ease-in-out infinite alternate}@keyframes olheFio{to{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ffe27a)}}
+body,body *{-webkit-touch-callout:none}body input{-webkit-touch-callout:default}.campo,.ficha input,.quemSou input{caret-color:#c4622b;-webkit-user-select:text;user-select:text}
+#janela.digitando{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}#janela.digitando #folha{height:52%;max-height:52%;min-height:0;border-radius:26px;animation:none}

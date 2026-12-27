@@ -43,8 +43,9 @@ export function telaDaCaptura(kit, telas) {
       if (r.doDia) marco('peixe', 'Peixe do dia: moedas em dobro');
       if (r.doEvento) marco('estrela', `${r.doEvento}: bônus do evento`);
       if (r.isca) marco('iscas', 'Isca preferida: bônus');
+      if (estado.licao === 1) marco('certo', 'Tutorial: falta um passo, aprender a andar', true);
       const botoes = el('div', 'botoes'), f = html('button', 'camera', icone('foto', 28)); f.setAttribute('aria-label', 'Tirar foto'); f.onclick = () => { vibrar('leve'); abrirFoto(); };
-      const b = el('button', 'principal', 'Continuar'); b.onclick = () => { som.toque(); guardar(); acoes.continuar(); };
+      const b = el('button', 'principal', estado.licao === 1 ? 'Continuar tutorial' : 'Continuar'); b.onclick = () => { som.toque(); guardar(); acoes.continuar(); };
       // um toque apressado não pula a comemoração
       b.style.pointerEvents = 'none'; setTimeout(() => { b.style.pointerEvents = ''; }, 600);
       botoes.append(f, b); c.append(botoes);

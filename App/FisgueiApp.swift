@@ -42,8 +42,8 @@ struct JogoView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        // é um jogo: sem seleção de texto nem lupa ao segurar o dedo
-        config.preferences.isTextInteractionEnabled = false
+        // ligado para os campos terem cursor e edição no meio do texto; no resto do jogo a página bloqueia seleção e lupa
+        config.preferences.isTextInteractionEnabled = true
         // a arte do carregamento é um vídeo mudo, dentro da página
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
