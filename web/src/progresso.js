@@ -27,7 +27,7 @@ export function criarProgresso(estado, salvar) {
     // fecha o torneio que passou
     const t = estado.torneio;
     if (t && t.semana !== numeroDaSemana()) {
-      if (t.kg && t.lugar) { const m = PREMIO_TORNEIO[t.lugar - 1] || 0; pagar(m); if (t.lugar <= 3) estado.conta.podios = (estado.conta.podios || 0) + 1; avisos.push(`Torneio da semana: ${['medalha de ouro', 'medalha de prata', 'medalha de bronze', 'participação'][t.lugar - 1]}, +${m} moedas.`); }
+      if (t.kg && t.lugar) { const m = PREMIO_TORNEIO[t.lugar - 1] || 0; if (t.lugar <= 3) estado.conta.podios = (estado.conta.podios || 0) + 1; if (t.servidor) avisos.push('Torneio da semana encerrado. O prêmio da classificação chega em Presentes.'); else { pagar(m); avisos.push(`Torneio da semana: ${['medalha de ouro', 'medalha de prata', 'medalha de bronze', 'participação'][t.lugar - 1]}, +${m} moedas.`); } }
       estado.torneio = null;
     }
     if (!estado.torneio) { estado.torneio = { semana: numeroDaSemana(), nivel: estado.nivel, kg: 0, peixe: null, lugar: 0 }; }

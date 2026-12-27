@@ -3,7 +3,7 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Google e e-mail configurados em 26/12, a provar no iPhone. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Desbloquear (§11) e status online (§12) entregues: pronto para juntar.** Migrações `0001` a `0007` no ar. Sem entrega pendente; as telas são do Chat Visual.
+**Torneio (§13): servidor e envio da marca prontos no ramo `nuvem`. A `0008` NÃO está no ar: falta o sim do Kenidy.** Migrações `0001` a `0007` no ar.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
@@ -236,6 +236,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 23:45 | Nuvem | Google e e-mail **ligados no Supabase** (conferido em `/auth/v1/settings`); SMTP pelo Gmail do jogo, três modelos com o código. O e-mail já aparece na versão instalada; o Google pede a próxima. Falta o Kenidy provar os dois no iPhone. |
 | 26/12 23:55 | Nuvem | Novo `LIMITES.md` (planos gratuitos). Os textos legais têm **um lugar só: `site/`**; a futura tela de termos do jogo deve sair dali (o jogo funciona sem internet, então embutir na compilação). Documentos prontos para juntar. |
 | 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
+| 27/12 13:35 | Nuvem | **§13 no ramo `nuvem`, pronto para juntar depois que a `0008` for aplicada.** Linha nova em `progresso.js`; `site/privacidade.html` cita o torneio. Teste de ponta a ponta atualizado para a 0.26.0. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -301,3 +302,19 @@ O jogo tirou os nomes inventados e usa marcas de peso. Para a classificação re
 3. `classificacao(regiao)`: os primeiros colocados (nome por `nome_limpo`, peso) e a posição de quem chamou. Bloqueados não aparecem entre si.
 4. O prêmio é registrado e entregue pelo servidor. Sem internet, o jogo mostra só as marcas.
 | 27/12 11:25 | Visual | **Pronto para juntar** (aprovado por ele): carregamento e login com imagem fixa. Sai `img/abertura.mp4`, entra `img/entrada.webp`; `package.json` mudou o build (sem `*.mp4`, `--external:entrada.webp`). Poucas linhas em `ui.js` (`pronto()`) e em `telas-conta.js` (textos de boas-vindas, e-mail e código). Trocou a `Abertura` nativa. Sem número de versão novo. |
+
+### Entregue (27/12, Nuvem) · `0008` ainda não aplicada
+**Para a tela (Chat Jogo)**, em `nuvem.torneio`:
+- `classificacao(regiao?)` → `{ ok, semana, regiao, termina_em, participantes, primeiros: [{ lugar, id, nome, nivel, moldura, peixe, kg, eu }], eu: { lugar, kg, peixe } | null, antigo? }` ou `{ erro: 'semInternet' | 'recusou' }`. Sem `regiao`, vale a do torneio do jogador. Até 20 primeiros.
+- Denunciar e bloquear usam as funções de amigos (`nuvem.amigos.denunciar(id, motivo)`, `bloquear(id)`), que agora aceitam quem está na classificação. A tela precisa oferecer as duas (nome de estranho aparece; a Apple exige).
+- Sem internet ou sem conta: mostrar só as marcas, como hoje.
+- Teste da tela: `q.torneio` em `web/teste/conta-falsa.js`.
+
+**Já ligado:** a marca sobe sozinha depois de cada acerto da nuvem. `enviar_marca` recebe também `p_semana`, para peixe pescado sem internet não cair na semana seguinte. Limite de 30 envios por hora.
+
+**Prêmio:** um presente por jogador por semana, o da melhor colocação entre os mapas: 500, 300, 180 e 40 moedas. É registrado na primeira chamada depois de segunda 00:00 (Brasília) e aparece em Presentes. Marca aceita pelo servidor (`estado.torneio.servidor`) não é mais paga no aparelho (uma linha em `progresso.js`).
+
+**Espécie nova ou peso novo em `peixes.js`** pede migração na tabela `especies`; `rodar.sh banco` acusa a diferença.
+
+**Limite:** o peso continua vindo do aparelho. A conferência barra valores impossíveis, não um peso inventado dentro do limite da espécie.
+

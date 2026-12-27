@@ -16,7 +16,7 @@ trap 'psql -qd postgres -c "drop database if exists $PGDATABASE with (force)"' E
 if psql -qtAc "select 1 from pg_roles where rolname = 'authenticated'" | grep -q 1; then sed 's/^create role.*//' "$T/base.sql"; else cat "$T/base.sql"; fi | psql -q -v ON_ERROR_STOP=1
 for m in "$T"/../migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -f "$m"; done
 case "${1:-banco}" in
-  banco) psql -qtA -v ON_ERROR_STOP=1 -f "$T/regras.sql" -f "$T/presentes.sql" -f "$T/amigos.sql" 2>&1 | grep -E '^ok|ERROR|FALHOU' | tee $D/saida; if grep -qE 'ERROR|FALHOU' $D/saida; then echo "FALHOU"; exit 1; fi; echo "tudo certo: $(grep -c ^ok $D/saida)";;
+  banco) psql -qtA -v ON_ERROR_STOP=1 -f "$T/regras.sql" -f "$T/presentes.sql" -f "$T/amigos.sql" -f "$T/torneio.sql" 2>&1 | grep -E '^ok|ERROR|FALHOU' | tee $D/saida; if grep -qE 'ERROR|FALHOU' $D/saida; then echo "FALHOU"; exit 1; fi; echo "tudo certo: $(grep -c ^ok $D/saida)"; node "$T/especies.mjs";;
   juntos) python3 "$T/amigos_ao_mesmo_tempo.py";;
   1|2|3) PARTE=$1 python3 -u "$T/ponta_a_ponta.py" ${2:-};;
   *) echo "uso: rodar.sh banco | juntos | 1 | 2 | 3"; exit 2;;

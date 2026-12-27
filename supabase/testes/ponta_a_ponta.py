@@ -6,7 +6,15 @@ Uso: python3 supabase/testes/ponta_a_ponta.py [pasta para capturas]. PARTE=1 (pr
 import json, os, re, shutil, subprocess, sys, tempfile, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import psycopg2
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Locator
+# sem placa de vídeo os botões nunca "param quietos" para o Playwright: o toque vai direto ao elemento (espera existir e estar habilitado)
+def _toque(l, **k):
+    l.wait_for(state='visible', timeout=30000)
+    for _ in range(120):
+        if l.is_enabled(): break
+        time.sleep(.25)
+    l.evaluate('(e) => e.click()')
+Locator.click = _toque
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FOTOS = sys.argv[1] if len(sys.argv) > 1 else None
 S = {'renova': {}, 'acesso': {}, 'fora': False, 'perde': 0, 'pedidos': [], 'externas': {'apple': True, 'google': False, 'email': False}, 'ident': {}, 'correio': [], 'hora': 0}
 def banco(sql, args=(), eu=None):
@@ -66,7 +74,7 @@ class H(BaseHTTPRequestHandler):
                     if any(corpo['email'] in I.values() for I in S['ident'].values()): return self.manda(422, {'error_code': 'email_exists'})
                     S['correio'].append((corpo['email'], '654321', u))
                 return self.manda(200, self.pessoa(u))
-            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',)), ('marcar_presenca', ()), ('definir_mostrar_online', ('p',))):
+            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('enviar_marca', ('p_regiao', 'p_peixe', 'p_kg', 'p_semana')), ('classificacao', ('p_regiao',)), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',)), ('marcar_presenca', ()), ('definir_mostrar_online', ('p',))):
                 if S.get('semAmigos') and f in self.path and 'ami' in f: return self.manda(404, {'code': 'PGRST202'})
                 if f in self.path:
                     v = banco(f"select public.{f}({','.join(['%s' + ('::uuid' if x == 'p_id' else '') for x in a])})", [corpo[x] for x in a], u)[0][0]
@@ -119,7 +127,11 @@ class Aparelho:
     def __init__(self, nav): self.c = nav.new_context(viewport={'width': 390, 'height': 844}); self.c.add_init_script(IPHONE); self.p = self.c.new_page(); self.erros = []; self.p.on('pageerror', lambda e: 'denied for this document' in str(e) or self.erros.append(str(e))); self.abrir()
     def abrir(self): self.p.goto(f'file://{web}/dist/index.html'); self.pronto()
     def fechar(self): self.u = self.ud(); self.p.goto('about:blank')
-    def pronto(self): self.p.wait_for_selector('.naPlaca, .forma', timeout=180000); self.p.wait_for_function("!document.querySelector('#abertura').classList.contains('carregando')", timeout=180000)
+    def pronto(self):
+        self.p.wait_for_selector('.naPlaca, .forma, button:has-text("Já tenho uma conta")', timeout=180000)
+        ja = self.p.get_by_role('button', name='Já tenho uma conta') # sem conta, o jogo começa direto no tutorial
+        if ja.count() and ja.first.is_visible(): ja.first.click(); self.p.wait_for_selector('.forma', timeout=30000)
+        self.p.wait_for_function("!document.querySelector('#abertura').classList.contains('carregando')", timeout=180000)
     def ud(self): return self.u if self.p.url == 'about:blank' else json.loads(self.p.evaluate('localStorage.ud || "{}"'))
     def nuv(self):
         for _ in range(20): # a página pode estar reabrindo bem nesta hora
@@ -131,7 +143,11 @@ class Aparelho:
         """Joga com o app fechado: muda o progresso guardado, reabre depois."""
         d = self.ud(); fn(d); Aparelho.vez += 1; k = f'm{Aparelho.vez}'; self.p.goto('about:blank'); self.u = d
         self.c.add_init_script(f"if (location.protocol === 'file:' && !localStorage.{k}) {{ localStorage.{k} = 1; localStorage.ud = {json.dumps(json.dumps(d))}; window.fisgueiSalvo = localStorage.ud; }}")
-    def entrar(self, quem='ana'): self.p.evaluate(f"localStorage.quem='{quem}'"); self.p.locator('.forma.apple').click()
+    def entrar(self, quem='ana'):
+        self.p.evaluate(f"localStorage.quem='{quem}'")
+        if not self.p.locator('.forma.apple').count(): # quem já jogou sem conta entra pelos Ajustes
+            self.ajustes(); self.p.evaluate("document.querySelector('button.donoConta').click()"); self.p.wait_for_selector('.forma.apple', state='attached', timeout=30000); self.p.evaluate("document.querySelector('.forma.apple').click()"); return
+        self.p.locator('.forma.apple').click()
     def ajustes(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.p.wait_for_timeout(350)
     def conta(self): self.p.evaluate("document.querySelector('#btAjustes').click()"); self.p.locator('button.donoConta').click()
     def linha(self, t): self.p.evaluate("(t) => [...document.querySelectorAll('button.linha')].find((e) => e.textContent.trim().startsWith(t)).click()", t)
@@ -175,12 +191,12 @@ def parte1(nav):
     B.entrar('bia'); espera(lambda: B.p.get_by_text('vinculado a outra conta').count(), 'entrar com outra conta não mistura'); vale(linha('bia')[0] == 0 and soma(B.ud())[0] == 11, 'nada mudou')
     B.entrar('ana'); espera(lambda: B.p.get_by_text('Salvo', exact=True).count() or B.p.get_by_text('Sincronizando').count(), 'entra de novo na mesma conta')
     # sair com algo por subir, outra conta, apagar
-    antes = linha()[1]['total']; A.fechar(); A.abrir(); A.p.wait_for_timeout(2500); A.pronto(); A.mexe(lambda d: (d.update(licao=9), pesca('tilapia', 1, 40)(d))); A.abrir(); espera(lambda: linha()[1]['total'] == antes + 1, 'A volta a pescar'); A.p.locator('.naPlaca').click(); A.p.wait_for_timeout(1800); A.p.evaluate("document.querySelector('#btAjustes').click()"); A.linha('Sair ou trocar de conta'); A.p.wait_for_timeout(300); A.foto('7-sair'); A.p.locator('.principal', has_text='Sair').click()
-    espera(lambda: A.p.locator('.forma.apple').count() == 1 and A.ud()['total'] == 0 and not A.nuv(), 'sair limpa o aparelho e volta à entrada'); vale(A.p.evaluate('localStorage.chave') == '' and linha()[1]['total'] == antes + 1, 'a chave some, a conta fica'); A.pronto()
+    antes = linha()[1]['total']; A.fechar(); A.abrir(); A.p.wait_for_timeout(2500); A.pronto(); A.mexe(lambda d: (d.update(licao=9), pesca('tilapia', 1, 40)(d))); A.abrir(); espera(lambda: linha()[1]['total'] == antes + 1, 'A volta a pescar'); A.p.locator('.naPlaca').click(); A.p.wait_for_timeout(1800); A.p.evaluate("document.querySelector('#btAjustes').click()"); A.p.evaluate("document.querySelector('button.donoConta').click()"); A.p.wait_for_timeout(500); A.p.evaluate("[...document.querySelectorAll('#folha button')].find((e) => e.textContent.includes('Sair ou trocar de conta')).click()"); A.p.wait_for_timeout(300); A.foto('7-sair'); A.p.locator('.principal', has_text='Sair').click()
+    espera(lambda: A.ud().get('total', 0) == 0 and not A.nuv(), 'sair limpa o aparelho'); A.pronto(); vale(A.p.locator('.forma.apple').count() == 1, 'volta à entrada'); vale(A.p.evaluate('localStorage.chave') == '' and linha()[1]['total'] == antes + 1, 'a chave some, a conta fica'); A.pronto()
     A.entrar('bia'); espera(lambda: linha('bia')[0] >= 1 and A.p.get_by_text('Como quer ser chamado?').count(), 'conta nova pede o nome'); A.foto('8-nome'); A.p.locator('.campo').fill('Bia'); A.p.get_by_text('Começar', exact=True).click(); espera(lambda: linha('bia')[1].get('nome') == 'Bia', 'o nome sobe'); vale(linha('bia')[1]['total'] == 0, 'conta nova começa do zero')
     # apagar não tem botão (decisão do Kenidy, volta antes da loja): testa a função
     A.p.wait_for_timeout(500); vale(A.p.get_by_text('Apagar').count() == 0, 'nenhuma opção de apagar à vista'); S['fora'] = True; vale(A.p.evaluate('__fisguei.nuvem.apagar()') is False and A.ud()['nome'] == 'Bia', 'apagar sem servidor: nada muda'); S['fora'] = False
-    A.p.evaluate('void __fisguei.nuvem.apagar()'); espera(lambda: A.p.locator('.forma.apple').count() == 1 and linha('bia')[0] == 0, 'apagar remove tudo e volta à entrada'); A.pronto()
+    A.p.evaluate('void __fisguei.nuvem.apagar()'); espera(lambda: linha('bia')[0] == 0 and not A.nuv(), 'apagar remove tudo'); A.pronto(); vale(A.p.locator('.forma.apple').count() == 1, 'volta à entrada')
     A.entrar('ana'); espera(lambda: A.ud()['total'] == antes + 1, 'e dá para voltar com a primeira conta')
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
 
@@ -241,7 +257,7 @@ def parte3(nav):
     tela(A); vale(tem(A) == 0, 'sem as funções no banco: Amigos escondido'); S['semAmigos'] = False
     A.abrir(); A.p.locator('.naPlaca').click(); espera(lambda: A.p.evaluate("localStorage['fisguei-amigos']") == '1', 'funções no ar: o jogo descobre sozinho'); A.p.wait_for_timeout(1500); tela(A); vale(tem(A) == 1, 'Amigos aparece na tela do jogo')
     B = Aparelho(nav); B.mexe(lambda d: (testador(d), d.update(nome='Beto', nivel=6), pesca('dourado', 9)(d))); B.abrir(); B.entrar('beto'); espera(lambda: linha('beto')[0] >= 1, 'Beto entra'); B.p.wait_for_timeout(3000)
-    abre = lambda q, n='Adicionar': (tela(q), q.p.locator('#menu [data-menu=amigos]').click(), q.p.wait_for_timeout(1500), aba(q, n))
+    abre = lambda q, n='Adicionar': (tela(q), q.p.evaluate("document.querySelector('#menu [data-menu=amigos]').click()"), q.p.wait_for_timeout(1500), aba(q, n))
     codigo = lambda u: banco('select codigo from public.jogadores where usuario=%s', (eu(u),))[0][0]
     envia = lambda q, c: (aba(q, 'Adicionar'), q.p.locator('.resgate .campo').fill(c), q.p.locator('.resgate .principal').click())
     abre(A); vale(A.p.locator('.meuCodigo b').inner_text().replace('-', '') == codigo('ana'), 'Ana vê o próprio código'); A.foto('30-amigos-vazio')
@@ -260,6 +276,12 @@ def parte3(nav):
     ver = lambda: A.p.evaluate(f"{am}.buscar(true).then(() => {am}.lista().amigos[0].online)")
     vale(ver() is True, 'Ana vê o Beto online')
     B.p.evaluate(f"{am}.mostrarOnline(false)"); vale(ver() is False and B.p.evaluate(f"{am}.lista().mostrar_online") is False, 'escondido: offline para a Ana')
+    # torneio: a marca do jogo sobe ao servidor, a classificação volta e o prêmio das marcas deixa de ser pago no aparelho
+    tn = "window.__fisguei.nuvem.torneio"
+    r = A.p.evaluate(f"{tn}.classificacao()"); peixe = {'lago': 'tilapia', 'jauru': 'pacu'}[r['regiao']]
+    A.p.evaluate(f"Object.assign(window.__fisguei.estado.torneio, {{ kg: 2.5, peixe: '{peixe}', lugar: 3 }})")
+    r = A.p.evaluate(f"{tn}.classificacao()"); vale(r['ok'] and r['participantes'] == 1 and r['eu']['kg'] == 2.5 and r['primeiros'][0]['eu'], 'torneio: a marca entra e a classificação volta')
+    vale(banco('select peixe, kg::float from public.marcas') == [(peixe, 2.5)] and A.p.evaluate('window.__fisguei.estado.torneio.servidor') is True, 'torneio: guardado no servidor, aparelho sabe que o prêmio é de lá')
     B.p.evaluate('window.__fisguei.nuvem.apagar()'); espera(lambda: linha('beto')[0] == 0, 'Beto apaga a conta'); abre(A); espera(lambda: A.p.locator('#folha .amigo').count() == 0, 'e some da lista da Ana')
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
 

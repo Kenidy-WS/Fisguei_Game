@@ -13,6 +13,7 @@ import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
 import { acertarHora, semHora, sairDoRelogio, voltarAoRelogio, hoje } from './relogio.js';
 import { criarPresentes } from './nuvem-presentes.js';
+import { criarTorneio } from './nuvem-torneio.js';
 import { criarAmigos } from './nuvem-amigos.js';
 
 const ESPERA = 8e3, copia = (v) => JSON.parse(JSON.stringify(v));
@@ -144,7 +145,7 @@ export function criarNuvem(estado, jogo) {
   /** Um acerto por vez. Nunca lança erro. */
   function conferir(manter = false) {
     if (!sessao || !guarda?.usuario || parado || saindo) return Promise.resolve(); clearTimeout(trazer); clearTimeout(relogio); relogio = 0;
-    return (ocupado ||= acertar(manter).catch(falhou).finally(() => { ocupado = null; if (guarda?.base && !parado && situacao === 'salvo' && andou()) agendar(); }));
+    return (ocupado ||= acertar(manter).catch(falhou).finally(() => { ocupado = null; if (guarda?.base && !parado && situacao === 'salvo') { if (andou()) agendar(); disputa.enviar(); } }));
   }
   function agendar() { if (sessao && !parado && !relogio) relogio = setTimeout(() => { relogio = 0; if (situacao !== 'pendente') conferir(); }, ESPERA); }
   aoSalvar(() => { if (situacao === 'salvo' && andou()) agendar(); });
@@ -189,6 +190,7 @@ export function criarNuvem(estado, jogo) {
 
   const presentes = criarPresentes(estado, { pedir: async (nome, corpo = {}) => { const r = await comSessao(`/rest/v1/rpc/${nome}`, { corpo }); if (['semInternet', 'erro'].includes(situacao)) conferir(); return r; }, pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
   const amigos = criarAmigos({ pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base, mudou: () => jogo.mudou?.() });
+  const disputa = criarTorneio(estado, { pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
   // ----- status online: ao abrir, ao voltar e a cada 60 s, só com o jogo na frente e sem insistir sem internet -----
   let naFrente = true;
   const presenca = () => { if (naFrente && navigator.onLine !== false && !['semInternet', 'expirou', 'fora'].includes(situacao)) amigos.presenca(); };
@@ -207,7 +209,7 @@ export function criarNuvem(estado, jogo) {
       if (!r.chave) return por('expirou');
       if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); presentes.buscar(); amigos.buscar().then(presenca);
     },
-    presentes, amigos,
+    presentes, amigos, torneio: disputa,
     /** { ok, nova } ou { erro }. Só responde com o progresso resolvido. */
     async entrar(forma) {
       const p = await provar(forma); if (p.erro) return p;

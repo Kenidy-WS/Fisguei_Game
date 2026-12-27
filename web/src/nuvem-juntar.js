@@ -41,7 +41,7 @@ const REGRA = {
   conta: (b, a, s) => porChave(a, s, (k) => (CONTA[k] || (typeof (a?.[k] ?? s?.[k]) === 'number' ? soma : escolha))(b?.[k], a?.[k], s?.[k])),
   missoes: (b, a, s) => recente(a, s, 'dia', () => missoes(a, s)), semanal: (b, a, s) => recente(a, s, 'semana', () => tarefa(a, s)),
   carimbos: (b, a, s) => recente(a, s, 'semana', () => ({ ...s, dias: une(a.dias, s.dias), pago: !!(a.pago || s.pago) })),
-  torneio: (b, a, s) => recente(a, s, 'semana', () => (n(a.kg) > n(s.kg) ? a : s)),
+  torneio: (b, a, s) => recente(a, s, 'semana', () => { const m = n(a.kg) > n(s.kg) ? a : s; return a.servidor || s.servidor ? { ...m, servidor: true } : m; }),
   evento: (b, a, s) => (!a ? s : !s ? a : a.chave === s.chave ? { ...s, feito: soma(b?.chave === a.chave ? b.feito : 0, a.feito, s.feito), pago: !!(a.pago || s.pago) } : a.chave === b?.chave ? s : a),
   brinde: (b, a, s) => (!a ? s : !s ? a : { ...s, inicio: menor(a.inicio, s.inicio), pegos: une(...[a, s].map((q) => (q.pegos || []).map((d) => d + q.inicio - menor(a.inicio, s.inicio)))) }),
   presentes: (b, a, s) => ({ ...s, ...a }),
