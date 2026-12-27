@@ -2,6 +2,7 @@
 // O e-mail serve a três lugares, com o mesmo formulário: entrar, entrar de novo (sessão vencida) e vincular. Ver "caminhos".
 // Sem nuvem ligada, nada disto aparece e o jogo abre direto na capa.
 import { telasDePresentes } from './telas-presentes.js';
+import { abrirSite } from './sistema.js';
 
 const LOGO = {
   apple: `<svg width="20" height="24" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.700 268.700c-.2-36.700 16.400-64.400 50-84.800-18.800-26.900-47.200-41.700-84.700-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z"/></svg>`,
@@ -19,6 +20,8 @@ const ERRO = {
   recusou: 'Não foi possível entrar. Tente novamente em alguns instantes.', iphone: 'O iPhone não respondeu. Feche o jogo e tente novamente.',
   email: 'Digite um e-mail válido.', codigo: 'Código incorreto. Use o do e-mail mais recente.', vencido: 'Este código expirou. Solicite outro.', emUso: 'Este acesso já está vinculado a outra conta.', ultima: 'É preciso manter ao menos uma forma de acesso.',
 };
+ERRO.apagar = 'Não foi possível excluir. Verifique a internet e tente novamente.';
+ERRO.outraConta = 'A confirmação foi feita com outra conta. A sua conta não foi excluída.';
 const erroDe = (e) => ERRO[e] || ERRO.recusou;
 
 export function telasDaConta(kit, telas) {
@@ -71,6 +74,7 @@ export function telasDaConta(kit, telas) {
   const caminhos = {
     entrar: { titulo: 'Entrar com e-mail', folha: folhaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => entrada(), pronto: (r) => entrou(r.nova) },
     voltar: { titulo: 'Entrar com e-mail', folha: janelaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => conta(), pronto: () => conta() },
+    excluir: { titulo: 'Confirmar exclusão', folha: janelaConta, mandar: (e) => nuvem.pedirExclusao().then((r) => (r.forma ? { ok: true } : r)), conferir: (email, codigo) => nuvem.excluir({ email, codigo }), sair: () => privacidade(), atras: () => excluir(), nota: 'Ao digitar o código, a conta é excluída definitivamente.', pronto: () => {} },
     vincular: { titulo: 'Vincular e-mail', folha: janelaConta, mandar: (e) => nuvem.ligarEmail(e), conferir: (e, c) => nuvem.confirmarEmail(e, c), sair: () => conta(), pronto: () => conta() },
   };
   function pedirEmail(por = caminhos.entrar) {
@@ -92,7 +96,7 @@ export function telasDaConta(kit, telas) {
     /** As seis casas são só desenho: quem recebe o toque, o teclado e o código do e-mail é o campo por cima. */
     const pintar = () => { [...casas.querySelectorAll('i')].forEach((c, n) => { c.textContent = i.value[n] || ''; c.className = n < i.value.length ? 'cheia' : n === i.value.length ? 'vez' : ''; }); };
     i.classList.add('codigo'); i.removeAttribute('placeholder'); pintar(); de.append(el('b', null, enderecoAtual)); b.type = 'button';
-    const area = por.folha('Digite o código', () => pedirEmail(por), de, casas, e.p, b); let conferindo = false, vez = 0;
+    const area = por.folha('Digite o código', por.atras || (() => pedirEmail(por)), de, casas, e.p, b, ...(por.nota ? [el('p', 'detalhe centro', por.nota)] : [])); let conferindo = false, vez = 0;
     const espera = (s) => { const n = ++vez; b.disabled = true; const passo = () => { if (n !== vez || !b.isConnected) return; if (s <= 0) { b.disabled = false; b.textContent = 'Reenviar código'; return; } b.textContent = `Reenviar em ${s--} s`; setTimeout(passo, 1000); }; passo(); };
     const conferir = async () => {
       if (conferindo || i.value.length < 6) return; conferindo = true; i.readOnly = true; e.dizer(''); area.classList.add('esperando');
@@ -139,7 +143,8 @@ export function telasDaConta(kit, telas) {
       b.onclick = async () => { som.toque(); if (f === 'email' && !sim) return pedirEmail(caminhos.vincular); b.disabled = true; const r = await (sim ? nuvem.desligar(f) : nuvem.ligar(f)).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : r.erro === 'semInternet' ? 'Conecte-se à internet para alterar o acesso.' : r.erro === 'recusou' ? 'Não foi possível concluir. Tente novamente.' : erroDe(r.erro)); };
       l.append(b); return l;
     })));
-    abrir('Conta', comVolta(abrirAjustes), ...partes);
+    const privado = el('div', 'cartela'); privado.append(porta('cadeado', 'Privacidade e dados', '', () => privacidade()));
+    abrir('Conta', comVolta(abrirAjustes), ...partes, privado);
   }
   const botao = (cls, t, fn) => { const b = el('button', cls, t); b.onclick = () => { som.toque(); fn(b); }; return b; };
   const pegos = () => { const n = Object.keys(estado.album).length; return `${n} ${n === 1 ? 'peixe' : 'peixes'} no álbum`; };
@@ -150,7 +155,31 @@ export function telasDaConta(kit, telas) {
     if (p.algo) c.append(botao('principal', 'Continuar conectado', () => volta()), botao('secundario perigo', 'Sair mesmo assim', vai)); else c.append(botao('principal', 'Sair', vai), botao('secundario', 'Cancelar', () => volta()));
     abrir('Sair da conta', comVolta(volta), c);
   }
-  // Apagar a conta: nuvem.apagar() está pronta, sem botão por decisão do Kenidy (25/12). A Apple exige a opção no app para publicar: ver docs/PUBLICACAO.md.
+  // ----- Conta > Privacidade e dados -----
+  function privacidade() {
+    const docs = el('div', 'cartela');
+    docs.append(porta('ajuda', 'Política de privacidade', 'Abre no navegador', () => abrirSite('privacidade')), porta('missoes', 'Termos de uso', 'Abre no navegador', () => abrirSite('termos')));
+    abrir('Privacidade e dados', comVolta(() => conta()), docs, botao('secundario perigo', 'Excluir conta', () => excluir()));
+  }
+  /** Fica no fim de Privacidade e dados (a Apple exige no app). Pede a palavra, a confirmação do dono do iPhone e um código no e-mail da conta, contra toque sem querer ou celular emprestado. */
+  function excluir(recado = '') {
+    const aberta = () => !janela.hidden && folha.querySelector('h2')?.textContent === 'Excluir conta';
+    const c = el('div', 'centro'), i = campo('Digite EXCLUIR para confirmar', { placeholder: 'Digite EXCLUIR', autocapitalize: 'characters', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', maxlength: 7 });
+    const b = botao('principal perigoso', 'Excluir conta', async () => {
+      b.disabled = true; i.blur();
+      if (!(await nuvem.confirmarDono())) return aberta() && excluir('A identidade não foi confirmada. A conta não foi excluída.');
+      b.textContent = 'Aguarde...';
+      let r = await nuvem.pedirExclusao().catch(() => ({ erro: 'recusou' })); if (!aberta()) return;
+      if (r.forma === 'email') { enderecoAtual = r.email; return pedirCodigo(caminhos.excluir); }
+      if (r.forma === 'apple') r = await nuvem.excluir().catch(() => ({ erro: 'recusou' }));
+      if (!r.ok && aberta()) excluir(r.erro === 'espera' ? `Aguarde ${r.segundos || 60} segundos e tente novamente.` : r.erro === 'cancelou' ? 'A conta não foi excluída.' : erroDe(r.erro));
+    });
+    b.disabled = true; i.oninput = () => { b.disabled = i.value.trim().toUpperCase() !== 'EXCLUIR'; };
+    c.append(sinal(traco('M12 7v6m0 3.500v.01'), 'perigo'), el('p', null, 'A conta, o progresso, os itens e os amigos serão apagados. Não é possível desfazer.'));
+    if (recado) c.append(el('p', 'erroConta', recado));
+    c.append(i, b, botao('secundario', 'Cancelar', () => privacidade()));
+    abrir('Excluir conta', comVolta(() => privacidade()), c);
+  }
 
   /** No alto dos Ajustes: quem está jogando e se está salvo. Toque abre a conta. */
   function cartaoConta() {

@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.25.1"
+    MARKETING_VERSION: "0.25.2"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Fisguei:
@@ -34,6 +34,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchStoryboardName: LaunchScreen
+        NSFaceIDUsageDescription: O Fisguei usa o Face ID para confirmar que é você antes de excluir a conta.
         NSPhotoLibraryAddUsageDescription: O Fisguei guarda nas suas Fotos as imagens das capturas que você escolher salvar.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

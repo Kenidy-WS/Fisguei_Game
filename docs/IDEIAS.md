@@ -375,3 +375,4 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Pedido | Situação |
 |---|---|
 | Excluir conta bem escondido, difícil de acontecer sem querer ou por outra pessoa com o celular; atualizar termos, linguagem profissional e neutra, só o necessário | 0.25.2 |
+| (00:14) A exclusão ter verificação em duas etapas, com código | 0.25.2 |

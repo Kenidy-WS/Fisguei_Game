@@ -54,7 +54,7 @@ Dois progressos se juntam sozinhos, sem a tela "Qual progresso fica?".
 5. **Ajustes:** o cartão no alto abre a Conta: selo, capturas por enviar e formas vinculadas (ao menos uma).
 6. **Falhas com texto próprio:** e-mail incompleto, código errado ou vencido, reenviar, cancelou, sem internet na primeira entrada.
 7. **Sair ou trocar de conta** (Ajustes > Sessão): com tudo salvo, só confirma. Com algo por subir, avisa que se perde.
-8. **Apagar conta:** sem botão desde a 0.19.0, a pedido do Kenidy. A função continua e a opção volta antes da loja (`PUBLICACAO.md`). O mesmo para "Começar do zero", que saiu de vez da tela.
+8. **Apagar conta:** de volta na 0.25.2, escondida: Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). A função `apagar_conta` não mudou; a segunda etapa é conferida só no app.
 
 ## 4. Contrato entre as telas e a nuvem
 `criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Situação na 0.24.0; "falta configurar" = código no jogo, mas a forma está desligada no Supabase.
@@ -291,3 +291,4 @@ Migração nova, sem mudar o que já existe no app:
 6. Permissões como na §11. No app: `nuvem-amigos.js` e `conta-falsa.js` imitam. A tela é do Chat Visual.
 
 **Pronto quando:** A vê B online com o jogo aberto e offline até 2 min depois de fechar; com o status escondido, B aparece sempre offline; quem não é amigo não recebe nada.
+| 27/12 00:30 | Jogo | 0.25.2: exclusão de conta no app com código por e-mail (`/auth/v1/otp` com `create_user:false`); conferir se o modelo de e-mail de código serve também para isso. Faltava `contaGoogle` em `FisgueiApp.swift`: na 0.25.1 o botão do Google não abria. Segue pendente revogar o acesso da Apple ao apagar (11D) |

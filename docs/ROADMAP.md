@@ -50,7 +50,7 @@ Sem features novas até o teste externo.
 |---|---|---|---|---|
 | 1 | Validar a 0.25.0 | Testes de `TESTES.md` e correções | Kenidy e Jogo | Sem bug que atrapalhe jogar |
 | 2 | Logins | Google e e-mail: configurados e na 0.25.1; falta provar no iPhone | Kenidy e Nuvem | Três formas entrando no iPhone |
-| 3 | Exigências | Devolver "Apagar conta", política de privacidade, e-mail de contato, informações do teste | Jogo e Kenidy | Lista de `PUBLICACAO.md` atendida |
+| 3 | Exigências | E-mail de contato, link de privacidade no App Store Connect e informações do teste ("Excluir conta" e privacidade no app: feitos na 0.25.2) | Jogo e Kenidy | Lista de `PUBLICACAO.md` atendida |
 | 4 | Teste externo | Grupo, análise da Apple e link público | Kenidy | Um amigo jogando |
 
 ## 3. Depois

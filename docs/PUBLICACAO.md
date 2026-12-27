@@ -32,8 +32,7 @@ Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas c
 ## Falta antes do teste externo
 | Item | Quem |
 |---|---|
-| Devolver "Apagar conta" em Ajustes > Conta (depende do sim dele) | Jogo |
-| Política de privacidade publicada em um endereço | Jogo escreve, Kenidy aprova |
+| Informar no App Store Connect o link https://fisguei.pages.dev/privacidade | Kenidy |
 | E-mail de contato, descrição do beta, o que testar e contato da revisão | Kenidy |
 | Grupo interno criado no App Store Connect | Kenidy |
 | Nota para a revisão explicando a conta obrigatória | Jogo |
@@ -41,7 +40,7 @@ Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas c
 ## Falta antes da loja
 | Item | Situação |
 |---|---|
-| **Apagar conta dentro do app** (regra 5.1.1(v) da Apple) | Botão retirado em 25/12 a pedido do Kenidy. `nuvem.apagar()` está pronta e testada: falta devolver a opção em Ajustes > Conta |
+| **Apagar conta dentro do app** (regra 5.1.1(v) da Apple) | feito na 0.25.2; falta testar no iPhone |
 | Revogar o acesso da Apple ao apagar a conta | a fazer (11D em `NUVEM.md`) |
 | Conta obrigatória | A Apple pode questionar login exigido para jogar. Preparar a justificativa ou uma alternativa |
 | Entrar com Google | Se entrar, manter a opção da Apple ao lado |

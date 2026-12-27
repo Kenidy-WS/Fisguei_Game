@@ -1,3 +1,4 @@
+import LocalAuthentication
 import AuthenticationServices
 import CryptoKit
 import Security
@@ -25,8 +26,22 @@ final class Conta: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationC
             entrar()
         case "contaGoogle":
             entrarComGoogle(corpo["dados"] as? String ?? "")
+        case "confirmarDono":
+            confirmarDono()
         default:
             break
+        }
+    }
+
+    /// Antes de excluir a conta: Face ID, Touch ID ou o código do iPhone. Sem código no aparelho, não há o que pedir.
+    private func confirmarDono() {
+        let contexto = LAContext()
+        var erro: NSError?
+        guard contexto.canEvaluatePolicy(.deviceOwnerAuthentication, error: &erro) else {
+            return responder(["de": "confirmarDono", "ok": (erro?.code == LAError.passcodeNotSet.rawValue) ? "sim" : ""])
+        }
+        contexto.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Confirme que é você para excluir a conta.") { [weak self] ok, _ in
+            self?.responder(["de": "confirmarDono", "ok": ok ? "sim" : ""])
         }
     }
 

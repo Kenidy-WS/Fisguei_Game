@@ -196,7 +196,10 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "nuvemGuardar":
             // o que este aparelho sabe da nuvem anda junto com o progresso: os dois no mesmo lugar
             if let dados = corpo["dados"] as? String, !dados.isEmpty { UserDefaults.standard.set(dados, forKey: Ponte.chaveNuvem) } else { UserDefaults.standard.removeObject(forKey: Ponte.chaveNuvem) }
-        case "contaLer", "contaApple", "contaGuardar":
+        case "abrirSite":
+            // só as páginas do próprio jogo
+            if let pagina = corpo["dados"] as? String, ["privacidade", "termos"].contains(pagina), let url = URL(string: "https://fisguei.pages.dev/" + pagina) { UIApplication.shared.open(url) }
+        case "contaLer", "contaApple", "contaGoogle", "contaGuardar", "confirmarDono":
             conta.atender(tipo, corpo, message.webView)
         default:
             break

@@ -30,3 +30,5 @@ Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daq
 4. Apagar o app e reinstalar: o progresso volta.
 5. Trocar a data do iPhone não rende prêmio.
 6. Conta nova do zero: tutorial até o primeiro peixe.
+7. Excluir conta (0.25.2): **usar uma conta nova de teste, nunca a sua**. Conferir Face ID, chegada do código e a volta à tela de entrada.
+8. Privacidade e termos abrem no navegador.
