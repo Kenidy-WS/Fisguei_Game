@@ -105,7 +105,7 @@ Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o con
 
 ## Regras técnicas de fluidez e cena
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
-- **Calor (0.22.1):** o cenário é cortado em blocos de 4 x 4 (`LADO`, em `mundo.js`); bloco maior desenha à toa fora da tela. A sombra usa uma versão magra e só de quem a tela alcança (`leveza.js`). Atrás de janela, ou sem toque há 25 s, 30 quadros por segundo; com a pescaria em pausa, 4. Medir com `ferramentas/robo/calor.py`.
+- **Calor (0.22.1):** o cenário é cortado em blocos de 4 x 4 (`LADO`, em `mundo.js`); bloco maior desenha à toa fora da tela. A sombra do cenário fica guardada e só a do que se mexe é refeita, a cada 2 quadros (`guardarSombras`, `leveza.js`, 27/12). **Nada pesado no toque da placa:** o que ele usa fica pronto em `prepararTudo` (`prepararSom`, `ui.adiantar`). Atrás de janela, ou sem toque há 25 s, 30 quadros por segundo; com a pescaria em pausa, 4. Medir com `ferramentas/robo/calor.py`.
 - Se o aparelho não acompanhar, a nitidez baixa sozinha (`NITIDEZ`). O relatório registra "quadros lentos" e a fase.
 - Árvore e telhado são sempre sólidos; quando tapam o pescador, aparece a silhueta clara dele. Nada alto nasce na frente do armazém e do trapiche.
 - Fotos das telas saem de um desenhista próprio, sempre em 3x. O mapa é desenhado uma vez e só deslizado.

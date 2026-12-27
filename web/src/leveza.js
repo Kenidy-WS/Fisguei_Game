@@ -22,6 +22,7 @@ export async function emagrecerSombras(blocos, folga) {
 const vista = new THREE.Frustum(), M = new THREE.Matrix4(), bola = new THREE.Sphere(), passo_ = new THREE.Vector3();
 /** Antes de refazer a sombra: só entra quem está na tela ou pode jogar sombra nela. luz: do alvo até o sol. */
 export function escolherSombras(blocos, camera, luz) {
+  escolhidas = true;
   vista.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const cai = Math.hypot(luz.x, luz.z) / luz.y;
   for (const m of blocos) {
@@ -30,3 +31,38 @@ export function escolherSombras(blocos, camera, luz) {
     m.castShadow = sim;
   }
 }
+
+/**
+ * Sombra em duas partes. A do que não se mexe (casas, árvores, trapiche) é desenhada uma vez e guardada; a cada atualização ela é copiada
+ * e só o que se mexe (pescador, bichos, barco) é desenhado por cima. Antes, o cenário inteiro era refeito a cada 2 ou 3 quadros: um quadro
+ * pesado no meio dos leves, que se sentia como engasgo ao andar.
+ * Quem precisa da sombra completa de uma vista própria (foto, minimapa) chama escolherSombras antes de desenhar: vale só para aquele quadro.
+ */
+export function guardarSombras(renderer, sol, cena, lista, soltos) {
+  const S = renderer.shadowMap, inteira = S.render, limpar = renderer.clear, raiz = new THREE.Object3D(); raiz.matrixAutoUpdate = false;
+  let guardada = null, chave = '', quais = null, magras = -1, falhou = false;
+  const memoria = (r) => renderer.properties.get(r).__webglFramebuffer;
+  /** Copia a profundidade de um mapa para o outro; o mapa em uso continua ligado. */
+  const copiar = (de, para, emUso) => { const g = renderer.getContext(); g.bindFramebuffer(g.READ_FRAMEBUFFER, memoria(de)); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, memoria(para)); g.blitFramebuffer(0, 0, de.width, de.height, 0, 0, para.width, para.height, g.DEPTH_BUFFER_BIT, g.NEAREST); g.bindFramebuffer(g.READ_FRAMEBUFFER, memoria(emUso)); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, memoria(emUso)); };
+  S.render = function (luzes, qual, camera) {
+    if (falhou || escolhidas || qual !== cena || !S.needsUpdate || luzes.length !== 1 || luzes[0] !== sol) { if (escolhidas && qual === cena && S.needsUpdate) { escolhidas = false; chave = ''; } return inteira.call(S, luzes, qual, camera); }
+    const blocos = lista(), a = sol.position, b = sol.target.position, n = blocos.reduce((s, m) => s + (m.visible ? 1 : 0) + (m.userData.magra ? 1000 : 0), 0), agora = `${a.x.toFixed(3)},${a.y.toFixed(3)},${a.z.toFixed(3)},${b.x.toFixed(3)},${b.z.toFixed(3)},${sol.shadow.camera.right}`;
+    let nova = false;
+    if (agora !== chave || quais !== blocos || n !== magras || !guardada) {
+      nova = true; chave = agora; quais = blocos; magras = n; for (const m of blocos) m.castShadow = true;
+      raiz.children = blocos; inteira.call(S, luzes, raiz, camera); raiz.children = []; S.needsUpdate = true;
+    }
+    for (const m of blocos) m.castShadow = false;
+    // bicho e barco só fazem sombra perto do que a tela mostra
+    vista.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    for (const m of soltos()) { if (m.userData.semSombra ??= !m.castShadow) continue; bola.copy(m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere)).applyMatrix4(m.matrixWorld); bola.radius += 2.5; m.castShadow = vista.intersectsSphere(bola); }
+    const mapa = sol.shadow.map;
+    if (!guardada) {
+      guardada = new THREE.WebGLRenderTarget(mapa.width, mapa.height); const d = guardada.depthTexture = new THREE.DepthTexture(mapa.width, mapa.height, mapa.depthTexture.type); d.format = mapa.depthTexture.format; d.minFilter = d.magFilter = THREE.NearestFilter; renderer.initRenderTarget(guardada);
+    }
+    renderer.clear = () => { if (nova) copiar(mapa, guardada, mapa); else copiar(guardada, mapa, mapa); };
+    try { inteira.call(S, luzes, cena, camera); } finally { renderer.clear = limpar; }
+    if (nova && !conferida) { conferida = true; const g = renderer.getContext(), e = g.getError(); if (e) { falhou = true; for (const m of blocos) m.castShadow = true; S.needsUpdate = true; anotar('sombra guardada não funciona aqui:', e); } }
+  };
+}
+let escolhidas = false, conferida = false;

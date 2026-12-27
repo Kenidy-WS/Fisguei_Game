@@ -403,7 +403,7 @@ export function criarUI(estado, acoes) {
     if (a.classList.contains('saindo')) return;
     a.classList.add('saindo'); document.body.classList.remove('abrindo');
     setTimeout(() => { a.hidden = true; }, 620);
-    acoes.comecar(); acoes.mudou(); som.toque(); vibrar('leve'); livre();
+    acoes.comecar(); som.toque(); vibrar('leve'); livre(); // nada pesado aqui: a câmera começa a andar neste quadro
   }
   document.body.classList.add('abrindo');
   function conviteConta() {
@@ -537,6 +537,8 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     },
     /** Mapinha redondo no canto: aparece com a linha fora da água e segue a cada quadro. */
     cantinho(v) { const c = $('#cantinho'), sim = v && estado.minimapa && janela.hidden; cantoVisivel = sim; if (c.classList.contains('fora') === sim) c.classList.toggle('fora', !sim); },
+    /** No carregamento, com a capa na frente: o que só seria montado ao tocar na placa. */
+    adiantar() { livre(); if (estado.minimapa) (canto ||= montarCanto()).seguir(0); },
     mapear(dt) { if (cantoVisivel) (canto ||= montarCanto()).seguir(dt); },
   };
 }

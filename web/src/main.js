@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tomDe, criarFacho } from './tons.js';
+import { tomDe, pintar, criarFacho } from './tons.js';
 import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { emoldurar } from './molduras.js';
 import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
@@ -8,7 +8,7 @@ import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
 import { criarProgresso } from './progresso.js';
 import { criarMapinha } from './mapinha.js';
-import { emagrecerSombras, escolherSombras } from './leveza.js';
+import { emagrecerSombras, escolherSombras, guardarSombras } from './leveza.js';
 import { marcar as marcarAvisos } from './avisos.js';
 import { criarFlutuantes } from './festas.js';
 import { iniciarRelogio, horaCerta } from './relogio.js';
@@ -16,7 +16,7 @@ import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, moraEm } from './peixe
 import './estilo.css';
 import './visual.css';
 import { jeitoDe, abrirBriga, passoDaBriga, BRIGA } from './briga.js';
-import { carregar, salvar, vibrar, vibracaoLigada, som, iniciarSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
+import { carregar, salvar, vibrar, vibracaoLigada, som, iniciarSom, prepararSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
 import { criarNuvem } from './nuvem.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros, formaDe } from './peixe3d.js';
@@ -46,10 +46,10 @@ vibracaoLigada(estado.vibracao);
 // ---------- cena ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 0; // o número é a linha de cores em tons.js; 0 é a cor original
+renderer.toneMapping = THREE.CustomToneMapping; // Neutral mais a cor do mapa (tons.js)
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.shadowMap.autoUpdate = false; // a sombra é refeita a cada 2 ou 3 quadros: menos trabalho, sem diferença visível
+renderer.shadowMap.autoUpdate = false; // a sombra do que se mexe é refeita a cada 2 quadros; a do cenário fica guardada (leveza.js)
 const vitrine = criarVitrine();
 document.body.prepend(renderer.domElement);
 
@@ -58,11 +58,12 @@ cena.background = new THREE.Color('#98c656');
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 200);
 
 const hemi = new THREE.HemisphereLight('#f4fbff', '#7c8f4a', 2.0);
+const SOMBRA_X = 15, SOMBRA_Y = 19; // metade da área com sombra
 const sol = new THREE.DirectionalLight('#fff2d6', 1.7);
 sol.position.set(-9, 18, 7);
 sol.castShadow = true;
 sol.shadow.mapSize.set(2048, 2048);
-Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 18, bottom: -18, near: 1, far: 50 });
+Object.assign(sol.shadow.camera, { left: -SOMBRA_X, right: SOMBRA_X, top: SOMBRA_Y, bottom: -SOMBRA_Y, near: 1, far: 50 });
 sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.03;
 cena.add(hemi, sol, sol.target);
 const luzDe = new THREE.Vector3(-9, 18, 7);
@@ -72,6 +73,7 @@ function festaNaCena() { return estado.temaFesta !== false && evento.festa ? eve
 let mapa = MAPAS[estado.regiao];
 const mundo = criarMundo(cena);
 mundo.regiao(estado.regiao, festaNaCena()); queueMicrotask(() => noAr.vestir(festaNaCena()));
+guardarSombras(renderer, sol, cena, () => mundo.fazSombra, () => mundo.soltos);
 const pescador = criarPescador(cena);
 pescador.raiz.rotation.y = 2.25;
 pescador.raiz.scale.setScalar(0.76);
@@ -87,7 +89,7 @@ const luzDele = new THREE.PointLight('#ffc873', 0, 6.5, 0);
 const CINZA = new THREE.Color('#8fa6b4');
 // Luz do dia: segue o relógio do aparelho, ou o que o jogador escolher nos ajustes
 let hora = horaCerta();
-let periodo = '', regiaoLuz = '', tomAgora = 0;
+let periodo = '', regiaoLuz = '', tomAgora = null;
 const facho = criarFacho(); cena.add(facho);
 function periodoAgora() {
   hora = horaCerta();
@@ -104,7 +106,7 @@ function aplicarLuz() {
     tarde: ['#d6cdea', '#93704a', 1.65, '#ff9c4c', 3.6, [-14, 9, 4], '#ffe0c8', '#98c656'],
     noite: ['#8fabe6', '#33406a', 1.75, '#b4ccff', 1.9, [8, 14, -4], '#8ea4e0', '#4a7058'],
   }[p];
-  const T = tomDe(regiaoLuz, p, c); tomAgora = T?.n || 0; renderer.toneMappingExposure = tomAgora;
+  const T = tomDe(regiaoLuz, p, c); tomAgora = T; pintar(T);
   if (T) [0, 1, 3, 6].forEach((i, j) => { const hex = T.luz[[0, 1, 3, 5][j]]; if (hex) L[i] = `#${new THREE.Color(L[i]).lerp(new THREE.Color(hex), T.forca).getHexString()}`; }), L[2] += (T.luz[2] - L[2]) * T.forca, L[4] += (T.luz[4] - L[4]) * T.forca;
   [lampiao.intensity, lampiao.distance, lampiao.decay] = T?.lamp || [8.5, 9, 1.5]; facho.visible = !!T?.facho;
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2];
@@ -160,7 +162,7 @@ const ui = criarUI(estado, {
   cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
   provador: (v, comVara) => provar(v, comVara),
-  fotoPeixe: (p, opc) => { renderer.toneMappingExposure = 0; try { return fotoPeixe(renderer, p, opc); } finally { renderer.toneMappingExposure = tomAgora; } },
+  fotoPeixe: (p, opc) => { pintar(null); try { return fotoPeixe(renderer, p, opc); } finally { pintar(tomAgora); } },
   vitrine: (p, dourado) => vitrine.peixe(p, dourado),
   fecharVitrine: () => vitrine.fechar(),
   fotografar: (moldura) => fotografar(moldura), soltarFoto: () => soltarFoto(),
@@ -176,7 +178,7 @@ const ui = criarUI(estado, {
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') novidade(r); }, 2600); },
+  comecar: () => { iniciarSom(); naCapa = false; entrada = { t: 0, cam: camPos.clone(), olhar: olhar.clone() }; ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica); somLigado(estado.som); salvar(estado); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') novidade(r); }, 2600); },
 });
 queueMicrotask(() => vestirPescador(estado.roupa));
 let vestido = estado.roupa;
@@ -708,12 +710,12 @@ function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.se
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   const faltam = PEIXES.filter((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
-  await emagrecerSombras(() => mundo.fazSombra, folga); renderer.compile(cena, camera); await folga(); const vistas = new Set();
+  await emagrecerSombras(() => mundo.fazSombra, folga); const dele = []; pescador.raiz.traverse((o) => { if (o.isMesh && o.castShadow && o.geometry.index?.count > 300) dele.push(o); }); await emagrecerSombras(() => dele, folga); await emagrecerSombras(() => mundo.soltos, folga); renderer.compile(cena, camera); await folga(); const vistas = new Set();
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
   for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
   // o que só apareceria ao tocar na placa fica pronto aqui: o material sem recorte e a foto do mapinha
   mundo.vista(false); renderer.compile(cena, camera); mundo.vista(true); await folga();
-  mapinha.preparar();
+  mapinha.preparar(); if (naCapa) { await folga(); prepararSom(estado.regiao); ui.adiantar(); }
   passo_(1); await folga();
 }
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
@@ -945,7 +947,7 @@ function fotoDoMapa(x0, z0, LW, LH, PPU) {
   const sombrear = (l, r, t, b, far) => { Object.assign(sombra, { left: l, right: r, top: t, bottom: b, far }); sombra.updateProjectionMatrix(); };
   try {
     for (const o of cena.children) if (o !== mundo.grupo && o !== hemi && o !== sol && o !== sol.target) o.visible = false;
-    renderer.toneMappingExposure = 0; mundo.luz('#ffffff', 'dia', 'limpo'); mundo.vista(true); furo.value.set(0, 0, -1, 0); bruma.faixa.value.set(900, 1000, 0);
+    pintar(null); mundo.luz('#ffffff', 'dia', 'limpo'); mundo.vista(true); furo.value.set(0, 0, -1, 0); bruma.faixa.value.set(900, 1000, 0);
     hemi.color.set('#d3e6ff'); hemi.groundColor.set('#96894c'); hemi.intensity = 2.15; sol.color.set('#ffe3b2'); sol.intensity = 2.6;
     sol.target.position.set(0, 0, z0 + LH / 2); sol.target.updateMatrixWorld(); sol.position.set(-60, 75, z0 + LH / 2 - 28); sombrear(-80, 80, 80, -80, 260);
     renderer.setPixelRatio(1); renderer.setSize(c.width, c.height, false); escolherSombras(mundo.fazSombra, cam, new THREE.Vector3().copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; renderer.render(cena, cam);
@@ -1118,8 +1120,9 @@ ajustar();
 
 // ---------- laço ----------
 /** De onde a tela de início olha o pescador, em cada região: sempre com a água à vista e a placa livre. */
+const ENTRADA = 2.1; // segundos da placa até o jogo
 const VISTA_CAPA = { lago: [11.2, 6.5], jauru: [7, 11], pantanal: [4.5, 12], outra: [9.5, 8.8] }, PERTO = camera.near; let placaEm = '';
-let naCapa = true, suaveAte = 0, chegando = false, pertoS = 1, naAguaCapa = null;
+let naCapa = true, entrada = null, suaveAte = 0, chegando = false, pertoS = 1, naAguaCapa = null;
 /** Na capa, a isca já está na água, do lado direito. */
 function aguaDaCapa() {
   for (let r = 2.7; r > 1.7; r -= 0.3) for (const a of [0.15, 0.4, -0.1, 0.7, -0.4, -0.8]) { const x = pe.x + Math.cos(a) * r, z = pe.z + Math.sin(a) * r; if (mapa.d(x, z) > 0.4 && !naDoca(mapa, x, z)) return new THREE.Vector3(x, NIVEL_AGUA, z); }
@@ -1379,11 +1382,15 @@ function passo(dt) {
   if (!perto && (naAcao || fase === 'espera')) caberOsDois(olharAlvo, camAlvo, fase === 'briga' ? pos : alvo);
   if (naVaranda() && !naCapa && !provando && fase === 'livre') mundo.rancho.vista(camera.aspect, camera.fov, camAlvo, olharAlvo);
   // acelera e freia, em vez de arrancar; com o dedo na tela, responde na hora
-  const calma = !camPronta ? 0 : dedos.size && gesto?.andou ? (fase === 'livre' ? 0 : 0.09) : fase === 'livre' && impulso.lengthSq() > 0.01 ? 0 : tempo < suaveAte ? 1.15 : fase === 'puxando' || fase === 'resultado' ? 0.7 : fase === 'livre' ? 0.36 : 0.45;
+  const calma = !camPronta ? 0 : dedos.size && gesto?.andou ? (fase === 'livre' ? 0 : 0.09) : fase === 'livre' && impulso.lengthSq() > 0.01 ? 0 : tempo < suaveAte ? 0.36 + 0.79 * THREE.MathUtils.smoothstep(suaveAte - tempo, 0, 1.4) : fase === 'puxando' || fase === 'resultado' ? 0.7 : fase === 'livre' ? 0.36 : 0.45;
   if (chegando && !camPronta) { // chegou numa região: abre a vista a partir do pescador
-    chegando = false; camPronta = true; suaveAte = tempo + 1.8; olhar.copy(olharAlvo); camPos.lerpVectors(olharAlvo, camAlvo, 0.62); camVel.set(0, 0, 0); olharVel.set(0, 0, 0);
+    chegando = false; camPronta = true; suaveAte = tempo + 2.6; olhar.copy(olharAlvo); camPos.lerpVectors(olharAlvo, camAlvo, 0.62); camVel.set(0, 0, 0); olharVel.set(0, 0, 0);
   }
-  amortecer(camPos, camAlvo, camVel, calma, dt); amortecer(olhar, olharAlvo, olharVel, calma, dt); camPronta = true;
+  if (entrada && (fase !== 'livre' || (dedos.size && gesto?.andou))) entrada = null;
+  if (entrada) { // da placa ao pescador: um movimento só, que parte e chega parado
+    const k = Math.min(1, (entrada.t += dt) / ENTRADA), e = k * k * k * (k * (k * 6 - 15) + 10); camPos.lerpVectors(entrada.cam, camAlvo, e); olhar.lerpVectors(entrada.olhar, olharAlvo, e); camVel.set(0, 0, 0); olharVel.set(0, 0, 0); if (k === 1) entrada = null;
+  } else { amortecer(camPos, camAlvo, camVel, calma, dt); amortecer(olhar, olharAlvo, olharVel, calma, dt); }
+  camPronta = true;
   camera.position.copy(camPos); camera.lookAt(olhar);
   if (naCapa || camera.near !== PERTO) { // no início, nada fica entre a câmera e a placa: cerca, milho e folhas de perto são cortados
     const quer = naCapa ? 5.3 : PERTO, n_ = naCapa ? quer : camera.near + (quer - camera.near) * (1 - Math.exp(-dt * 7)); camera.near = Math.abs(n_ - quer) < 0.02 ? quer : n_; camera.updateProjectionMatrix();
@@ -1393,9 +1400,10 @@ function passo(dt) {
     else if (placa.afundar(dt)) { cena.remove(placa.grupo); placa.descartar(); placa = null; }
   }
   // a sombra acompanha a vista
-  // em passos do tamanho de um ponto do mapa de sombras: assim ela não treme enquanto a câmera anda
-  const ponto = 28 / 2048; paraLuz.lookAt(luzDe, ZERO, CIMA); deLuz.copy(paraLuz).invert();
-  sombraEm.set(olhar.x, 0, olhar.z - (naCapa ? 0 : 2.6)).applyMatrix4(deLuz); sombraEm.x = Math.round(sombraEm.x / ponto) * ponto; sombraEm.y = Math.round(sombraEm.y / ponto) * ponto; sombraEm.applyMatrix4(paraLuz);
+  // em passos de 96 pontos do mapa de sombras (1,4 x 1,8): entre um passo e outro, a sombra guardada do cenário serve (leveza.js); e ela não treme
+  const pX = SOMBRA_X * 2 / 2048 * 96, pY = SOMBRA_Y * 2 / 2048 * 96; paraLuz.lookAt(luzDe, ZERO, CIMA); deLuz.copy(paraLuz).invert();
+  const foco_ = entrada ? olharAlvo : olhar; // na entrada, a sombra já nasce no lugar de chegada
+  sombraEm.set(foco_.x, 0, foco_.z - (naCapa ? 0 : 2.6)).applyMatrix4(deLuz); sombraEm.x = Math.round(sombraEm.x / pX) * pX; sombraEm.y = Math.round(sombraEm.y / pY) * pY; sombraEm.z = 0; sombraEm.applyMatrix4(paraLuz);
   sol.target.position.copy(sombraEm); sol.position.copy(luzDe).add(sombraEm);
   lampiao.position.copy(mundo.lampiao); facho.position.copy(mundo.lampiao);
   luzDele.position.set(pe.x + 0.4, 1.5, pe.z + 1.3); luzDele.intensity = 1.15 * THREE.MathUtils.smoothstep(pe.distanceTo(mundo.lampiao), 2, 6); luzDele.distance = 6.5;
@@ -1403,7 +1411,7 @@ function passo(dt) {
   tremor = Math.max(0, tremor - dt * 0.7);
   camera.position.x += Math.sin(tempo * 61) * tremor * 0.5; camera.position.y += Math.sin(tempo * 47) * tremor * 0.3;
   camera.updateMatrixWorld(); vistaPe.set(pe.x, chaoY + 0.9, pe.z).applyMatrix4(camera.matrixWorldInverse);
-  pertoS += ((naCapa || provando || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS) * (1 - Math.exp(-dt * 4));
+  pertoS += ((naCapa || provando || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS) * (1 - Math.exp(-dt * (entrada ? 10 : 4))); // na entrada, o recorte da folhagem (caro) sai antes de a câmera acelerar
   furo.value.set(vistaPe.x, vistaPe.y, vistaPe.z, pertoS); // de perto, nada fica na frente dele
   if ((tempo * 6 | 0) !== ((tempo - dt) * 6 | 0)) {
     mundo.vista(pertoS > 0.02 || naCapa); pescador.coberto(pertoS < 0.02 && !naCapa && !emCima && mundo.tapado(camera.position, { x: pe.x, y: chaoY + 1.1, z: pe.z }));
@@ -1527,14 +1535,13 @@ renderer.setAnimationLoop(() => {
   }
   antes = agora;
   if (!parado && !esperando) adiantarPeixes();
-  if (vitrine.ativa) { renderer.toneMappingExposure = 0; if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
+  if (vitrine.ativa) { pintar(null); if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
   // atrás de uma janela, ou com o jogo largado há um tempo, 30 quadros bastam; com a cena parada, 4
   const calma = esperando || parado ? 240 : ui.aberta() || agora - ultimoToque > 25000 ? 30 : 0;
   if (calma && agora - ultimoDesenho < calma && desenhados > 60 && !aquecendo && !assentando && !preparando) { quadroAntes = agora; return; }
   if (ui.animando() && !provando && !aquecendo && !assentando && !preparando && desenhados > 60) { quadroAntes = agora; return; } // a janela está deslizando: fica o último quadro
-  ultimoDesenho = agora; renderer.toneMappingExposure = tomAgora;
-  renderer.shadowMap.needsUpdate = ++quadro % (fase === 'livre' || fase === 'espera' ? 3 : 2) === 0;
-  if (renderer.shadowMap.needsUpdate) escolherSombras(mundo.fazSombra, camera, luzDe);
+  ultimoDesenho = agora; pintar(tomAgora);
+  renderer.shadowMap.needsUpdate = ++quadro % 2 === 0;
   if (compilando) { quadroAntes = agora; return; }
   if (!window.__semDesenho && !preparando) renderer.render(cena, camera); // enquanto prepara, a tela de carregar fica com a máquina só para ela
   if (++desenhados === 3) { preparando = true; setTimeout(abrir, 12000); prepararTudo().catch((e) => anotar('preparo falhou:', String(e))).then(() => { preparando = false; aquecendo = 1; }); } // nunca fica preso no carregamento

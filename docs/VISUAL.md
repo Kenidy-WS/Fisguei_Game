@@ -16,34 +16,38 @@
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
-## Revisão gráfica (27/12): em análise, nada aprovado
-Pedido dele: rever design e gráficos e ver o que aproveitar de um vídeo com 12 técnicas para deixar um jogo realista. Aqui o estilo desenho continua: serve a técnica, não o realismo.
+## Revisão gráfica e de fluidez (27/12): pronta no ramo `visual`, falta juntar ao `main`
+Tudo aprovado por ele em 27/12 (15:20 e 15:49). Partiu de um vídeo com 12 técnicas para deixar um jogo realista; aqui o estilo desenho continua, e serviu só a técnica. **Nada foi testado no iPhone** (lista em `TESTES.md`).
 
-**Pontos fracos vistos nas capturas da 0.27.0:** copas com cara de bola (ipês), chão borrado e vazio, tarde que iguala grama e terra, lampião fraco à noite, Amazônia com chuva sem separação de tons, madeira e pedra lisas de perto.
+### O que mudou na imagem
+- **Cor e luz por mapa e horário** (`web/src/tons.js`): os cinco mapas, de dia, à tarde e à noite, mais a Amazônia com chuva. Tom próprio para sombra e luz, contraste e saturação, dentro dos materiais. Trocar de horário só muda quatro valores, nada é compilado. Vitrine, foto dos peixes e minimapa usam a cor original (`pintar(null)`).
+- **Lampião:** facho, halo, luz quente no trapiche e reflexo mais forte na água.
+- **Sombra pintada** (`peca` em `mundo.js`, força por mapa em `SOMBRA`): copas, telhado, tábuas e pé das coisas no chão. Feita na montagem, sem custo por quadro.
+- **Árvores em camadas** (`copada`, `copa_`): três massas de folhas no lugar das bolas, em todas as árvores de copa e nos ipês. Continuam nos mesmos lugares: os sorteios que sobraram são gastos de propósito, não apagar. Palmeiras e coqueiros não mudaram.
+- **Foto da captura:** saíram os restos achatados do balde e da caixa (defeito antigo).
 
-| Técnica | Parecer |
-|---|---|
-| Correção de cor | usar primeiro; por região e horário, dentro dos materiais, sem passada extra |
-| Oclusão de ambiente | usar pintada nos pontos das peças (copas, telhado, trapiche), não em tela cheia |
-| Luz volumétrica | usar só no lampião e em raios de sol na mata, com malha simples |
-| Ruído procedural | já existe; melhorar o chão |
-| Mapa de normais | testar leve em madeira e pedra; `mapaRuido` já guarda a inclinação |
-| Dispersão de luz | versão simples nas folhas contra o sol |
-| Rugosidade | só diferença de brilho entre molhado e seco |
-| Partículas, sombras suaves | já existem; ajuste fino |
-| Reflexo planar, céu HDRI, desfoque de movimento | não usar: custo alto ou pouco efeito com a câmera de cima |
+### O que ficou mais leve
+| Medida (navegador, desenho por software) | 0.27.0 | Agora |
+|---|---|---|
+| Toque na placa, processador 4x mais lento | 59 ms | 12 ms |
+| Quadro mais pesado: triângulos | 354 a 463 mil | 286 a 396 mil |
+| Quadro mais pesado: tempo, relação | 100% | 92% a 99% |
+| Quadro médio, com a sombra diluída | 100% | 95% a 103% |
 
-**Aprovado por ele (27/12, 15:20) e já no ramo `visual`, falta juntar ao `main`:** Jauru à tarde na versão Suave; Jauru à noite e Amazônia com chuva na Marcada. Vale para o mapa inteiro.
-- `web/src/tons.js`: tabela de cor e luz por mapa, horário e clima, sombra pintada por mapa (`SOMBRA`) e facho do lampião. A linha da tabela vai para todos os materiais pelo `toneMappingExposure` do renderer (0 = cor original); por isso esse valor não pode ser usado para clarear a cena. Trocar de horário não compila nada.
-- `mundo.js`: sombra pintada em `peca` (feita na montagem, sem custo por quadro) e pé das coisas no chão (atributo `oc`).
-- Vitrine, foto dos peixes e minimapa usam a cor original.
-- Testado no navegador: as três cenas e a foto da captura nelas. **Não medido no iPhone.**
+Vale como relação entre versões, não como fluidez no aparelho.
 
-**Em avaliação (artefato "Fisguei: luz e cor", abas Árvores e Mapas):** copa única ou em camadas, para todos os mapas; cor e luz dos outros mapas e horários. Fontes em `arte/luz/` (`montar.sh` e `filma.py`; o que não foi aprovado fica só em `copas.py`). Neblina, e chuva fora da Amazônia, usam a cor do horário e não foram vistas.
+- **Sombra guardada** (`guardarSombras` em `leveza.js`): a do cenário é desenhada uma vez e copiada; só o que se mexe é refeito, a cada 2 quadros. Antes, um quadro em cada 3 refazia tudo, e essa alternância era sentida como engasgo ao andar. Imagem idêntica à anterior, ponto a ponto. Se o aparelho não aceitar a cópia, volta sozinha ao modo antigo e anota no relatório.
+- **Entrada pela placa:** o som do aparelho era ligado no instante do toque (a maior trava). Agora o som, a música, os botões e o mapinha ficam prontos no carregamento, e o toque só libera. O recorte da folhagem, caro, sai antes de a câmera acelerar. A câmera faz um movimento só de 2,1 s (`ENTRADA`), que parte e chega parada; antes trocava de amortecimento aos 2 s e dava um puxão. O mesmo puxão saiu da chegada a outro mapa.
+- **Ordem de desenho:** folhas de cima primeiro e chão por último, para não pintar o que fica tapado. Folhas que a câmera nunca vê saíram.
+- **Conta final de cor** com raiz no lugar de potência: diferença menor que 1 nível em 255.
 
-**Defeito antigo a corrigir:** na foto da captura, sobram no trapiche restos achatados do balde e da caixa (`foto.w` em `abrirVista`: a parte abaixo de 0,36 não é recolhida).
+### Técnicas do vídeo que ficaram de fora
+Reflexo planar (desenha a cena de novo e esquenta), céu HDRI (a câmera quase não vê o céu), desfoque de movimento (só borraria). Relevo e brilho em madeira e pedra: não feitos; na arte de entrada ele recusou textura por material.
 
-Lembrar: na arte de entrada ele recusou textura por material e sombra de contato (ficou borrado).
+### Testado
+Pescaria completa no Jauru, jogador novo, todas as telas (110 toques), início nos cinco mapas, foto da captura (Jauru, Amazônia e Pantanal), montagem de todos os mapas em sequência e som mudo até o toque. Sem erros. **Não visto:** neblina, chuva fora da Amazônia e festas com as cores novas.
+
+**Medir de novo:** `ferramentas/visual/peso.py` (custo por mapa) e `fluidez.py` (entrada e caminhada, quadro a quadro). `filma.py` faz os quadros dos protótipos.
 
 ## Telas novas em avaliação (26/12, 17:50)
 **Aprovado às 17:43:** botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes (falta colocar no jogo). **Em nova avaliação:** Perfil (conquistas em destaque, sem o peixe grande) e Viveiro (aquário menor, 8 vagas visíveis, sem rolagem).

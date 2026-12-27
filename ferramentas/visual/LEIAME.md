@@ -16,5 +16,8 @@ Capturas do jogo sem iPhone, com o desenho feito por software (lento, não mede 
 | `toques.py` | bilhete puxado e tocado, objeto achado, tutorial, tempos de entrada (`v.png`) |
 | `foto.py jauru@2026-12-26T17:40:dourado:20:terra ...` | foto da captura nas três molduras (`foto_0.jpg`) e a tela de escolha (`tela_0.png`). No fim: peso e `terra`, `sentado` ou `ela` |
 | `cena.py saida.png regiao hora 'x,y,z,ax,ay,az,fov'` | qualquer ângulo, em relação ao pescador |
+| `peso.py` | custo de desenhar e de montar cada mapa; comparar com `PROVA=` de outra versão |
+| `fluidez.py [mapas]` | entrada pela placa e caminhada, quadro a quadro |
+| `filma.py regiao hora clima quadros saida` | quadros para vídeo de protótipo |
 
 Regiões: `lago`, `jauru`, `pantanal`, `amazonia`, `litoral`.

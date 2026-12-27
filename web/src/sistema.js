@@ -1,6 +1,6 @@
 // Ponte com o iPhone, salvamento e sons (sintetizados, sem arquivos).
 import { anotar } from './registro.js';
-import { trilha } from './trilha.js';
+import { trilha, prepararTrilha } from './trilha.js';
 import { tocar, fundo, laco, preparar, pedirSons } from './sons.js';
 
 export const nativo = () => window.webkit?.messageHandlers?.fisguei;
@@ -61,7 +61,7 @@ function aplicarVolumes() {
   saidaAmbiente.gain.value = nivel(volumes.ambiente); saidaMusica.gain.value = nivel(volumes.musica);
 }
 export function ajustarVolumes(efeitos, amb, mus) { volumes.efeitos = efeitos; volumes.ambiente = amb; volumes.musica = mus; aplicarVolumes(); }
-export function somLigado(v) { ligado = v; if (!ctx) return; if (!v || pausado) ctx.suspend(); else if (ctx.state !== 'running') ctx.resume().then(() => crescer(5, 1), () => {}); }
+export function somLigado(v) { ligado = v; if (!ctx) return; if (!v || pausado || !liberado) ctx.suspend(); else if (ctx.state !== 'running') ctx.resume().then(() => crescer(5, 1), () => {}); }
 /** O som só toca com o jogo na tela: para ao minimizar, trocar de app ou bloquear. */
 export function pausarSom(v) {
   pausado = v;
@@ -69,8 +69,11 @@ export function pausarSom(v) {
   clearTimeout(conferindo);
   ctx?.suspend().catch(() => {});
 }
-export function iniciarSom() {
-  if (ctx) { acordarSom(); return; }
+let liberado = false; // só toca depois do primeiro toque
+/** No carregamento: monta o sistema de som, mudo. Ligar o áudio do aparelho no toque da placa travava a entrada. */
+export function prepararSom(regiao) { if (!ctx) montarSom(); if (ctx) prepararTrilha(ctx, regiao); }
+export function iniciarSom() { liberado = true; if (ctx) acordarSom(); else montarSom(); }
+function montarSom() {
   // toca mesmo com o iPhone no silencioso; quem desliga é o jogador, nos ajustes
   try { navigator.audioSession.type = 'playback'; } catch {}
   const C = window.AudioContext || window.webkitAudioContext;
@@ -83,14 +86,14 @@ export function iniciarSom() {
   ctx.onstatechange = () => anotar('som:', ctx.state);
   anotar('som: criado', ctx.state);
   crescer();
-  if (!ligado || pausado) ctx.suspend();
+  if (!ligado || pausado || !liberado) ctx.suspend().catch(() => {});
   iniciarAmbiente();
 }
 
 /** O iPhone interrompe o áudio (ligação, outro app, tela bloqueada). Retoma; se travar, refaz. */
 let conferindo = 0;
 export function acordarSom() {
-  if (!ctx || !ligado || pausado || ctx.state === 'running') return;
+  if (!ctx || !ligado || pausado || !liberado || ctx.state === 'running') return;
   ctx.resume().then(() => crescer(5, 1)).catch((e) => anotar('som: falhou ao retomar', String(e)));
   clearTimeout(conferindo);
   conferindo = setTimeout(() => {
@@ -131,7 +134,7 @@ function iniciarAmbiente() {
     setTimeout(musica, tema === 'carregando' || ctx?.state !== 'running' ? 400 : 5200);
   };
   pedirSons();
-  const roda = () => { let falta = false; if (ctx?.state === 'running' && ligado) { falta = preparar(ctx); fundos(); } setTimeout(roda, falta ? 120 : 800); };
+  const roda = () => { let falta = false; if (ctx && ligado) { falta = (liberado && ctx.currentTime < 2.6) || preparar(ctx); if (ctx.state === 'running') fundos(); } setTimeout(roda, falta ? 120 : 800); };
   setTimeout(roda, 600); setTimeout(bichos, 6500); setTimeout(musica, 900);
 }
 /** Corda dedilhada: ataque seco, que some logo. */

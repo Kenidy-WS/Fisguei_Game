@@ -13,7 +13,7 @@ body>canvas{touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .14s var(--mola)}
 button:active:not(:disabled){transform:scale(.93)}
 .ic,.placa{display:block;flex:none}
-body.abrindo #hud{display:none}
+body.abrindo #hud,body.abrindo #hud *{visibility:hidden!important;pointer-events:none!important;animation:none!important}
 
 /* letra de jogo: clara, com contorno, direto sobre a cena */
 #btRegiao,#pMoedas,#menu span,#iscas span,#aviso,#metros,#dica,#nivel{font-family:Lilita,sans-serif;font-weight:400;color:#fff;-webkit-text-stroke:3px var(--contorno);paint-order:stroke fill;letter-spacing:.2px}

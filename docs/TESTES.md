@@ -2,6 +2,14 @@
 
 Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daqui.
 
+## 0. Revisão gráfica e fluidez (ramo `visual`, 27/12): testar primeiro
+1. Tocar na placa "Pescar", com o jogo recém-aberto: engasgou? A música começa logo?
+2. Andar bastante e viajar entre mapas: engasgou?
+3. Sombras ao andar: não podem pular nem sumir.
+4. Cores de dia, à tarde e à noite, com chuva e com neblina.
+5. Árvores em camadas em todos os mapas e o facho do lampião.
+6. Calor em 15 minutos. Se esquentar, dizer em qual mapa.
+
 ## 1. Telas e jogo (0.23.0 a 0.25.0)
 1. Lançamento longo, para a outra margem: a câmera mostra você e o peixe.
 2. Loja, Meus itens, Perfil, Viveiro, Ajustes e os botões novos da tela principal.

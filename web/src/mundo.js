@@ -22,8 +22,8 @@ export const G = {
   capsula: new THREE.CapsuleGeometry(1, 2, 3, 8),
   cone: THREE.ConeGeometry, estrela: class { constructor() { return new THREE.OctahedronGeometry(1); } },
 };
-/** Copa de árvore: bola com tufos de folha, clara em cima e escura embaixo. "tom" é a luz pintada em cada ponto. */
-function copa(semente, det = 4, folhas = 0, soltas = false) {
+/** Moita: bola com tufos de folha, clara em cima e escura embaixo. "tom" é a luz pintada em cada ponto. */
+function copa(semente, det = 4, folhas = 0) {
   let q = semente; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
   const tufos = Array.from({ length: 26 }, () => { const y = r() * 2 - 1, a = r() * 6.283, h = Math.sqrt(1 - y * y); return [new THREE.Vector3(h * Math.cos(a), y, h * Math.sin(a)), 0.13 + r() * 0.12]; });
   const cru = new THREE.IcosahedronGeometry(1, det); cru.deleteAttribute('uv'); cru.deleteAttribute('normal');
@@ -48,7 +48,6 @@ function copa(semente, det = 4, folhas = 0, soltas = false) {
     idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
   }
   const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); f.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); f.setAttribute('tom', new THREE.Float32BufferAttribute(cor, 1)); f.setIndex(idx);
-  if (soltas) return [g, f]; // massa e folhas à parte: só a massa faz sombra
   return mergeGeometries([g, f]);
 }
 /** Saia de pinheiro: cone de ponta recortada, com sombra por baixo. */
@@ -62,7 +61,27 @@ function saia(n = 11) {
   g.computeVertexNormals(); g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
   return g;
 }
-G.copas = [copa(11, 2, 84, true), copa(57, 2, 84, true), copa(203, 2, 84, true)]; G.moitas = [copa(5, 1, 46), copa(91, 1, 46)]; G.longe = [copa(23, 1, 8), copa(71, 1, 8)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 5, 2);
+G.moitas = [copa(5, 1, 46), copa(91, 1, 46)]; G.saia = saia(); G.petala = new THREE.SphereGeometry(1, 5, 2);
+/** Copa feita de uma vez: a superfície por fora de vários tufos, com fresta escura entre eles e folhas na borda. Meia bola achatada, sem bolas atravessadas. */
+function copada(semente, nT, det, nF, raioT, baixo, larga) {
+  let q = semente; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, v = new THREE.Vector3(), T = [];
+  for (let i = 0; i < nT; i++) { const y = 1 - ((i + 0.5) / nT) * (1 + baixo), a = i * 2.39996 + r() * 0.7, h = Math.sqrt(Math.max(0, 1 - y * y)), R = raioT * (0.82 + r() * 0.4), k = (1 - R) * (0.94 + r() * 0.14); T.push([new THREE.Vector3(h * Math.cos(a) * k, y * k * (y < 0 ? 0.55 : 1), h * Math.sin(a) * k), R]); }
+  const sai = (d) => { let a = 0.42, b = 0.42; for (const [c, R] of T) { const m_ = c.dot(d), e = R * R - c.lengthSq() + m_ * m_; if (e <= 0) continue; const t = m_ + Math.sqrt(e); if (t > a) { b = a; a = t; } else if (t > b) b = t; } const k = a - b; return [a + 0.035 * Math.exp(-k * 14), k]; };
+  const cru = new THREE.IcosahedronGeometry(1, det); cru.deleteAttribute('uv'); cru.deleteAttribute('normal'); const g = mergeVertices(cru), p = g.attributes.position, tom = new Float32Array(p.count), dirs = [];
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); dirs.push(v.clone()); const [t, k] = sai(v), f = Math.min(1, k / 0.16), chato = v.y < 0 ? 0.62 : 1; tom[i] = (0.66 + 0.40 * (v.y * 0.5 + 0.5)) * (0.70 + 0.36 * f * f * (3 - 2 * f)) + 0.10 * Math.max(0, t - 0.85); tom[i] *= 0.72; p.setXYZ(i, v.x * t * 0.92, v.y * t * chato * 0.92, v.z * t * 0.92); }
+  g.computeVertexNormals(); const nn = g.attributes.normal; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(nn, i).lerp(dirs[i], 0.35).normalize(); nn.setXYZ(i, v.x, v.y, v.z); } g.setAttribute('tom', new THREE.BufferAttribute(tom, 1));
+  // folhas em telha: nascem viradas para fora e para baixo, uma por cima da outra, escuras no pé e claras na ponta
+  const pos = [], nor = [], cor = [], idx = [], X = new THREE.Vector3(), Y = new THREE.Vector3(), CIMA_ = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < nF; i++) { const y = 1 - (i + 0.3) / nF * 1.12, a = i * 2.39996 + r() * 0.5, h = Math.sqrt(Math.max(0, 1 - y * y)), n = new THREE.Vector3(h * Math.cos(a), y, h * Math.sin(a)), [t, k] = sai(n), o = n.clone().multiplyScalar(t * 0.93); if (y < 0) o.y *= 0.62;
+    X.crossVectors(CIMA_, n); if (X.lengthSq() < 1e-4) X.set(1, 0, 0); X.normalize(); Y.crossVectors(n, X).multiplyScalar(-1).normalize(); if (Y.y > 0) Y.multiplyScalar(-1); // Y desce pela copa
+    const g_ = (r() - 0.5) * (y > 0.8 ? 6.28 : 1.5), d = Y.clone().multiplyScalar(Math.cos(g_)).addScaledVector(X, Math.sin(g_)), l = new THREE.Vector3().crossVectors(n, d).normalize(), c_ = larga * (0.82 + r() * 0.42), w = c_ * 0.40, luz = (0.70 + 0.42 * (y * 0.5 + 0.5)) * (0.80 + Math.min(0.2, k) * 1.2) * (0.80 + r() * 0.36), b0 = pos.length / 3;
+    for (const [u, z, e, q_] of [[0, 0, 0, 0.42], [0.36, 0.86, 0.07, 0.74], [0.36, -0.86, 0.07, 0.68], [0.80, 0.74, 0.13, 1.06], [0.80, -0.74, 0.13, 0.98], [1.02, 0, 0.12, 1.16]]) { const m_ = o.clone().addScaledVector(d, u * c_).addScaledVector(l, z * w).addScaledVector(n, e * c_ * 1.5); pos.push(m_.x, m_.y, m_.z); const nn_ = n.clone().addScaledVector(X, (g_ * 0.18)).addScaledVector(l, z * 0.35).addScaledVector(d, u * 0.25).normalize(); nor.push(nn_.x, nn_.y, nn_.z); cor.push(luz * q_); }
+    idx.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2, b0 + 2, b0 + 3, b0 + 4, b0 + 3, b0 + 5, b0 + 4); }
+  const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); f.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); f.setAttribute('tom', new THREE.Float32BufferAttribute(cor, 1)); f.setIndex(idx); return [g, f];
+}
+G.copas = [19, 311, 1201].map((s) => copada(s, 7, 2, 58, 0.55, 0.25, 0.52)); // folha verde
+G.flores = [19, 311, 1201].map((s) => copada(s, 7, 2, 84, 0.55, 0.25, 0.42)); // ipê: folhas menores
+G.longe = [29, 401].map((s) => mergeGeometries(copada(s, 7, 1, 34, 0.52, 0.4, 0.62))); // mata em volta
 /** Tufo de capim: lâminas de um triângulo, escuras no pé e claras na ponta, com a luz do chão. */
 G.tufos = [3, 41, 90].map((semente) => {
   let q = semente; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, pos = [], nor = [], tom = [];
@@ -146,7 +165,7 @@ function montar(id, festa) {
     }
     for (const [k, l] of blocos) { const [x, z, sombra] = k.split(',').map(Number), m = malhaDe(l, !!sombra); partes.push({ m, x: x * LADO, z: z * LADO }); m.matrixAutoUpdate = false; if (sombra) { m.geometry.computeBoundingSphere(); fazSombra.push(m); } }
   };
-  const partes = [], fazSombra = [];
+  const partes = [], fazSombra = [], soltos = []; // soltos: o que se mexe
   const malhaDe = (lista, sombra = true) => { // miudeza (flor, capim) recebe sombra, mas não faz: metade do trabalho
     const m = new THREE.Mesh(mergeGeometries(lista), material);
     m.castShadow = sombra; m.receiveShadow = true;
@@ -158,10 +177,14 @@ function montar(id, festa) {
     const l = []; fn((geo, hex, pos, rot, esc) => peca(l, geo, hex, pos, rot, esc));
     if (!esfera && !inteiro) { const b = new THREE.Box3(); for (const g of l) { g.computeBoundingBox(); b.union(g.boundingBox); } const q = b.getBoundingSphere(new THREE.Sphere()); if (q.radius < 2.5) esfera = festivo || b.max.y > 1.15 ? [...q.center.toArray(), q.radius] : [0, 0, 0, 0]; }
     if (esfera) for (const g of l) { const a = g.attributes.inteiro.array; for (let i = 0; i < a.length; i++) a[i] = Math.round((esfera[i % 4] / 40) * 32767); }
-    return malhaDe(l);
+    const m = malhaDe(l); soltos.push(m); return m;
   };
   const elipse = (hex, p, sx, sy, sz, g = G.bola, a = add) => a(g, hex, p, E(0, rnd(0, 6), 0), V(sx, sy, sz));
-  const folhas_ = (hex, p, sx, sy, sz) => { const [massa, folha] = um(G.copas), giro = E(rnd(-0.2, 0.2), rnd(0, 6), 0), t = V(sx, sy, sz); add(massa, hex, p, giro, t); const q = quieta; quieta = true; add(folha, hex, p, giro, t); quieta = q; };
+  /** Copa em camadas: três massas de folhas em alturas diferentes. gasta: quantos sorteios consome, para as árvores continuarem nos mesmos lugares de antes. */
+  const copa_ = (folhas, p, sx, sy, sz, gasta) => { let h = 0; for (let i = 0; i < gasta; i++) h = rnd();
+    const poe = ([massa, folha], hex, c, x, y, z, g) => { const giro = E(0, g, 0), t = V(x, y, z); const q = quieta; quieta = true; add(folha, hex, c, giro, t); quieta = q; add(massa, hex, c, giro, t); }, hex = folhas[Math.floor(h * 97) % folhas.length], i = Math.floor(h * 1013) % 3, k_ = new THREE.Color(hex), A_ = k_.r > k_.g * 1.05 ? G.flores : G.copas;
+    const g = h * 40; // de cima para baixo: o que fica tapado é descartado antes de ser pintado
+    poe(A_[(i + 2) % 3], hex, p.clone().add(V(Math.sin(g) * sx * 0.12, sy * 0.52, -Math.cos(g) * sz * 0.12)), sx * 0.60, sy * 0.52, sz * 0.60, g + 4); poe(A_[(i + 1) % 3], hex, p.clone().add(V(-Math.cos(g) * sx * 0.56, sy * 0.02, -Math.sin(g) * sz * 0.56)), sx * 0.62, sy * 0.50, sz * 0.62, g + 2); poe(A_[i], hex, p.clone().add(V(Math.cos(g) * sx * 0.46, -sy * 0.30, Math.sin(g) * sz * 0.46)), sx * 0.74, sy * 0.56, sz * 0.74, g); };
   const haste = (a, b, r1, r2, hex, ad = add, s = 8) => {
     const d = b.clone().sub(a);
     ad(cil(r2, r1, d.length(), s), hex, a.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
@@ -257,7 +280,7 @@ function montar(id, festa) {
     for (let i = 0; i < 4; i++) { const a = i * 1.57 + rnd(0, 0.8); haste(V(x, 0.2 * s, z), V(x + Math.cos(a) * 0.42 * s, -0.03, z + Math.sin(a) * 0.42 * s), 0.12 * s, 0.05 * s, '#74492c', add, 6); }
     for (let i = 0; i < 5; i++) { const a = rnd(0, 6.283), h = rnd(0.25, 1.3) * s; add(G.bolinha, i % 2 ? '#5f3d24' : '#98694a', V(x + inc * h + Math.cos(a) * 0.19 * s, h, z + Math.sin(a) * 0.19 * s), E(0, -a, 0), V(0.025, 0.16 * s, 0.045)); } // casca
     const bolas = [[0, 2.35, 0, 1.12], [-0.78, 2.02, 0.22, 0.78], [0.76, 2.08, 0.05, 0.8], [0.05, 3.0, -0.1, 0.76]];
-    bolas.forEach(([a, b, c, r], i) => folhas_(folhas[i % folhas.length], V(x + a * s, b * s, z + c * s), r * s, r * s * 0.88, r * s));
+    copa_(folhas, V(x, 2.38 * s, z), 1.55 * s, 1.32 * s, 1.5 * s, 12);
     if (FRUTA && rnd() < 0.3) { const hex = um(FRUTA); for (let i = 0; i < 11; i++) { const [a, b, c, r] = bolas[i % 4], g = rnd(0, 6.283), y = rnd(-0.35, 0.6), h = Math.sqrt(1 - y * y); add(G.bolinha, hex, V(x + (a + Math.cos(g) * h * r) * s, (b + y * r * 0.9) * s, z + (c + Math.sin(g) * h * r) * s), null, V(0.085 * s, 0.09 * s, 0.085 * s)); } }
   });
   const pinha = inteira(1.75, 1.25, (x, z, s) => { bate(x, z, 0.38 * s); add(cil(0.12 * s, 0.2 * s, 0.9 * s), '#6d4a30', V(x, 0.4 * s, z)); const g0 = rnd(0, 6); for (let i = 0; i < 4; i++) { const r = (1.05 - i * 0.22) * s; add(G.saia, ['#3b7547', '#43814f', '#4d8f58', '#5b9d62'][i], V(x, (1.05 + i * 0.52) * s, z), E(0, g0 + i * 0.4, 0), V(r, (1.05 - i * 0.06) * s, r)); } });
@@ -367,6 +390,7 @@ function montar(id, festa) {
     }
     if (t.tipo === 'ponte') for (const s of [-0.86, 0.86]) haste(onde(0.15, s, 0.78), onde(L - 0.1, s, 0.78), 0.045, 0.045, '#e3c89a');
   }
+  { const q = em(1.6, 0, 0.5); inteiro = [q.x, 0.5, q.z, -0.32]; } // balde e caixa saem inteiros da foto
   add(cil(0.26, 0.2, 0.42, 16), '#e9663c', em(1.3, -0.5, 0.5));
   add(cil(0.28, 0.28, 0.07, 16), '#fbf3e2', em(1.3, -0.5, 0.73));
   add(caixa(0.55, 0.3, 0.36), '#2f7d8c', em(1.9, 0.45, 0.45), E(0, ang + 0.3, 0));
@@ -421,7 +445,7 @@ function montar(id, festa) {
       bate(x, z, 0.35 * s);
       haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138');
       haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138');
-      for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) folhas_(um(folhas), V(x + a * s, b * s, z + c * s), 0.8 * s, 0.46 * s, 0.8 * s);
+      copa_(folhas, V(x - 0.1 * s, 2.16 * s, z), 1.4 * s, 0.85 * s, 1.2 * s, 12);
     });
     espalhar(34, (x, z) => torta(x, z, rnd(0.7, 1.1), rnd() < 0.14 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34']), { x0: -12, x1: 12, z0: -23, z1: 15, folga: 2.4, espaco: 2 });
     for (let i = 0; i < 40; i++) { const x = rnd(-8, 8), z = rnd(-14, 9), d = mapa.d(x, z); if (d > -1 && d < 0.1 && !naDoca(mapa, x, z)) pedra(x, z, rnd(0.12, 0.45)); }
@@ -444,8 +468,8 @@ function montar(id, festa) {
       haste(V(x, 0, z), V(x + 0.15, 1.7 * s, z), 0.22 * s, 0.14 * s, '#6d4c38');
       for (const [a, b, c] of [[-0.9, 2.5, 0], [0.9, 2.6, 0.2], [0, 3.0, -0.3], [0.2, 2.4, 0.8]]) {
         haste(V(x + 0.15, 1.6 * s, z), V(x + a * s, b * s, z + c * s), 0.09 * s, 0.05 * s, '#6d4c38');
-        folhas_(flores[0], V(x + a * s, b * s, z + c * s), 0.8 * s, 0.62 * s, 0.8 * s);
-        for (let i = 0; i < 4; i++) elipse(um(flores), V(x + a * s + rnd(-0.7, 0.7) * s, b * s + rnd(0, 0.55) * s, z + c * s + rnd(-0.6, 0.7) * s), 0.2 * s, 0.17 * s, 0.2 * s, G.bolinha);
+        if (a === -0.9) copa_([flores[0]], V(x + 0.08 * s, 2.72 * s, z + 0.15 * s), 1.65 * s, 1.12 * s, 1.5 * s, 3); else for (let i = 0; i < 3; i++) rnd(); // uma copa só, com os sorteios de antes
+        for (let i = 0; i < 20; i++) rnd(); // sorteios das antigas bolinhas de flor: sem eles o mapa muda de lugar
       }
       for (let i = 0; i < 22; i++) add(new THREE.CircleGeometry(0.08, 8), um(flores), V(x + rnd(-1.6, 1.6), 0.02, z + rnd(-1.2, 1.6)), E(-Math.PI / 2, 0, 0));
     });
@@ -467,7 +491,7 @@ function montar(id, festa) {
       bate(x, z, 0.75 * s);
       haste(V(x, 0, z), V(x, 3.4 * s, z), 0.42 * s, 0.3 * s, '#7b6150', add, 10);
       for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + rnd(0, 0.5); add(new THREE.ConeGeometry(0.22 * s, 1.5 * s, 4), '#6f5646', V(x + Math.cos(a) * 0.55 * s, 0.6 * s, z + Math.sin(a) * 0.55 * s), E(Math.sin(a) * 0.4, -a, -Math.cos(a) * 0.4), V(1.6, 1, 0.35)); }
-      for (let i = 0; i < 7; i++) folhas_(um(['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42']), V(x + rnd(-1.4, 1.4) * s, (3.5 + rnd(-0.3, 0.7)) * s, z + rnd(-1.1, 1.1) * s), rnd(0.85, 1.25) * s, 0.62 * s, rnd(0.85, 1.25) * s);
+      copa_(['#2f6b35', '#3b7c3d', '#285c30'], V(x, 3.75 * s, z), 2.35 * s, 1.15 * s, 2.05 * s, 63);
     });
     const samambaia = (x, z, s) => { for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283 + rnd(0, 0.4), d = V(Math.cos(a), rnd(0.35, 0.8), Math.sin(a)).normalize(); add(G.petala, um(['#3f8f44', '#55a44c', '#2f7a3a']), V(x, 0.1, z).addScaledVector(d, 0.45 * s), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), d), V(0.55 * s, 0.03, 0.15 * s)); } };
     for (const [x, z, s] of [[-7.6, 1.6, 1.15], [7.2, -12.5, 1.2], [8, 6.4, 1.1], [-8.6, -13, 1.1]]) if (livre(x, z, 0.5)) gigante(x, z, s);
@@ -581,7 +605,7 @@ function montar(id, festa) {
     },
     jauru: () => {
       cabana(-12.5, 2, 0.5, '#e3c79a', '#8f6a3e'); acampamento(13.5, -8, '#c9a24c'); acampamento(-8, 14, '#4f8f6a');
-      const torta2 = inteira(1.9, 1.2, (x, z, s, folhas) => { bate(x, z, 0.35 * s); haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138'); haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138'); for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) folhas_(um(folhas), V(x + a * s, b * s, z + c * s), 0.8 * s, 0.46 * s, 0.8 * s); });
+      const torta2 = inteira(1.9, 1.2, (x, z, s, folhas) => { bate(x, z, 0.35 * s); haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138'); haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138'); copa_(folhas, V(x - 0.1 * s, 2.16 * s, z), 1.4 * s, 0.85 * s, 1.2 * s, 12); });
       erguer((x, z) => torta2(x, z, rnd(0.75, 1.2), rnd() < 0.16 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34']));
       espalhar(85, longe_((x, z) => torta2(x, z, rnd(0.75, 1.2), rnd() < 0.16 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34'])), { ...TUDO, espaco: 2.5, folga: 2.4 });
       espalhar(28, longe_((x, z) => coqueiro(x, z, rnd(0.8, 1.2), rnd(-0.2, 0.2), true)), { ...TUDO, folga: 1.4, max: 4, espaco: 2 });
@@ -662,7 +686,7 @@ function montar(id, festa) {
       for (const [x, z, r] of solidos) marca(x, z, r * 2 + 0.55, 0.55); for (const [x, , z, r] of altos) if (r > 0.5) marca(x, z, r * 1.25, 0.34); }
     terreno.setAttribute('oc', new THREE.BufferAttribute(oc, 1)); }
   // debaixo da água opaca não há o que ver
-  retalhar(terreno, materialChao(paleta, areia, molhada, leito, margem), (c) => dist[c] < 0.9, (c) => dist[c] < -4 && terra[c] > 1.6, (m) => { m.receiveShadow = true; });
+  retalhar(terreno, materialChao(paleta, areia, molhada, leito, margem), (c) => dist[c] < 0.9, (c) => dist[c] < -4 && terra[c] > 1.6, (m) => { m.receiveShadow = true; m.renderOrder = 1; }); // depois das peças: o chão tapado por elas nem é pintado
 
   // capim espalhado em manchas, longe da trilha e da areia
   if (id !== 'litoral') {
@@ -683,7 +707,7 @@ function montar(id, festa) {
     if ((Math.abs(a) < X.x + 0.5 && b > X.z0 - 0.5 && b < X.z1 + 0.5) || d > (id === 'litoral' ? -7 : -1.9)) continue;
     const c = rnd() < 0.08 ? MATO[3] : MATO[Math.floor(rnd(0, 2.99))];
     inteiro = [a, 2 * s, b, 1.5 * s]; altos.push(inteiro); add(cil(0.13 * s, 0.2 * s, 1.5 * s, 5), '#7d5232', V(a, 0.7 * s, b));
-    for (const [i, j, k, r_] of [[0, 2.2, 0, 1.15], [-0.62, 1.85, 0.3, 0.8], [0.6, 1.95, -0.1, 0.78]]) { quieta = i !== 0; add(um(G.longe), c, V(a + i * s, j * s, b + k * s), E(0, rnd(0, 6), 0), V(r_ * s, r_ * s * 0.88, r_ * s)); } // só a copa maior faz sombra
+    { let h = 0; for (let i = 0; i < 6; i++) h = rnd(); add(G.longe[h > 0.5 ? 1 : 0], c, V(a, 2.1 * s, b), E(0, h * 40, 0), V(1.55 * s, 1.25 * s, 1.5 * s)); }
     quieta = false; inteiro = null;
   }
 
@@ -692,7 +716,7 @@ function montar(id, festa) {
   if (rancho) fazSombra.push(...rancho.malhas);
 
   return {
-    grupo, vidro, poste, caminho, trilhas, rancho,
+    grupo, vidro, poste, caminho, trilhas, rancho, soltos,
     /** Distância até a margem, já calculada na montagem (vale também na mata em volta). */
     dist(x, z) { const f = (v, l, ini, n) => (v < ini ? v - l[0] : v > ini + n * 0.25 ? FAIXA + n + (v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
     vista(tudo) { for (const b of partes) b.m.material = tudo ? material : firme; },
@@ -748,8 +772,8 @@ function materialChao(paleta, areia, molhada, leito, margem) {
   const u = { g0: { value: paleta[0] }, g1: { value: paleta[1] }, g2: { value: paleta[2] }, areia: { value: areia }, molhada: { value: molhada }, leito: { value: leito }, margem: { value: margem }, mapaRuido };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float d, trilha, oc; varying float vd, vt, vo; varying vec2 vxz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvd = d; vt = trilha; vo = oc; vxz = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vd, vt, vo; varying vec2 vxz; uniform vec3 g0, g1, g2, areia, molhada, leito; uniform float margem;' + RUIDO_T).replace('#include <color_fragment>', `
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float d, trilha, oc; varying float vd, vt, vo, vn; uniform sampler2D mapaRuido; varying vec2 vxz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvd = d; vt = trilha; vo = oc; vn = smoothstep(0.25, 0.75, textureLod(mapaRuido, (position.xz*0.16 + 5.0)*0.03125, 0.0).g); vxz = position.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vd, vt, vo, vn; varying vec2 vxz; uniform vec3 g0, g1, g2, areia, molhada, leito; uniform float margem;' + RUIDO_T).replace('#include <color_fragment>', `
       float n = nuvem(vxz*0.42), fino = ruido(vxz*vec2(9.0, 5.0)), grao = ruido(vxz*21.0);
       vec3 grama = mix(g2, g0, smoothstep(0.3, 0.46, n)); grama = mix(grama, g1, smoothstep(0.54, 0.7, n));
       grama *= 0.93 + 0.13*fino; grama += vec3(0.035, 0.045, 0.0) * smoothstep(0.78, 0.9, ruido(vxz*vec2(15.0, 6.0)));
@@ -759,7 +783,7 @@ function materialChao(paleta, areia, molhada, leito, margem) {
       vec3 praia = areia * (0.94 + 0.09*grao + 0.05*n);
       vec3 cor = mix(grama, praia, smoothstep(-margem - 0.28, -margem + 0.12, vd + borda*0.5));
       cor = mix(cor, molhada, smoothstep(-0.34, -0.14, vd + borda*0.12)); cor = mix(cor, leito, smoothstep(0.02, 0.4, vd));
-      diffuseColor.rgb = cor * mix(vec3(0.80,0.84,0.90), vec3(0.93,0.90,0.86), smoothstep(0.25, 0.75, nuvem(vxz*0.16 + 5.0))); diffuseColor.rgb *= mix(vec3(0.42, 0.50, 0.66), vec3(1.0), vo);`);
+      diffuseColor.rgb = cor * mix(vec3(0.80,0.84,0.90), vec3(0.93,0.90,0.86), vn); diffuseColor.rgb *= mix(vec3(0.42, 0.50, 0.66), vec3(1.0), vo);`);
     comBruma(sh);
   };
   return m;
@@ -908,7 +932,7 @@ export function criarMundo(cena) {
   const horizonte = criarHorizonte(cena);
   return {
     get grupo() { return atual.grupo; }, get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
-    get caminho() { return atual.caminho; }, get fazSombra() { return atual.fazSombra; },
+    get caminho() { return atual.caminho; }, get fazSombra() { return atual.fazSombra; }, get soltos() { return atual.soltos; },
     get trilhas() { return atual.trilhas; }, get rancho() { return atual.rancho; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {
       if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;

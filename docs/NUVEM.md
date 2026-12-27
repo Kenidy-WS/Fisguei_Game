@@ -247,6 +247,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Recado |
 |---|---|---|
+| 27/12 16:50 | Visual | **Pronto para juntar:** ramo `visual`, já com o `main` até a 0.27.0. Mexeu em `main.js` (luz, sombra, câmera da entrada), `sistema.js` e `trilha.js` (som preparado no carregamento), `ui.js` (`comecar`, `adiantar`), `estilo.css` (`body.abrindo #hud`). Detalhes em `VISUAL.md`, testes no iPhone em `TESTES.md`, seção 0. |
 | 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
