@@ -392,3 +392,19 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (27/12 10:35) Acabamento com textura ficou borrado; usar o original como base, caprichar nos detalhes e pode acrescentar elementos que o jogo não tem, com cara de arte | [Visual] original em 1179x2556 com sol, vitórias-régias, tuiuiú, taboas, brilhos e linha até o peixe; aguardando aprovação |
 | (27/12 11:00) Usar a tela inicial do jogo como base (ele gostou dela), acrescentar pouco e tirar o que atrapalha; uma para o carregamento inicial e uma variação para o login | [Visual] feitas as duas e postas no protótipo (arte/entrada/); aguardando aprovação |
 | (27/12 11:07) Gostou; inverter: pôr do sol no carregamento e dia no login; corrigir o peixe desalinhado | [Visual] invertidas; dourado fisgado, com a linha saindo da vara até a boca; aguardando aprovação |
+
+## 27/12 (testes das contas)
+- [x] Rancho um pouco mais alto, largo e maior; telhado virado, sem atravessar o boneco (0.25.7).
+- [x] (0.25.7) Mãos: movimento estranho ao guardar a vara ou pegar o peixe; sem vara, não ficar na pose de segurar.
+- [x] Tutorial: nome, aparência e depois o primeiro peixe; passo à vista (1 de 2), objetivo na tela e fechamento claro (0.25.6).
+- [x] Tutorial: explicar o arco da força da linha (0.25.6).
+- [x] Filtro de palavrão na hora de escolher o nome (0.25.6).
+- [x] Código de amigo também na Conta; "Sair ou trocar de conta" dentro da Conta (0.25.6).
+- [x] Campos de texto: cursor piscando e edição no meio do texto (0.25.6).
+- [ ] Entrada ainda trava ao tocar na placa "pescar" (giro da câmera).
+- [x] (10:23) Painel de digitar subia demais com o teclado (0.25.7).
+
+## 27/12 10:47
+- [ ] Telhado do rancho: duas águas como era, girado, triângulo virado para a varanda (a água única da 0.25.7 foi leitura errada). Protótipo publicado; aguardando aprovação. No jogo: ligar `frontao` em `criarRancho` (mundo.js).
+- [ ] Botão de ficar online: hoje em Amigos e em Ajustes; proposta de deixar só em Amigos, aguardando ele.
+- [ ] Subir tudo junto com as telas do chat de design (não enviar ao TestFlight antes).

@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.25.5';
+export const VERSAO = '0.25.7';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -147,7 +147,9 @@ export function criarUI(estado, acoes) {
     fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 220);
     acoes.retomar();
   }
-  janela.addEventListener('click', (e) => { if (e.target === janela && !janela.classList.contains('baixa') && !janela.classList.contains('palco')) fechar(); });
+  // fecha só se o toque começou no fundo: o cartão se move ao digitar e não pode se fechar sozinho
+  let noFundo = false; janela.addEventListener('pointerdown', (e) => { noFundo = e.target === janela && !janela.classList.contains('digitando'); });
+  janela.addEventListener('click', (e) => { if (noFundo && e.target === janela && !janela.classList.contains('baixa') && !janela.classList.contains('palco')) fechar(); });
 
   function item({ desenho, icone: ic, titulo, texto, rotulo, ativo, fn, barra }) {
     const l = el('div', 'item'), t = el('div', 'meio');
@@ -335,9 +337,20 @@ export function criarUI(estado, acoes) {
   });
   for (const ev of ['pointerup', 'pointercancel']) botao.addEventListener(ev, () => segurar(false));
 
+  // digitando, o cartão vai para o alto: o teclado cobriria o campo
+  let digitou = 0;
+  const campoDeTexto = (t) => t.tagName === 'INPUT' && !['range', 'checkbox', 'radio'].includes(t.type);
+  folha.addEventListener('focusin', (e) => {
+    if (!campoDeTexto(e.target)) return; clearTimeout(digitou); janela.classList.add('digitando');
+    const corpo = folha.querySelector('.corpo'); if (corpo) setTimeout(() => { corpo.scrollTop += e.target.getBoundingClientRect().top - corpo.getBoundingClientRect().top - 70; }, 60);
+  });
+  // espera o toque no botão terminar antes de o cartão descer
+  folha.addEventListener('focusout', () => { clearTimeout(digitou); digitou = setTimeout(() => janela.classList.remove('digitando'), 250); });
+
   // arrastar para baixo fecha o cartão, como no iPhone
   let puxa = null;
   folha.addEventListener('touchstart', (e) => {
+    if (e.target.closest('input')) { puxa = null; return; } // arrastar o cursor no campo não puxa o cartão
     const corpo = folha.querySelector('.corpo');
     puxa = corpo && corpo.contains(e.target) && corpo.scrollTop > 0 ? null : { y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now(), d: 0, travado: null };
   }, { passive: true });
@@ -416,6 +429,7 @@ export function criarUI(estado, acoes) {
     trofeu(nome, peso) { mostrar(null, true); falar(nome); aviso.classList.add('trofeu'); aviso.append(el('small', null, peso)); },
     /** Fala do tutorial: fica até o próximo passo. */
     ensinar(txt) { falar(txt); },
+    objetivo(txt, passo) { const o = $('#objetivo'); if (o.dataset.txt === txt) return; o.dataset.txt = txt; if (txt) { o.firstElementChild.textContent = `Tutorial · passo ${passo} de 2`; o.lastElementChild.textContent = txt; } o.classList.toggle('fora', !txt); },
     dizer(txt, dura) { dizer({ txt, ic: 'dedo', dura }); },
     /** Dica de aprendizado: aparece uma vez só, salvo as poucas em que a repetição ajuda. O contador fica no progresso. */
     dica(chave, txt, vezes = 1, tempo = true) {
@@ -432,9 +446,14 @@ export function criarUI(estado, acoes) {
     cadeira(v) { if (v === cadeiraFora) return; cadeiraFora = v; ver('#btCadeira', noMenu && v); },
     suaCara() {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();
-      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Continuar pescando');
+      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Começar a pescar');
       sim.onclick = () => { som.toque(); telas.armario('corpo'); }; nao.onclick = () => { som.toque(); fechar(); };
       c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, em Itens.'), sim, nao); abrir('Seu pescador', c);
+    },
+    tutorialFeito() {
+      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Começar a jogar');
+      sim.onclick = () => { som.toque(); fechar(); };
+      c.append(html('div', 'selo', icone('certo', 40)), el('h2', null, 'Tutorial concluído'), el('p', null, 'Você ganhou 50 moedas. As sombras na água são peixes: lance perto delas.'), sim); abrir('Tutorial', c);
     },
     /** Posição do sinal sobre a boia e tempo que resta para fisgar (1 a 0). */
     sinal(x, y, resta) {

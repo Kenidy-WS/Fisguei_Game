@@ -34,6 +34,10 @@ export function telasDosAmigos(kit, telas) {
     b.onclick = async () => { som.toque(); b.disabled = true; await A().mostrarOnline(!v); redesenhar(); }; l.append(b); const c = cartela(l); c.classList.add('aj'); return c;
   }
 
+  function meuCodigo(codigo) {
+    const meu = html('div', 'meuCodigo', `<div><span>Seu código</span><b></b></div>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = comTraco(codigo) || '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c); return meu;
+  }
+
   let aba = 'lista';
   function amigos(aviso = '', qual = aba) {
     aba = qual; const { codigo, amigos: l, pedidos, enviados, bloqueados = [] } = A().lista(), partes = [];
@@ -54,7 +58,7 @@ export function telasDosAmigos(kit, telas) {
       partes.push(titulinho('Recebidos'), pedidos.length ? cartela(...pedidos.map((p) => { const q = linha(p, `Nível ${p.nivel} quer ser seu amigo`), d = el('div', 'respostas'); d.append(acao('principal', 'Aceitar', p.nome, () => A().responder(p.id, true)), acao('secundario', 'Recusar', p.nome, () => A().responder(p.id, false))); q.classList.add('pedido'); q.append(d); return q; })) : el('p', 'detalhe centro', 'Nenhum pedido recebido.'));
       if (enviados.length) partes.push(titulinho('Enviados'), cartela(...enviados.map((p) => linha(p, 'Aguardando resposta', [acao('menor neutro', 'Cancelar', p.nome, () => A().remover(p.id))]))));
     } else {
-      const meu = html('div', 'meuCodigo', `<div><span>Seu código</span><b></b></div>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = comTraco(codigo) || '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c);
+      const meu = meuCodigo(codigo);
       const f = el('form', 'resgate'), i = el('input', 'campo'), e = el('p', 'erroConta'), b = el('button', 'principal', 'Enviar pedido'); f.noValidate = true; e.hidden = true; e.setAttribute('role', 'alert');
       for (const [k, v] of Object.entries({ 'aria-label': 'Código do amigo', placeholder: 'XXXX-XXXX', autocapitalize: 'characters', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', maxlength: 14, enterkeyhint: 'send' })) i.setAttribute(k, v);
       i.oninput = () => { e.hidden = true; };
@@ -114,6 +118,7 @@ export function telasDosAmigos(kit, telas) {
   function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
     pintarAmigos, abrirAmigos,
+    atalhoCodigo: () => { const q = tem() && A().lista().codigo; return q ? [meuCodigo(q)] : []; },
     atalhoOnline(redesenhar) { const c = chaveOnline(redesenhar); return c ? [c] : []; },
   };
 }

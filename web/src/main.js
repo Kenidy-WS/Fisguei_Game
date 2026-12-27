@@ -171,7 +171,7 @@ const ui = criarUI(estado, {
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
-  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; setTimeout(ensinar, 700); if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') novidade(r); }, 2600); },
+  comecar: () => { iniciarSom(); naCapa = false; suaveAte = tempo + 2; if (estado.licao > 1) setTimeout(() => { const r = recado; recado = ''; if (diario.temBrinde() && !ui.aberta()) ui.brindes(); else if (!estado.avisos.convidado && estado.conta.dias >= 2 && !ui.aberta() && fase === 'livre') ui.convite(); else if (r && fase === 'livre') novidade(r); }, 2600); },
 });
 queueMicrotask(() => vestirPescador(estado.roupa));
 let vestido = estado.roupa;
@@ -582,6 +582,7 @@ function ensinar() {
   document.body.classList.toggle('aprendendo', estado.licao < 2);
   farol.visible = false;
   if (naCapa || fase !== 'livre' || estado.licao > 1) return;
+  if (estado.licao === 0 && !estado.dicas.suaCara) return ui.suaCara(); // nome, aparência e só então o primeiro peixe
   if (estado.licao === 0) {
     const p = pontoDeLance({ x: pe.x + praAgua.x * 4.2, z: pe.z + praAgua.z * 4.2 }) || pontoDeLance(alvo);
     if (p) { farol.position.copy(p).setY(NIVEL_AGUA + 0.04); farol.visible = true; }
@@ -594,7 +595,19 @@ function ensinar() {
 }
 function aprendeuAndar() {
   estado.licao = 9; estado.moedas += 50; salvar(estado); document.body.classList.remove('aprendendo'); farol.visible = false; som.pegou();
-  ui.livre(); ui.bilhete({ titulo: 'Muito bem!', ic: 'certo', moedas: 50 }); ui.dizer('As sombras na água são peixes. Lance perto delas.', 6); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.suaCara(); }, 7200);
+  ui.livre(); ui.tutorialFeito();
+}
+/** Enquanto ensina: o objetivo fica no alto, e a instrução volta sempre que ele fica parado sem nada aberto (peixe que escapou, tela fechada). */
+let ocioso = 0, ensinado = false, arcoVisto = false; // ocioso: desde quando está parado, em tempo de relógio
+function guiar() {
+  if (estado.licao > 1) return ui.objetivo('');
+  if (!naCapa) document.body.classList.add('aprendendo'); // sem os botões desde o primeiro quadro
+  const semTela = !naCapa && !ui.aberta(), pode = semTela && fase === 'livre' && !rota.length;
+  ui.objetivo(semTela && fase !== 'resultado' ? (estado.licao ? 'Aprenda a andar' : 'Pesque seu primeiro peixe') : '', estado.licao ? 2 : 1);
+  if (!pode) { ocioso = 0; ensinado = false; } else if (!ensinado && performance.now() - (ocioso ||= performance.now()) > 800) { ensinado = true; ensinar(); }
+  // no meio da primeira briga, com o tempo devagar: o que é o arco de cima
+  if (fase !== 'briga') { if (arcoVisto) document.getElementById('fio').classList.remove('olhe'); arcoVisto = false; }
+  else if (!estado.licao && !arcoVisto && progresso > 0.45) { arcoVisto = true; lento = 3.2; ui.ensinar('O arco de cima é a força da linha. Se ficar vermelho, solte o botão.'); document.getElementById('fio').classList.add('olhe'); }
 }
 /** Ajuda escondida depois de fugas seguidas: 0 a 0,36. */
 const ajuda = () => Math.min(estado.fugas, 3) * 0.12;
@@ -905,7 +918,7 @@ const acharPonto = (e) => {
 const caixaLoja = new THREE.Sphere();
 function naLoja(e) { acharPonto(e); const a = armazem(mapa); caixaLoja.center.set(a.x, 1.3, a.z); caixaLoja.radius = 1.9; return raio.ray.intersectsSphere(caixaLoja); }
 function irALoja() {
-  const a = armazem(mapa), entra = () => { praAgua.set(a.x - pe.x, 0, a.z - pe.z).normalize(); pescador.acenar(); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.loja(true); }, 450); };
+  const a = armazem(mapa), entra = () => { praAgua.set(a.x - pe.x, 0, a.z - pe.z).normalize(); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.loja(true); }, 450); };
   vibrar('leve'); if (Math.hypot(a.porta.x - pe.x, a.porta.z - pe.z) < 1.2) return entra();
   if (!irPara(a.porta.x, a.porta.z, entra)) ui.dizer('Não dá para chegar ao armazém daqui.');
 }
@@ -978,7 +991,7 @@ tela.addEventListener('pointerdown', (e) => {
   if (fase !== 'livre') return;
   const h = acharPonto(e);
   if (emCima || naLoja(e)) { /* decide ao soltar */ }
-  else if (raio.intersectObject(pescador.raiz, true).length) { varaGuardada = !varaGuardada; pescador.acenar(); vibrar('leve'); som.toque(); gesto.andou = true; ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
+  else if (raio.intersectObject(pescador.raiz, true).length) { varaGuardada = !varaGuardada; vibrar('leve'); som.toque(); gesto.andou = true; ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
   else if (h && mapa.d(h.x, h.z) > 0.1 && !naDoca(mapa, h.x, h.z, 0)) { gesto.mira = true; gesto.h = h; }
 });
 tela.addEventListener('pointermove', (e) => {
@@ -1274,7 +1287,7 @@ function passo(dt) {
     if (k < 1 && k > 0.12 && Math.random() < dt * 8) fx.onda(origem.clone().setY(NIVEL_AGUA), 0.5 + Math.random() * 0.7, 1.2);
     if (!achado && peixe.raridade >= 3 && k >= 1 && Math.random() < dt * 7) fx.respingo(noCorpo(Math.random()), 1, 0.35, '#ffe08a');
     if (k >= 1 && tf - dt < RETIRADA) { vibrar('leve'); if (achado) ui.trofeu(achado.nome, achado.texto); else ui.trofeu(peixe.nome, `${peso.toFixed(peso < 1 ? 2 : 1).replace('.', ',')} kg`); }
-    if (!achado && tf > 2.3 && tf - dt <= 2.3) { pescador.acenar(); vibrar('leve'); }
+    if (!achado && tf > 2.3 && tf - dt <= 2.3) vibrar('leve');
     if (achado ? tf > 4.2 : tf > POSE) (achado ? guardarAchado : capturar)();
   }
 
@@ -1381,6 +1394,7 @@ function passo(dt) {
   if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
     gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
   }
+  guiar();
   { const casa = mundo.rancho, ve = casa && fase !== 'resultado' && !naCapa, dentro = !!ve && casa.dentro(pe.x, pe.z);
     casa?.cortar(dentro && !naVaranda() ? (emCima && chaoY > 2 ? 'cima' : 'dentro') : '', dt);
     const pode = dentro && fase === 'livre' && !provando && !naEscada();

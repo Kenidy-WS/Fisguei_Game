@@ -2,6 +2,7 @@
 // O e-mail serve a três lugares, com o mesmo formulário: entrar, entrar de novo (sessão vencida) e vincular. Ver "caminhos".
 // Sem nuvem ligada, nada disto aparece e o jogo abre direto na capa.
 import { telasDePresentes } from './telas-presentes.js';
+import { nomeVetado } from './palavrao.js';
 import { abrirSite } from './sistema.js';
 
 const LOGO = {
@@ -111,7 +112,7 @@ export function telasDaConta(kit, telas) {
   function pedirNome() {
     const i = campo('Nome ou apelido', { placeholder: 'Nome ou apelido', maxlength: 16, autocomplete: 'nickname', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' }), e = aviso(), b = el('button', 'principal', 'Começar'); i.oninput = () => e.dizer('');
     capa().replaceChildren();
-    const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Como quer ser chamado?', null, quem, e.p, b, el('p', 'detalhe centro', 'Você pode mudar isso depois, no perfil.')).onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) { som.toque(); return e.dizer('Digite um nome ou apelido.'); } estado.nome = n; acoes.mudou(); pescar(); };
+    const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Como quer ser chamado?', null, quem, e.p, b, el('p', 'detalhe centro', 'Você pode mudar isso depois, no perfil.')).onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) { som.toque(); return e.dizer('Digite um nome ou apelido.'); } if (nomeVetado(n)) { som.toque(); return e.dizer('Escolha outro nome.'); } estado.nome = n; acoes.mudou(); pescar(); };
     focar(i);
   }
 
@@ -143,8 +144,8 @@ export function telasDaConta(kit, telas) {
       b.onclick = async () => { som.toque(); if (f === 'email' && !sim) return pedirEmail(caminhos.vincular); b.disabled = true; const r = await (sim ? nuvem.desligar(f) : nuvem.ligar(f)).catch(() => ({ erro: 'recusou' })); if (contaAberta()) conta(r.ok || r.erro === 'cancelou' ? '' : r.erro === 'semInternet' ? 'Conecte-se à internet para alterar o acesso.' : r.erro === 'recusou' ? 'Não foi possível concluir. Tente novamente.' : erroDe(r.erro)); };
       l.append(b); return l;
     })));
-    const privado = el('div', 'cartela'); privado.append(porta('cadeado', 'Privacidade e dados', '', () => privacidade()));
-    abrir('Conta', comVolta(abrirAjustes), ...partes, privado);
+    const privado = el('div', 'cartela'); privado.append(porta('sair', 'Sair ou trocar de conta', '', () => sair(() => conta())), porta('cadeado', 'Privacidade e dados', '', () => privacidade()));
+    abrir('Conta', comVolta(abrirAjustes), ...partes, ...(telas.atalhoCodigo?.() || []), privado);
   }
   const botao = (cls, t, fn) => { const b = el('button', cls, t); b.onclick = () => { som.toque(); fn(b); }; return b; };
   const pegos = () => { const n = Object.keys(estado.album).length; return `${n} ${n === 1 ? 'peixe' : 'peixes'} no álbum`; };
@@ -191,7 +192,7 @@ export function telasDaConta(kit, telas) {
     /** Mostra a entrada no lugar da capa, se este aparelho ainda não tem conta. */
     entrada: () => { if (!ligada() || !nuvem.precisaEntrar()) return false; entrada(); return true; }, selo,
     atalhoConta: () => (ligada() ? [cartaoConta()] : []),
-    saida: () => (ligada() ? [porta('sair', 'Sair ou trocar de conta', '', () => sair(abrirAjustes))] : []),
+    saida: () => [],
     contaMudou() {
       document.querySelectorAll('.seloConta').forEach(pintarSelo);
       // o servidor ligou ou desligou uma forma de entrar com esta tela aberta

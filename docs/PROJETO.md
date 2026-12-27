@@ -146,3 +146,5 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 
 ## Nome e marca
 "Fisguei: Pesca e Coleção", provisório: falta a busca no INPI. Marca aprovada em 25/12: a Pescador original com ajuste fino. Ícone: boia na água com a sombra do peixe por baixo. Onde estão os arquivos: `RETOMADA.md`.
+
+- 27/12 (0.25.6): tutorial na ordem nome → aparência → primeiro peixe → andar, sempre com o passo à vista.

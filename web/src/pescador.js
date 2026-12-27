@@ -70,8 +70,25 @@ export function criarPescador(cena) {
   const ombro = V(0, 0.63, -0.4), braco = new THREE.Group();
   aceno.position.copy(ombro); braco.position.copy(ombro).negate(); aceno.add(braco); tronco.add(aceno);
   cabeca.position.set(0.02, 1.175, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.88); tronco.add(cabeca); cabeca.add(topete);
+  // o braço direito vem junto do tronco: ganha o próprio ombro, para descer quando a vara é guardada
+  const bracoD = new THREE.Group(), dentroD = new THREE.Group(), maos = {};
+  bracoD.position.set(0, 0.63, 0.4); dentroD.position.copy(bracoD.position).negate(); bracoD.add(dentroD); tronco.add(bracoD);
   const esculpidas = [], DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
-  for (const [grupo, mat, geo] of ler(escultura)) { geo.computeBoundingBox(); const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); esculpidas.push([o, geo, feminina(grupo, mat, geo)]); }
+  for (const [grupo, mat, geo] of ler(escultura)) { geo.computeBoundingBox(); const o = new THREE.Mesh(geo, TINTA[mat]), direito = grupo === 'tronco' && geo.boundingBox.max.z > 0.5; o.castShadow = o.receiveShadow = true; (direito ? dentroD : DESTINO[grupo]).add(o);
+    if (mat === 'pele' && (direito || grupo === 'aceno')) maos[direito ? 'd' : 'e'] = geo.boundingBox.getCenter(new THREE.Vector3()); esculpidas.push([o, geo, feminina(grupo, mat, geo)]); }
+
+  // sem a vara: braços soltos ao lado do corpo; sentado, as mãos vão para o colo
+  const virar = (mao, cotovelo, ombroZ, x, y, z) => {
+    const ombro_ = V(0, 0.63, ombroZ), eixo = mao.clone().sub(ombro_).normalize(), alvo = V(x, y, z).normalize(), q = new THREE.Quaternion().setFromUnitVectors(eixo, alvo);
+    // torce o braço no próprio eixo para o cotovelo dobrar para trás, e não para o lado
+    if (!cotovelo) return q; // o esquerdo já é quase reto
+    const dobra = cotovelo.clone().sub(ombro_).projectOnPlane(eixo).normalize().applyQuaternion(q), atras = V(-1, 0, 0).projectOnPlane(alvo).normalize();
+    return q.premultiply(new THREE.Quaternion().setFromUnitVectors(dobra, atras));
+  };
+  const COT = [V(0.18, 0.31, 0.52), null];
+  const emPe = [virar(maos.d, COT[0], 0.4, 0.1, -1, 0.2), virar(maos.e, COT[1], -0.4, 0.1, -1, -0.2)], noColo = [virar(maos.d, COT[0], 0.4, 0.75, -0.7, 0.08), virar(maos.e, COT[1], -0.4, 0.75, -0.7, -0.08)];
+  const descanso = new THREE.Quaternion(), giro = new THREE.Quaternion(), EIXO_Z = V(0, 0, 1);
+  let solto = 0, tSolto = 0;
 
   const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' }), branquinho = lam({ color: '#fffdf8', emissive: '#6b665e' }), iris = lam({ color: '#7a4522', emissive: '#2a1408' }), palpebra = lam({ color: '#ffcfa8', emissive: '#4d2c1a' }), pupila = new THREE.MeshBasicMaterial({ color: '#170d08' }), olhos = [];
   for (const s of [-1, 1]) {
@@ -102,8 +119,7 @@ export function criarPescador(cena) {
   }
   const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
   cabeca.add(chapeu, naCara); tronco.add(noCorpo);
-  let acenando = -9;
-  let gAng = 0.9, gVerga = 0, gPeso = 0, pediu = false, altura = 0.3, passada = 0, andando = 0;
+    let gAng = 0.9, gVerga = 0, gPeso = 0, altura = 0.3, passada = 0, andando = 0;
 
   const meia = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2);
   const cil = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 24);
@@ -212,9 +228,8 @@ export function criarPescador(cena) {
       const k = montada * 1.22 * raiz.scale.x; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k);
       if (junto) { const a = raiz.rotation.y, r = -0.62 * (1 - sentado) * raiz.scale.x; cadeira.rotation.y = a; cadeira.position.set(raiz.position.x + Math.cos(a) * r, altura, raiz.position.z - Math.sin(a) * r); }
     },
-    acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
-    aprumar() { aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
+    aprumar() { solto = 0; bracoD.quaternion.identity(); aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
     /** Arremesso: ângulo da vara, quanto a ponta verga (sinal: para trás ou para a frente) e o peso do gesto. */
     lancar(ang, verga, peso) { gAng = ang; gVerga = verga; gPeso = peso; },
     recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
@@ -231,11 +246,14 @@ export function criarPescador(cena) {
     noite(v) { lanterna.visible = v; },
     /** balanco: -1 para trás, +1 para a frente. curva: 0 a 1. */
     animar(t, balanco, curva, alvo) {
-      if (pediu) { pediu = false; acenando = t; }
-      // levanta o braço, balança e baixa
-      const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
-      aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7 + (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
+      aceno.rotation.set(0, 0, (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
       const balanca = Math.sin(passada) * 0.66 * andando, tras = (gAng - 0.9) * gPeso, passoG = -tras * 0.2; // tras: positivo armando, negativo no golpe
+      solto += ((varaVe ? 0 : 1) - solto) * Math.min(1, Math.max(0, t - tSolto) * 12); tSolto = t; if (solto < 0.002) solto = 0;
+      for (const [i, braco_] of [bracoD, aceno].entries()) {
+        if (i === 0) braco_.quaternion.identity();
+        if (!solto) continue;
+        descanso.copy(emPe[i]).slerp(noColo[i], sentado).premultiply(giro.setFromAxisAngle(EIXO_Z, (i ? 1 : -1) * balanca * 0.45)); braco_.quaternion.slerp(descanso, solto); // balançam ao contrário das pernas
+      }
       pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); });
       raiz.position.y = altura - sentado * 0.38 + Math.abs(Math.cos(passada)) * 0.055 * andando;
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando - tras * 0.2;
