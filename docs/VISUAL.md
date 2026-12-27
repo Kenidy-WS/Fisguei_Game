@@ -198,5 +198,6 @@ Ficam na seção 9 de `NUVEM.md`.
 - Recusado: render 3D do jogo como arte de entrada (aspecto de massinha, liso) e composição cheia.
 - Recusado: silhueta (perde a identidade do jogo).
 - Recusado: traço de tinta e grão por cima do render.
-- Atual: render original do jogo com acabamento só para imagem parada (arte/entrada/rico.py): textura por material no shader, sombra de contato pela profundidade, sombra em 4096 e superamostragem.
+- Recusado: textura por material e sombra de contato (ficou borrado).
+- Atual: render original em 1179x2556 (nunca reduzir: borra no iPhone), sem filtro, com elementos 3D a mais (arte/entrada/elementos.py).
 - Nada entra no jogo antes da escolha do Kenidy.
