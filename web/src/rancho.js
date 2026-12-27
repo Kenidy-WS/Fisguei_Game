@@ -9,13 +9,13 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // Não usa nada do jogo além do three: o protótipo mostra este mesmo arquivo.
 
 /** Onde fica no mapa (margem leste, longe do começo). */
-export const RANCHO = { x: 19, z: -1 };
+export const RANCHO = { x: 19, z: -4.6 };
 const GIRO = 0.7, C = Math.cos(GIRO), S = Math.sin(GIRO);
 /** Do desenho do rancho para o mapa, e de volta. */
 const noMapa = (x, z) => [RANCHO.x + x * C + z * S, RANCHO.z - x * S + z * C];
 const noRancho = (x, z) => { const i = x - RANCHO.x, k = z - RANCHO.z; return [i * C - k * S, i * S + k * C]; };
 /** Terreiro limpo: nada é plantado aqui dentro. */
-export const noTerreiro = (x, z) => ((x - RANCHO.x + 0.8) / 7.2) ** 2 + ((z - RANCHO.z - 0.4) / 5.4) ** 2 < 1;
+export const noTerreiro = (x, z) => ((x - RANCHO.x + 0.8) / 7.2) ** 2 + ((z - RANCHO.z - 1.8) / 6.8) ** 2 < 1; // vai até perto do rio
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const MADEIRA = ['#a96f3c', '#b67e47', '#97602f', '#ad7440', '#8f5a30', '#bb8650'], RIPA = ['#c99257', '#bc8449', '#d29d62', '#b97f45'], ESCURA = '#5b3b25', CAIBRO = '#6a4329', CAL = '#e6dac0', POSTE = ['#7a5233', '#6d482d', '#85593a'];

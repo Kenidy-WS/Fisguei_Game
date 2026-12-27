@@ -3,7 +3,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
 import { erguerArmazem } from './vila.js';
-import { criarRancho, noTerreiro } from './rancho.js';
+import { criarRancho, noTerreiro, RANCHO } from './rancho.js';
 import { decorar } from './festas.js';
 import { criarCaminho } from './caminho.js';
 import { criarAnimais, criarAve, criarBorboleta } from './animais.js';
@@ -665,7 +665,7 @@ function montar(id, festa) {
     quieta = false; inteiro = null;
   }
 
-  if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
+  if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos, ...(rancho ? [[RANCHO.x - 0.8, RANCHO.z + 2, 6]] : [])], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
   emBlocos(fixas);
   if (rancho) fazSombra.push(...rancho.malhas);
 

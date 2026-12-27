@@ -22,7 +22,8 @@ Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, l
 
 Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
 
-## Rancho do Jauru e vara (26/12, noite): aguardando aprovação
+## Rancho do Jauru e vara (26/12, noite): aprovados às 20:57
+Ajuste pedido ao aprovar: mais afastado do rio (`RANCHO.z = -4.6`), terreiro livre até perto da água.
 - `web/src/rancho.js`: o rancho de verdade dele, feito pela foto (a foto **não** vai para o repositório). Planta corrigida por ele (20:46): varanda **só na frente**, com as portas dos dois quartos; porta de entrada e pergolado na **lateral esquerda**; uma janela em cada lateral. O conjunto é girado (`GIRO`) para a câmera ver a quina, como na foto. Veio de madeira gerado no aparelho (`veio()`), sem arquivo. Duas malhas, cerca de 78 mil triângulos.
 - Ele recusou o primeiro: “com cara de bloco”. Pediu mais detalhe, principalmente na madeira.
 - Entrar: o andar de cima, o ripado da frente e da esquerda e o teto do pergolado somem quando ele está dentro, atrás ou sob o pergolado (`cobre`/`cortar`). Cadeiras não travam o caminho. O andar de cima é só visual.

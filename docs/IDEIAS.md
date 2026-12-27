@@ -328,3 +328,4 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | 26/12 20:46: rancho com cara de bloco; pergolado e janela na lateral, janela nos dois lados; varanda só na frente, com as duas portas dos quartos | refeito no ramo `visual`, a avaliar |
 | 26/12 20:46: botão no protótipo para copiar as escolhas de cada tela | feito no protótipo |
 | 26/12 20:47: mais detalhes no rancho, principalmente na madeira | feito no ramo `visual`, a avaliar |
+| 26/12 20:57: aprovou todas as telas, rancho e vara; o rancho um pouco mais longe da beira do rio | rancho e vara prontos para juntar; telas entrando no jogo |
