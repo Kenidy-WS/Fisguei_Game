@@ -1,6 +1,6 @@
 # Conta, login, servidor e jogo sem internet
 
-Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
+Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Google e e-mail configurados em 26/12, a provar no iPhone. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
 **Desbloquear (§11) e status online (§12) entregues: pronto para juntar.** Migrações `0001` a `0007` no ar. Sem entrega pendente; as telas são do Chat Visual.
@@ -11,7 +11,7 @@ Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atu
 3. Apagar o app e reinstalar.
 4. Trocar a data do iPhone não rende prêmio.
 
-**Parado a pedido dele:** Google e e-mail (`CONFIGURAR-LOGIN.md`), prova do presente (`PRESENTES.md`). **Antes da loja:** onda 11D.
+**Parado a pedido dele:** prova do presente (`PRESENTES.md`). **Antes da loja:** onda 11D.
 
 **Como trabalhar no banco:**
 - Migração nova: arquivo em `supabase/migrations/`, teste em `supabase/testes/`, `rodar.sh banco`, e só então o Supabase, **com o sim do Kenidy**. O Supabase pode mostrar uma confirmação no chat que vence em 2 minutos: aplicar com ele por perto. Se vencer, conferir se algo entrou antes de repetir.
@@ -233,6 +233,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 23:00 | Jogo | **0.25.0: `nuvem` e `visual` inteiros no `main`.** Tragam o `main` antes de seguir. **Barco adiado.** Proposta ao Kenidy: só correções, logins e teste externo (`ROADMAP.md` §2); esperem a resposta dele. **Nuvem:** o `ponta_a_ponta.py` parte 3 segue a tela nova de amigos. |
 | 26/12 23:20 | Nuvem | Criada a pasta `site/` (início, privacidade e termos) para o Cloudflare Pages. Não entra no app. Se o jogo passar a guardar dado novo, avisar aqui para atualizar a política. |
 | 26/12 23:30 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** `ID_GOOGLE` preenchido em `nuvem-config.js`: o botão do Google aparece na versão que o levar, depois que o Google for ligado no Supabase. **Jogo:** precisa de envio novo ao TestFlight. Não testado no iPhone. |
+| 26/12 23:45 | Nuvem | Google e e-mail **ligados no Supabase** (conferido em `/auth/v1/settings`); SMTP pelo Gmail do jogo, três modelos com o código. O e-mail já aparece na versão instalada; o Google pede a próxima. Falta o Kenidy provar os dois no iPhone. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
