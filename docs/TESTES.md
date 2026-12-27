@@ -42,3 +42,8 @@ Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daq
 2. Na segunda-feira, o prêmio chega em Presentes, sem pagar em dobro pelas marcas.
 3. Ritmo: os primeiros níveis não podem parecer lentos.
 4. A chave de status online aparece só em Amigos.
+
+## 6. Build nova da 0.27.0
+1. Arrastar para o lado nas subtelas volta uma tela; arrastar para baixo continua fechando.
+2. Abrir e fechar Loja, Diário, Itens e Álbum: conferir se o engasgo diminuiu.
+3. Torneio no Lago da Fazenda, com o seu destaque dentro do cartão.

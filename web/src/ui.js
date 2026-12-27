@@ -115,7 +115,9 @@ export function criarUI(estado, acoes) {
   }
 
   // ----- janelas -----
-  let vendo = false, entrando = false, rumo = 0, voltaPara = null;
+  let vendo = false, entrando = false, rumo = 0, voltaPara = null, animaAte = 0;
+  /** Enquanto a janela desliza, o 3D e as miniaturas esperam: o aparelho fica só com o movimento. */
+  const animando = () => performance.now() < animaAte;
   /** A próxima janela é um passo adiante: ganha a seta de voltar, que leva a "fn". Use junto com abrir(). */
   const comVolta = (fn) => { voltaPara = fn; return ''; };
   /** Janela com o palco 3D em cima e a folha embaixo. "armar" põe os peixes no palco. */
@@ -139,9 +141,11 @@ export function criarUI(estado, acoes) {
     // de uma janela para outra o conteúdo desliza: para a frente vem da direita, para trás vem da esquerda
     if (eraTitulo && eraTitulo !== titulo) { area.classList.add(rumo < 0 ? 'vemEsq' : rumo > 0 || volta ? 'vemDir' : 'vemCima'); cab.querySelector('h2').classList.add('surge'); }
     else if (eraTitulo && rumo) for (const c of area.children) if (!c.matches('.abas,.balcao,.saldo')) c.classList.add('surge'); // trocar de aba: nada desliza, só o conteúdo aparece
-    rumo = 0; folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
+    rumo = 0; if (!vendo && (!eraTitulo || eraTitulo !== titulo)) animaAte = performance.now() + (eraTitulo ? 260 : 360);
+    folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
   function fechar() {
+    if (!vendo && !janela.classList.contains('baixa')) animaAte = performance.now() + 220;
     if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 220); }
     if (vendo) { vendo = false; acoes.fecharVitrine(); setTimeout(() => janela.classList.remove('palco'), 220); }
     janela.classList.add('saindo');
@@ -184,7 +188,7 @@ export function criarUI(estado, acoes) {
     const r = REGIOES.find((q) => q.id === estado.regiao), cx = el('div', 'mapaDaqui'), v = el('div', 'visorMapa'), bt = html('div', 'botoesMapa', `<button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Onde estou">${icone('lupa', 19)}</button>`); cx.append(v, bt);
     const cl = CLIMA[acoes.clima()], tempo = html('p', 'previsao', `${icone(cl.icone, 24)}<b>${cl.nome}</b><span>${cl.texto}</span>`);
     const legenda = html('div', 'legenda', '<span><i class="eu"></i>Você</span><span><i class="arm"></i>Armazém</span><span><i class="car"></i>Cardume</span>');
-    const b = html('button', 'principal', 'Mudar de região'); b.onclick = () => { som.toque(); abrirRegioes(); };
+    const b = html('button', 'principal', 'Mudar de região'); b.onclick = () => { som.toque(); comVolta(abrirMapa); abrirRegioes(); };
     abrir(r.nome, tempo, cx, legenda, el('p', 'detalhe centro', 'Toque num ponto do mapa para ir até lá.'), b);
     const m = acoes.mapinha(v, { escala: 7, zoom: true, toque: (x, z) => { som.toque(); vibrar('leve'); fechar(); acoes.irNoMapa(x, z); } }); m.seguir();
     [() => m.zoom(1.4), () => m.zoom(1 / 1.4), () => m.centrar()].forEach((fn, i) => { bt.children[i].onclick = () => { som.toque(); fn(); }; });
@@ -301,7 +305,7 @@ export function criarUI(estado, acoes) {
   const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(), dizer: (txt) => dizer({ txt, ic: 'certo', dura: 2.5 }),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
-  const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
+  const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
 
   // ----- menu fixo -----
@@ -353,19 +357,27 @@ export function criarUI(estado, acoes) {
   folha.addEventListener('touchstart', (e) => {
     if (e.target.closest('input')) { puxa = null; return; } // arrastar o cursor no campo não puxa o cartão
     const corpo = folha.querySelector('.corpo');
-    puxa = corpo && corpo.contains(e.target) && corpo.scrollTop > 0 ? null : { y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now(), d: 0, travado: null };
+    // para o lado volta (onde há a seta), menos em cima do que já rola ou se arrasta na horizontal
+    puxa = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now(), d: 0, travado: null, desce: !(corpo && corpo.contains(e.target) && corpo.scrollTop > 0),
+      corpo, volta: e.target.closest('.abas.rolar, .visorMapa') ? null : folha.querySelector('header .volta') };
   }, { passive: true });
   folha.addEventListener('touchmove', (e) => {
     if (!puxa) return;
     const dy = e.touches[0].clientY - puxa.y, dx = e.touches[0].clientX - puxa.x;
-    if (puxa.travado === null && Math.hypot(dx, dy) > 8) puxa.travado = dy > Math.abs(dx);
+    if (puxa.travado === null && Math.hypot(dx, dy) > 8) puxa.travado = puxa.desce && dy > Math.abs(dx) ? 'baixo' : puxa.volta && dx > Math.abs(dy) * 1.4 ? 'lado' : false;
     if (!puxa.travado) return;
-    e.preventDefault(); puxa.d = Math.max(0, dy);
-    folha.style.transition = 'none'; folha.style.transform = `translateY(${puxa.d}px)`;
+    const lado = puxa.travado === 'lado', alvo = lado ? puxa.corpo : folha;
+    e.preventDefault(); puxa.d = Math.max(0, lado ? dx : dy);
+    alvo.style.transition = 'none'; alvo.style.transform = lado ? `translateX(${puxa.d}px)` : `translateY(${puxa.d}px)`;
   }, { passive: false });
   const soltarCartao = () => {
     if (!puxa?.travado) { puxa = null; return; }
     const rapido = puxa.d / (performance.now() - puxa.t) > 0.6;
+    if (puxa.travado === 'lado') {
+      const { d, corpo, volta } = puxa; puxa = null;
+      if ((d > 90 || (rapido && d > 40)) && volta.isConnected) return volta.click();
+      corpo.style.transition = 'transform .2s ease-out'; corpo.style.transform = ''; return;
+    }
     folha.style.transition = 'transform .2s ease-out';
     if (puxa.d > 110 || (rapido && puxa.d > 40)) {
       folha.style.transform = 'translateY(100%)';
@@ -410,6 +422,7 @@ export function criarUI(estado, acoes) {
     fecharIscas,
     /** O pescador saiu da tela: mostra o atalho para voltar a ele. */
     longeDele(v) { $('#btAchar').classList.toggle('fora', !v); },
+    animando,
     aberta: () => !$('#viagem').hidden && !$('#viagem').classList.contains('saindo') || !janela.hidden && !janela.classList.contains('saindo'),
     /** Os botões na tela combinam com a fase do jogo? */
     confere(fase) {

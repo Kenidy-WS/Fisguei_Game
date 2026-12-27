@@ -1526,6 +1526,7 @@ renderer.setAnimationLoop(() => {
   // atrás de uma janela, ou com o jogo largado há um tempo, 30 quadros bastam; com a cena parada, 4
   const calma = esperando || parado ? 240 : ui.aberta() || agora - ultimoToque > 25000 ? 30 : 0;
   if (calma && agora - ultimoDesenho < calma && desenhados > 60 && !aquecendo && !assentando && !preparando) { quadroAntes = agora; return; }
+  if (ui.animando() && !provando && !aquecendo && !assentando && !preparando && desenhados > 60) { quadroAntes = agora; return; } // a janela está deslizando: fica o último quadro
   ultimoDesenho = agora;
   renderer.shadowMap.needsUpdate = ++quadro % (fase === 'livre' || fase === 'espera' ? 3 : 2) === 0;
   if (renderer.shadowMap.needsUpdate) escolherSombras(mundo.fazSombra, camera, luzDe);

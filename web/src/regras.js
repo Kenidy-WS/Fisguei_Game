@@ -233,8 +233,8 @@ export const MARCAS_TORNEIO = [{ nome: 'Ouro', parte: 0.76 }, { nome: 'Prata', p
 export const PREMIO_TORNEIO = [500, 300, 180, 40]; // ouro, prata, bronze e participação
 /** Maior peixe da semana, numa região só. As marcas cabem no que o jogador já alcança. */
 export function torneio(estado) {
-  const s = numeroDaSemana(), abertas = REGIOES.filter((r) => r.nivel <= Math.max(1, estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel));
-  const r = abertas[Math.floor(sorte(`torneio ${s}`) * abertas.length)], niv = estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel;
+  const s = numeroDaSemana(), r = REGIOES[0]; // mapa fixo, o único aberto para todos: sorteio por nível separava os jogadores (27/12)
+  const niv = estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel;
   const teto = Math.max(...PEIXES.filter((p) => p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max));
   return { semana: s, regiao: r, marcas: MARCAS_TORNEIO.map((m) => ({ nome: m.nome, kg: +(teto * m.parte).toFixed(2) })), nivel: niv };
 }

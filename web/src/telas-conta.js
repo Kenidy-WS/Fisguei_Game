@@ -169,7 +169,7 @@ export function telasDaConta(kit, telas) {
       l.append(b); return l;
     })));
     const privado = el('div', 'cartela'); privado.append(porta('sair', 'Sair ou trocar de conta', '', () => sair(() => conta())), porta('cadeado', 'Privacidade e dados', '', () => privacidade()));
-    abrir('Conta', comVolta(abrirAjustes), ...partes, ...(telas.atalhoCodigo?.() || []), privado);
+    abrir('Conta', comVolta(abrirAjustes), ...partes, privado);
   }
   const botao = (cls, t, fn) => { const b = el('button', cls, t); b.onclick = () => { som.toque(); fn(b); }; return b; };
   const pegos = () => { const n = Object.keys(estado.album).length; return `${n} ${n === 1 ? 'peixe' : 'peixes'} no álbum`; };

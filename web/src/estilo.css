@@ -550,11 +550,11 @@ body,body *{-webkit-touch-callout:none}body input{-webkit-touch-callout:default}
 #janela.digitando{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}#janela.digitando #folha{height:52%;max-height:52%;min-height:0;border-radius:26px;animation:none}
 
 /* classificação do torneio */
-.postos{padding:5px 12px;border-radius:0 0 18px 18px;background:var(--creme);box-shadow:0 3px 0 #dcc393;margin-bottom:8px}
+.faixaTorneio+div>.postos{border-radius:0 0 18px 18px}.postos{padding:5px 12px;border-radius:18px;background:var(--creme);box-shadow:0 3px 0 #dcc393;margin-bottom:8px}
 .posto{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;opacity:1}
 .posto+.posto{border-top:1px solid var(--linha)}
 .posto i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--m1),var(--m2));color:#fff;font:400 13px/32px Lilita;font-style:normal;text-align:center;text-shadow:0 1px 2px #0009}
 .posto.t1 i{background:#d99a1f}.posto.t2 i{background:#8fa0a4}.posto.t3 i{background:#b9743d}
 .posto div{min-width:0}.posto b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.posto div span{font-size:12.5px;color:var(--suave)}
 .posto small{display:flex;align-items:center;gap:3px;color:var(--suave)}
-.posto.eu{margin:0 -12px;width:calc(100% + 24px);padding:7px 12px;background:#ffe9a6}
+.posto.eu{margin:2px -7px;width:calc(100% + 14px);padding:7px;border-radius:13px;border-color:transparent;background:#ffe9a6}

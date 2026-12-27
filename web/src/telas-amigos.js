@@ -118,6 +118,5 @@ export function telasDosAmigos(kit, telas) {
   function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem() && !telas.semConta(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
     pintarAmigos, abrirAmigos,
-    atalhoCodigo: () => { const q = tem() && A().lista().codigo; return q ? [meuCodigo(q)] : []; },
   };
 }
