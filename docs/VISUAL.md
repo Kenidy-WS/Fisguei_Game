@@ -194,10 +194,11 @@ Ficam na seção 9 de `NUVEM.md`.
 - Status online e "Mostrar quando estou online" (aba Amigos e Ajustes) já desenhados, escondidos até o servidor entregar os dados.
 
 ## Telas de entrada com imagem fixa (27/12, em aprovação)
-- Protótipo no artefato "Fisguei: protótipo de telas": artes A (dourado), B (dupla) e C (fim de tarde), cartão maior e textos novos.
+- Protótipo no artefato "Fisguei: protótipo de telas": abertura e login com imagem fixa, cartão maior e textos novos.
 - Recusado: render 3D do jogo como arte de entrada (aspecto de massinha, liso) e composição cheia.
 - Recusado: silhueta (perde a identidade do jogo).
 - Recusado: traço de tinta e grão por cima do render.
 - Recusado: textura por material e sombra de contato (ficou borrado).
-- Atual: render original em 1179x2556 (nunca reduzir: borra no iPhone), sem filtro, com elementos 3D a mais (arte/entrada/elementos.py).
+- Recusado: cena montada à parte com sol, tuiuiú e outros elementos sobre o render.
+- Atual: base na tela inicial do jogo (27/12 11:00): sem placa, balde, poste e versão; acrescentados dourado saltando, vitórias-régias e garças; o login é a mesma cena no fim de tarde, enquadrada com o pescador acima do cartão. Imagens em arte/entrada/ (1179x2556); elementos em arte/entrada/elementos.js.
 - Nada entra no jogo antes da escolha do Kenidy.
