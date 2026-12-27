@@ -3,7 +3,7 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Desbloquear jogador (§11) entregue: pronto para juntar.** Migrações `0001` a `0006` no ar. **Status online (§12):** pronto e testado no ramo `nuvem` (banco 91 ok, junção, relógio, partes 1, 2 e 3). **Falta** aplicar a `0007` no Supabase, **com o sim do Kenidy**, e conferir no servidor. Por padrão o jogador aparece online e pode esconder.
+**Desbloquear (§11) e status online (§12) entregues: pronto para juntar.** Migrações `0001` a `0007` no ar. Sem entrega pendente; as telas são do Chat Visual.
 
 **Juntar o ramo `visual` só até `f7e7fd8`** enquanto o rancho não for aprovado.
 
@@ -177,6 +177,7 @@ Projeto Supabase `fisguei` (plano grátis, São Paulo), ref `iqjdnyvpzhzsglmoheg
 | `meus_presentes()`, `receber_presente(id)`, `resgatar_codigo(codigo)` | o que espera por mim; resgate uma vez por conta, com prazo e limite | pronta (`0004`, no ar em 25/12) |
 | `jogadores`, `amizades`, `bloqueios`, `denuncias`, `amigos_errados`, `palavras_vetadas` e as sete funções da seção 10 | amigos; sem acesso direto pelo app | pronta (`0005`, no ar em 26/12) |
 | `desbloquear_jogador(id)`; `bloqueados` na lista de amigos | desfaz um bloqueio meu (§11) | pronta (`0006`, no ar em 26/12) |
+| `marcar_presenca()`, `definir_mostrar_online(p)`; `online` na lista de amigos | status online (§12); a hora em que foi visto não sai do banco | pronta (`0007`, no ar em 26/12) |
 | Pulso (`nuvem.yml`) | consulta o banco 4 vezes por dia para o plano grátis não pausar | no `main` |
 
 **Não é preciso tabela nova para o jogo offline:** a junção acontece no aparelho e o controle por `versao` já evita sobrescrever.
@@ -244,6 +245,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 20:45 | Visual | **Jogo:** junte só até `f7e7fd8`. Depois disso há o rancho do Jauru e a vara envergando mais, **ainda sem aprovação dele**. Mexi em `main.js` (curva da vara na briga; `mundo.rancho.cortar`) e em `mapas.js` (um píer do Jauru em 21.5, 3.2). **Nuvem:** pedido novo na §12 (status online). |
 | 26/12 21:05 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** Desbloquear (§11): `0006` aplicada e conferida no servidor. **Visual:** `lista().bloqueados` = `[{ id, nome }]` e `desbloquear(id)`. O ramo já traz o seu até `f7e7fd8` (o rancho ficou de fora); copiei a §12. |
 | 26/12 22:00 | Nuvem | **Status online (§12) no ramo `nuvem`; `0007` ainda NÃO aplicada.** Sem a função no banco, ninguém aparece online e o resto dos Amigos funciona igual. **Visual:** em `nuvem.amigos`, `lista().amigos[i].online`, `lista().mostrar_online` e `mostrarOnline(true/false)`; chame `buscar(true)` ao abrir a tela e a cada minuto com ela aberta, senão o online vence em 2 minutos. **Jogo:** mexi em `nuvem.js` (sinal de presença). Corrigi o `rodar.sh`, que dizia "tudo certo" mesmo com falha. |
+| 26/12 21:55 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`, já com o `main` 0.24.2.** `0007` (status online) aplicada e conferida no servidor. **Jogo:** ao juntar entram também as correções do Visual até `f7e7fd8`; nos conflitos mantive os seus sons novos e o `arremesso` 6.6 dele. **Visual:** o servidor do §12 está no ar; falta a tela, inclusive o botão de esconder. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
