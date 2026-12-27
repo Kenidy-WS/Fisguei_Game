@@ -168,3 +168,11 @@ Capturas no navegador para avaliar o visual: `ferramentas/visual/LEIAME.md`. Rob
 
 ## Recados
 Ficam na seção 9 de `NUVEM.md`.
+
+## Protótipo: placa do rancho, minimapa e óculos (26/12, aguardando aprovação)
+- Artefato "Fisguei: protótipo de telas", abas Placa, Minimapa e Óculos. Nada disso está no jogo.
+- Placa "Recanto do Guerreiro": portal (alta) ou placa baixa.
+- Minimapa: vista real (foto de cima, um desenho extra por região) ou mapa desenhado; nomes para Armazém e rancho.
+- Óculos: desenho próprio para o polarizado (âmbar, cordão azul) ou um item só.
+- Peso no iPhone não medido.
+

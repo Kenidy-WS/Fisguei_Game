@@ -330,3 +330,5 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | 26/12 20:47: mais detalhes no rancho, principalmente na madeira | feito no ramo `visual`, a avaliar |
 | 26/12 20:57: aprovou todas as telas, rancho e vara; o rancho um pouco mais longe da beira do rio | rancho e vara prontos para juntar; telas entrando no jogo |
 | 26/12 21:04: melhorar os minimapas de cada mapa (lavados, sem vida, esquisitos), principalmente o mapa ampliado | protótipo antes e depois a fazer (ramo `visual`) |
+| 26/12 21:05: placa grande de madeira com dois pilares, tábua reta nas pontas com arco no meio, escrita "Recanto do Guerreiro" (nome do rancho); o nome também no minimapa, no local do rancho. Protótipo antes da versão final | protótipo a fazer |
+| 26/12 21:07: nos acessórios, óculos escuros e óculos polarizado parecem o mesmo item | duas saídas no protótipo, a escolher |
