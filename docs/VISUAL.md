@@ -200,5 +200,5 @@ Ficam na seção 9 de `NUVEM.md`.
 - Recusado: traço de tinta e grão por cima do render.
 - Recusado: textura por material e sombra de contato (ficou borrado).
 - Recusado: cena montada à parte com sol, tuiuiú e outros elementos sobre o render.
-- Atual: base na tela inicial do jogo (27/12 11:00): sem placa, balde, poste e versão; acrescentados dourado saltando, vitórias-régias e garças; o login é a mesma cena no fim de tarde, enquadrada com o pescador acima do cartão. Imagens em arte/entrada/ (1179x2556); elementos em arte/entrada/elementos.js.
+- Atual: base na tela inicial do jogo (27/12 11:00): sem placa, balde, poste e versão; acrescentados dourado saltando, vitórias-régias e garças; carregamento no fim de tarde e login de dia (invertido a pedido em 27/12 11:07), com o pescador acima do cartão e o dourado fisgado na ponta da linha. Imagens em arte/entrada/ (1179x2556); elementos em arte/entrada/elementos.js.
 - Nada entra no jogo antes da escolha do Kenidy.

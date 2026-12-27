@@ -18,8 +18,19 @@
  // bando de garças
  for(const [u,v,e] of o.aves){ const p=raio(u,v).at(30,V(0,0,0)),g=new T.Group();g.position.copy(p);g.lookAt(k.position);g.scale.setScalar(.34*e);for(const s of [-1,1])malha(asa(s),B('#fffaf0'),null,g);malha(new T.SphereGeometry(.13,8,6),B('#fffaf0'),V(0,0,0),g).scale.set(1,.7,1);cena.add(g);}
  for(const [u,v,e,f] of o.regias) regia(u,v,e,f);
- // dourado saltando, com coroa de água
- { const [u,v,alt,esc]=o.peixe, base=naAgua(u,v), q=window.__peixe3D('dourado'), g=q.grupo; g.visible=true; g.scale.setScalar(esc); g.position.copy(base); g.position.y=alt; g.rotation.set(0,paraCam(base),.85); cena.add(g); q.rabo?.(1.3,1);
-   const agua=B('#f4fdff',{transparent:true,opacity:.9}); for(let i=0;i<46;i++){const t=i*2.4, w=Math.sin(i*37.3)*.5+.5, a=.03+(1-w)*.42*Math.abs(Math.sin(i*5.1))*esc*1.5, rr=(.05+.26*w)*esc*1.4; const gt=malha(new T.SphereGeometry((.008+.014*(1-w))*esc*1.5,8,6),agua,V(base.x+Math.cos(t)*rr,a,base.z+Math.sin(t)*rr)); gt.scale.y=2.2; gt.castShadow=false;}
-   for(const [rr,op] of [[.3,.8],[.52,.5],[.78,.28]]){const an=malha(new T.TorusGeometry(rr*esc*1.4,.008,6,64),B('#ffffff',{transparent:true,opacity:op}),base); an.rotation.x=1.5708; an.castShadow=false;} }
- return 1; })
+ // dourado fisgado: a linha sai da ponta da vara e termina na boca dele
+ { const [u,v,alt,esc]=o.peixe, base=naAgua(u,v), q=window.__peixe3D('dourado'), g=q.grupo; g.visible=true; g.scale.setScalar(esc); g.position.copy(base); g.position.y=alt; g.rotation.set(0,paraCam(base),1.0); cena.add(g); q.rabo?.(1.3,1); g.updateMatrixWorld(true);
+   // boca: o vértice mais adiantado no rumo da cabeça
+   const rumo=V(1,0,0).applyQuaternion(g.quaternion).normalize(), p=V(0,0,0); let boca=null, m=-1e9;
+   g.traverse(x=>{ if(!x.isMesh||!x.visible)return; const a=x.geometry.attributes.position; for(let i=0;i<a.count;i++){ p.fromBufferAttribute(a,i).applyMatrix4(x.matrixWorld); const d=p.dot(rumo); if(d>m){m=d; boca=p.clone();} } });
+   boca.addScaledVector(rumo,-.02*esc);
+   const t=window.__tralha, i0=t.linha.geometry.attributes.instanceStart, ponta=V(i0.getX(0),i0.getY(0),i0.getZ(0));
+   t.linha.visible=t.linhaAtras.visible=t.chicote.visible=t.boia.visible=false;
+   const meio=ponta.clone().lerp(boca,.5); meio.y-=.05;
+   const curva=new T.QuadraticBezierCurve3(ponta,meio,boca);
+   const fio=malha(new T.TubeGeometry(curva,60,.0055,6),B('#fbfdff',{transparent:true,opacity:.9}),null); fio.castShadow=false;
+   const agua=B('#f4fdff',{transparent:true,opacity:.9}); const pe=V(base.x,0.03,base.z);
+   for(let i=0;i<46;i++){const a=i*2.4, w=Math.sin(i*37.3)*.5+.5, h=.03+(1-w)*.3*Math.abs(Math.sin(i*5.1))*esc*1.5, rr=(.05+.24*w)*esc*1.4; const gt=malha(new T.SphereGeometry((.007+.012*(1-w))*esc*1.5,8,6),agua,V(pe.x+Math.cos(a)*rr,h,pe.z+Math.sin(a)*rr)); gt.scale.y=2.2; gt.castShadow=false;}
+   for(const [rr,op] of [[.3,.8],[.52,.5],[.78,.28]]){const an=malha(new T.TorusGeometry(rr*esc*1.4,.008,6,64),B('#ffffff',{transparent:true,opacity:op}),pe); an.rotation.x=1.5708; an.castShadow=false;}
+   return {boca:boca.clone().project(k).toArray(), ponta:ponta.clone().project(k).toArray()}; }
+ })
