@@ -386,3 +386,4 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (27/12 09:22) Abertura com imagem fixa bem bonita no lugar do vídeo (mais leve) | [Visual] no mesmo protótipo |
 | (27/12 09:22) Cartão de entrar maior; textos de e-mail e código profissionais, sem "não precisa de senha" | [Visual] no mesmo protótipo |
 | (27/12 09:33) Gostou do fim de tarde; textura 3D "massinha", composição pesada; quer 2 ou 3 telas diferentes, uma por momento | [Visual] cenas desenhadas (A traço, B silhueta) no protótipo, aguardando escolha |
+| (27/12 09:37) Gostou da silhueta desenhada; alinhar os elementos (peixe) e fazer outras imagens no mesmo estilo para momentos diferentes | [Visual] 5 cenas no protótipo (abertura tarde/manhã/noite, entrar, e-mail), aguardando aprovação |

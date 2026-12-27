@@ -196,5 +196,5 @@ Ficam na seção 9 de `NUVEM.md`.
 ## Telas de entrada com imagem fixa (27/12, em aprovação)
 - Protótipo no artefato "Fisguei: protótipo de telas": artes A (dourado), B (dupla) e C (fim de tarde), cartão maior e textos novos.
 - Recusado: render 3D do jogo como arte de entrada (aspecto de massinha, liso) e composição cheia.
-- Atual: fim de tarde pintado em canvas, uma cena por momento (abertura, entrar, e-mail/código), nas opções A (pescador com traço) e B (silhueta), cerca de 0,23 MB cada.
+- Escolhido: silhueta desenhada (27/12). Cinco cenas em arte/entrada/silhuetas.html (window.cena): abre, entrar, email, noite, manha; cerca de 0,21 MB cada. A vara, a linha e o peixe saem do mesmo ponto.
 - Nada entra no jogo antes da escolha do Kenidy.
