@@ -528,3 +528,4 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 .vagasViveiro .vaga.livre{border:3px dashed #c99b5f;box-shadow:none;background:none}.vagasViveiro .vaga.livre i{font:400 34px/1 Lilita;font-style:normal;color:var(--madeira)}.vagasViveiro .vaga.trancada{background:#e6d2ab;color:var(--suave)}
 .acoesSobre{position:absolute;inset:0;background:#2a180a99;display:flex;align-items:flex-end;z-index:30;pointer-events:auto}.acoesSobre>div{width:100%;background:var(--papel);border-radius:26px 26px 0 0;padding:16px 16px calc(20px + var(--base));display:flex;flex-direction:column;gap:10px}.acoesSobre h3{margin:0;text-align:center;font:400 22px Lilita}.acoesSobre button{width:100%;margin:0}
 .acoesSobre .secundario{min-height:46px;border-radius:14px;background:var(--creme);color:var(--tinta);font:400 17px Lilita;box-shadow:0 3px 0 #dcc393}
+#breve.baixo{top:auto;bottom:calc(var(--base) + 120px)}

@@ -40,7 +40,7 @@ export const ISCAS = {
   massa: { nome: 'Massa', preco: 40, pacote: 5, nivel: 1, texto: 'Preferida de tilápia, carpa e piau.' },
   fruta: { nome: 'Frutinha', preco: 60, pacote: 5, nivel: 3, texto: 'Preferida de pacu e tambaqui.' },
   artificial: { nome: 'Isca artificial', preco: 120, pacote: 1, nivel: 4, dura: true, texto: 'Sem boia, para predadores. Não gasta: só se perde se a linha arrebentar.' },
-  especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Aumenta a chance de peixes raros.' },
+  especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Atrai peixes raros e afasta os comuns. A boia ganha um brilho dourado.' },
 };
 const GOSTA = {
   massa: 'tilapia cara carpa koi curimbata tambacu carazao sairu jaraqui tainha carapeba pacupeva piau papuda viola',

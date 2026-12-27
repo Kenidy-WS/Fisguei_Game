@@ -66,9 +66,11 @@ sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.03;
 cena.add(hemi, sol, sol.target);
 const luzDe = new THREE.Vector3(-9, 18, 7);
 
+/** A festa que enfeita o cenário agora; false sem festa ou com o tema desligado nos Ajustes. Prêmios do evento não mudam. */
+function festaNaCena() { return estado.temaFesta !== false && evento.festa ? evento.id : false; }
 let mapa = MAPAS[estado.regiao];
 const mundo = criarMundo(cena);
-mundo.regiao(estado.regiao, evento.festa && evento.id); queueMicrotask(() => noAr.vestir(evento.festa && evento.id));
+mundo.regiao(estado.regiao, festaNaCena()); queueMicrotask(() => noAr.vestir(festaNaCena()));
 const pescador = criarPescador(cena);
 pescador.raiz.rotation.y = 2.25;
 pescador.raiz.scale.setScalar(0.76);
@@ -146,7 +148,7 @@ const ui = criarUI(estado, {
   acharPescador: () => enquadrar(),
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
   /** Botão da cadeirinha: guarda, ou abre ali mesmo. */
-  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Itens, Equipam.', 1, 5)) ui.breve('Cadeirinha guardada'); },
+  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Itens, Equipam.', 1, 5)) ui.breve('Cadeirinha guardada', true); },
   abrirCadeira: () => { abrirAqui = true; },
   cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
@@ -163,6 +165,7 @@ const ui = criarUI(estado, {
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); await Promise.race([assentar(), new Promise((ok) => setTimeout(ok, 2500))]); }),
+  tema: () => { salvar(estado); vestirRegiao(); noAr.vestir(festaNaCena()); },
   mudou: () => { aplicarLuz(); ajustarVolumes(estado.volEfeitos, estado.volAmbiente, estado.volMusica); vestirPescador(estado.roupa); salvar(estado); somLigado(estado.som); vibracaoLigada(estado.vibracao); },
   comecarSom: () => iniciarSom(),
   comPlaca: (v) => { if (placa) placa.grupo.visible = v; }, apertarPlaca: (v) => placa?.apertar(v),
@@ -309,7 +312,7 @@ function vestirRegiao() {
   queueMicrotask(() => { passeio.set(0, 0, 0); impulso.set(0, 0, 0); voltando = false; });
   ambiente({ regiao: estado.regiao, noite: periodo === 'noite' });
   queueMicrotask(esquecerPeixes);
-  mundo.regiao(estado.regiao, evento.festa && evento.id); if (camera.userData.base) ajustar();
+  mundo.regiao(estado.regiao, festaNaCena()); if (camera.userData.base) ajustar();
   sombras.mudarMapa(mapa);
   lampiao.position.copy(mundo.lampiao);
   caminho = mundo.caminho;
@@ -320,8 +323,8 @@ function vestirRegiao() {
   alvo.copy(pontoNaAgua(mapa, 1, pe)).setY(NIVEL_AGUA);
 }
 function renovarMissoes() {
-  const antes_ = evento.festa && evento.id; aplicarLuz(); evento = eventoDeHoje();
-  if ((evento.festa && evento.id) !== antes_) queueMicrotask(vestirRegiao); // a festa chegou (ou acabou) com o jogo aberto
+  const antes_ = festaNaCena(); aplicarLuz(); evento = eventoDeHoje();
+  if (festaNaCena() !== antes_) queueMicrotask(vestirRegiao); // a festa chegou (ou acabou) com o jogo aberto
   return diario.virar();
 }
 let recado = renovarMissoes();
@@ -792,13 +795,14 @@ function toquinho() {
 }
 /** A isca ainda tem água pela frente? */
 const podeAndar = (p, margem = 2.2) => mapa.d(p.x, p.z) > 0.35 && !naDoca(mapa, p.x, p.z) && Math.hypot(p.x - pe.x, p.z - pe.z) > margem;
+let plocou = 0;
 /** Artificial: anda enquanto se recolhe. Chegou à margem sem mordida, acabou. */
 function puxarArtificial(dt) {
   const quer = segurando ? arrasto : 0; andaIsca += (quer - andaIsca) * (1 - Math.exp(-dt * (segurando ? 12 : 5)));
   if (andaIsca > 0.05) {
     const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(andaIsca * dt));
     if (!podeAndar(novo, 1.7)) return false;
-    iscaVai.copy(novo); if ((rastro -= dt * andaIsca) < 0) { rastro = 0.34; fx.onda(alvo, 0.5, 0.8); }
+    iscaVai.copy(novo); if ((rastro -= dt * andaIsca) < 0) { rastro = 0.34; fx.onda(alvo, 0.5, 0.8); if (tempo - plocou > 0.45) { plocou = tempo; som.artificial(); } }
   }
   return true;
 }
@@ -1007,6 +1011,32 @@ function conterVista(olha, altura) {
   const z = Math.max(Math.max(ANDAVEL.z0, CHAO.z0 + visao.cima * altura), Math.min(Math.min(ANDAVEL.z1 + 3, CHAO.z1 - visao.baixo * altura), olha.z));
   if ((fase === 'livre' || fase === 'mirando') && passeio.lengthSq() > 0.01) { passeio.x += x - olha.x; passeio.z += z - olha.z; if (x !== olha.x) impulso.x = 0; if (z !== olha.z) impulso.z = 0; }
   camAlvo.x += x - olha.x; camAlvo.z += z - olha.z; olha.x = x; olha.z = z;
+}
+/** Lançamento longo: afasta a câmera até caber o pescador e o peixe, e volta a aproximar conforme ele chega. */
+const sonda = new THREE.PerspectiveCamera(), recuo = new THREE.Vector3(), ponto = new THREE.Vector3();
+const QUADRO = { x: 0.78, y0: -0.3, y1: 0.68 }; // a parte da tela livre do botão de baixo e do topo
+function caberOsDois(olha, cam, peixe) {
+  const eu = pescador.raiz.position;
+  recuo.subVectors(cam, olha); const d0 = recuo.length(), a0 = Math.atan2(recuo.y, recuo.z);
+  sonda.fov = camera.fov; sonda.aspect = camera.aspect; sonda.updateProjectionMatrix();
+  const meio = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  let d = d0, a = a0;
+  for (let i = 0; i < 14; i++) {
+    sonda.position.set(olha.x, olha.y + Math.sin(a) * d, olha.z + Math.cos(a) * d); sonda.lookAt(olha); sonda.updateMatrixWorld(true);
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const [x, y, z] of [[eu.x, eu.y, eu.z], [eu.x, eu.y + 2.2, eu.z], [peixe.x, 0, peixe.z]]) {
+      ponto.set(x, y, z).project(sonda); x0 = Math.min(x0, ponto.x); x1 = Math.max(x1, ponto.x); y0 = Math.min(y0, ponto.y); y1 = Math.max(y1, ponto.y);
+    }
+    const k = Math.max((x1 - x0) / (2 * QUADRO.x), (y1 - y0) / (QUADRO.y1 - QUADRO.y0));
+    const junta = Math.min(1, (d / d0 - 1) * 2), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - (QUADRO.y0 + QUADRO.y1) / 2; // quanto mais afastada, mais centraliza os dois
+    let dx = x1 > QUADRO.x ? (x0 < -QUADRO.x ? cx : x1 - QUADRO.x) : x0 < -QUADRO.x ? x0 + QUADRO.x : 0;
+    let dy = y1 > QUADRO.y1 ? (y0 < QUADRO.y0 ? cy : y1 - QUADRO.y1) : y0 < QUADRO.y0 ? y0 - QUADRO.y0 : 0;
+    dx += (cx - dx) * junta; dy += (cy - dy) * junta;
+    if (k <= 1.002 && Math.abs(dx) + Math.abs(dy) < 0.004) break;
+    olha.x += dx * meio * camera.aspect * d * 0.9; olha.z -= dy * meio * d / Math.sin(a) * 0.9;
+    if (k > 1) { d = Math.min(d0 * 3.2, d * (1 + (k - 1) * 0.8)); a = Math.min(0.9, a0 + (d / d0 - 1) * 0.6); } // ao afastar, sobe um pouco: árvore na frente não esconde
+  }
+  cam.set(olha.x, olha.y + Math.sin(a) * d, olha.z + Math.cos(a) * d);
 }
 addEventListener('resize', ajustar);
 ajustar();
@@ -1237,7 +1267,7 @@ function passo(dt) {
   firme += ((fisgado ? (fase === 'briga' ? Math.min(0.9, tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
   simularLinha(fimLinha, folga, dt);
   if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
-  boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = !provando && !(fisgado && tralha.semBoia());
+  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = !provando && !(fisgado && tralha.semBoia());
   // câmera: visão do jogo ou de perto, no provador
   // olha um pouco à frente: para a água, ou para onde ele anda
   if (rota.length) rumoVista.set(Math.cos(rumoDele), 0, -Math.sin(rumoDele)).multiplyScalar(0.45 * passoV); else rumoVista.copy(praAgua).multiplyScalar(1.6);
@@ -1267,6 +1297,7 @@ function passo(dt) {
     const [x_, z_] = VISTA_CAPA[estado.regiao] || VISTA_CAPA.outra;
     olharAlvo.set(pe.x + 0.95, 1.98, pe.z); camAlvo.set(olharAlvo.x + (x_ - 0.95) * 1.133, 1.549, olharAlvo.z + z_ * 1.133);
   } else if (!perto) conterVista(olharAlvo, camAlvo.y);
+  if (!perto && (naAcao || fase === 'espera')) caberOsDois(olharAlvo, camAlvo, fase === 'briga' ? pos : alvo);
   // acelera e freia, em vez de arrancar; com o dedo na tela, responde na hora
   const calma = !camPronta ? 0 : dedos.size && gesto?.andou ? (fase === 'livre' ? 0 : 0.09) : fase === 'livre' && impulso.lengthSq() > 0.01 ? 0 : tempo < suaveAte ? 1.15 : fase === 'puxando' || fase === 'resultado' ? 0.7 : fase === 'livre' ? 0.36 : 0.45;
   if (chegando && !camPronta) { // chegou numa região: abre a vista a partir do pescador

@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.24.0';
+export const VERSAO = '0.24.2';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -183,7 +183,7 @@ export function criarUI(estado, acoes) {
     const rio = html('div', 'trilha', REGIOES.map((r) => {
       const lista = PEIXES.filter((p) => p.regiao === r.id), n = lista.filter((p) => estado.album[p.id]).length;
       const aberta = estado.nivel >= r.nivel, aqui = estado.regiao === r.id;
-      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<span class="nome"><b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} peixes` : `Nível ${r.nivel}`}</span></span></button>`;
+      return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<span class="nome"><b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} pescados` : `Nível ${r.nivel}`}</span></span></button>`;
     }).join(''));
     rio.querySelectorAll('button').forEach((b) => {
       const r = REGIOES.find((q) => q.id === b.dataset.r);
@@ -228,7 +228,7 @@ export function criarUI(estado, acoes) {
   function abrirAjustes() {
     const presentes = telas.atalhoPresentes();
     abrir('Ajustes', ...telas.atalhoConta(),
-      cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa e luz', ajustesJogo),
+      cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa, festas e luz', ajustesJogo),
         porta('som', 'Som e vibração', estado.som ? 'Volumes' : 'Som desligado', ajustesSom),
         porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos),
         ...presentes),
@@ -240,6 +240,7 @@ export function criarUI(estado, acoes) {
   function ajustesJogo() {
     abrir('Jogo', comVolta(abrirAjustes), maior(grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.'))),
       maior(grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
+        chave('presente', 'Tema das festas', 'temaFesta', () => { acoes.tema(); ajustesJogo(); }, 'Enfeites de Natal e das outras datas. Os prêmios do evento continuam.'),
         escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.'))));
   }
   function ajustesSom() {
@@ -411,10 +412,10 @@ export function criarUI(estado, acoes) {
     dica(chave, txt, vezes = 1, tempo = true) {
       const n = estado.dicas[chave] || 0, agora = performance.now();
       if (n >= vezes || (agora - ultimaDica < 20000 && !/^(belisca|cedo_|v_|guardou)/.test(chave))) return false; // uma por vez, com folga; o que explica um erro na hora passa
-      ultimaDica = agora; estado.dicas[chave] = n + 1; dizer({ txt, ic: IC_DICA[chave] || (chave.startsWith('v_') ? 'peixe' : chave.startsWith('zona') ? 'linha' : 'ajuda'), dura: tempo === true ? 3.2 : tempo, ja: chave === 'belisca' }); return true;
+      ultimaDica = agora; estado.dicas[chave] = n + 1; dizer({ txt, ic: IC_DICA[chave] || (chave.startsWith('v_') ? 'peixe' : chave.startsWith('zona') ? 'linha' : 'ajuda'), dura: tempo === true ? 3.2 : tempo, ja: chave === 'belisca', baixo: chave === 'guardou' }); return true;
     },
     /** Uma ou duas palavras sobre o que acabou de acontecer. Não é dica: some em um segundo. */
-    breve(txt) { const b = $('#breve'); b.textContent = txt; b.classList.remove('fora'); clearTimeout(breveSome); breveSome = setTimeout(() => b.classList.add('fora'), 1200); },
+    breve(txt, baixo) { const b = $('#breve'); b.classList.toggle('baixo', !!baixo); b.textContent = txt; b.classList.remove('fora'); clearTimeout(breveSome); breveSome = setTimeout(() => b.classList.add('fora'), 1200); },
     lance: (txt) => dizerLance(txt, 1500),
     /** Depois da primeira pescaria, uma vez: a aparência é livre e pode mudar quando quiser. */
     /** O botão da cadeirinha só existe enquanto ela está aberta no cenário. */
@@ -465,7 +466,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
       const v = $('#viagem'), r = REGIOES.find((x) => x.id === id), lista = PEIXES.filter((p) => p.regiao === id), n = lista.filter((p) => estado.album[p.id]).length;
       if (!v.hidden) return;
       const dica = DICAS[Math.floor(Math.random() * DICAS.length)];
-      v.querySelector('.cartao').innerHTML = `<div class="postal"><img src="${FOTO[id]}" alt=""></div><h2>${r.nome}</h2><p>${n} de ${lista.length} peixes pescados</p><div class="rota"><i></i>${BARCO}</div><small>${dica}</small>`;
+      v.querySelector('.cartao').innerHTML = `<div class="postal"><img src="${FOTO[id]}" alt=""></div><h2>${r.nome}</h2><p>${lista.length} espécies aqui · você já pescou ${n}</p><div class="rota"><i></i>${BARCO}</div><small>${dica}</small>`;
       v.querySelector('.mar').innerHTML = `<div class="nada"><b><img src="nado-${NADO[id]}.webp" alt=""></b></div><i class="bolha"></i><i class="bolha"></i><i class="bolha"></i>`;
       v.className = ''; v.hidden = false; som.agua();
       const inicio = performance.now();

@@ -43,8 +43,12 @@ export function criarBoia() {
   const verme = new THREE.CatmullRomCurve3([V(-0.1, -0.13), V(-0.03, -0.2), V(0.02, -0.11), V(0.07, -0.21, 0.02), V(0.12, -0.14, 0.02), V(0.16, -0.2, 0)]);
   iscas.minhoca.add(new THREE.Mesh(new THREE.TubeGeometry(verme, 26, 0.024, 8), lam('#e58a78')));
   const bolinha = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), lam('#e8c67a')); bolinha.position.set(0.05, -0.2, 0); iscas.massa.add(bolinha);
-  const p = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshPhongMaterial({ color: '#f2b441', shininess: 80 })); p.scale.set(0.7, 1.7, 0.6); p.position.y = -0.06; iscas.especial.add(p);
-  const r = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.09, 4), lam('#e9663c')); r.position.y = 0.09; r.rotation.x = Math.PI; iscas.especial.add(r);
+  // especial: bolinha dourada que brilha; na água, a boia ganha estrelinhas, para dar para ver qual está em uso
+  const ouro = new THREE.MeshPhongMaterial({ color: '#ffc93a', emissive: '#8a5a00', shininess: 120, specular: '#fff3c0' });
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), ouro); p.position.y = -0.17; iscas.especial.add(p);
+  const brilhos = new THREE.Group(), estrela = new THREE.OctahedronGeometry(0.085), luz = new THREE.MeshBasicMaterial({ color: '#ffe680' });
+  for (let i = 0; i < 4; i++) { const e = new THREE.Mesh(estrela, luz); brilhos.add(e); }
+  brilhos.visible = false; boia.add(brilhos);
   for (const k of Object.keys(iscas)) { iscas[k].position.y = -0.48; miolo.add(iscas[k]); }
   for (const g of [boia, chicote]) g.traverse((o) => { o.castShadow = true; });
   const BOCA_ANZOL = V(0.052, -0.672), BOCA_PLUG = V(0, -0.21, 0.08), ARGOLA = V(0, -0.482), NARIZ = V(0, 0.07), eixoX = V(0, 0), eixoZ = V(0, 0), base = new THREE.Matrix4(), v_ = V(0, 0);
@@ -53,8 +57,10 @@ export function criarBoia() {
     grupo: boia, chicote, cor: (hex) => cor.material.color.set(hex),
     isca(id) {
       for (const k of Object.keys(iscas)) iscas[k].visible = k === id;
-      semBoia = id === 'artificial'; corpo.visible = anzol.visible = !semBoia; miolo.position.y = semBoia ? 0.5 : 0;
+      brilhos.visible = id === 'especial'; semBoia = id === 'artificial'; corpo.visible = anzol.visible = !semBoia; miolo.position.y = semBoia ? 0.5 : 0;
     },
+    /** Estrelinhas da isca especial, girando em volta da boia. */
+    animar(t) { if (brilhos.visible) brilhos.children.forEach((e, i) => { const a = t * 1.4 + i * 1.571, k = 0.6 + 0.4 * Math.sin(t * 4 + i * 2.1); e.position.set(Math.cos(a) * 0.4, 0.2 + Math.sin(t * 2.2 + i) * 0.1, Math.sin(a) * 0.4); e.scale.set(k, k * 1.9, k); e.rotation.y = a; }); },
     /** A artificial vai direto na linha. */
     semBoia: () => semBoia,
     /** Na água: o chicote pende da boia. */
