@@ -320,3 +320,8 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
 | Apagar os sete artefatos antigos | feito |
 | 17:46: óculos polarizado é acessório: só em Vestuário > Acessórios (toque põe ou tira), sem botão próprio como a cadeirinha | no protótipo |
+| 26/12 20:35: Perfil com medalhas menores e de cores diferentes, maior peixe em cartão menor como primeiro destaque, mais alguma informação útil | no protótipo, a avaliar |
+| 26/12 20:35: a vara precisa envergar mais, conforme a força da briga | feito no ramo `visual`, a aprovar (antes e depois no protótipo) |
+| 26/12 20:35: o rancho dele no Rio Jauru dentro do mapa, longe do começo, para entrar e usar, com bastante detalhe | feito no ramo `visual` (`rancho.js`), a aprovar |
+| 26/12 20:35: povoar melhor as outras partes de todos os mapas, que estão vazias | próxima onda |
+| 26/12 20:37: ver quais amigos estão online, com opção de esconder o próprio status | no protótipo; pedido ao Nuvem em `NUVEM.md` §12 |

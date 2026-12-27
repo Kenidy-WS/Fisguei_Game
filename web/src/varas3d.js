@@ -177,7 +177,7 @@ export function criarVara(indice, pintura = 'original', grau = 0) {
     girar(a) { if (maq) maq.manivela.rotation.z = a; },
     /** base e frente: onde está a mão e para onde aponta. puxa: direção da linha. ladoRef: o lado direito do pescador. */
     posar(base, frente, puxa, curva, ladoRef, ponta) {
-      dir.copy(frente); ant.copy(base); cai.copy(puxa); cai.y -= 0.4; cai.normalize();
+      dir.copy(frente); ant.copy(base); cai.copy(puxa); cai.y -= 0.4 + Math.max(0, curva - 0.6) * 0.75; cai.normalize(); // puxão forte dobra a ponta para baixo
       for (let i = 0; i < GOMOS; i++) {
         if (i > 1) dir.lerp(cai, curva * 0.0165 * (i + 0.5)).normalize(); // o cabo não enverga
         lado.copy(ladoRef).addScaledVector(dir, -ladoRef.dot(dir)).normalize(); baixo.crossVectors(dir, lado);

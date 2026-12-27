@@ -1154,7 +1154,7 @@ function passo(dt) {
       if (Math.random() < dt * 7) fx.respingo(pos, 6, 0.5);
     } else if (peixe3d) peixe3d.grupo.visible = false;
     sombras.esconder(!!peixe3d?.grupo.visible);
-    curva = 0.25 + tensao * 0.75;
+    curva = 0.3 + tensao * 1.45 + (salto > 0 ? 0.2 : 0); // quanto mais forte a briga, mais a vara arqueia
     tensaoVista += (tensao - tensaoVista) * (1 - Math.exp(-dt * 7));
     progressoVisto += (progresso - progressoVisto) * (1 - Math.exp(-dt * 12));
     ui.luta(tensaoVista, cheio || progresso >= 1 ? 1 : Math.max(0, progressoVisto), cheio || progresso >= 1 ? 'pego' : soltando ? 'soltando' : escorregou > 0 ? 'tomou' : lance ? { salta: segurando ? 'pulou' : 'noAr', trava: 'travou', enrosca: lance.lado > 0 ? 'esquerda' : 'direita' }[lance.tipo] : sobraAviso > 0 && br.ultimo ? br.ultimo[1] : puxando ? (segurando ? 'puxando' : 'correndo') : br.proxArranco < 0.6 ? 'aviso' : tensao > BRIGA.limite - 0.02 ? 'esticada' : segurando && tensao > BRIGA.ouro ? 'forte' : br.energia < 0.35 ? 'cansado' : 'calma', preso ? [lance.certo, lance.pede] : null, (metros += (metrosAte(pos) - metros) * (1 - Math.exp(-dt * 5))));
@@ -1283,6 +1283,7 @@ function passo(dt) {
   if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
     gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
   }
+  mundo.rancho?.cortar(fase !== 'resultado' && !naCapa && mundo.rancho.cobre(pe.x, pe.z), dt);
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
   sombras.animar(tempo, dt);
   fx.animar(dt);

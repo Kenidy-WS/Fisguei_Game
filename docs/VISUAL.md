@@ -22,6 +22,12 @@ Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, l
 
 Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
 
+## Rancho do Jauru e vara (26/12, noite): aguardando aprovação
+- `web/src/rancho.js`: o rancho de verdade dele, feito pela foto (a foto **não** vai para o repositório). Dois andares, ripado, varanda, pergolado com rede, mesas, balde com as varas. Posição em `RANCHO`; o terreiro fica sem árvores. Duas malhas, cerca de 30 mil triângulos.
+- Entrar: o andar de cima, o ripado da frente e o teto do pergolado somem quando ele está dentro, atrás ou sob o pergolado (`cobre`/`cortar`). O andar de cima é só visual.
+- Vara: `curva` na briga passou de `0.25 + tensao*0.75` para `0.3 + tensao*1.45` (+0.2 no salto), e a ponta desce mais no puxão forte (`varas3d.js`).
+- Testado no navegador (capturas, caminho até dentro da casa, robô das telas). Não testado no iPhone nem o aquecimento.
+
 ## Situação em 26/12/2026, 17:10
 **Tudo o que ele pediu ao Visual está no jogo e no TestFlight, na 0.23.0.** Sem entrega pendente e sem pedido aberto. A última entrega foi a foto da captura, com três molduras, e os sete acessórios.
 

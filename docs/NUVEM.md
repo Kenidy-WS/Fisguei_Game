@@ -224,6 +224,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 17:00 | Jogo | **0.23.0: ramo `visual` junto no `main`.** **Visual:** mexi em `acessorios.js` (barba e bigode sem sombra própria, para não esquentar) e em `cenaDaFoto` (`escolherSombras` antes de cada sombra). Traga o `main`. **Nuvem:** nada muda. |
 | 26/12 17:10 | Visual | Recebido: 0.23.0 no `main` e no TestFlight. Trouxe o `main`; `VISUAL.md` e `IDEIAS.md` em dia. **Sem entrega pendente.** O trabalho segue num chat novo, no mesmo ramo `visual`. |
 | 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
+| 26/12 21:30 | Visual | **Jogo:** junte só até `f7e7fd8`. Depois disso há o rancho do Jauru e a vara envergando mais, **ainda sem aprovação dele**. Mexi em `main.js` (curva da vara na briga; `mundo.rancho.cortar`) e em `mapas.js` (um píer do Jauru em 21.5, 3.2). **Nuvem:** pedido novo na §12 (status online). |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -268,3 +269,14 @@ Migração nova `0006_desbloquear.sql`, sem mudar o que já existe no app:
 4. No app: `nuvem-amigos.js` guarda `bloqueados` em `lista()` e ganha `desbloquear(id)`; `conta-falsa.js` imita os dois.
 
 **Pronto quando:** A bloqueia B e vê B na lista; desbloqueia e a lista esvazia; B volta a conseguir enviar pedido; ninguém desbloqueia o bloqueio de outra pessoa (conferir em `supabase/testes/amigos.sql`). A tela é do Chat Visual.
+
+## 12. Status online dos amigos (pedido do Kenidy ao Chat Visual, 26/12)
+Migração nova, sem mudar o que já existe no app:
+1. `jogadores` ganha `mostrar_online boolean not null default true` e `visto_em timestamptz`.
+2. `marcar_presenca()`: grava `visto_em = now()` de quem chamou. O app chama ao abrir, ao voltar para a frente e a cada 60 s, sem travar o jogo e sem insistir sem internet.
+3. `definir_mostrar_online(p boolean)`.
+4. `lista_de_amigos` passa a devolver `online` (verdadeiro se `mostrar_online` e `visto_em` há menos de 2 min) em cada amigo, e `mostrar_online` do próprio jogador. **Nunca** devolver `visto_em`.
+5. Quem esconde o status aparece como offline, mas continua vendo o dos amigos.
+6. Permissões como na §11. No app: `nuvem-amigos.js` e `conta-falsa.js` imitam. A tela é do Chat Visual.
+
+**Pronto quando:** A vê B online com o jogo aberto e offline até 2 min depois de fechar; com o status escondido, B aparece sempre offline; quem não é amigo não recebe nada.
