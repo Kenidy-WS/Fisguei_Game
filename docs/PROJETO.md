@@ -15,7 +15,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Cada peixe morde mais em um horário do relógio real, e tem uma isca preferida. Nunca bloqueia. É valor de jogo, não dado científico.
 - **Cardume:** ponto que borbulha, com mais peixe raro e mordida mais rápida; muda após 3 capturas ali.
 - **Peixe do dia** paga em dobro; nunca é lendário. **Lendário** só no fundo.
-- Os cinco mapas são ampliados (os outros quatro desde a 0.24.0), com pontos de pesca nas lagoas e ilhas. Troca de região sempre pela viagem, com a montagem coberta.
+- Os cinco mapas são ampliados (os outros quatro desde a 0.24.0), com pontos de pesca nas lagoas e ilhas. Povoamento com medida: algumas construções e muita mata; pontes só onde há caminho a ganhar. O tema das festas pode ser desligado nos Ajustes (prêmios do evento continuam). Barco: talvez só em alguns mapas. Troca de região sempre pela viagem, com a montagem coberta.
 
 ## Pescar
 - **Lançar:** tocar na água lança ali. Manter o dedo, ou arrastar a partir da água, mostra o alvo: soltar com os círculos juntos é lançamento perfeito; soltar no chão cancela.

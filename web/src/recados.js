@@ -54,8 +54,9 @@ export function criarRecados({ topo, som, abrirDiario, moedas }) {
       atual = proxima; proxima = null; escrever(atual); resta = atual.dura; F.k = F.vk = 0; desenho = '';
     }
     const c = cena(); idade += dt;
+    if (atual.baixo && !lugar) { lugar = [innerWidth / 2, innerHeight * 0.73]; [F.x, F.y] = lugar; F.vx = F.vy = 0; fala.style.visibility = 'visible'; } // lugar fixo, abaixo do pescador
     if (!lugar) { lugar = procurar(c); [F.x, F.y] = lugar; F.vx = F.vy = 0; rever = 0.3; fala.style.visibility = 'visible'; }
-    else if ((rever -= dt) < 0) { rever = 0.3; if (custo(lugar[0], lugar[1], c) > 150) lugar = procurar(c); }
+    else if (!atual.baixo && (rever -= dt) < 0) { rever = 0.3; if (custo(lugar[0], lugar[1], c) > 150) lugar = procurar(c); }
     mola(F, 'x', lugar[0], 7, 1, dt); mola(F, 'y', lugar[1], 7, 1, dt);
     const sai = (resta -= dt) < 0;
     if (calmo.matches) F.k = sai ? 0 : 1; else mola(F, 'k', sai ? 0 : 1, sai ? 10 : 6.5, 1, dt);
@@ -115,8 +116,8 @@ export function criarRecados({ topo, som, abrirDiario, moedas }) {
 
   return {
     /** Dica da pescaria. dura: segundos à vista; nunca menos que o tempo de ler. */
-    dizer({ txt = '', titulo = '', ic = '', dura = 3.2, ja = false }) {
-      const r = { txt, titulo, ic, dura: Math.max(dura, 1.7 + (txt.length + titulo.length) * 0.05) };
+    dizer({ txt = '', titulo = '', ic = '', dura = 3.2, ja = false, baixo = false }) {
+      const r = { txt, titulo, ic, baixo, dura: Math.max(dura, 1.7 + (txt.length + titulo.length) * 0.05) };
       if (atual && atual.txt === txt && atual.titulo === titulo) { resta = r.dura; proxima = null; return; }
       proxima = r; espera = ja ? 0 : 0.35; if (atual) resta = Math.min(resta, 0);
     },

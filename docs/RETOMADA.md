@@ -1,22 +1,19 @@
 # Retomada
 
-Atualizado em 26/12/2026, na 0.24.0.
+Atualizado em 26/12/2026, na 0.24.1.
 
 ## Onde paramos
-**0.24.0: mapas maiores.** Litoral com cabo de areia, duas ilhas e passarelas; Jauru, Pantanal e Amazônia do tamanho do Lago, com três lagoas cada, ligadas ao rio por pontes e decks. Envio ao TestFlight em 26/12.
+**0.24.1: ajustes do teste dele na 0.24.0.** Menos pontes em Jauru, Pantanal e Amazônia (ficam os cruzamentos longos); lugares montados (`lugares.js`) e bosques nas áreas vazias; botão "Tema das festas" nos Ajustes; isca especial com ícone próprio, bolinha dourada e estrelinhas na boia; sons `ploc_grave` (boia) e `ploc_duplo` (artificial), escolhidos por ele; trilha começando em cerca de 1 s; aviso da cadeirinha mais baixo. Moeda: fica o som antigo. Envio ao TestFlight em 26/12.
 
-**Testado no navegador:** passarelas alcançáveis a pé nos quatro mapas, capturas das áreas novas (dia; Litoral também à noite), mapinha do Pantanal, pesca automática de 200 s no Litoral e na Amazônia, abertura, telas e desenhos por segundo. **Não testado:** iPhone (temperatura, tempo de abrir cada região).
-
-**Sons de moeda:** seis amostras na página "Fisguei: sons de moeda"; esperando a escolha dele. Sem aprovação, não entra.
+**Testado no navegador:** caminho a pé nos mapas sem as pontes, capturas dos lugares, botão das festas, ícones, estrelinhas, telas, pesca automática no Litoral e em Jauru, desenhos por segundo, tempo da trilha. **Não testado:** iPhone (som, volume, temperatura).
 
 **Amigos no ar** desde 26/12. Falta provar com duas contas em dois iPhones.
 
 **Ele ainda não testou com calma** a 0.21.3 em diante.
 
 ## Próximo passo
-1. **Sons de moeda**: colocar o que ele escolher.
-2. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0). Aprovado por ele em 26/12.
-3. O que vier do teste dele passa na frente.
+1. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0), primeiro no Litoral e talvez no Lago (mapa com muita ponte é ruim de navegar). Aprovado por ele em 26/12.
+2. O que vier do teste dele passa na frente.
 
 **Pequeno, em aberto:** não há tela para desbloquear um jogador (hoje, só pelo painel do Supabase). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
 
@@ -25,14 +22,14 @@ Atualizado em 26/12/2026, na 0.24.0.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | sons de moeda e barco |
+| Jogo | `main` | barco |
 | Nuvem | `nuvem` | amigos no ar no servidor; sem entrega pendente |
 | Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.23.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.24.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

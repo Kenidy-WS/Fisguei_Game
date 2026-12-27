@@ -1,6 +1,7 @@
 // Vira dist/sons.js: as gravações, embutidas para funcionar sem internet.
 import arrebenta1 from './sons/arrebenta1.mp3';
-import belisca3 from './sons/belisca3.mp3';
+import ploc_grave from './sons/ploc_grave.mp3';
+import ploc_duplo from './sons/ploc_duplo.mp3';
 import chuva2 from './sons/chuva2.mp3';
 import clique1 from './sons/clique1.mp3';
 import gaivota1 from './sons/gaivota1.mp3';
@@ -19,4 +20,4 @@ import rio1 from './sons/rio1.mp3';
 import peixe1 from './sons/peixe1.mp3';
 import sapo3 from './sons/sapo3.mp3';
 import vara3 from './sons/vara3.mp3';
-window.FISGUEI_SONS = { arrebenta1, belisca3, chuva2, clique1, gaivota1, noite1, onda1, onda4, passaro3, passaro5, passo_grass_1, passo_grass_2, passo_grass_3, passo_wood_1, passo_wood_2, passo_wood_3, rio1, peixe1, sapo3, vara3 };
+window.FISGUEI_SONS = { arrebenta1, ploc_grave, ploc_duplo, chuva2, clique1, gaivota1, noite1, onda1, onda4, passaro3, passaro5, passo_grass_1, passo_grass_2, passo_grass_3, passo_wood_1, passo_wood_2, passo_wood_3, rio1, peixe1, sapo3, vara3 };

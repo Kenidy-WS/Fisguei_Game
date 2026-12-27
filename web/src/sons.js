@@ -3,7 +3,7 @@
 // Para voltar um som ao antigo, feito por código, basta tirar a linha dele de MESA.
 export const MESA = {
   passoMadeira: [16, 'passo_wood_1', 'passo_wood_2', 'passo_wood_3'], passoGrama: [8, 'passo_grass_1', 'passo_grass_2', 'passo_grass_3'],
-  arremesso: [6, 'vara3'], molinete: [5.5, 'clique1'], beliscou: [8, 'belisca3'], salto: [8, 'peixe1'], perdeu: [10, 'arrebenta1'],
+  arremesso: [6, 'vara3'], molinete: [5.5, 'clique1'], beliscou: [13, 'ploc_grave'], artificial: [9, 'ploc_duplo'], salto: [8, 'peixe1'], perdeu: [10, 'arrebenta1'],
   rio: [2, 'rio1'], passaro: [2, 'passaro3', 'passaro5'], noite: [1.3, 'noite1'], sapo: [1.3, 'sapo3'], chuva: [4, 'chuva2'], onda: [2, 'onda1', 'onda4'], gaivota: [8, 'gaivota1'],
 };
 const ganho = (v) => (v / 100) ** 1.5;

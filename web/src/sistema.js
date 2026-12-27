@@ -20,7 +20,7 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', molduraFoto: 'retrato', titulo: '', minimapa: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', molduraFoto: 'retrato', titulo: '', minimapa: true, temaFesta: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
@@ -39,7 +39,7 @@ export function salvar(estado, quieto = false) {
 }
 /** Troca todo o progresso (veio da nuvem) e reabre o jogo. Sem "novo", começa do zero e mantém os ajustes do aparelho. */
 export function trocarProgresso(novo, atual) {
-  if (!novo) { novo = novoEstado(); for (const k of ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'avisos', 'assistida', 'molduraFoto', 'relogio']) novo[k] = atual[k]; }
+  if (!novo) { novo = novoEstado(); for (const k of ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'temaFesta', 'avisos', 'assistida', 'molduraFoto', 'relogio']) novo[k] = atual[k]; }
   salvar(novo, true); trocando = true;
   if (nativo()) nativo().postMessage({ tipo: 'reabrir' }); else location.reload();
 }
@@ -125,12 +125,13 @@ function iniciarAmbiente() {
   const TEMA = { lago: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], jauru: [[196, 247, 294], [165, 196, 247], [262, 330, 392], [147, 185, 220]], pantanal: [[220, 277, 330], [147, 185, 220], [165, 208, 247], [220, 277, 330]], amazonia: [[165, 196, 247], [131, 165, 196], [147, 185, 220], [165, 196, 247]], litoral: [[175, 220, 262], [233, 294, 349], [131, 165, 196], [196, 233, 294]] };
   let passo = 0;
   const musica = () => {
-    if (ctx?.state === 'running' && ligado && !trilha(ctx, saidaMusica, cena.regiao, cena.noite)) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
-    setTimeout(musica, 5200);
+    const tema = ctx?.state === 'running' && ligado && trilha(ctx, saidaMusica, cena.regiao, cena.noite);
+    if (ctx?.state === 'running' && ligado && !tema) { const a = TEMA[cena.regiao][passo++ % 4]; a.forEach((f, i) => nota(f, i * 0.45, 4.5, 0.026)); if (passo % 8 > 1) for (let k = 0; k < 7; k++) if (Math.random() < 0.55) dedilha(a[Math.floor(Math.random() * 3)] * (Math.random() < 0.3 ? 4 : 2), 0.3 + k * 0.65, cena.noite ? 0.02 : 0.034); }
+    setTimeout(musica, tema === 'carregando' || ctx?.state !== 'running' ? 400 : 5200);
   };
   pedirSons();
   const roda = () => { let falta = false; if (ctx?.state === 'running' && ligado) { falta = preparar(ctx); fundos(); } setTimeout(roda, falta ? 120 : 800); };
-  setTimeout(roda, 600); setTimeout(bichos, 6500); setTimeout(musica, 9500);
+  setTimeout(roda, 600); setTimeout(bichos, 6500); setTimeout(musica, 900);
 }
 /** Corda dedilhada: ataque seco, que some logo. */
 function dedilha(freq, atraso, vol) {
@@ -168,6 +169,8 @@ export const som = {
   // nada de rajadas de ruído (soavam como palma): arremesso é um vento leve, a água é um "ploc"
   arremesso: () => grava('arremesso') || sopro(0.6, 350, 900, 0.07, 0.32, 0.22),
   agua: () => { tom(330, 0.2, 'sine', 0.46, 0, -200); tom(520, 0.1, 'sine', 0.18, 0.11, -230); tom(700, 0.07, 'sine', 0.09, 0.2, -250); sopro(0.4, 600, 220, 0.09, 0.12); },
+  /** Artificial andando na água. */
+  artificial: () => grava('artificial'),
   beliscou: () => grava('beliscou') || tom(520, 0.11, 'sine', 0.16, 0, -230),
   fisgou: () => som.salto(), // a mordida é só visual e vibração, por escolha dele; quem fisga ouve a água
   molinete: (tensao = 0) => grava('molinete', 1 + tensao * 0.25, 0.94 + tensao * 0.3) || tom(300 + tensao * 420, 0.035, 'triangle', 0.045 + tensao * 0.03),
