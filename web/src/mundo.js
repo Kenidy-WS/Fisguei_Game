@@ -4,6 +4,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
 import { povoar } from './lugares.js';
 import { erguerArmazem } from './vila.js';
+import { criarRancho, noTerreiro, RANCHO } from './rancho.js';
+import { criarPlacaRancho } from './placa-rancho.js';
 import { decorar } from './festas.js';
 import { criarCaminho } from './caminho.js';
 import { criarAnimais, criarAve, criarBorboleta } from './animais.js';
@@ -207,8 +209,8 @@ function montar(id, festa) {
 
   // ----- utilidades de plantio -----
   const A = armazem(mapa);
-  const reservas = []; // o que já tem dono: a mata não nasce em cima
-  const livre = (x, z, folga = 0.8) => !reservas.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) && mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8) && Math.hypot(x - A.x, z - A.z) > 2.6 + Math.min(1.2, folga) && Math.hypot(x - A.porta.x, z - A.porta.z) > 1.5;
+  const reservas = id === 'jauru' ? [[RANCHO.x - 0.8, RANCHO.z + 1.8, 7]] : []; // o que já tem dono: a mata não nasce em cima
+  const livre = (x, z, folga = 0.8) => !reservas.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) && !(id === 'jauru' && noTerreiro(x, z)) && mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8) && Math.hypot(x - A.x, z - A.z) > 2.6 + Math.min(1.2, folga) && Math.hypot(x - A.porta.x, z - A.porta.z) > 1.5;
   /** Espalha n objetos em terra, numa caixa. */
   const espalhar = (n, fn, { x0 = -11, x1 = 11, z0 = -20, z1 = 14, folga = 0.9, max = 99, espaco = 0 } = {}) => {
     const usados = [];
@@ -606,6 +608,16 @@ function montar(id, festa) {
     },
   };
   plano_[id]();
+  // ----- o rancho do Jauru -----
+  const rancho = id === 'jauru' ? criarRancho() : null;
+  if (rancho) {
+    for (const [x, z, r] of rancho.solidos) bate(x, z, r);
+    portas.push(rancho.porta); grupo.add(rancho.grupo);
+    // o portal com o nome do rancho, entre o rio e o terreiro
+    const placa_ = criarPlacaRancho(), px = 16.2, pz = 2.2, giro = 0.2; placa_.grupo.position.set(px, 0, pz); placa_.grupo.rotation.y = giro; grupo.add(placa_.grupo);
+    for (const [x, z, r] of placa_.solidos) bate(px + x * Math.cos(giro) + z * Math.sin(giro), pz - x * Math.sin(giro) + z * Math.cos(giro), r);
+    for (const [x, z, s, i] of [[13, -5, 1.15, 0.3], [25.5, -3.5, 1.3, -0.25], [22.5, -6.5, 1, 0.2], [16.5, -6, 0.9, -0.3], [26.5, 2.5, 1, 0.4]]) coqueiro(x, z, s, i, true);
+  }
   // ----- vida nas lagoas dos fundos -----
   const LAGOAS = { jauru: [[-21, -10, 5.4, 7.2], [22, -23, 6.6, 5.6], [21, 23, 7.2, 5.4]], pantanal: [[-21, -15, 7.2, 6], [-21, 18, 6.2, 5.2], [21, -23, 7.4, 6.2]], amazonia: [[21, -28, 7, 6], [-23, -16, 5.8, 6.8], [14, 22, 8, 5.6]] }[id] || [];
   LAGOAS.forEach(([cx, cz, rx, rz], n) => {
@@ -647,7 +659,7 @@ function montar(id, festa) {
     let sc = 31; const rc = () => (sc = (sc * 16807) % 2147483647) / 2147483647; quieta = true; inteiro = [0, 0, 0, 0];
     for (let z = X.z0; z < X.z1 + 4; z += 0.72) for (let x = -X.x; x < X.x; x += 0.72) {
       const a = x + (rc() - 0.5) * 0.7, b = z + (rc() - 0.5) * 0.7, mancha = Math.sin(a * 0.9 + Math.sin(b * 0.7) * 1.6) + Math.sin(b * 1.1 + a * 0.35), i = Math.round((a + larg / 2) / 0.25) + FAIXA, j = Math.round((b - meioZ + comp / 2) / 0.25) + FAIXA, c = j * LX + i, k = rc();
-      if (mancha < -0.95 + k * 1.1 || dist[c] > -margem - 0.35 || terra[c] < 0.75 || solidos.some((q) => Math.hypot(q[0] - a, q[1] - b) < q[2])) continue;
+      if (mancha < -0.95 + k * 1.1 || dist[c] > -margem - 0.35 || terra[c] < 0.75 || (rancho && noTerreiro(a, b)) || solidos.some((q) => Math.hypot(q[0] - a, q[1] - b) < q[2])) continue;
       const t = 1.0 + rc() * 0.9; add(G.tufos[Math.floor(rc() * 2.99)], `#${paleta[Math.floor(rc() * 2.99)].clone().multiplyScalar(0.92 + rc() * 0.14).getHexString()}`, V(a, 0, b), E(0, rc() * 6.283, 0), V(t, t * (0.8 + rc() * 0.5), t));
     }
     quieta = false; inteiro = null;
@@ -665,11 +677,12 @@ function montar(id, festa) {
     quieta = false; inteiro = null;
   }
 
-  if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
+  if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos, ...(rancho ? [[RANCHO.x - 0.8, RANCHO.z + 2, 6]] : [])], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
   emBlocos(fixas);
+  if (rancho) fazSombra.push(...rancho.malhas);
 
   return {
-    grupo, vidro, poste, caminho, trilhas,
+    grupo, vidro, poste, caminho, trilhas, rancho,
     /** Distância até a margem, já calculada na montagem (vale também na mata em volta). */
     dist(x, z) { const f = (v, l, ini, n) => (v < ini ? v - l[0] : v > ini + n * 0.25 ? FAIXA + n + (v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
     vista(tudo) { for (const b of partes) b.m.material = tudo ? material : firme; },
@@ -881,9 +894,9 @@ export function criarMundo(cena) {
   let atual = null, tom = '#ffffff', qual = 'lago', periodo = 'dia', clima = 'limpo', feito = '', pol = false;
   const horizonte = criarHorizonte(cena);
   return {
-    get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
+    get grupo() { return atual.grupo; }, get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
     get caminho() { return atual.caminho; }, get fazSombra() { return atual.fazSombra; },
-    get trilhas() { return atual.trilhas; }, dist(x, z) { return atual.dist(x, z); },
+    get trilhas() { return atual.trilhas; }, get rancho() { return atual.rancho; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {
       if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }

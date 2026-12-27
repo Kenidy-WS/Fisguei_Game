@@ -8,41 +8,98 @@ const comTraco = (c) => c.replace(/^(.{4})(.+)$/, '$1-$2');
 const erroDe = (e) => ERRO[e] || ERRO.recusou;
 
 export function telasDosAmigos(kit, telas) {
-  const { $, el, html, kg, icone, estado, acoes, abrir, comVolta, som, vibrar, folha, janela, grupo, figura } = kit, A = () => acoes.nuvem?.amigos;
+  const { $, el, html, kg, icone, estado, acoes, abrir, comVolta, som, vibrar, folha, janela, grupo, figura, abas, perguntar, fechar } = kit, A = () => acoes.nuvem?.amigos;
   const tem = () => !!acoes.nuvem?.disponivel() && !!A()?.existe(), titulo = () => (janela.hidden ? '' : folha.querySelector('h2')?.textContent);
   function retrato(p) { const m = MOLDURAS.find((q) => q.id === p.moldura) || MOLDURAS[0], d = el('div', 'retrato'); d.style.setProperty('--m1', m.cor[0]); d.style.setProperty('--m2', m.cor[1]); d.append(figura(() => acoes.retratoDele(p.roupa)), el('i', null, p.nivel)); return d; }
   const recado = (t) => { const r = el('p', 'erroConta', t); r.setAttribute('role', 'alert'); return r; };
-  function linha(p, sub, ...botoes) { const l = el(botoes.length ? 'div' : 'button', 'amigo'), m = el('div', 'meio'); m.append(el('b', null, p.nome), el('span', null, sub)); l.append(retrato(p), m, ...botoes); return l; }
-  const especies = (n) => `${n} ${n === 1 ? 'espécie' : 'espécies'}`;
-
-  function amigos(aviso = '') {
-    const { codigo, amigos: l, pedidos, enviados } = A().lista(), partes = []; if (aviso) partes.push(recado(aviso));
-    const meu = html('div', 'meuCodigo', `<span>Seu código</span><b></b>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = comTraco(codigo) || '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c); partes.push(meu);
-    const f = el('form', 'resgate'), i = el('input', 'campo'), e = el('p', 'erroConta'), b = el('button', 'principal', 'Enviar pedido'); f.noValidate = true; e.hidden = true; e.setAttribute('role', 'alert');
-    for (const [k, v] of Object.entries({ 'aria-label': 'Código do amigo', placeholder: 'Código do amigo', autocapitalize: 'characters', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', maxlength: 14, enterkeyhint: 'send' })) i.setAttribute(k, v);
-    i.oninput = () => { e.hidden = true; };
-    f.onsubmit = async (ev) => {
-      ev.preventDefault(); if (b.disabled) return; som.toque(); if (i.value.replace(/[^a-z0-9]/gi, '').length < 8) { e.textContent = 'Digite o código completo.'; e.hidden = false; return; }
-      b.disabled = true; b.textContent = 'Enviando...'; i.blur(); const r = await A().pedir(i.value); if (titulo() !== 'Amigos') return;
-      if (r.ok) { vibrar('leve'); return amigos(); } b.disabled = false; b.textContent = 'Enviar pedido'; e.textContent = erroDe(r.erro); e.hidden = false;
-    };
-    f.append(i, e, b);
-    const bot = (cls, t, nome, fn) => { const q = el('button', cls, t); q.setAttribute('aria-label', `${t}: ${nome}`); q.onclick = async () => { som.toque(); q.disabled = true; const r = await fn(); if (titulo() === 'Amigos') amigos(r.ok ? '' : erroDe(r.erro)); }; return q; };
-    if (pedidos.length) partes.push(grupo('Pedidos recebidos', ...pedidos.map((p) => linha(p, `Nível ${p.nivel}`, bot('menor', 'Aceitar', p.nome, () => A().responder(p.id, true)), bot('menor neutro', 'Recusar', p.nome, () => A().responder(p.id, false))))));
-    if (l.length) partes.push(grupo(`Amigos (${l.length})`, ...[...l].sort((a, b_) => b_.especies - a.especies).map((p) => { const q = linha(p, `${p.titulo || `Nível ${p.nivel}`} · ${especies(p.especies)}`); q.append(html('i', 'seta', '')); q.onclick = () => { som.toque(); abrirPerfil(p); }; return q; })));
-    else if (!pedidos.length) partes.push(el('p', 'detalhe centro', 'Envie seu código a um amigo, ou digite o dele, para verem o álbum um do outro.'));
-    if (enviados.length) partes.push(grupo('Pedidos enviados', ...enviados.map((p) => linha(p, 'Aguardando resposta', bot('menor neutro', 'Cancelar', p.nome, () => A().remover(p.id))))));
-    partes.push(f); abrir('Amigos', comVolta(() => telas.perfil()), ...partes);
+  /** O servidor só informa quem está no jogo depois do pedido da seção 12 de NUVEM.md. Até lá, nada de status. */
+  const status = (p) => (typeof p.online === 'boolean' ? el('span', `status${p.online ? ' sim' : ''}`, p.online ? 'Online' : 'Offline') : null);
+  function linha(p, sub, botoes = [], tocar) {
+    const l = el('div', 'amigo'), r = retrato(p), m = el(tocar ? 'button' : 'div', 'meio'), st = status(p); m.append(el('b', null, p.nome), el('span', null, sub));
+    if (st) { m.append(st); r.append(el('b', `bola${p.online ? ' sim' : ''}`)); }
+    if (tocar) m.onclick = r.onclick = () => { som.toque(); tocar(); };
+    l.append(r, m, ...botoes); return l;
   }
-  function abrirAmigos() { amigos(); const antes = JSON.stringify(A().lista()); A().buscar(true).then((ok) => { if (titulo() !== 'Amigos') return; if (!ok) return amigos(ERRO.semInternet); if (JSON.stringify(A().lista()) !== antes && !folha.querySelector('.resgate .campo')?.value) amigos(); }); }
+  const especies = (n) => `${n} ${n === 1 ? 'espécie' : 'espécies'}`;
+  const cartela = (...filhos) => { const c = el('div', 'cartela'); c.append(...filhos); return c; };
+  const titulinho = (t) => el('h3', 'tit', t);
+  const pontos = (nome, fn) => { const b = html('button', 'tresPontos', icone('pontos', 24)); b.setAttribute('aria-label', `Opções: ${nome}`); b.onclick = () => { som.toque(); fn(); }; return b; };
+  const opcao = (ic, t, sub) => `${icone(ic, 26)}<b>${t}${sub ? `<small>${sub}</small>` : ''}</b><i class="seta"></i>`;
+
+  /** "Mostrar quando estou online": só aparece quando o servidor entregar a preferência. */
+  function chaveOnline(redesenhar) {
+    const v = tem() ? A().lista().mostrar_online : undefined; if (typeof v !== 'boolean' || !A().mostrarOnline) return null;
+    const l = html('div', 'linha', `${icone('amigos', 30)}<b>Mostrar quando estou online<small>${v ? 'Seus amigos veem você no jogo' : 'Os amigos veem você como offline'}</small></b>`), b = el('button', `chave${v ? ' ligada' : ''}`);
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', v); b.setAttribute('aria-label', 'Mostrar quando estou online');
+    b.onclick = async () => { som.toque(); b.disabled = true; await A().mostrarOnline(!v); redesenhar(); }; l.append(b); const c = cartela(l); c.classList.add('aj'); return c;
+  }
+
+  let aba = 'lista';
+  function amigos(aviso = '', qual = aba) {
+    aba = qual; const { codigo, amigos: l, pedidos, enviados, bloqueados = [] } = A().lista(), partes = [];
+    const topoAbas = abas([['lista', 'Amigos'], ['pedidos', 'Pedidos'], ['add', 'Adicionar']], aba, (k) => amigos('', k));
+    if (pedidos.length) topoAbas.children[1].append(el('em', null, pedidos.length));
+    partes.push(topoAbas); if (aviso) partes.push(recado(aviso));
+    const acao = (cls, t, nome, fn) => { const q = el('button', cls, t); q.setAttribute('aria-label', `${t}: ${nome}`); q.onclick = async () => { som.toque(); q.disabled = true; const r = await fn(); if (titulo() === 'Amigos') amigos(r.ok ? '' : erroDe(r.erro)); }; return q; };
+    if (aba === 'lista') {
+      if (l.length) {
+        const ordem = [...l].sort((a, b) => !!b.online - !!a.online || b.especies - a.especies);
+        partes.push(cartela(...ordem.map((p) => linha(p, `${p.titulo || `Nível ${p.nivel}`} · ${especies(p.especies)}`, [pontos(p.nome, () => menu(p))], () => abrirPerfil(p)))), el('p', 'detalhe centro', 'Toque num amigo para ver o álbum.'));
+      } else {
+        const v = el('div', 'semAmigos'), b = el('button', 'principal', 'Adicionar amigo'); v.innerHTML = icone('amigos', 84); b.onclick = () => { som.toque(); amigos('', 'add'); };
+        v.append(el('b', null, 'Nenhum amigo ainda'), el('p', 'detalhe centro', 'Troquem códigos para ver o álbum um do outro.'), b); partes.push(v);
+      }
+      const c = chaveOnline(() => titulo() === 'Amigos' && amigos()); if (c) partes.push(c);
+    } else if (aba === 'pedidos') {
+      partes.push(titulinho('Recebidos'), pedidos.length ? cartela(...pedidos.map((p) => { const q = linha(p, `Nível ${p.nivel} quer ser seu amigo`), d = el('div', 'respostas'); d.append(acao('principal', 'Aceitar', p.nome, () => A().responder(p.id, true)), acao('secundario', 'Recusar', p.nome, () => A().responder(p.id, false))); q.classList.add('pedido'); q.append(d); return q; })) : el('p', 'detalhe centro', 'Nenhum pedido recebido.'));
+      if (enviados.length) partes.push(titulinho('Enviados'), cartela(...enviados.map((p) => linha(p, 'Aguardando resposta', [acao('menor neutro', 'Cancelar', p.nome, () => A().remover(p.id))]))));
+    } else {
+      const meu = html('div', 'meuCodigo', `<div><span>Seu código</span><b></b></div>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = comTraco(codigo) || '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c);
+      const f = el('form', 'resgate'), i = el('input', 'campo'), e = el('p', 'erroConta'), b = el('button', 'principal', 'Enviar pedido'); f.noValidate = true; e.hidden = true; e.setAttribute('role', 'alert');
+      for (const [k, v] of Object.entries({ 'aria-label': 'Código do amigo', placeholder: 'XXXX-XXXX', autocapitalize: 'characters', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', maxlength: 14, enterkeyhint: 'send' })) i.setAttribute(k, v);
+      i.oninput = () => { e.hidden = true; };
+      f.onsubmit = async (ev) => {
+        ev.preventDefault(); if (b.disabled) return; som.toque(); if (i.value.replace(/[^a-z0-9]/gi, '').length < 8) { e.textContent = 'Digite o código completo.'; e.hidden = false; return; }
+        b.disabled = true; b.textContent = 'Enviando...'; i.blur(); const r = await A().pedir(i.value); if (titulo() !== 'Amigos') return;
+        if (r.ok) { vibrar('leve'); return amigos('', 'pedidos'); } b.disabled = false; b.textContent = 'Enviar pedido'; e.textContent = erroDe(r.erro); e.hidden = false;
+      };
+      f.append(i, e, b);
+      const bq = html('button', 'linha', opcao('cadeado', 'Jogadores bloqueados', `${bloqueados.length} na lista`)); bq.onclick = () => { som.toque(); abrirBloqueados(); }; const cb = cartela(bq); cb.classList.add('aj');
+      partes.push(meu, titulinho('Código do amigo'), f, cb);
+    }
+    abrir('Amigos', ...partes);
+  }
+  function abrirAmigos() { amigos('', A().lista().pedidos.length ? 'pedidos' : 'lista'); const antes = JSON.stringify(A().lista()); A().buscar(true).then((ok) => { if (titulo() !== 'Amigos') return; if (!ok) return amigos(ERRO.semInternet); if (JSON.stringify(A().lista()) !== antes && !folha.querySelector('.resgate .campo')?.value) amigos(); }); }
+
+  function abrirBloqueados(aviso = '') {
+    const l = A().lista().bloqueados || [], partes = []; if (aviso) partes.push(recado(aviso));
+    partes.push(l.length ? cartela(...l.map((p) => {
+      const q = html('div', 'amigo', icone('cadeado', 30)), m = el('div', 'meio'), b = el('button', 'menor neutro', 'Desbloquear'); m.append(el('b', null, p.nome), el('span', null, 'Não vê você nem envia pedidos'));
+      b.onclick = () => { som.toque(); perguntar(`Desbloquear ${p.nome}?`, [['Desbloquear', async () => { const r = await A().desbloquear(p.id); if (titulo() === 'Bloqueados') abrirBloqueados(r.ok ? '' : erroDe(r.erro)); }]], 'Poderá enviar pedidos novamente. A amizade não volta sozinha.'); };
+      q.append(m, b); return q;
+    })) : el('p', 'detalhe centro', 'Nenhum jogador bloqueado.'));
+    abrir('Bloqueados', comVolta(() => amigos('', 'add')), ...partes);
+  }
+
+  /** Três pontos: remover, bloquear e denunciar, cada um com a sua confirmação. */
+  function menu(p) {
+    const feito = (fn, aviso = '') => async () => { const r = await fn(); if (!janela.hidden) amigos(r.ok ? aviso : erroDe(r.erro), 'lista'); };
+    const linhaDe = (ic, t, sub, fn) => { const b = html('button', 'linha', opcao(ic, t, sub)); b.onclick = () => { som.toque(); b.closest('.acoesSobre').remove(); fn(); }; return b; };
+    const c = cartela(
+      linhaDe('sair', 'Remover amigo', 'Deixam de ver o álbum um do outro', () => perguntar(`Remover ${p.nome}?`, [['Remover', feito(() => A().remover(p.id)), false, 'principal vermelho']], 'Vocês deixam de ver o álbum um do outro.')),
+      linhaDe('cadeado', 'Bloquear', 'Não poderá enviar pedidos a você', () => perguntar(`Bloquear ${p.nome}?`, [['Bloquear', feito(() => A().bloquear(p.id)), false, 'principal vermelho']], 'Sai da sua lista e não pode enviar novos pedidos.')),
+      linhaDe('ajuda', 'Denunciar', 'A pessoa não é avisada', () => perguntar(`Denunciar ${p.nome}`, [['nome', 'Nome ofensivo'], ['passar', 'Finge ser outra pessoa'], ['outro', 'Outro motivo']].map(([id, t]) => [t, feito(() => A().denunciar(p.id, id), 'Denúncia enviada. Obrigado por avisar.'), false, 'secundario']), 'A denúncia é analisada por nós.')));
+    c.classList.add('aj'); perguntar(p.nome, [c]);
+  }
 
   async function abrirPerfil(p) {
-    abrir(p.nome, comVolta(() => amigos()), el('p', 'detalhe centro', 'Abrindo o álbum...')); const r = await A().ver(p.id); if (titulo() !== p.nome) return;
+    abrir(p.nome, comVolta(() => amigos('', 'lista')), el('p', 'detalhe centro', 'Abrindo o álbum...')); const r = await A().ver(p.id); if (titulo() !== p.nome) return;
     if (!r.ok) return amigos(erroDe(r.erro)); ficha(r.perfil, r.antigo);
   }
   function ficha(p, antigo, regiao = 'lago') {
     const alto = el('div', 'ficha'), meio = el('div', 'meio'), num = (v, x) => `<div><b>${v}</b><span>${x}</span></div>`, dele = Object.keys(p.album), ambos = dele.filter((id) => estado.album[id]).length;
     meio.append(el('b', 'nomeAmigo', p.nome), el('span', null, `Nível ${p.nivel}${p.titulo ? ` · ${p.titulo}` : ''}`)); alto.append(retrato(p), meio);
+    { const st = status(A().lista().amigos.find((q) => q.id === p.id) || {}); if (st) meio.append(st); alto.append(pontos(p.nome, () => menu(p))); }
     const partes = [alto]; if (antigo) partes.push(recado('Sem internet: este é o último álbum visto.'));
     partes.push(html('div', 'numeros quatro', num(p.total, 'peixes') + num(p.especies, 'espécies') + num(ambos, 'em comum') + num(dele.length - ambos, 'só do amigo')));
     const maior = dele.map((id) => ({ p: PEIXES.find((q) => q.id === id), ...p.album[id] })).sort((a, b) => b.recorde - a.recorde)[0], meu = Object.entries(estado.album).sort((a, b) => b[1].recorde - a[1].recorde)[0];
@@ -50,25 +107,13 @@ export function telasDosAmigos(kit, telas) {
     const regioes = el('div', 'regioes'); for (const r of REGIOES) { const l = PEIXES.filter((q) => q.regiao === r.id), b = el('button', r.id === regiao ? 'sel' : ''); b.append(el('b', null, r.nome.replace(' da Fazenda', '').replace('Rio ', '')), el('span', null, `${l.filter((q) => p.album[q.id]).length}/${l.length}`)); b.onclick = () => { som.toque(); const y = folha.querySelector('.regioes').getBoundingClientRect().top; ficha(p, antigo, r.id); const n = folha.querySelector('.regioes'); if (n) n.closest('#folha,.corpo,*')?.scrollBy?.(0, n.getBoundingClientRect().top - y); }; regioes.append(b); }
     const g = el('div', 'grade doAmigo'); for (const q of PEIXES.filter((x) => x.regiao === regiao)) { const r = p.album[q.id], eu = estado.album[q.id], c = el('div', `carta${r ? '' : ' falta'}${r?.dourado ? ' ouro' : ''}`), mg = maestriaDe(q, r); c.style.setProperty('--raro', COR_RARIDADE[q.raridade]);
       c.append(figura(() => acoes.fotoPeixe(q, { silhueta: !r, dourado: r?.dourado })), el('b', null, r || eu ? q.nome : '???'), el('small', null, r ? kg(r.recorde) : eu ? 'Só você tem' : '')); if (mg) c.append(html('i', `grauDele g${mg}`, icone('medalha', 17))); if (r && !eu) c.append(el('em', 'hora', 'falta a você')); g.append(c); }
-    const mais = el('div', 'cartela'); for (const [t, fn] of [['Remover amigo', () => confirmar(p, 'Remover amigo', `${p.nome} deixará de ver o seu álbum, e você o dele.`, 'Remover', () => A().remover(p.id))], ['Bloquear', () => confirmar(p, 'Bloquear', `${p.nome} não poderá mais enviar pedidos a você.`, 'Bloquear', () => A().bloquear(p.id))], ['Denunciar', () => denunciar(p)]]) { const b = html('button', 'linha', `<b>${t}</b><i class="seta"></i>`); b.onclick = () => { som.toque(); fn(); }; mais.append(b); }
-    partes.push(regioes, g, mais); abrir(p.nome, comVolta(() => amigos()), ...partes);
+    partes.push(regioes, g); abrir(p.nome, comVolta(() => amigos('', 'lista')), ...partes);
   }
-  function confirmar(p, t, texto, rotulo, fn) {
-    const c = el('div', 'centro'), sim = el('button', 'principal', rotulo), nao = el('button', 'secundario', 'Cancelar'); sim.onclick = async () => { som.toque(); sim.disabled = true; const r = await fn(); if (titulo() === t) amigos(r.ok ? '' : erroDe(r.erro)); }; nao.onclick = () => { som.toque(); abrirPerfil(p); };
-    c.append(el('p', null, texto), sim, nao); abrir(t, comVolta(() => abrirPerfil(p)), c);
-  }
-  function denunciar(p) { const l = el('div', 'cartela'); for (const [id, t] of [['nome', 'Nome ofensivo'], ['passar', 'Finge ser outra pessoa'], ['outro', 'Outro motivo']]) { const b = html('button', 'linha', `<b>${t}</b><i class="seta"></i>`); b.onclick = async () => { som.toque(); b.disabled = true; const r = await A().denunciar(p.id, id); if (titulo() === 'Denunciar') amigos(r.ok ? 'Denúncia enviada. Obrigado por avisar.' : erroDe(r.erro)); }; l.append(b); } abrir('Denunciar', comVolta(() => abrirPerfil(p)), el('p', 'detalhe centro', `O que há de errado com ${p.nome}? A denúncia é analisada por nós, e a pessoa não é avisada.`), l); }
 
   /** Marca de pedidos à espera, no nível (que abre o perfil). */
-  function pintarAmigos() { const n = tem() ? A().lista().pedidos.length : 0, a = $('#nivelAnel'); let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
+  function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
-    pintarAmigos,
-    /** O código, para mostrar embaixo do nome no Perfil. Um toque copia. Nada enquanto o servidor não o entregar. */
-    codigoNoPerfil() {
-      const c = tem() && A().lista().codigo; if (!c) return []; const b = el('button', 'codigoPerfil'), t = el('b', null, comTraco(c)), s = el('span', null, 'Copiar'); b.append(t, s); b.setAttribute('aria-label', 'Copiar seu código de amigo');
-      b.onclick = () => { som.toque(); copiar(c); s.textContent = 'Copiado'; }; return [b];
-    },
-    /** Linha para o Perfil. Vazio enquanto o servidor não tiver a função. */
-    atalhoAmigos() { if (!tem()) return []; const { amigos: l, pedidos } = A().lista(), b = html('button', 'linha', `${icone('album', 22)}<b>Amigos</b><span>${pedidos.length ? `${pedidos.length} ${pedidos.length === 1 ? 'pedido novo' : 'pedidos novos'}` : l.length ? `${l.length} no total` : 'Adicione por código'}</span><i class="seta"></i>`); b.onclick = () => { som.toque(); abrirAmigos(); }; return [b]; },
+    pintarAmigos, abrirAmigos,
+    atalhoOnline(redesenhar) { const c = chaveOnline(redesenhar); return c ? [c] : []; },
   };
 }

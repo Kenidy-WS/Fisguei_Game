@@ -148,7 +148,7 @@ const ui = criarUI(estado, {
   acharPescador: () => enquadrar(),
   fisgar: () => { if (fase === 'fisgada') fisgar(); },
   /** Botão da cadeirinha: guarda, ou abre ali mesmo. */
-  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Armário, Pesca, Equipamento.', 1, 5)) ui.breve('Cadeirinha guardada', true); },
+  cadeira: () => { estado.equip.cadeira = false; montada = null; vibrar('leve'); salvar(estado); if (!ui.dica('guardou', 'Guardada. Para usar de novo: Itens, Equipam.', 1, 5)) ui.breve('Cadeirinha guardada', true); },
   abrirCadeira: () => { abrirAqui = true; },
   cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
@@ -161,7 +161,7 @@ const ui = criarUI(estado, {
   fotoVara: (i, pintura) => fotoVara(renderer, i, pintura),
   segurar: (v) => { segurando = v; },
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
-  retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z),
+  retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z), irAoArmazem: () => irALoja(),
   viveiro: (lista) => vitrine.viveiro(lista),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); await Promise.race([assentar(), new Promise((ok) => setTimeout(ok, 2500))]); }),
@@ -874,7 +874,31 @@ function irALoja() {
   if (!irPara(a.porta.x, a.porta.z, entra)) ui.dizer('Não dá para chegar ao armazém daqui.');
 }
 // ---------- mapa da região, para o cantinho da tela e para a janela ----------
-const mapinha = criarMapinha({ mundo, regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
+/** O cenário visto de cima, com luz de dia e tempo limpo: a base do mapa, feita uma vez por região. Só o mundo aparece. */
+function fotoDoMapa(x0, z0, LW, LH, PPU) {
+  const cam = new THREE.OrthographicCamera(-LW / 2, LW / 2, LH / 2, -LH / 2, 1, 300); cam.position.set(x0 + LW / 2, 120, z0 + LH / 2); cam.up.set(0, 0, -1); cam.lookAt(x0 + LW / 2, 0, z0 + LH / 2); cam.updateMatrixWorld(true);
+  const sombra = sol.shadow.camera, era = { periodo, furo: furo.value.clone(), faixa: bruma.faixa.value.clone(), sol: sol.position.clone(), mira: sol.target.position.clone(), lados: [sombra.left, sombra.right, sombra.top, sombra.bottom, sombra.far], vis: cena.children.map((o) => [o, o.visible]) };
+  const c = document.createElement('canvas'); c.width = Math.round(LW * PPU); c.height = Math.round(LH * PPU);
+  const sombrear = (l, r, t, b, far) => { Object.assign(sombra, { left: l, right: r, top: t, bottom: b, far }); sombra.updateProjectionMatrix(); };
+  try {
+    for (const o of cena.children) if (o !== mundo.grupo && o !== hemi && o !== sol && o !== sol.target) o.visible = false;
+    mundo.luz('#ffffff', 'dia', 'limpo'); mundo.vista(true); furo.value.set(0, 0, -1, 0); bruma.faixa.value.set(900, 1000, 0);
+    hemi.color.set('#d3e6ff'); hemi.groundColor.set('#96894c'); hemi.intensity = 2.15; sol.color.set('#ffe3b2'); sol.intensity = 2.6;
+    sol.target.position.set(0, 0, z0 + LH / 2); sol.target.updateMatrixWorld(); sol.position.set(-60, 75, z0 + LH / 2 - 28); sombrear(-80, 80, 80, -80, 260);
+    renderer.setPixelRatio(1); renderer.setSize(c.width, c.height, false); escolherSombras(mundo.fazSombra, cam, new THREE.Vector3().copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; renderer.render(cena, cam);
+    const x = c.getContext('2d'); x.drawImage(renderer.domElement, 0, 0);
+    // um pouco mais de cor e contraste (o filtro do canvas não existe no iPhone)
+    const im = x.getImageData(0, 0, c.width, c.height), D = im.data;
+    for (let i = 0; i < D.length; i += 4) { const cinza = D[i] * 0.21 + D[i + 1] * 0.72 + D[i + 2] * 0.07; for (let k = 0; k < 3; k++) D[i + k] = (cinza + (D[i + k] - cinza) * 1.12 - 128) * 1.04 + 128; }
+    x.putImageData(im, 0, 0);
+  } finally { // devolve tudo, mesmo se algo falhar
+    for (const [o, q] of era.vis) o.visible = q; mundo.vista(false); furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.target.updateMatrixWorld(); sombrear(...era.lados);
+    periodo = null; aplicarLuz(); // repõe sol, céu e água do horário
+    renderer.setPixelRatio(NITIDEZ[nivelN]); renderer.setSize(innerWidth, innerHeight); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+  }
+  return c;
+}
+const mapinha = criarMapinha({ mundo, foto: fotoDoMapa, regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
 /** Toque no mapa: vai a pé até lá. */
 function irNoMapa(x, z) {
   const E = extensao(mapa), a = armazem(mapa); x = THREE.MathUtils.clamp(x, -E.x + 1, E.x - 1); z = THREE.MathUtils.clamp(z, E.z0 + 1, E.z1 - 1);
@@ -1184,7 +1208,7 @@ function passo(dt) {
       if (Math.random() < dt * 7) fx.respingo(pos, 6, 0.5);
     } else if (peixe3d) peixe3d.grupo.visible = false;
     sombras.esconder(!!peixe3d?.grupo.visible);
-    curva = 0.25 + tensao * 0.75;
+    curva = 0.3 + tensao * 1.45 + (salto > 0 ? 0.2 : 0); // quanto mais forte a briga, mais a vara arqueia
     tensaoVista += (tensao - tensaoVista) * (1 - Math.exp(-dt * 7));
     progressoVisto += (progresso - progressoVisto) * (1 - Math.exp(-dt * 12));
     ui.luta(tensaoVista, cheio || progresso >= 1 ? 1 : Math.max(0, progressoVisto), cheio || progresso >= 1 ? 'pego' : soltando ? 'soltando' : escorregou > 0 ? 'tomou' : lance ? { salta: segurando ? 'pulou' : 'noAr', trava: 'travou', enrosca: lance.lado > 0 ? 'esquerda' : 'direita' }[lance.tipo] : sobraAviso > 0 && br.ultimo ? br.ultimo[1] : puxando ? (segurando ? 'puxando' : 'correndo') : br.proxArranco < 0.6 ? 'aviso' : tensao > BRIGA.limite - 0.02 ? 'esticada' : segurando && tensao > BRIGA.ouro ? 'forte' : br.energia < 0.35 ? 'cansado' : 'calma', preso ? [lance.certo, lance.pede] : null, (metros += (metrosAte(pos) - metros) * (1 - Math.exp(-dt * 5))));
@@ -1314,6 +1338,7 @@ function passo(dt) {
   if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
     gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
   }
+  mundo.rancho?.cortar(fase !== 'resultado' && !naCapa && mundo.rancho.cobre(pe.x, pe.z), dt);
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
   sombras.animar(tempo, dt);
   fx.animar(dt);

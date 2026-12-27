@@ -320,6 +320,21 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
 | Apagar os sete artefatos antigos | feito |
 | 17:46: óculos polarizado é acessório: só em Vestuário > Acessórios (toque põe ou tira), sem botão próprio como a cadeirinha | no protótipo |
+| 26/12 20:35: Perfil com medalhas menores e de cores diferentes, maior peixe em cartão menor como primeiro destaque, mais alguma informação útil | no protótipo, a avaliar |
+| 26/12 20:35: a vara precisa envergar mais, conforme a força da briga | feito no ramo `visual`, a aprovar (antes e depois no protótipo) |
+| 26/12 20:35: o rancho dele no Rio Jauru dentro do mapa, longe do começo, para entrar e usar, com bastante detalhe | feito no ramo `visual` (`rancho.js`), a aprovar |
+| 26/12 20:35: povoar melhor as outras partes de todos os mapas, que estão vazias | próxima onda |
+| 26/12 20:37: ver quais amigos estão online, com opção de esconder o próprio status | no protótipo; pedido ao Nuvem em `NUVEM.md` §12 |
+| 26/12 20:46: rancho com cara de bloco; pergolado e janela na lateral, janela nos dois lados; varanda só na frente, com as duas portas dos quartos | refeito no ramo `visual`, a avaliar |
+| 26/12 20:46: botão no protótipo para copiar as escolhas de cada tela | feito no protótipo |
+| 26/12 20:47: mais detalhes no rancho, principalmente na madeira | feito no ramo `visual`, a avaliar |
+| 26/12 20:57: aprovou todas as telas, rancho e vara; o rancho um pouco mais longe da beira do rio | rancho e vara prontos para juntar; telas entrando no jogo |
+| 26/12 21:04: melhorar os minimapas de cada mapa (lavados, sem vida, esquisitos), principalmente o mapa ampliado | protótipo antes e depois a fazer (ramo `visual`) |
+| 26/12 21:05: placa grande de madeira com dois pilares, tábua reta nas pontas com arco no meio, escrita "Recanto do Guerreiro" (nome do rancho); o nome também no minimapa, no local do rancho. Protótipo antes da versão final | protótipo a fazer |
+| 26/12 21:07: nos acessórios, óculos escuros e óculos polarizado parecem o mesmo item | duas saídas no protótipo, a escolher |
+| 26/12 21:18: protótipo da placa e dos minimapas aprovado; os nomes no minimapa, em cartão, ocupam espaço e tampam o mapa: melhorar | nomes só com contorno (ou só o ponto) no protótipo; falta escolher vista real ou desenhado |
+| 26/12 21:24: aprova tudo; minimapa em vista real (não o desenhado), mantendo o nome dos locais | no jogo (ramo `visual`) |
+| 26/12 (protótipo aprovado): Perfil novo e Viveiro fora do perfil | no jogo (ramo `visual`) |
 
 ## Pedido de 26/12, 20:41 (testou a 0.24.0: "ficaram legais, achei bem divertido")
 - Pontes demais muito perto umas das outras: avaliar a distribuição, sem tirar todas. Gostou da ponte longa que cruza com outra.
@@ -345,3 +360,4 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Listar todos os testes pendentes; juntar Nuvem e Visual e enviar ao TestFlight; limpeza; documentação e sequência em dia | em andamento (0.25.0) |
 | Barco fica para depois | adiado |
 | Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | a responder |
+| 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |

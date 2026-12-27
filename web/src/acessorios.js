@@ -121,26 +121,27 @@ export function criarAcessorios(lam) {
         return [m, b.malha(pano)];
       });
     },
-    oculos(onde) {
-      usar('oculos', onde, () => {
+    oculos(onde, pelo, pol) {
+      usar(pol ? 'polarizado' : 'oculos', onde, () => {
         const b = bancada(), L = bancada(), contorno = (e) => { const s = new THREE.Shape(), w = 0.133 * e, h = 0.098 * e, c = 0.03; s.moveTo(-w + c, h); s.lineTo(w * 1.02, h * 1.1); s.quadraticCurveTo(w * 1.16, h * 1.08, w * 1.1, h * 0.7); s.lineTo(w * 0.86, -h * 0.72); s.quadraticCurveTo(w * 0.8, -h, w * 0.5, -h); s.lineTo(-w * 0.52, -h); s.quadraticCurveTo(-w * 0.86, -h, -w * 0.9, -h * 0.6); s.lineTo(-w, h - c); s.quadraticCurveTo(-w, h, -w + c, h); return s; };
         const inteiro = contorno(1); inteiro.holes.push(new THREE.Path(contorno(0.78).getPoints(8).reverse())); const armacao = new THREE.ExtrudeGeometry(inteiro, { depth: 0.032, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 3, curveSegments: 8 });
         // lente em malha fina: escura em cima, mais clara embaixo, com o risco de luz
         const vidro = new THREE.PlaneGeometry(0.3, 0.22, 26, 20), p = vidro.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.15, y = p.getY(i) / 0.11, lim = 0.108 * (y > 0 ? 1.04 : 0.95 - Math.abs(y) * 0.12); p.setXYZ(i, Math.max(-0.104, x * lim + (y > 0 ? 0.004 : 0)), y * 0.08, 0.026 + 0.014 * (1 - x * x) * (1 - y * y)); } vidro.computeVertexNormals();
-        const tomL = (x, y) => { const k = THREE.MathUtils.clamp((0.08 - y) / 0.16, 0, 1), c = cor.clone().set('#0d1418').lerp(new THREE.Color('#4d6f78'), k * k * 0.85); return c; }, risco = (x0, w) => { const q = new THREE.Shape(); q.moveTo(x0, 0.052); q.lineTo(x0 + w, 0.052); q.lineTo(x0 + w - 0.062, -0.034); q.lineTo(x0 - 0.062, -0.034); return new THREE.ShapeGeometry(q).translate(0, 0, 0.0415); };
+        const tomL = (x, y) => { const k = THREE.MathUtils.clamp((0.08 - y) / 0.16, 0, 1), c = cor.clone().set(pol ? '#8a3f08' : '#0d1418').lerp(new THREE.Color(pol ? '#ffc04a' : '#4d6f78'), pol ? 0.25 + k * 0.75 : k * k * 0.85); return c; }, risco = (x0, w) => { const q = new THREE.Shape(); q.moveTo(x0, 0.052); q.lineTo(x0 + w, 0.052); q.lineTo(x0 + w - 0.062, -0.034); q.lineTo(x0 - 0.062, -0.034); return new THREE.ShapeGeometry(q).translate(0, 0, 0.0415); };
         for (const s of [-1, 1]) {
           const M = new THREE.Matrix4().compose(V(0.438, 0.04, s * 0.158), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2 - s * 0.24, 0)), V(-s, 1, 1)), poe = (o, g, hex, t) => { const q = g.clone().applyMatrix4(M); if (s > 0 && q.index) { const a = q.index.array; for (let i = 0; i < a.length; i += 3) [a[i], a[i + 1]] = [a[i + 1], a[i]]; } o.por(q, hex, V(0, 0, 0), null, null, t); };
-          poe(b, armacao, '#17181a', () => 1); { const cs = []; for (let i = 0; i < p.count; i++) cs.push(tomL(p.getX(i), p.getY(i))); let i = 0; poe(L, vidro, '#fff', () => cs[i++]); poe(L, risco(0.0, 0.03), '#9fc0c6', () => 1); poe(L, risco(0.044, 0.011), '#9fc0c6', () => 1); }
-          b.por(caixa(0.034, 0.036, 0.036, 0.008, 2), '#17181a', V(0.408, 0.112, s * 0.325)); for (const y of [0.121, 0.104]) b.por(bola, '#d9dde0', V(0.428, y, s * 0.312), null, V(0.007, 0.006, 0.006));
-          b.tira([V(0.4, 0.112, s * 0.345), V(0.2, 0.11, s * 0.425), V(0.0, 0.095, s * 0.475), V(-0.08, 0.03, s * 0.485)], (u) => 0.044 - u * 0.012, 0.018, '#17181a', { seg: 14, fora: () => V(0, 0, s), tinge: () => 1 }); b.por(bola, LATAO, V(0.31, 0.114, s * 0.394), [0, s * 0.4, 0], V(0.018, 0.008, 0.005));
+          poe(b, armacao, (pol ? '#7a4a24' : '#17181a'), () => 1); { const cs = []; for (let i = 0; i < p.count; i++) cs.push(tomL(p.getX(i), p.getY(i))); let i = 0; poe(L, vidro, '#fff', () => cs[i++]); poe(L, risco(0.0, 0.03), (pol ? '#fff0c0' : '#9fc0c6'), () => 1); poe(L, risco(0.044, 0.011), (pol ? '#fff0c0' : '#9fc0c6'), () => 1); }
+          b.por(caixa(0.034, 0.036, 0.036, 0.008, 2), (pol ? '#7a4a24' : '#17181a'), V(0.408, 0.112, s * 0.325)); for (const y of [0.121, 0.104]) b.por(bola, '#d9dde0', V(0.428, y, s * 0.312), null, V(0.007, 0.006, 0.006));
+          b.tira([V(0.4, 0.112, s * 0.345), V(0.2, 0.11, s * 0.425), V(0.0, 0.095, s * 0.475), V(-0.08, 0.03, s * 0.485)], (u) => 0.044 - u * 0.012, 0.018, (pol ? '#7a4a24' : '#17181a'), { seg: 14, fora: () => V(0, 0, s), tinge: () => 1 }); b.por(bola, LATAO, V(0.31, 0.114, s * 0.394), [0, s * 0.4, 0], V(0.018, 0.008, 0.005));
           b.por(bola, '#c9cdd0', V(0.462, 0.0, s * 0.047), [0, 0, 0.2], V(0.008, 0.018, 0.01)); // apoio do nariz
         }
-        b.tira([V(0.468, 0.075, -0.055), V(0.484, 0.09, 0), V(0.468, 0.075, 0.055)], 0.026, 0.024, '#17181a', { seg: 8, fora: () => V(1, 0, 0), tinge: () => 1 });
+        b.tira([V(0.468, 0.075, -0.055), V(0.484, 0.09, 0), V(0.468, 0.075, 0.055)], 0.026, 0.024, (pol ? '#7a4a24' : '#17181a'), { seg: 8, fora: () => V(1, 0, 0), tinge: () => 1 });
         // cordão de pescador, para não perder os óculos na água
-        const c = bancada(); c.tira([V(-0.06, 0.05, 0.49), V(-0.2, -0.16, 0.47), V(-0.38, -0.3, 0.3), V(-0.45, -0.34, 0), V(-0.38, -0.3, -0.3), V(-0.2, -0.16, -0.47), V(-0.06, 0.05, -0.49)], 0.02, 0.02, '#e2562b', { seg: 46, fora: (o) => V(o.x, 0, o.z), tinge: (u) => (Math.floor(u * 60) % 2 ? 1 : 0.55) });
+        const c = bancada(); c.tira([V(-0.06, 0.05, 0.49), V(-0.2, -0.16, 0.47), V(-0.38, -0.3, 0.3), V(-0.45, -0.34, 0), V(-0.38, -0.3, -0.3), V(-0.2, -0.16, -0.47), V(-0.06, 0.05, -0.49)], 0.02, 0.02, (pol ? '#1f8fa0' : '#e2562b'), { seg: 46, fora: (o) => V(o.x, 0, o.z), tinge: (u) => (Math.floor(u * 60) % 2 ? 1 : 0.55) });
         const vl = L.malha(lente); vl.castShadow = false; return [b.malha(polido), vl, c.malha(pano)];
       });
     },
+    polarizado(onde, pelo) { this.oculos(onde, pelo, true); },
     bigode(onde, pelo) {
       usar(`bigode${pelo}`, onde, () => { const b = bancada(), r = semente(5), f = () => V(1, 0.25, 0);
         for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const k = i / 8, y = -0.1 - k * 0.062, l = 0.222 - Math.abs(k - 0.35) * 0.05 + r() * 0.008; mecha(b, V(0.478 + Math.sin(k * 3.1) * 0.014, y, s * 0.008), V(0.494 + Math.sin(k * 3.1) * 0.012, -0.142 - k * 0.034, s * l * 0.55), V(0.425, -0.112 - k * 0.022, s * l), 0.05, 0.05, pelo, r, f); }
