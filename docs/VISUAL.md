@@ -191,3 +191,9 @@ Ficam na seção 9 de `NUVEM.md`.
 - `fotoDoMapa()` em `main.js` desenha o cenário de cima uma vez por região (dia, tempo limpo); `mapinha.js` usa essa foto e escreve os nomes no mapa ampliado.
 - Testado no computador (Jauru de dia e litoral à noite; a luz volta certa). No iPhone falta medir a pausa ao trocar de região e conferir as sombras.
 
+
+## Onda 3 concluída: Perfil e Viveiro (26/12)
+- Perfil cabe numa tela: identidade (avatar abre as molduras, lápis no nome, título), maior peixe em cartão pequeno, vitrine com as 5 conquistas mais altas e a próxima, números, barras por região, atalhos Objetos e Estatísticas.
+- "Dias de pesca" no lugar de "dias seguidos": o jogo não guarda sequência de dias, e criar exigiria mexer no `nuvem-juntar.js`.
+- Viveiro saiu do perfil: aquário com peixes nadando, rendimento do dia e grade de 8 vagas, sem rolagem. Tocar no peixe abre Trocar ou Retirar (`.acoesSobre`).
+- `fotoPeixe(..., { solto: true })` gera o peixe sem fundo (PNG); as outras fotos seguem em JPEG.

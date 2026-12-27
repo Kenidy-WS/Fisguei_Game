@@ -124,7 +124,7 @@ export function criarUI(estado, acoes) {
     fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); noMenu = false; ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
     folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) ? 'firme' : ''; folha.classList.remove('ficha3d');
     if (janela.classList.contains('baixa') && !folha.dataset.prova) { janela.classList.remove('baixa'); acoes.provador(false); }
-    delete folha.dataset.prova; folha.querySelector('.maisItens')?.remove();
+    delete folha.dataset.prova; folha.querySelector('.maisItens')?.remove(); folha.parentElement.querySelector('.acoesSobre')?.remove();
     if (vendo && !entrando) { vendo = false; janela.classList.remove('palco'); acoes.fecharVitrine(); }
     const volta = voltaPara; voltaPara = null; const eraTitulo = !janela.hidden && folha.querySelector('h2')?.textContent;
     const cab = el('header'); const x = html('button', 'fechar', icone('fechar', 20));
