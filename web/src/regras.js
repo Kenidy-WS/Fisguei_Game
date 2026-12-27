@@ -57,9 +57,11 @@ export const RISCO = {
   frouxa: [0, 3.4, 3, 2.6, 2.2], solta: 2.2, // segundos de linha frouxa, por raridade, até avisar; e do aviso até escapar
 };
 /** Até o nível 4 é uma reta; depois a subida fica mais longa (0.22.0, aprovado em 26/12). */
-export const xpNecessario = (nivel) => 120 + 420 * (nivel - 1) + 85 * Math.max(0, nivel - 4) ** 2;
+// ritmo do beta (27/12): a primeira subida não muda e a curva aperta aos poucos
+const APERTO = (nivel) => (nivel === 1 ? 1 : nivel < 4 ? 1.25 : nivel < 7 ? 1.6 : 2);
+export const xpNecessario = (nivel) => Math.round((120 + 420 * (nivel - 1) + 85 * Math.max(0, nivel - 4) ** 2) * APERTO(nivel));
 /** Moedas de um peixe, antes dos bônus do momento. */
-export const valorDe = (p, kg) => Math.round((5.8 + p.raridade ** 2 * 6.6) * (1 + (kg - p.min) / (p.max - p.min)));
+export const valorDe = (p, kg) => Math.round(0.75 * (5.8 + p.raridade ** 2 * 6.6) * (1 + (kg - p.min) / (p.max - p.min)));
 export const porteDe = (p, kg) => { const k = (kg - p.min) / (p.max - p.min); return k >= 0.72 ? 2 : k >= 0.32 ? 1 : 0; };
 export const PORTE = ['Pequeno', 'Bom', 'Troféu'];
 

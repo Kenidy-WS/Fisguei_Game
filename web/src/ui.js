@@ -236,7 +236,7 @@ export function criarUI(estado, acoes) {
   const maior = (g) => { g.querySelector('.cartela').classList.add('aj'); return g; };
   function abrirAjustes() {
     const presentes = telas.atalhoPresentes();
-    abrir('Ajustes', ...telas.atalhoConta(), ...telas.atalhoOnline(abrirAjustes),
+    abrir('Ajustes', ...telas.atalhoConta(), 
       cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa, festas e luz', ajustesJogo),
         porta('som', 'Som e vibração', estado.som ? 'Volumes' : 'Som desligado', ajustesSom),
         porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos),

@@ -119,6 +119,5 @@ export function telasDosAmigos(kit, telas) {
   return {
     pintarAmigos, abrirAmigos,
     atalhoCodigo: () => { const q = tem() && A().lista().codigo; return q ? [meuCodigo(q)] : []; },
-    atalhoOnline(redesenhar) { const c = chaveOnline(redesenhar); return c ? [c] : []; },
   };
 }

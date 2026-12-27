@@ -148,3 +148,6 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 "Fisguei: Pesca e Coleção", provisório: falta a busca no INPI. Marca aprovada em 25/12: a Pescador original com ajuste fino. Ícone: boia na água com a sombra do peixe por baixo. Onde estão os arquivos: `RETOMADA.md`.
 
 - 27/12 (0.25.6): tutorial na ordem nome → aparência → primeiro peixe → andar, sempre com o passo à vista.
+
+- **Ritmo do beta (27/12):** XP por nível x1 / x1,25 / x1,6 / x2 (níveis 1, 2–3, 4–6, 7+) e moedas por peixe x0,75. Ajustar com o que os testadores mostrarem.
+- **Status online:** a chave fica só na tela de Amigos.
