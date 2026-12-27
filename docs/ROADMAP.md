@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 26/12/2026, na 0.25.1. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 27/12/2026, na 0.27.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -26,6 +26,8 @@ Atualizado em 26/12/2026, na 0.25.1. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Mapas maiores | Litoral com cabo e ilhas; lagoas em Jauru, Pantanal e Amazônia; lugares e bosques | 0.24.0 e 0.24.1 |
 | Câmera | Afasta no lançamento longo | 0.24.2 |
 | Telas, rancho e amigos | Telas novas, rancho do Jauru, minimapa real, desbloquear, status online | 0.25.0 |
+| Contas | Google e e-mail, exclusão de conta, conta opcional, telas de carregamento e login | 0.25.1 a 0.26.0 |
+| Torneio e ritmo | Torneio semanal com jogadores reais e progressão do beta | 0.27.0 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -48,8 +50,8 @@ Sem features novas até o teste externo.
 
 | Ordem | Etapa | Entrega | Quem | Pronto quando |
 |---|---|---|---|---|
-| 1 | Validar a 0.25.0 | Testes de `TESTES.md` e correções | Kenidy e Jogo | Sem bug que atrapalhe jogar |
-| 2 | Logins | Google e e-mail: configurados e na 0.25.1; falta provar no iPhone | Kenidy e Nuvem | Três formas entrando no iPhone |
+| 1 | Validar a 0.27.0 | Testes de `TESTES.md` e correções | Kenidy e Jogo | Sem bug que atrapalhe jogar |
+| 2 | Logins | Google e e-mail no jogo; ele confirmou que os logins funcionam | Kenidy e Nuvem | Três formas entrando no iPhone |
 | 3 | Exigências | E-mail de contato, link de privacidade no App Store Connect e informações do teste ("Excluir conta" e privacidade no app: feitos na 0.25.2) | Jogo e Kenidy | Lista de `PUBLICACAO.md` atendida |
 | 4 | Teste externo | Grupo, análise da Apple e link público | Kenidy | Um amigo jogando |
 
@@ -92,7 +94,7 @@ Lista única em `TESTES.md`.
 
 ## 7. O que o código já deixa preparado
 - **Hora:** vem só de `relogio.js`.
-- **Dupla e amigos:** pescador, vara, linha e peixe são criados por função, então cabem dois na cena. O torneio separa placar e rivais (`torneio` em `regras.js`).
+- **Dupla e amigos:** pescador, vara, linha e peixe são criados por função, então cabem dois na cena. As marcas do torneio ficam em `torneio` (`regras.js`); a classificação real, em `nuvem-torneio.js` e `telas-torneio.js`.
 - **Mapas maiores:** o tamanho é de cada mapa (`ext` em `mapas.js`). Para crescer outro: `ext`, o desenho da água, pontes e decks.
 - **Outros prédios:** `vila.js` ergue o armazém a partir de uma posição.
 - **Varas:** modelo novo entra em `varas3d.js` e `VARAS`.

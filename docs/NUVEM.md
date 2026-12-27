@@ -1,9 +1,9 @@
 # Conta, login, servidor e jogo sem internet
 
-Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 27/12/2026, na 0.26.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos, Google, e-mail e torneio semanal. Recados na seção 9.
+Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 27/12/2026, na 0.27.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos, Google, e-mail e torneio semanal. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Torneio semanal (§13) entregue: pronto para juntar.** Migrações `0001` a `0008` no ar. Sem entrega pendente; a tela é do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
+**Torneio semanal (§13): no jogo desde a 0.27.0.** Migrações `0001` a `0008` no ar. Sem entrega pendente; a tela (`telas-torneio.js`) é do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.

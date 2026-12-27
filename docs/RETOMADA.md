@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 27/12/2026, na 0.26.0.
+Atualizado em 27/12/2026, na 0.27.0.
 
 ## Onde paramos
 **0.27.0.** Torneio semanal com jogadores reais (aba Semana: primeiros colocados, classificação completa, denunciar e bloquear; `telas-torneio.js`), ritmo do beta em meio-termo e status online só em Amigos. Testado no robô só o torneio (`torneio.py`) e a junção de progresso. **Não testado no iPhone**, nem com dois jogadores reais.
@@ -11,6 +11,8 @@ Versões anteriores: `historico/VERSOES.md`.
 1. Kenidy testa a 0.27.0 no iPhone (torneio: `TESTES.md`).
 2. Teste externo do TestFlight: `ROADMAP.md`, seção 2.
 
+**Decisão pendente:** cada jogador disputa o mapa sorteado entre os que o nível dele já abriu, então níveis diferentes podem cair em torneios diferentes. Com poucos testadores, convém um mapa único por semana para todos. Perguntar antes de mudar (`torneio` em `regras.js`).
+
 **Barco: adiado por ele** (26/12, 22:02).
 
 **Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
@@ -19,13 +21,13 @@ Versões anteriores: `historico/VERSOES.md`.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | correções do teste dele |
-| Nuvem | `nuvem` | torneio pronto para juntar; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
+| Nuvem | `nuvem` | torneio junto na 0.27.0; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
 | Visual | `visual` | tudo no `main`; sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.24.2. Os ramos `ensaio-nuvem` e `prova` são estudos antigos, fora do `main`.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.26.0. Os ramos `ensaio-nuvem` e `prova` são estudos antigos, fora do `main`.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

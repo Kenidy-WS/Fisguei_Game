@@ -114,3 +114,326 @@
 - [x] Ritmo meio-termo aplicado e status online só em Amigos.  (27/12 12:13)
 - [x] Chat Nuvem: otimizar o tempo e os tokens sem perder qualidade: teste conforme a mudança, teste completo sem o 3D, chat novo por entrega (`NUVEM.md` §0).  (27/12 13:30)
 - [x] Enviar tudo numa versão só, junto com o torneio com jogadores reais (Chat Nuvem em andamento). **Não enviar ao TestFlight antes.** (0.27.0)
+
+## Arquivo do caderno em 27/12 (até a 0.27.0)
+
+## Em aberto
+A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
+
+| Data | Ideia | Quando |
+|---|---|---|
+| 26/12 | Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois; destino para as moedas | aprovada em 26/12, 11:20; onda 2 |
+| 26/12 | Litoral lento ao arrastar o mapa | água aliviada na 0.21.2; **falta ele confirmar no iPhone** |
+| 26/12 | Litoral pequeno; depois, expandir os outros mapas como o Lago | onda "Mapas maiores" |
+| 25/12 | Som de moeda melhor, "mais moeda mesmo" | a procurar; só entra com aprovação dele |
+| 25/12 | 25/12 | Entrar com Google e com e-mail | pronto no código; falta configurar |
+| 25/12 | Liberar itens nos próximos desenvolvimentos | já dá pelos presentes (`PRESENTES.md`); falta provar um |
+| 25/12 | Administração: painel próprio e festas pelo servidor | depois do lançamento; por enquanto, o painel do Supabase |
+| 24/12 | Monetização leve (`PROJETO.md`) | antes da loja |
+| 24/12 | Beta externo no TestFlight para um amigo | antes da loja |
+| 25/12 | Avaliar outros nomes e slogans. Já existem fisguei.com.br (marketplace de pesca), o app Fisgou e a loja Beliscou (Sinop); falta busca no INPI | antes da loja |
+| 25/12 | Amigos e perfil, para ver o álbum um do outro | onda 4 do `ROADMAP.md`; não começou |
+| 25/12 | Ver outros jogadores no mapa; pescar em dupla | depois do lançamento |
+| 25/12 | Outros estabelecimentos no mapa, além do armazém | melhoria |
+| 25/12 | Mais modelos de vara e mais skins | melhoria |
+| 25/12 | Soltar ou vender o peixe após a captura: ele não gostou | adiada |
+
+## Ideias de 25/12 à noite (via `historico/PLANO-IDEIAS.md`), plano aprovado em 25/12 21:58
+Do Kenidy. O documento usa a data 26/12 por estar em outro fuso.
+
+| Data | Ideia dele | Situação |
+|---|---|---|
+| 25/12 | Pesca fácil e repetitiva: "mal trabalha a isca e já fisga" (prioridade) | **0.20.0** (falta ele validar) |
+| 25/12 | Dois modos: padrão difícil, que progride, e relaxante fácil. Limitar iscas no padrão: ele tende a **não** limitar; falta confirmar | **0.20.0** (falta ele validar); iscas sem limite, confirmado |
+| 25/12 | Isca artificial sem boia e reutilizável | **0.20.0** (falta ele validar) |
+| 25/12 | Botão de fisgar pequeno, com texto e ícone apertados | **0.20.0** (falta ele validar) |
+| 25/12 | Não fica claro quando segurar e quando soltar | **0.20.0** (falta ele validar) |
+| 25/12 | Frases da briga embaixo, perto do botão, e rápidas demais | **0.20.0** (falta ele validar) |
+| 25/12 | Barra "Linha" com visual fraco | **0.20.0** (falta ele validar) |
+| 25/12 | Ícone de iscas: anzol com linha, escolhido entre as opções | 0.21.0 |
+| 25/12 | Slogan maior, em proporção com a marca | 0.21.0 |
+| 25/12 | Telas de carregamento e início novas, mais rústicas e com personalidade; tirar o cartão de perfil do início; botão "Pescar" com a identidade do jogo | 0.21.2 |
+| 26/12 | Carregamento com arte fixa de pôr do sol, na mesma linhagem do início; barra de corda com boia | 0.21.2 |
+| 26/12 | Início acompanha o mapa e a hora do jogo; ao tocar em Pescar, o boneco já entra no mapa, sem corte | 0.21.2 |
+| 26/12 | Tirar a saudação ("Boa noite, nome") do carregamento; no lugar, frases curtas de pesca | 0.21.0 e 0.21.2 |
+| 26/12 | Tirar o botão de som do início: não há som nessa tela | 0.21.0 e 0.21.2 |
+| 25/12 | Roupas com cor fixa por enquanto; talvez trocar só a cor de acessório, mais tarde | cor fixa, decidido em 25/12 |
+| 25/12 | Tamanho e peso dos peixes fora do real (ex.: mandi) e tamanho do peixe na captura | **0.20.0** (falta ele validar) |
+| 25/12 | Sons sutis de arremesso, recolhimento e passos | 0.21.0 |
+| 25/12 | Trocar peças dos conjuntos uma a uma (já dá) e mudar a cor delas (só o chapéu tem) | conjunto de cor fixa; cor livre só no chapéu, na vara e na boia (0.21.0) |
+| 25/12 | Administração: presentes para todos, códigos de presente, festas pelo servidor | tela do jogador na 0.21.0; painel próprio, depois |
+| 25/12 | Multiplayer: amigos e pescar junto | depois do lançamento |
+| 25/12 21:32 | Itens liberados na conta dele, para validar tudo sem progredir como jogador comum | **feito em 25/12**, direto no servidor |
+| 25/12 21:32 | Ter como liberar itens também nos próximos desenvolvimentos | pelos presentes, desde a 0.21.0 |
+| 25/12 21:59 | Dicas na tela: não é contra cartão, a forma antiga é que estava ruim; posição e uso melhores, com cara profissional | **0.20.0** (falta ele validar) |
+
+## Teste da 0.20.0 e pedidos de 25/12, 23:26 a 26/12, 00:13
+Todos do Kenidy. "0.21.0" quer dizer feito, falta ele validar no iPhone.
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Briga fácil, curta e sem emoção: "é o ponto que mais me incomoda" | 0.21.0 |
+| Selo da captura cortado no canto; pescador dando pulinhos | 0.21.0 |
+| Carregamento trava e volta | 0.21.0 |
+| Tirar a saudação do início; tirar o ícone de som; slogan maior | 0.21.0 |
+| **Detesta a tela de início**: quer uma nova, feita pelo chat Visual | 0.21.2 |
+| Dicas repetitivas e mal colocadas; "Arraste para girar" só 2 ou 3 vezes | 0.21.0 |
+| Peixe invisível à noite; tamanho na captura igual ao informado | 0.21.0 |
+| Peixe deve começar com a barriga para dentro, virada para o pescador | 0.21.0 |
+| Óculos escuros quadrados, pretos, sem marca | 0.21.0 |
+| Cadeirinha montada no cenário; recolhe ao andar | 0.21.0 |
+| Loja e Visual confusos e carregados; melhorar a navegação | 0.21.0 |
+| Roupa com cor fixa; cor livre só onde é pertinente (acessórios lisos) | 0.21.0 |
+| Quando criar o personagem | 0.21.0 |
+| Linha de pesca mais fina | 0.21.0 |
+| Aprovar os sons e volumes antes de entrar no jogo; passos bem sutis | feito em 25/12, 23:48; 0.21.0 |
+| Som e música entrando aos poucos, "alguns bons segundos" | 0.21.0 |
+| Se os sons gravados não mantiverem o nível do cenário, voltar aos antigos e só completar o que faltava | ele decide na 0.21.0; volta tirando a linha em `MESA` (`sons.js`) |
+| Tuiuiú sem o corpo na captura | 0.21.0 |
+| Convite de notificações aparecia para quem já tinha ativado | 0.21.0 |
+| Notificações: nem maçante, nem poucas demais | 0.21.0, até duas por dia |
+
+## Teste da 0.21.0, 26/12, 02:21
+A briga "até que tá interessante".
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Um botão só para mexer (toque), recolher (segurar) e brigar, sem o botão "Recolher a linha" | 0.21.1 |
+| Grilo e sapo altos demais; som de conquista agudo, alto e repetido; molinete um pouco alto; arremesso um pouco baixo | 0.21.1 |
+| Cadeirinha seguia o pescador e não havia botão para guardar | 0.21.1 |
+| Acessórios de lugares diferentes devem se combinar; marcas de seleção erradas; conferir outras telas | 0.21.1 |
+| Cor azul do Armário não combina com o jogo | 0.21.1 |
+| Tela desliza e volta ao trocar de aba | 0.21.1, em todas as janelas |
+| Mais músicas de fundo, uma mais animada, talvez uma por mapa; gosta da atual, "reflexiva" | 0.21.2 |
+
+## Pedidos de 26/12, 09:38 a 10:00
+| Ideia ou defeito | Situação |
+|---|---|
+| Som na hora de mirar | 0.21.2 |
+| Cadeirinha: não sumir com qualquer passo; continuar sentado depois de recolher; vir para o lugar novo ao lançar; ícone só com ela aberta | 0.21.2 |
+| Pescadora idêntica ao pescador | 0.21.2 |
+| "Segure para recolher" e outros avisos aparecendo sempre: revisar todos, no máximo 1 ou 2 vezes | 0.21.2 |
+| Músicas por mapa, mais alegres e variadas | 0.21.2; ele gostou de todas |
+| Músicas com menos agudos, entrando bem sutis, com volume próprio | 0.21.2 |
+| Manter a música reflexiva: em todos os mapas e à noite | 0.21.2 |
+| Recolher com som sutil; estalos só quando o peixe toma linha | 0.21.2 |
+| Metros da briga maiores do que a distância na tela | 0.21.2 |
+| Litoral lento ao arrastar o mapa | água aliviada na 0.21.2; confirmar no iPhone |
+| Litoral pequeno | onda "Mapas maiores", começando por ele; é do Chat Jogo |
+| Dourado, pintado e cachara no Rio Jauru | 0.21.2 (a cachara já era a lendária de lá) |
+| Só enviar ao TestFlight junto com a próxima entrega do Chat Visual | feito, com os recados novos |
+| Amigos e perfil: como está? | nada feito; ver `ROADMAP.md` |
+| Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | 0.22.0 |
+
+## Pedido de 26/12, 10:57
+| Ideia | Situação |
+|---|---|
+| Atualizar o repositório, organizar os documentos, revisar inconsistências e dar o texto para um chat novo | feito em 26/12 |
+
+## Pedidos ao Chat Visual, 26/12
+| Ideia ou defeito | Situação |
+|---|---|
+| Carregamento em pôr do sol fixo e início ao vivo, com a placa "Pescar" em 3D | 0.21.2 |
+| Peixe, anzol, isca e boia tortos ao fisgar e ao tirar da água | 0.21.2 |
+| Avisos do alto ficam por cima da cadeirinha e parecem um cartão chapado; quer algo mais interativo e casado com o jogo (26/12, 09:48) | escolha dele: fala do pescador para dicas, bilhete no anzol para novidades; 0.21.2 |
+| Avisos não podem cobrir o pescador nem a ação, e devem surgir com transição mais lenta (26/12, 09:58) | 0.21.2 |
+
+## Teste da 0.21.2, 26/12, 11:20
+| Ideia ou defeito | Situação |
+|---|---|
+| Som de recolher é "um chiado muito esquisito"; quer algo mais limpo | recusou 7 amostras; **0.22.0 sem som**, ideia dele: na vida real quase não faz barulho |
+| Som do peixe na água também é um chiado | 0.22.0: amostra F (bolhas gravadas), para ele avaliar no jogo |
+| Primeiro carregamento entra só com a barra, pisca e depois mostra as imagens | 0.21.3; confirmar no iPhone |
+| Telas de carregamento ainda não estão boas: sempre dão uma travadinha, falta fluidez | 0.21.3; confirmar no iPhone |
+| Linha forma quinas ao arremessar e ao recolher; deve parecer uma linha | 0.21.3; confirmar no iPhone |
+| Progressão: **aprovou as quatro partes** da proposta | 0.22.0 |
+| Perfil e amigos: já pode desenvolver | 0.22.0; servidor no ar em 26/12, e ele viu a aba no jogo (16:04) |
+| Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
+| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | 0.23.0 |
+| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | 0.23.0, com o cenário nítido |
+| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | 0.23.0 |
+| Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47); 0.23.0 |
+| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | 0.23.0 |
+| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos, aprovados em 26/12, 14:26; 0.23.0 |
+| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | 0.23.0 |
+
+## Pedidos de 26/12, 11:52 a 11:54
+Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
+
+| Ideia | Situação |
+|---|---|
+| Pirarucu | já existe: lendário da Amazônia, nível 9 |
+| Pesquisar peixes ícones que faltam e adicionar; expandir ao máximo espécies e variações | 0.22.0: 27 novos, 87 no total. Variações de cor: a propor |
+| Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | aprovado em 26/12, 12:25; depois dos mapas maiores |
+| Lançamento perfeito dá vantagem? | dá (explicado a ele); hoje a tela não mostra o que ele ganha |
+| 26/12 12:25: aprovou a ordem (progressão, peixes, amigos, mapas maiores, barco) e pediu as três primeiras direto | 0.22.0 |
+
+## Pedidos de 26/12, 14:27 a 14:32
+| Ideia | Situação |
+|---|---|
+| Código de amigo: manter 8 caracteres | decidido |
+| Mostrar o código também embaixo do nome, no Perfil | 0.22.1 |
+| Ícone de Presentes nos Ajustes está fora do padrão | 0.22.1 |
+| Ajustes é o melhor lugar para Presentes? Ele não tem certeza | sugerido: aviso no Diário quando houver presente, e o código fica nos Ajustes; **aprovado, 14:39**: 0.22.1 |
+| Jogo "um pouco lagado" e esquentando bastante o celular; revisar **sem perder qualidade gráfica** (14:39) | 0.22.1; confirmar no iPhone. Se ainda esquentar: propor opção de 30 quadros |
+
+## Pedido de 26/12, 16:06 (Chat Jogo novo)
+| Ideia | Situação |
+|---|---|
+| Ordem: 1. juntar o Visual; 2. mapas maiores, Litoral primeiro; 3. barco | 1 na 0.23.0; 2 é a próxima |
+| Login com Google e e-mail, e prova do presente | parados, a pedido dele |
+| Trabalhar em ondas, respostas curtas, sem perder qualidade nem esquentar mais; som novo só com amostra aprovada | em vigor |
+
+## Pedido de 26/12, 17:19
+| Ideia | Situação |
+|---|---|
+| Chat de design: revisão completa, com tela de desbloquear jogador e todo o fluxo de amizade, telas prontas | com o Chat Visual |
+| Mapas maiores (Litoral e demais), com a qualidade gráfica de hoje | em andamento |
+| Barco para testar, numa versão separada, para poder separar se der erro | depois dos mapas, em versão própria |
+| Sons de moeda (ao coletar etc.) para ele escolher e incluir nesta versão | seis amostras enviadas; esperando a escolha |
+| Ele testou a 0.23.0: "até agora tá funcionando bem" | teste em curso |
+
+## Sugestões do Duet, não são pedidos dele
+Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
+
+## Sugestões do Chat Jogo, à espera dele
+- Opção de 30 quadros por segundo, para economizar bateria, se a 0.22.1 ainda esquentar.
+- Variações de cor dos peixes, além do dourado.
+- Vibração própria para cada truque da briga.
+
+## Material de som encontrado
+OpenGameArt, licença CC0; conferir a licença na página antes de usar.
+- Pesca, com molinete, água e mordida (node/87279), e trilha de banjo (comment/86182), de Memoraphile, "Just for the Halibut".
+- Rio e pássaros de parque (content/park-ambiences); ondas (content/sea-and-river-wave-sounds); pássaros (content/ambient-bird-sounds); 40 sons de água (rubberduck).
+
+Situação em 26/12: mapas maiores entregues na 0.24.0; sons de moeda esperando a escolha; barco vem na 0.25.0.
+
+## Pedidos ao Chat Visual, 26/12, 17:16
+Teste da 0.23.0: "o que eu testei tá legal".
+
+| Ideia ou defeito | Situação |
+|---|---|
+| Refazer o perfil: confuso, extenso, desalinhado (ex.: botão de copiar); mais objetivo e interessante | protótipo |
+| Viveiro fora do perfil, com ícone e botão próprios na tela do jogo (lateral direita ou onde for melhor) | protótipo |
+| Ícone de amigos: dois bonequinhos, no tema do jogo | protótipo |
+| Cadeirinha e acessórios difíceis de achar na Loja; separar o que se usa, o que se compra e o que é roupa | protótipo |
+| Não gosta do nome "Armário": quer outro, objetivo e profissional | protótipo (opções) |
+| Loja e Armário: muitas telas e rolagem, não se sabe que há mais itens nem onde cada um fica; análise profunda | protótipo |
+| Ajustes: fontes e elementos pequenos; rever organização | protótipo |
+| Cadeirinha instável: mostra "guardar" sem estar ativa, e no menu volta como para ativar | corrigido, falta juntar |
+| Volume: mira um pouco mais alta; arremesso bem pouco; toque na boia e na isca mais alto | ajustado, falta juntar e ouvir no iPhone |
+| Atualizar um artefato com as propostas para avaliar antes de subir; apagar os artefatos antigos do Fisguei e deixar um | protótipo pronto; apagar aguarda a confirmação dele |
+| Ver se faltam outras ondas de design e incluir na mesma análise | feito: Viveiro e tamanho mínimo de letra |
+| 17:17: telas de amizade com todos os fluxos prontos (ter amigo, bloquear, desbloquear etc.), criando as que faltam | protótipo |
+
+## Pedidos ao Chat Visual, 26/12, 17:43
+"Eu aprovo tudo." Botões da tela do jogo: **opção C**.
+
+| Ideia | Situação |
+|---|---|
+| Perfil: peixe grande demais, ficou seco; conquistas e medalhas bem exibidas, minimalista e bonito | novo protótipo, a avaliar |
+| Viveiro: menos água, ações maiores, tudo visível sem rolar (nem para o lado) | novo protótipo, a avaliar |
+| Passar ao Chat Nuvem o que falta para bloquear e desbloquear | pedido em `NUVEM.md` §11 |
+| Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
+| Apagar os sete artefatos antigos | feito |
+| 17:46: óculos polarizado é acessório: só em Vestuário > Acessórios (toque põe ou tira), sem botão próprio como a cadeirinha | no protótipo |
+| 26/12 20:35: Perfil com medalhas menores e de cores diferentes, maior peixe em cartão menor como primeiro destaque, mais alguma informação útil | no protótipo, a avaliar |
+| 26/12 20:35: a vara precisa envergar mais, conforme a força da briga | feito no ramo `visual`, a aprovar (antes e depois no protótipo) |
+| 26/12 20:35: o rancho dele no Rio Jauru dentro do mapa, longe do começo, para entrar e usar, com bastante detalhe | feito no ramo `visual` (`rancho.js`), a aprovar |
+| 26/12 20:35: povoar melhor as outras partes de todos os mapas, que estão vazias | próxima onda |
+| 26/12 20:37: ver quais amigos estão online, com opção de esconder o próprio status | no protótipo; pedido ao Nuvem em `NUVEM.md` §12 |
+| 26/12 20:46: rancho com cara de bloco; pergolado e janela na lateral, janela nos dois lados; varanda só na frente, com as duas portas dos quartos | refeito no ramo `visual`, a avaliar |
+| 26/12 20:46: botão no protótipo para copiar as escolhas de cada tela | feito no protótipo |
+| 26/12 20:47: mais detalhes no rancho, principalmente na madeira | feito no ramo `visual`, a avaliar |
+| 26/12 20:57: aprovou todas as telas, rancho e vara; o rancho um pouco mais longe da beira do rio | rancho e vara prontos para juntar; telas entrando no jogo |
+| 26/12 21:04: melhorar os minimapas de cada mapa (lavados, sem vida, esquisitos), principalmente o mapa ampliado | protótipo antes e depois a fazer (ramo `visual`) |
+| 26/12 21:05: placa grande de madeira com dois pilares, tábua reta nas pontas com arco no meio, escrita "Recanto do Guerreiro" (nome do rancho); o nome também no minimapa, no local do rancho. Protótipo antes da versão final | protótipo a fazer |
+| 26/12 21:07: nos acessórios, óculos escuros e óculos polarizado parecem o mesmo item | duas saídas no protótipo, a escolher |
+| 26/12 21:18: protótipo da placa e dos minimapas aprovado; os nomes no minimapa, em cartão, ocupam espaço e tampam o mapa: melhorar | nomes só com contorno (ou só o ponto) no protótipo; falta escolher vista real ou desenhado |
+| 26/12 21:24: aprova tudo; minimapa em vista real (não o desenhado), mantendo o nome dos locais | no jogo (ramo `visual`) |
+| 26/12 (protótipo aprovado): Perfil novo e Viveiro fora do perfil | no jogo (ramo `visual`) |
+
+## Pedido de 26/12, 20:41 (testou a 0.24.0: "ficaram legais, achei bem divertido")
+- Pontes demais muito perto umas das outras: avaliar a distribuição, sem tirar todas. Gostou da ponte longa que cruza com outra.
+- Povoar os mapas com itens e construções (há áreas grandes vazias).
+- Gostou das ilhas do Litoral. Depois, mais ilhas, para rodar de barco.
+- Barco talvez só em alguns mapas por enquanto (mapa com muita ponte é difícil de navegar).
+- Moeda: fica o som atual. Nenhuma das amostras entra.
+- Não gostou do som da boia nos toques: mandar outras opções. A isca artificial não tem som; as outras usam todas o mesmo.
+- Ícones da artificial e da especial são iguais. Não entende o que é a especial nem vê diferença no jogo.
+- Aviso de "cadeirinha guardada" no meio da tela: descer um pouco.
+- O Chat Visual (design) está ajustando design e algumas mecânicas em paralelo.
+- (20:49) Não exagerar no povoamento: precisa sobrar mata; nem toda beira de rio tem construção.
+- (20:50) Botão nos Ajustes, com texto e ícone no padrão do jogo, para desligar o tema das festas (Natal e as próximas) e jogar com o visual normal.
+- (21:00) Sons escolhidos: C ("Ploc grave") na boia e H ("Ploc duplo") na artificial. A trilha demora demais para começar a tocar.
+- (21:02) Números de peixe na tela de viagem parecem poucos: são calculados sozinhos; o texto passou a dizer espécies do mapa e quantas ele já pescou.
+
+Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e mais ilhas.
+- (21:12) Bug com foto: lançou para a outra margem (11 m) e, na briga, a câmera ficou no meio da linha, sem mostrar ele nem o peixe. Quer afastar até caber os dois e aproximar conforme o peixe vem. Corrigido na 0.24.2.
+
+## Pedidos ao Chat Jogo, 26/12, 22:02
+| Ideia ou pedido | Situação |
+|---|---|
+| Listar todos os testes pendentes; juntar Nuvem e Visual e enviar ao TestFlight; limpeza; documentação e sequência em dia | feito na 0.25.0; testes em `TESTES.md` |
+| Barco fica para depois | adiado |
+| Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | respondido; aguardando a decisão dele |
+| 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |
+| 23:43: juntar o ramo nuvem (login com Google) e enviar ao TestFlight | 0.25.1 |
+| 27/12 00:10: perguntou o que falta para o teste externo e se os termos são necessários já | respondido; aguardando o sim para Apagar conta e link de privacidade |
+
+## Pedidos ao Chat Nuvem, 26/12, 23:47
+| Ideia ou pedido | Situação |
+|---|---|
+| Páginas de termos e privacidade no GitHub, publicadas sozinhas no Cloudflare | feito: publica sozinho a partir de `site/` no `main` |
+| Tela de termos dentro do jogo, usando o mesmo texto do site (um lugar só para editar) | anotado, a fazer |
+| Documento com os limites dos planos gratuitos e quando subir | feito: `LIMITES.md` |
+
+## Pedido de 27/12, 00:13
+| Pedido | Situação |
+|---|---|
+| Excluir conta bem escondido, difícil de acontecer sem querer ou por outra pessoa com o celular; atualizar termos, linguagem profissional e neutra, só o necessário | 0.25.2 |
+| (00:14) A exclusão ter verificação em duas etapas, com código | 0.25.2 |
+| (00:19) Telhado do rancho do Jauru abria só de chegar do lado | 0.25.3: abre só dentro de casa |
+| (00:19) Subir ao segundo andar do rancho | 0.25.3: botão Subir/Descer e varanda para andar |
+| (00:24) Aviso vermelho do Diário na aba Hoje com prêmio na Semana | 0.25.3 |
+| (00:41) Sentar na cadeirinha da varanda, sem cortar o telhado, só observando | 0.25.4: botão Sentar/Levantar, câmera de frente para a casa |
+| (00:51) Guardar a vara (andando, na varanda), sem encher a tela de botões; (00:52) às vezes ele precisa andar com ela | 0.25.4: toque no pescador guarda ou pega; na casa fica guardada; ao lançar volta |
+| (01:06) Em cima, a casa ficava sem telhado e sem parede (print) | 0.25.5: na varanda a casa fica inteira, com câmera de frente; porta do quarto aberta |
+| (27/12 09:22) Telas de criação de conta simples demais e personagem "pelado": usar imagem fixa com cenário pronto e personagem caprichado | [Visual] protótipo com 3 artes, aguardando escolha |
+| (27/12 09:22) Abertura com imagem fixa bem bonita no lugar do vídeo (mais leve) | [Visual] no mesmo protótipo |
+| (27/12 09:22) Cartão de entrar maior; textos de e-mail e código profissionais, sem "não precisa de senha" | [Visual] no mesmo protótipo |
+| (27/12 09:33) Gostou do fim de tarde; textura 3D "massinha", composição pesada; quer 2 ou 3 telas diferentes, uma por momento | [Visual] cenas desenhadas (A traço, B silhueta) no protótipo, aguardando escolha |
+| (27/12 09:37) Gostou da silhueta desenhada; alinhar os elementos (peixe) e fazer outras imagens no mesmo estilo para momentos diferentes | [Visual] 5 cenas no protótipo (abertura tarde/manhã/noite, entrar, e-mail), aguardando aprovação |
+| (27/12 10:11) A silhueta perdeu a identidade do jogo | [Visual] cenas com o cenário e o personagem do jogo, câmera aberta e acabamento de desenho, aguardando aprovação |
+| (27/12 10:22) Estilo desenhado ficou ruim: voltar ao visual original do jogo, imagens estáticas bem trabalhadas e com menos textura de massinha | [Visual] teste de acabamento em uma cena (antes e depois), aguardando aprovação |
+| (27/12 10:35) Acabamento com textura ficou borrado; usar o original como base, caprichar nos detalhes e pode acrescentar elementos que o jogo não tem, com cara de arte | [Visual] original em 1179x2556 com sol, vitórias-régias, tuiuiú, taboas, brilhos e linha até o peixe; aguardando aprovação |
+| (27/12 11:00) Usar a tela inicial do jogo como base (ele gostou dela), acrescentar pouco e tirar o que atrapalha; uma para o carregamento inicial e uma variação para o login | [Visual] feitas as duas e postas no protótipo (arte/entrada/); aguardando aprovação |
+| (27/12 11:07) Gostou; inverter: pôr do sol no carregamento e dia no login; corrigir o peixe desalinhado | [Visual] invertidas; dourado fisgado, com a linha saindo da vara até a boca; aguardando aprovação |
+| (27/12 11:14) Dia no carregamento e pôr do sol no login; aprovado | [Visual] no jogo (ramo visual): imagens fixas, vídeo removido, cartão maior e textos novos; pronto para juntar |
+
+## 27/12 (testes das contas)
+- [ ] Entrada ainda trava ao tocar na placa "pescar" (giro da câmera).
+
+## 27/12 10:47
+- [ ] Telhado do rancho: duas águas como era, girado, triângulo virado para a varanda (a água única da 0.25.7 foi leitura errada). Protótipo publicado; aguardando aprovação. No jogo: ligar `frontao` em `criarRancho` (mundo.js).
+- [ ] Botão de ficar online: hoje em Amigos e em Ajustes; proposta de deixar só em Amigos, aguardando ele.
+- [ ] Subir tudo junto com as telas do chat de design (não enviar ao TestFlight antes).
+
+## 27/12 11:13
+- [ ] Torneio da semana tem nomes inventados: usar nomes reais.
+
+### Ideias para discutir depois (não fazer agora)
+- Torneios multiplayer: inscrição paga com moeda do jogo; tempo limitado; vence o maior peixe de uma região; limite de participantes.
+- Torneios do jogo e torneios criados por jogadores (públicos ou privados, com código ou link), com nome e critérios de vitória que dá para ligar e desligar.
+- Segunda moeda mais rara (diamante), possivelmente paga, para inscrever e criar torneios.
+- Loja com dinheiro real: baús de diamantes em várias quantidades e pacotes (vara, carretilha, isca), com ofertas semanais. Decidir se usa a moeda atual ou uma nova.
+
+## 27/12 11:20
+- [ ] Visto na implementação: quem sai da conta, joga de novo sem conta e entra de novo soma recompensas repetidas. Fechar no servidor antes de compras e torneios.
+
+## Pedido de 27/12, 11:10 (Chat Nuvem): compras e torneios
+| Ideia ou pedido | Situação |
+|---|---|
+| Compras dentro do jogo (moedas, pacotes, roupas e itens), com validação no servidor | a desenvolver em breve; requisitos em `ROADMAP.md`, seção 8 |
+| Torneios entre jogadores, com validação no servidor | semanal: servidor no ar, falta a tela (`NUVEM.md` §13); os demais formatos seguem como ideia |
+

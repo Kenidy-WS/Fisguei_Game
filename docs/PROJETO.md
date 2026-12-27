@@ -1,6 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 26/12/2026, versão 0.22.1. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
+Regras em vigor. Atualizado em 27/12/2026, versão 0.27.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -66,10 +66,10 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre em Itens > Pessoa.
 - **Peixes em mais de uma região** (`tambem` em `peixes.js`): dourado, pintado, piraputanga e pacu também vivem no Jauru; cachara e pacu, também no Pantanal. Contam no álbum da região de origem.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.
-- **Curva:** `xpNecessario` é reta até o nível 4 e depois sobe mais. Tralha graus 3 a 5: 1.100, 3.400 e 8.500.
+- **Curva (ritmo do beta, 27/12):** `xpNecessario` é reta até o nível 4 e depois sobe mais, multiplicada por 1 no nível 1, 1,25 nos níveis 2 e 3, 1,6 do 4 ao 6 e 2 do 7 em diante. Moedas por peixe x0,75. Ajustar com o que os testadores mostrarem. Tralha graus 3 a 5: 1.100, 3.400 e 8.500.
 - **Maestria por peixe** (`METAS_MAESTRIA`): bronze, prata e ouro por quantidade; o ouro pede um troféu. Sai do álbum, sem campo novo. Paga moedas e XP, libera molduras e títulos (`TITULOS_MAESTRIA`, escolhido em `estado.titulo`).
 - **De colecionador:** duas varas, três pinturas e cinco roupas, de 3.500 a 22.000. Nunca mais fortes que a vara de carbono.
-- **Economia** (`ferramentas/economia.js`, refeita em 26/12 com 87 peixes; 15 min por dia, entre parênteses 45): Amazônia no dia 8 (3), Litoral no 22 (8), 87 espécies perto do 52 (19), tralha no máximo no 49 (21).
+- **Economia** (`ferramentas/economia.js`, simulação de 27/12; 15 min por dia, entre parênteses 45): Pantanal no dia 2, Litoral no 41 (14), 87 espécies depois do 60 (34).
 
 ## Voltar todo dia
 - **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio da semana por marcas de peso (ouro, prata, bronze e participação, sem jogadores inventados; com conta e internet, classificação real por mapa e prêmio do servidor: um por semana, o da melhor colocação, 500, 300, 180 ou 40 moedas, entregue em Presentes; `NUVEM.md` §13); 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
@@ -101,7 +101,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 ## Conta e progresso
 Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o convite para entrar aparece ao fim dele e uma vez por dia, com "Agora não". Amigos, status online e presentes exigem conta. O que foi feito sem conta sobe ao entrar; numa conta que já existe, soma, e o nome e a aparência dela ficam. Progresso no Supabase com cópia de trabalho no aparelho. Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
 
-**Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Fica escondido até o servidor ter as funções.
+**Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Status online, com a chave só na tela de Amigos (27/12).
 
 ## Regras técnicas de fluidez e cena
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
@@ -148,6 +148,3 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 "Fisguei: Pesca e Coleção", provisório: falta a busca no INPI. Marca aprovada em 25/12: a Pescador original com ajuste fino. Ícone: boia na água com a sombra do peixe por baixo. Onde estão os arquivos: `RETOMADA.md`.
 
 - 27/12 (0.25.6): tutorial na ordem nome → aparência → primeiro peixe → andar, sempre com o passo à vista.
-
-- **Ritmo do beta (27/12):** XP por nível x1 / x1,25 / x1,6 / x2 (níveis 1, 2–3, 4–6, 7+) e moedas por peixe x0,75. Ajustar com o que os testadores mostrarem.
-- **Status online:** a chave fica só na tela de Amigos.
