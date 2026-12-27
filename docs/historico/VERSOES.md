@@ -1,0 +1,21 @@
+# Versões anteriores (só consulta)
+
+**0.25.7: rancho e mãos.** Rancho do Jauru 15% maior, telhado de uma água, alto na varanda (leitura do pedido "girar 180 graus"; conferir com ele). Sem a vara os braços descem ao lado do corpo (sentado, vão para o colo) e o aceno saiu. O app mantém a página parada quando o teclado abre. Testado no navegador; **não testado no iPhone** (o teclado só dá para provar lá).
+
+**0.25.6: relatos dos testes das contas (27/12).** Tutorial: nome, aparência e primeiro peixe, faixa "Tutorial · passo 1/2 de 2", dica do arco da linha e tela "Tutorial concluído". Filtro de palavrão no nome (`web/src/palavrao.js`, espelho da lista de `0005`). Conta com código de amigo e "Sair ou trocar de conta". Campos de texto: cursor e edição (`isTextInteractionEnabled` ligado) e o cartão sobe enquanto se digita. Testado no navegador; **não testado no iPhone** (cursor, colar e teclado só dá para provar lá).
+
+**Falta:** a travada ao tocar na placa.
+
+**0.25.5: varanda com a casa inteira** (câmera de frente, sem cortar telhado nem parede). Testado no navegador; **não testado no iPhone**.
+
+**0.25.4: sentar na varanda do rancho e guardar a vara** (toque no pescador; na casa é automático; ao lançar volta). Em cima, "Sentar": telhado inteiro e câmera baixa de frente para a casa; "Levantar" ou um toque na tela voltam. Testado no navegador; **não testado no iPhone**.
+
+**0.25.3: ajustes relatados em 27/12.** Rancho do Jauru: o telhado só abre dentro de casa; botão "Subir"/"Descer" leva à varanda, onde dá para andar (sem pescar lá de cima). Diário: o aviso da Semana fica na aba Semana. Testado no navegador; **não testado no iPhone**.
+
+**0.25.2: exclusão de conta e privacidade no app.** Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). Corrigido o botão do Google, que não abria na 0.25.1. Textos do site atualizados. Testado no navegador com conta falsa; **não testado no iPhone**.
+
+**0.25.1: login com Google e e-mail.** Ramo `nuvem` junto (identificador do Google; Google e e-mail ligados no Supabase) e site de privacidade e termos no ar. Falta provar os dois logins no iPhone.
+
+**0.25.0: ramos `nuvem` e `visual` juntos no `main`.** Telas novas (botões, Loja em vitrine, Meus itens, Perfil, Viveiro, Amigos em três abas, Ajustes), rancho do Jauru com a placa "Recanto do Guerreiro", minimapa em vista real, óculos polarizado, vara envergando mais, desbloquear jogador (`0006`) e status online (`0007`). Inclui os ajustes da 0.24.1 e da 0.24.2.
+
+**Testado no navegador:** telas (110 toques), amigos com conta falsa e ponta a ponta com dois aparelhos, banco (91 conferências), junção de progresso, relógio, pesca automática em Jauru, tutorial de conta nova, desenhos por segundo. **Não testado:** iPhone. A lista está em `TESTES.md`.
