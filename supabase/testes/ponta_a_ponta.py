@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Teste da nuvem de ponta a ponta: o jogo de verdade em aparelhos simulados, um Supabase de mentira e um Postgres de verdade.
 Precisa de: um banco vazio já com base.sql e as migrações (PGHOST/PGPORT/PGUSER/PGDATABASE), playwright, psycopg2, npm ci em web/.
+Mais fácil: supabase/testes/rodar.sh 1, 2 ou 3 prepara tudo.
 Uso: python3 supabase/testes/ponta_a_ponta.py [pasta para capturas]. PARTE=1 (progresso) ou PARTE=2 (hora, formas de entrar, presentes) roda só uma. PARTE=3: amigos."""
 import json, os, re, shutil, subprocess, sys, tempfile, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

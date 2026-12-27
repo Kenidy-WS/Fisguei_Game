@@ -14,7 +14,7 @@ Capturas do jogo sem iPhone, com o desenho feito por software (lento, não mede 
 | `briga.py` | espera, briga e salto, dos dois lados (`br.jpg`) |
 | `recados.py jauru:3.5:-2:dourado,... [L A]` | fala e bilhete; diz se o balão cobre a ação (`v.png`) |
 | `toques.py` | bilhete puxado e tocado, objeto achado, tutorial, tempos de entrada (`v.png`) |
-| `foto.py` | foto da captura (`z3.jpg`) |
+| `foto.py jauru@2026-12-26T17:40:dourado:20:terra ...` | foto da captura nas três molduras (`foto_0.jpg`) e a tela de escolha (`tela_0.png`). No fim: peso e `terra`, `sentado` ou `ela` |
 | `cena.py saida.png regiao hora 'x,y,z,ax,ay,az,fov'` | qualquer ângulo, em relação ao pescador |
 
 Regiões: `lago`, `jauru`, `pantanal`, `amazonia`, `litoral`.

@@ -206,7 +206,7 @@ A briga "até que tá interessante".
 | Dourado, pintado e cachara no Rio Jauru | 0.21.2 (a cachara já era a lendária de lá) |
 | Só enviar ao TestFlight junto com a próxima entrega do Chat Visual | feito, com os recados novos |
 | Amigos e perfil: como está? | nada feito; ver `ROADMAP.md` |
-| Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | avaliada em 26/12; proposta em `ROADMAP.md`, à espera dele |
+| Progressão: não zerar em pouco tempo, ajuda no começo, mais longa depois | 0.22.0 |
 
 ## Pedido de 26/12, 10:57
 | Ideia | Situação |
@@ -230,8 +230,15 @@ A briga "até que tá interessante".
 | Telas de carregamento ainda não estão boas: sempre dão uma travadinha, falta fluidez | 0.21.3; confirmar no iPhone |
 | Linha forma quinas ao arremessar e ao recolher; deve parecer uma linha | 0.21.3; confirmar no iPhone |
 | Progressão: **aprovou as quatro partes** da proposta | 0.22.0 |
-| Perfil e amigos: já pode desenvolver | 0.22.0 no jogo; falta o servidor (`NUVEM.md`, seção 10) |
+| Perfil e amigos: já pode desenvolver | 0.22.0; servidor no ar em 26/12, e ele viu a aba no jogo (16:04) |
 | Entrar com Google e e-mail; testar um presente | parado, a pedido dele |
+| Foto da captura confusa: muitas formas geométricas e informação demais. Quer uma foto tratada e bonita, com exemplo no artefato (26/12, 11:56) | protótipo com três opções (Retrato, Varal, Quadro) |
+| Não gostou do fundo desfocado da foto, "esquisito demais": quer o cenário, mas bem casado com o peixe e o pescador (26/12, 12:24) | refeito com o cenário nítido, nas mesmas três opções |
+| Usar as três opções como molduras: a pessoa escolhe a sua na hora de salvar a foto (26/12, 12:40) | no ramo `visual`, pronto para juntar |
+| Não gostou da primeira tela de escolha, com fundo liso e miniaturas (26/12, 13:44) | três jeitos novos sobre a cena do jogo: Deslizar, Varal, Virar; ele escolheu a **Deslizar** (13:47) |
+| Na tela Deslizar: boinhas menores; botões das pontas iguais e o do meio maior (26/12, 13:47) | no ramo `visual`, pronto para juntar |
+| Acessórios com poucos detalhes, por exemplo a mochila (26/12, 13:46) | sete refeitos, aprovados por ele em 26/12, 14:26; no ramo `visual`, pronto para juntar |
+| Retrato: marca no alto, como antes. Varal: corda e prendedores mais rústicos, estavam plastificados. Quadro: textos ruins de ler, precisam de contraste (26/12, 12:40) | no ramo `visual`, pronto para juntar |
 
 ## Pedidos de 26/12, 11:52 a 11:54
 Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de jogabilidade"; falta acertar os sons.
@@ -240,7 +247,7 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 |---|---|
 | Pirarucu | já existe: lendário da Amazônia, nível 9 |
 | Pesquisar peixes ícones que faltam e adicionar; expandir ao máximo espécies e variações | 0.22.0: 27 novos, 87 no total. Variações de cor: a propor |
-| Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | onda "Barco", em `ROADMAP.md` |
+| Barquinhos nos mapas: pescar embarcado, no meio do rio, guiando o barco; tem que ficar bem feito | aprovado em 26/12, 12:25; depois dos mapas maiores |
 | Lançamento perfeito dá vantagem? | dá (explicado a ele); hoje a tela não mostra o que ele ganha |
 | 26/12 12:25: aprovou a ordem (progressão, peixes, amigos, mapas maiores, barco) e pediu as três primeiras direto | 0.22.0 |
 
@@ -248,20 +255,38 @@ Ele pegou um dourado de 20 kg na 0.21.2: "mecânica bem legal", "um ponto bom de
 | Ideia | Situação |
 |---|---|
 | Código de amigo: manter 8 caracteres | decidido |
-| Mostrar o código também embaixo do nome, no Perfil | 0.22.1; aparece quando o servidor existir |
+| Mostrar o código também embaixo do nome, no Perfil | 0.22.1 |
 | Ícone de Presentes nos Ajustes está fora do padrão | 0.22.1 |
 | Ajustes é o melhor lugar para Presentes? Ele não tem certeza | sugerido: aviso no Diário quando houver presente, e o código fica nos Ajustes; **aprovado, 14:39**: 0.22.1 |
 | Jogo "um pouco lagado" e esquentando bastante o celular; revisar **sem perder qualidade gráfica** (14:39) | 0.22.1; confirmar no iPhone. Se ainda esquentar: propor opção de 30 quadros |
+
+## Pedido de 26/12, 16:06 (Chat Jogo novo)
+| Ideia | Situação |
+|---|---|
+| Ordem: 1. juntar o Visual; 2. mapas maiores, Litoral primeiro; 3. barco | 1 na 0.23.0; 2 é a próxima |
+| Login com Google e e-mail, e prova do presente | parados, a pedido dele |
+| Trabalhar em ondas, respostas curtas, sem perder qualidade nem esquentar mais; som novo só com amostra aprovada | em vigor |
+
+## Pedido de 26/12, 17:19
+| Ideia | Situação |
+|---|---|
+| Chat de design: revisão completa, com tela de desbloquear jogador e todo o fluxo de amizade, telas prontas | com o Chat Visual |
+| Mapas maiores (Litoral e demais), com a qualidade gráfica de hoje | em andamento |
+| Barco para testar, numa versão separada, para poder separar se der erro | depois dos mapas, em versão própria |
+| Sons de moeda (ao coletar etc.) para ele escolher e incluir nesta versão | seis amostras enviadas; esperando a escolha |
+| Ele testou a 0.23.0: "até agora tá funcionando bem" | teste em curso |
 
 ## Sugestões do Duet, não são pedidos dele
 Várias já entraram com o plano aprovado em 25/12. Detalhe em `historico/PLANO-IDEIAS.md`. Só entram se ele aprovar: metas numéricas de dificuldade; "interesse" do peixe e técnicas por isca; fisgar cedo como erro; vazio com motivo; Pesca tranquila com metade das moedas e fora do torneio; modelos de artificial; medidor em arco; cartão de resultado no alto; tinta por peça; medição de pesca no relatório; tutorial das técnicas.
 
 ## Sugestões do Chat Jogo, à espera dele
-- Mais varas e roupas para depois da Amazônia.
-- Opção de qualidade gráfica: alta ou economia de bateria.
+- Opção de 30 quadros por segundo, para economizar bateria, se a 0.22.1 ainda esquentar.
+- Variações de cor dos peixes, além do dourado.
 - Vibração própria para cada truque da briga.
 
 ## Material de som encontrado
 OpenGameArt, licença CC0; conferir a licença na página antes de usar.
 - Pesca, com molinete, água e mordida (node/87279), e trilha de banjo (comment/86182), de Memoraphile, "Just for the Halibut".
 - Rio e pássaros de parque (content/park-ambiences); ondas (content/sea-and-river-wave-sounds); pássaros (content/ambient-bird-sounds); 40 sons de água (rubberduck).
+
+Situação em 26/12: mapas maiores entregues na 0.24.0; sons de moeda esperando a escolha; barco vem na 0.25.0.

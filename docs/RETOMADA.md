@@ -1,42 +1,46 @@
 # Retomada
 
-Atualizado em 26/12/2026, 15:20. Documentos revisados contra o código nesta data.
+Atualizado em 26/12/2026, na 0.24.0.
 
 ## Onde paramos
-**0.22.0 enviada ao TestFlight** (resultado em `PUBLICACAO.md`): progressão nova, maestria, itens de colecionador, 27 peixes, som do peixe trocado, recolher sem som, telas de amigos (escondidas até o servidor responder).
+**0.24.0: mapas maiores.** Litoral com cabo de areia, duas ilhas e passarelas; Jauru, Pantanal e Amazônia do tamanho do Lago, com três lagoas cada, ligadas ao rio por pontes e decks. Envio ao TestFlight em 26/12.
 
-**Testado no navegador:** junção de progresso, simulação da economia, telas novas, captura de 10 peixes novos, amigos com conta de mentira. **Falta no iPhone:** tudo da 0.22.0 e a abertura da 0.21.3.
+**Testado no navegador:** passarelas alcançáveis a pé nos quatro mapas, capturas das áreas novas (dia; Litoral também à noite), mapinha do Pantanal, pesca automática de 200 s no Litoral e na Amazônia, abertura, telas e desenhos por segundo. **Não testado:** iPhone (temperatura, tempo de abrir cada região).
 
-**0.22.1 enviada:** menos calor (sem mudar a imagem), aviso de presente no Diário, ícone de Presentes, código de amigo no Perfil e o ramo `nuvem` com os amigos. **Falta no iPhone:** calor e fluidez.
+**Sons de moeda:** seis amostras na página "Fisguei: sons de moeda"; esperando a escolha dele. Sem aprovação, não entra.
+
+**Amigos no ar** desde 26/12. Falta provar com duas contas em dois iPhones.
+
+**Ele ainda não testou com calma** a 0.21.3 em diante.
 
 ## Próximo passo
-1. Ele avalia o som do peixe e diz se a abertura ficou fluida.
-2. **Amigos:** no ar no servidor desde 26/12 (`0005`). Falta provar com duas contas em dois iPhones.
-3. **Mapas maiores**, Litoral primeiro (`ext`, praia, decks e ilhas em `mapas.js` e `mundo.js`).
-4. **Barco** (partes em `ROADMAP.md`, seção 3).
-5. **Parado a pedido dele:** login com Google e e-mail, prova do presente.
+1. **Sons de moeda**: colocar o que ele escolher.
+2. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0). Aprovado por ele em 26/12.
+3. O que vier do teste dele passa na frente.
+
+**Pequeno, em aberto:** não há tela para desbloquear um jogador (hoje, só pelo painel do Supabase). **Parado a pedido dele:** login com Google e e-mail, prova do presente.
 
 **Conta do Kenidy é de teste desde 25/12:** nível 12, moedas, varas, roupas e iscas liberados pelo servidor. Não serve para medir progressão nem economia. A tralha ficou no básico de propósito: o grau comprado não volta.
 
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | mapas maiores; espera o teste da 0.22.0 |
-| Nuvem | `nuvem` | amigos no ar no servidor; sem entrega pendente |
+| Jogo | `main` | sons de moeda e barco |
+| Nuvem | `nuvem` | amigos no ar; sem entrega pendente. Retomada: seção 0 de `NUVEM.md` |
 | Visual | `visual` | tudo no `main`; sem entrega pendente. O que olhar no iPhone: topo de `VISUAL.md` |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
 ## Voltar atrás
-Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
+Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.23.0. Os ramos `ensaio-nuvem`, `mapa-vivo`, `marca-nova` e `prova` são estudos antigos, sem uso.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
 |---|---|
 | Partida, câmera, gestos | `main.js`, `isca.js`, `briga.js` |
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
-| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `pescador.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
-| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
+| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `acessorios.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
+| Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `molduras.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
@@ -47,6 +51,10 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.0. Os ramo
 - **Carregamento e início:** `arte/telas/`. **Fala e bilhete:** `arte/avisos/`. **Tela do mapa:** `arte/mapa/gerar.py`.
 
 ## Armadilhas conhecidas
+- **Calor:** o processador quase não trabalha; quem esquenta é a placa de vídeo. Regras e medição em `PROJETO.md`, "Regras técnicas". O navegador mede o trabalho, não a temperatura.
+- **Som novo:** ele recusou 7 amostras de recolher, por isso não há som. Mandar amostras numa página para ouvir, nunca trocar direto.
+- **Robô:** ele abre o jogo com o desenho desligado (`__semDesenho`); para medir desenho, ligar.
+- **Clone raso:** `git fetch` sozinho não traz os outros ramos. Usar `git fetch origin +refs/heads/visual:refs/remotes/origin/visual` (e `nuvem`).
 - **Tela de abertura do iPhone:** `App/LaunchScreen.storyboard` e `Abertura` em `Assets.xcassets` usam a mesma imagem de `web/src/img/abertura.webp`. Trocou uma, troque a outra (e o primeiro quadro do vídeo), senão pisca. A página avisa com a mensagem `capa` e o app tira a imagem de cima.
 - **Linha:** `fio` são os pontos com peso; `traco` é a cópia alisada, que é a desenhada. Boia e rumo seguem `traco`.
 - **Nada montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()`. Era a causa das quedas de fluidez.
@@ -58,12 +66,13 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.22.0. Os ramo
 
 ## Comandos
 - **Testar no navegador:** `cd web && npm ci && npm run build`, abrir `web/dist/index.html`.
-- **Junção de progresso:** `cd web && npm run teste-juntar`. **Hora:** `npm run teste-relogio`. **Conta de ponta a ponta:** topo de `supabase/testes/ponta_a_ponta.py`.
+- **Junção de progresso:** `cd web && npm run teste-juntar`. **Hora:** `npm run teste-relogio`. **Conta e servidor:** `supabase/testes/rodar.sh` (opções no topo do arquivo).
 - **Robô no navegador** (`ferramentas/robo/`, precisa de Chrome, `pip install playwright pillow` e do jogo montado; fotos em `saida/`):
   - `pescar.py REGIAO`: pesca sozinho e acusa travas e erros. `tutorial.py`: conta nova.
   - `telas.py`: todas as abas e itens. `inicio.py`: abertura, captura e foto.
   - `carga.py REGIAO`: filma o carregamento. `linha.py REGIAO`: mede as quinas da linha.
-  - `captura.py REGIAO peixe:kg ...`: pesca e fotografa espécies. `amigos.py`: perfil e amigos.
+  - `captura.py REGIAO peixe:kg ...`: pesca e fotografa espécies. `amigos.py`: perfil e amigos. `presentes.py`: aviso de presente.
+  - `calor.py`: desenhos por segundo em cada situação.
   - `avisos.py`: quantas vezes cada aviso aparece. `som.py`: volume que sai. `desenho.py`: peso de cada região.
 - **Capturas para avaliar o visual** (`ferramentas/visual/LEIAME.md`): qualquer região, hora e ângulo; peixe quadro a quadro; confere se a fala cobre a ação.
 - **Briga por espécie:** `ferramentas/pesca-especie.js`. **Economia e pescaria:** topo de `ferramentas/economia.js` e de `ferramentas/pesca.js`.

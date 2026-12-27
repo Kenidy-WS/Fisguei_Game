@@ -15,7 +15,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Cada peixe morde mais em um horário do relógio real, e tem uma isca preferida. Nunca bloqueia. É valor de jogo, não dado científico.
 - **Cardume:** ponto que borbulha, com mais peixe raro e mordida mais rápida; muda após 3 capturas ali.
 - **Peixe do dia** paga em dobro; nunca é lendário. **Lendário** só no fundo.
-- O Lago tem o mapa ampliado. Troca de região sempre pela viagem, com a montagem coberta.
+- Os cinco mapas são ampliados (os outros quatro desde a 0.24.0), com pontos de pesca nas lagoas e ilhas. Troca de região sempre pela viagem, com a montagem coberta.
 
 ## Pescar
 - **Lançar:** tocar na água lança ali. Manter o dedo, ou arrastar a partir da água, mostra o alvo: soltar com os círculos juntos é lançamento perfeito; soltar no chão cancela.
@@ -48,7 +48,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Modo de pesca** (Ajustes > Jogo): **Esportiva**, a padrão, e **Tranquila** (campo `assistida`): peixe quase sempre, linha que não arrebenta, sem erro na espera, com os mesmos peixes, moedas e prêmios. No tutorial não há truques.
 
 ## Captura e álbum
-- O peixe fica na cena: arrastar gira, pinça aproxima. Foto em pé, 1080x1920, para salvar ou compartilhar.
+- O peixe fica na cena: arrastar gira, pinça aproxima. Foto em pé, 1080x1920, para salvar ou compartilhar. O jogador desliza entre três molduras (Retrato, Varal e Quadro) e o jogo lembra a última (ideia dele, 26/12).
 - **Tamanho:** centímetros pelo peso e pela espécie (`CM` em `peixe3d.js`); mandi, jaú, piraíba e tuvira conferidos em FishBase, Embrapa e Wikipédia, os outros são estimativa. Na cena o peixe segue os centímetros, com o pescador de régua.
 - **Posição na captura:** começa com a barriga virada para o pescador (pedido dele, 25/12). O dedo gira; parado, volta à posição e só balança. À noite, uma luz ilumina o peixe.
 - Porte pequeno, bom ou troféu, e dourado. Ficam guardados os 5 maiores de cada espécie.
