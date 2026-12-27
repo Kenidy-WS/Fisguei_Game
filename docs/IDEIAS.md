@@ -325,3 +325,6 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | 26/12 20:35: o rancho dele no Rio Jauru dentro do mapa, longe do começo, para entrar e usar, com bastante detalhe | feito no ramo `visual` (`rancho.js`), a aprovar |
 | 26/12 20:35: povoar melhor as outras partes de todos os mapas, que estão vazias | próxima onda |
 | 26/12 20:37: ver quais amigos estão online, com opção de esconder o próprio status | no protótipo; pedido ao Nuvem em `NUVEM.md` §12 |
+| 26/12 20:46: rancho com cara de bloco; pergolado e janela na lateral, janela nos dois lados; varanda só na frente, com as duas portas dos quartos | refeito no ramo `visual`, a avaliar |
+| 26/12 20:46: botão no protótipo para copiar as escolhas de cada tela | feito no protótipo |
+| 26/12 20:47: mais detalhes no rancho, principalmente na madeira | feito no ramo `visual`, a avaliar |

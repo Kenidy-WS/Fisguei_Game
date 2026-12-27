@@ -23,10 +23,13 @@ Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, l
 Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
 
 ## Rancho do Jauru e vara (26/12, noite): aguardando aprovação
-- `web/src/rancho.js`: o rancho de verdade dele, feito pela foto (a foto **não** vai para o repositório). Dois andares, ripado, varanda, pergolado com rede, mesas, balde com as varas. Posição em `RANCHO`; o terreiro fica sem árvores. Duas malhas, cerca de 30 mil triângulos.
-- Entrar: o andar de cima, o ripado da frente e o teto do pergolado somem quando ele está dentro, atrás ou sob o pergolado (`cobre`/`cortar`). O andar de cima é só visual.
+- `web/src/rancho.js`: o rancho de verdade dele, feito pela foto (a foto **não** vai para o repositório). Planta corrigida por ele (20:46): varanda **só na frente**, com as portas dos dois quartos; porta de entrada e pergolado na **lateral esquerda**; uma janela em cada lateral. O conjunto é girado (`GIRO`) para a câmera ver a quina, como na foto. Veio de madeira gerado no aparelho (`veio()`), sem arquivo. Duas malhas, cerca de 78 mil triângulos.
+- Ele recusou o primeiro: “com cara de bloco”. Pediu mais detalhe, principalmente na madeira.
+- Entrar: o andar de cima, o ripado da frente e da esquerda e o teto do pergolado somem quando ele está dentro, atrás ou sob o pergolado (`cobre`/`cortar`). Cadeiras não travam o caminho. O andar de cima é só visual.
 - Vara: `curva` na briga passou de `0.25 + tensao*0.75` para `0.3 + tensao*1.45` (+0.2 no salto), e a ponta desce mais no puxão forte (`varas3d.js`).
 - Testado no navegador (capturas, caminho até dentro da casa, robô das telas). Não testado no iPhone nem o aquecimento.
+
+- Protótipo: cada tela tem “Aprovo / Ajustar”, observação e “Copiar minhas escolhas” (pedido dele).
 
 ## Situação em 26/12/2026, 17:10
 **Tudo o que ele pediu ao Visual está no jogo e no TestFlight, na 0.23.0.** Sem entrega pendente e sem pedido aberto. A última entrega foi a foto da captura, com três molduras, e os sete acessórios.
