@@ -307,3 +307,4 @@ Situação em 26/12: mapas maiores entregues na 0.24.0; sons de moeda esperando 
 - (21:02) Números de peixe na tela de viagem parecem poucos: são calculados sozinhos; o texto passou a dizer espécies do mapa e quantas ele já pescou.
 
 Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e mais ilhas.
+- (21:12) Bug com foto: lançou para a outra margem (11 m) e, na briga, a câmera ficou no meio da linha, sem mostrar ele nem o peixe. Quer afastar até caber os dois e aproximar conforme o peixe vem. Corrigido na 0.24.2.

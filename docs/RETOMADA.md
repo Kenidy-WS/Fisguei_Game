@@ -1,8 +1,10 @@
 # Retomada
 
-Atualizado em 26/12/2026, na 0.24.1.
+Atualizado em 26/12/2026, na 0.24.2.
 
 ## Onde paramos
+**0.24.2: câmera no lançamento longo** (bug dele, com foto): na espera, fisgada e briga ela afasta até caber o pescador e o peixe (`caberOsDois` em `main.js`) e reaproxima conforme o peixe chega. Testado no robô (Jauru, Lago, Pantanal); falta ver no iPhone.
+
 **0.24.1: ajustes do teste dele na 0.24.0.** Menos pontes em Jauru, Pantanal e Amazônia (ficam os cruzamentos longos); lugares montados (`lugares.js`) e bosques nas áreas vazias; botão "Tema das festas" nos Ajustes; isca especial com ícone próprio, bolinha dourada e estrelinhas na boia; sons `ploc_grave` (boia) e `ploc_duplo` (artificial), escolhidos por ele; trilha começando em cerca de 1 s; aviso da cadeirinha mais baixo. Moeda: fica o som antigo. Envio ao TestFlight em 26/12.
 
 **Testado no navegador:** caminho a pé nos mapas sem as pontes, capturas dos lugares, botão das festas, ícones, estrelinhas, telas, pesca automática no Litoral e em Jauru, desenhos por segundo, tempo da trilha. **Não testado:** iPhone (som, volume, temperatura).

@@ -985,6 +985,32 @@ function conterVista(olha, altura) {
   if ((fase === 'livre' || fase === 'mirando') && passeio.lengthSq() > 0.01) { passeio.x += x - olha.x; passeio.z += z - olha.z; if (x !== olha.x) impulso.x = 0; if (z !== olha.z) impulso.z = 0; }
   camAlvo.x += x - olha.x; camAlvo.z += z - olha.z; olha.x = x; olha.z = z;
 }
+/** Lançamento longo: afasta a câmera até caber o pescador e o peixe, e volta a aproximar conforme ele chega. */
+const sonda = new THREE.PerspectiveCamera(), recuo = new THREE.Vector3(), ponto = new THREE.Vector3();
+const QUADRO = { x: 0.78, y0: -0.3, y1: 0.68 }; // a parte da tela livre do botão de baixo e do topo
+function caberOsDois(olha, cam, peixe) {
+  const eu = pescador.raiz.position;
+  recuo.subVectors(cam, olha); const d0 = recuo.length(), a0 = Math.atan2(recuo.y, recuo.z);
+  sonda.fov = camera.fov; sonda.aspect = camera.aspect; sonda.updateProjectionMatrix();
+  const meio = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  let d = d0, a = a0;
+  for (let i = 0; i < 14; i++) {
+    sonda.position.set(olha.x, olha.y + Math.sin(a) * d, olha.z + Math.cos(a) * d); sonda.lookAt(olha); sonda.updateMatrixWorld(true);
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const [x, y, z] of [[eu.x, eu.y, eu.z], [eu.x, eu.y + 2.2, eu.z], [peixe.x, 0, peixe.z]]) {
+      ponto.set(x, y, z).project(sonda); x0 = Math.min(x0, ponto.x); x1 = Math.max(x1, ponto.x); y0 = Math.min(y0, ponto.y); y1 = Math.max(y1, ponto.y);
+    }
+    const k = Math.max((x1 - x0) / (2 * QUADRO.x), (y1 - y0) / (QUADRO.y1 - QUADRO.y0));
+    const junta = Math.min(1, (d / d0 - 1) * 2), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - (QUADRO.y0 + QUADRO.y1) / 2; // quanto mais afastada, mais centraliza os dois
+    let dx = x1 > QUADRO.x ? (x0 < -QUADRO.x ? cx : x1 - QUADRO.x) : x0 < -QUADRO.x ? x0 + QUADRO.x : 0;
+    let dy = y1 > QUADRO.y1 ? (y0 < QUADRO.y0 ? cy : y1 - QUADRO.y1) : y0 < QUADRO.y0 ? y0 - QUADRO.y0 : 0;
+    dx += (cx - dx) * junta; dy += (cy - dy) * junta;
+    if (k <= 1.002 && Math.abs(dx) + Math.abs(dy) < 0.004) break;
+    olha.x += dx * meio * camera.aspect * d * 0.9; olha.z -= dy * meio * d / Math.sin(a) * 0.9;
+    if (k > 1) { d = Math.min(d0 * 3.2, d * (1 + (k - 1) * 0.8)); a = Math.min(0.9, a0 + (d / d0 - 1) * 0.6); } // ao afastar, sobe um pouco: árvore na frente não esconde
+  }
+  cam.set(olha.x, olha.y + Math.sin(a) * d, olha.z + Math.cos(a) * d);
+}
 addEventListener('resize', ajustar);
 ajustar();
 
@@ -1244,6 +1270,7 @@ function passo(dt) {
     const [x_, z_] = VISTA_CAPA[estado.regiao] || VISTA_CAPA.outra;
     olharAlvo.set(pe.x + 0.95, 1.98, pe.z); camAlvo.set(olharAlvo.x + (x_ - 0.95) * 1.133, 1.549, olharAlvo.z + z_ * 1.133);
   } else if (!perto) conterVista(olharAlvo, camAlvo.y);
+  if (!perto && (naAcao || fase === 'espera')) caberOsDois(olharAlvo, camAlvo, fase === 'briga' ? pos : alvo);
   // acelera e freia, em vez de arrancar; com o dedo na tela, responde na hora
   const calma = !camPronta ? 0 : dedos.size && gesto?.andou ? (fase === 'livre' ? 0 : 0.09) : fase === 'livre' && impulso.lengthSq() > 0.01 ? 0 : tempo < suaveAte ? 1.15 : fase === 'puxando' || fase === 'resultado' ? 0.7 : fase === 'livre' ? 0.36 : 0.45;
   if (chegando && !camPronta) { // chegou numa região: abre a vista a partir do pescador
