@@ -918,7 +918,7 @@ const acharPonto = (e) => {
 const caixaLoja = new THREE.Sphere();
 function naLoja(e) { acharPonto(e); const a = armazem(mapa); caixaLoja.center.set(a.x, 1.3, a.z); caixaLoja.radius = 1.9; return raio.ray.intersectsSphere(caixaLoja); }
 function irALoja() {
-  const a = armazem(mapa), entra = () => { praAgua.set(a.x - pe.x, 0, a.z - pe.z).normalize(); pescador.acenar(); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.loja(true); }, 450); };
+  const a = armazem(mapa), entra = () => { praAgua.set(a.x - pe.x, 0, a.z - pe.z).normalize(); setTimeout(() => { if (fase === 'livre' && !ui.aberta()) ui.loja(true); }, 450); };
   vibrar('leve'); if (Math.hypot(a.porta.x - pe.x, a.porta.z - pe.z) < 1.2) return entra();
   if (!irPara(a.porta.x, a.porta.z, entra)) ui.dizer('Não dá para chegar ao armazém daqui.');
 }
@@ -991,7 +991,7 @@ tela.addEventListener('pointerdown', (e) => {
   if (fase !== 'livre') return;
   const h = acharPonto(e);
   if (emCima || naLoja(e)) { /* decide ao soltar */ }
-  else if (raio.intersectObject(pescador.raiz, true).length) { varaGuardada = !varaGuardada; pescador.acenar(); vibrar('leve'); som.toque(); gesto.andou = true; ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
+  else if (raio.intersectObject(pescador.raiz, true).length) { varaGuardada = !varaGuardada; vibrar('leve'); som.toque(); gesto.andou = true; ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
   else if (h && mapa.d(h.x, h.z) > 0.1 && !naDoca(mapa, h.x, h.z, 0)) { gesto.mira = true; gesto.h = h; }
 });
 tela.addEventListener('pointermove', (e) => {
@@ -1287,7 +1287,7 @@ function passo(dt) {
     if (k < 1 && k > 0.12 && Math.random() < dt * 8) fx.onda(origem.clone().setY(NIVEL_AGUA), 0.5 + Math.random() * 0.7, 1.2);
     if (!achado && peixe.raridade >= 3 && k >= 1 && Math.random() < dt * 7) fx.respingo(noCorpo(Math.random()), 1, 0.35, '#ffe08a');
     if (k >= 1 && tf - dt < RETIRADA) { vibrar('leve'); if (achado) ui.trofeu(achado.nome, achado.texto); else ui.trofeu(peixe.nome, `${peso.toFixed(peso < 1 ? 2 : 1).replace('.', ',')} kg`); }
-    if (!achado && tf > 2.3 && tf - dt <= 2.3) { pescador.acenar(); vibrar('leve'); }
+    if (!achado && tf > 2.3 && tf - dt <= 2.3) vibrar('leve');
     if (achado ? tf > 4.2 : tf > POSE) (achado ? guardarAchado : capturar)();
   }
 

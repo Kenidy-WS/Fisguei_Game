@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.25.6';
+export const VERSAO = '0.25.7';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);

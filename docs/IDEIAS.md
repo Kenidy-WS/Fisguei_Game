@@ -384,11 +384,12 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (01:06) Em cima, a casa ficava sem telhado e sem parede (print) | 0.25.5: na varanda a casa fica inteira, com câmera de frente; porta do quarto aberta |
 
 ## 27/12 (testes das contas)
-- [ ] Rancho um pouco mais alto, largo e maior.
-- [ ] Mãos: movimento estranho ao guardar a vara ou pegar o peixe; sem vara, não ficar na pose de segurar.
+- [x] Rancho um pouco mais alto, largo e maior; telhado virado, sem atravessar o boneco (0.25.7).
+- [x] (0.25.7) Mãos: movimento estranho ao guardar a vara ou pegar o peixe; sem vara, não ficar na pose de segurar.
 - [x] Tutorial: nome, aparência e depois o primeiro peixe; passo à vista (1 de 2), objetivo na tela e fechamento claro (0.25.6).
 - [x] Tutorial: explicar o arco da força da linha (0.25.6).
 - [x] Filtro de palavrão na hora de escolher o nome (0.25.6).
 - [x] Código de amigo também na Conta; "Sair ou trocar de conta" dentro da Conta (0.25.6).
 - [x] Campos de texto: cursor piscando e edição no meio do texto (0.25.6).
 - [ ] Entrada ainda trava ao tocar na placa "pescar" (giro da câmera).
+- [x] (10:23) Painel de digitar subia demais com o teclado (0.25.7).

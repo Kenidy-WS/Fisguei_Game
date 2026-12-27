@@ -58,6 +58,7 @@ struct JogoView: UIViewRepresentable {
         web.backgroundColor = UIColor(red: 0.79, green: 0.63, blue: 0.66, alpha: 1)
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
+        web.scrollView.delegate = context.coordinator
         web.allowsLinkPreview = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
 
@@ -72,7 +73,12 @@ struct JogoView: UIViewRepresentable {
 }
 
 /// Recebe os pedidos do jogo: vibrar e salvar o progresso.
-final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScrollViewDelegate {
+    /// Ao abrir o teclado o iPhone empurra a página inteira para cima. O jogo já posiciona o campo, então a página fica parada.
+    func scrollViewDidScroll(_ lista: UIScrollView) {
+        if lista.contentOffset != .zero { lista.contentOffset = .zero }
+    }
+
     static let chave = "progresso"
     static let chaveNuvem = "nuvem"
 

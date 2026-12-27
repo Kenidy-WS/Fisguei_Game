@@ -209,7 +209,7 @@ function montar(id, festa) {
 
   // ----- utilidades de plantio -----
   const A = armazem(mapa);
-  const reservas = id === 'jauru' ? [[RANCHO.x - 0.8, RANCHO.z + 1.8, 7]] : []; // o que já tem dono: a mata não nasce em cima
+  const reservas = id === 'jauru' ? [[RANCHO.x - 0.9, RANCHO.z + 2.1, 8]] : []; // o que já tem dono: a mata não nasce em cima
   const livre = (x, z, folga = 0.8) => !reservas.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) && !(id === 'jauru' && noTerreiro(x, z)) && mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8) && Math.hypot(x - A.x, z - A.z) > 2.6 + Math.min(1.2, folga) && Math.hypot(x - A.porta.x, z - A.porta.z) > 1.5;
   /** Espalha n objetos em terra, numa caixa. */
   const espalhar = (n, fn, { x0 = -11, x1 = 11, z0 = -20, z1 = 14, folga = 0.9, max = 99, espaco = 0 } = {}) => {

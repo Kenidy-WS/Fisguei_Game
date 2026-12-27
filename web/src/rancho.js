@@ -12,10 +12,11 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 export const RANCHO = { x: 19, z: -4.6 };
 const GIRO = 0.7, C = Math.cos(GIRO), S = Math.sin(GIRO);
 /** Do desenho do rancho para o mapa, e de volta. */
-const noMapa = (x, z) => [RANCHO.x + x * C + z * S, RANCHO.z - x * S + z * C];
-const noRancho = (x, z) => { const i = x - RANCHO.x, k = z - RANCHO.z; return [i * C - k * S, i * S + k * C]; };
+const K = 1.15; // tamanho do rancho: o desenho abaixo é na escala 1
+const noMapa = (x, z) => [RANCHO.x + (x * C + z * S) * K, RANCHO.z - (x * S - z * C) * K];
+const noRancho = (x, z) => { const i = x - RANCHO.x, k = z - RANCHO.z; return [(i * C - k * S) / K, (i * S + k * C) / K]; };
 /** Terreiro limpo: nada é plantado aqui dentro. */
-export const noTerreiro = (x, z) => ((x - RANCHO.x + 0.8) / 7.2) ** 2 + ((z - RANCHO.z - 1.8) / 6.8) ** 2 < 1; // vai até perto do rio
+export const noTerreiro = (x, z) => ((x - RANCHO.x + 0.8 * K) / (7.2 * K)) ** 2 + ((z - RANCHO.z - 1.8 * K) / (6.8 * K)) ** 2 < 1; // vai até perto do rio
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const MADEIRA = ['#a96f3c', '#b67e47', '#97602f', '#ad7440', '#8f5a30', '#bb8650'], RIPA = ['#c99257', '#bc8449', '#d29d62', '#b97f45'], ESCURA = '#5b3b25', CAIBRO = '#6a4329', CAL = '#e6dac0', POSTE = ['#7a5233', '#6d482d', '#85593a'];
@@ -46,7 +47,7 @@ export function criarRancho() {
   const baixo = [], alto = [], piso = [], frente = [], solidos = [], cor = new THREE.Color(), barro = new THREE.Color('#b9825a');
   let destino = baixo, q_ = 7;
   const sorte = () => (q_ = (q_ * 16807) % 2147483647) / 2147483647, um = (l) => l[Math.floor(sorte() * l.length)], mais = (v) => (sorte() - 0.5) * 2 * v;
-  const bate = (x, z, r) => solidos.push([...noMapa(x, z), r]);
+  const bate = (x, z, r) => solidos.push([...noMapa(x, z), r * K]);
   const muro = (x0, z0, x1, z1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3)); for (let i = 0; i <= n; i++) bate(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n, 0.08); };
 
   /** Coordenadas do veio: a fibra corre no sentido mais comprido da peça. O que não é madeira olha para o canto branco. */
@@ -159,7 +160,7 @@ export function criarRancho() {
 
   // ----- andar de cima: piso, quartos de tábua em pé, varanda só na frente, telhado -----
   destino = piso; // o que fica quando ele sobe: chão, guarda-corpo e o que está no piso
-  const PISO = 2.46, Z_PORTAS = 0.65, CUME = -0.35, teto = (z) => 5.02 - Math.abs(z - CUME) * 0.21;
+  const PISO = 2.46, Z_PORTAS = 0.65, teto = (z) => 4.55 + (z + 2.1) * 0.2; // uma água só: alta na varanda, caindo para os fundos
   // o piso tem o vão da escada
   for (const [x0, x1, z0, z1] of [[-2.55, 1.45, -2.25, 2.25], [1.45, 2.55, -2.25, -0.75], [1.45, 2.55, 0.62, 2.25]]) macia(x1 - x0, 0.17, z1 - z0, '#7b4f30', (x0 + x1) / 2, PISO, (z0 + z1) / 2, 0, 0, 0, 0.04);
   for (let x = -2.3; x <= 2.35; x += 0.46) for (const [z0, z1] of x > 1.45 ? [[-2.27, -0.75], [0.62, 2.27]] : [[-2.27, 2.27]]) macia(0.1, 0.11, z1 - z0, CAIBRO, x, PISO - 0.12, (z0 + z1) / 2); // barrotes aparentes
@@ -216,16 +217,15 @@ export function criarRancho() {
   macia(0.75, 0.42, 0.42, '#b98a5c', 1.85, PISO + 0.3, -1.6); macia(0.85, 0.16, 1.5, '#d9603f', -1.35, PISO + 0.17, -1.2, 0, 0, 0, 0.07); macia(0.6, 0.13, 0.32, '#f1ece0', -1.35, PISO + 0.3, -1.75, 0, 0, 0, 0.06);
   destino = alto;
   // telhado de fibrocimento ondulado, com beiral largo e a estrutura à vista
-  for (const [z0, z1] of [[-2.75, CUME], [CUME, 2.75]]) {
-    const L = z1 - z0, larg = 6.0, g = new THREE.PlaneGeometry(larg, L, 108, 8); g.rotateX(-Math.PI / 2);
+  {
+    const z0 = -2.75, z1 = 2.75, L = z1 - z0, larg = 6.0, g = new THREE.PlaneGeometry(larg, L, 108, 16); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + (z0 + z1) / 2; const ponta = Math.abs(z - (z0 < CUME - 1 ? z0 : z1)) < 0.01 ? Math.sin(x * 2.1) * 0.035 : 0; p.setXYZ(i, x, teto(z) + 0.09 + Math.sin((x * 2 * Math.PI) / 0.223) * 0.033, z + ponta); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + (z0 + z1) / 2; const ponta = Math.abs(z - z0) < 0.01 || Math.abs(z - z1) < 0.01 ? Math.sin(x * 2.1) * 0.035 : 0; p.setXYZ(i, x, teto(z) + 0.09 + Math.sin((x * 2 * Math.PI) / 0.223) * 0.033, z + ponta); }
     g.computeVertexNormals(); peca(g, '#c3b39b', null, null, null, { grao: 0.08 });
     const col = g.attributes.color; for (let i = 0; i < p.count; i++) if (Math.sin(p.getX(i) * 3.1 + 2) * Math.sin(p.getZ(i) * 1.7) > 0.45) col.setXYZ(i, col.getX(i) * 0.86, col.getY(i) * 0.83, col.getZ(i) * 0.8); // manchas do tempo
   }
-  tora(V(-3.02, teto(CUME) + 0.13, CUME), V(3.02, teto(CUME) + 0.13, CUME), 0.085, 0.085, '#a4937b', 0.05);
-  for (const z of [-2.1, -1.2, CUME, 0.65, 1.45, 2.16]) macia(5.55, 0.11, 0.09, CAIBRO, 0, teto(z) - 0.03, z); // terças
-  for (const x of [-2.42, -0.85, 0.85, 2.42]) for (const [a, b] of [[-2.65, CUME], [CUME, 2.65]]) tora(V(x, teto(a) - 0.1, a), V(x, teto(b) - 0.1, b), 0.05, 0.05, CAIBRO, 0.04);
+  for (const z of [-2.1, -1.2, -0.35, 0.65, 1.45, 2.16]) macia(5.55, 0.11, 0.09, CAIBRO, 0, teto(z) - 0.03, z); // terças
+  for (const x of [-2.42, -0.85, 0.85, 2.42]) for (const [a, b] of [[-2.65, 2.65]]) tora(V(x, teto(a) - 0.1, a), V(x, teto(b) - 0.1, b), 0.05, 0.05, CAIBRO, 0.04);
   for (const x of [-2.42, -0.85, 0.85, 2.42]) { const h = teto(2.16) - 0.1; for (const dx of [-0.34, 0.34]) if (Math.abs(x + dx) < 2.5) tora(V(x, h - 0.36, 2.16), V(x + dx, h, 2.16), 0.035, 0.035, CAIBRO, 0.03); }
   for (let x = -2.7; x <= 2.75; x += 0.54) for (const z of [-2.66, 2.66]) macia(0.07, 0.09, 0.22, ESCURA, x, teto(z) - 0.01, z, z > 0 ? 0.2 : -0.2);
   destino = piso;
@@ -305,7 +305,7 @@ export function criarRancho() {
 
   for (let i = 0; i < 4; i++) cil(0.052, 0.052, 0.008, '#d9ad6e', 3.601, 0.12 + i * 0.15, -1.545, Math.PI / 2, 0, 0, 10);
   // cada malha sai já no lugar do mapa: a esfera que o corte de visão e as sombras usam é a do mundo
-  const malha = (lista, mat) => { const g = mergeGeometries(lista).rotateY(GIRO).translate(RANCHO.x, 0, RANCHO.z), m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.computeBoundingSphere(); grupo.add(m); return m; };
+  const malha = (lista, mat) => { const g = mergeGeometries(lista).scale(K, K, K).rotateY(GIRO).translate(RANCHO.x, 0, RANCHO.z), m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.computeBoundingSphere(); grupo.add(m); return m; };
   const mBaixo = malha(baixo, material), mFrente = malha(frente, topo), mPiso = malha(piso, topo.clone()), mAlto = malha(alto, topo.clone());
   const some = (m, v, dt) => { // desaparece aos poucos
     const a = (m.userData.a || 0) + ((v ? 1 : 0) - (m.userData.a || 0)) * Math.min(1, dt * 7); m.userData.a = a;
@@ -313,7 +313,7 @@ export function criarRancho() {
     if (t.transparent !== meio) { t.transparent = meio; t.needsUpdate = true; } t.opacity = 1 - a; t.depthWrite = !meio;
   };
   // ----- subir: do pé da escada à varanda, passando pelo quarto -----
-  const EM_CIMA = PISO + 0.09, CHAO = 0.02, ponto = (x, z, y) => [...noMapa(x, z), y];
+  const EM_CIMA = (PISO + 0.09) * K, CHAO = 0.02, ponto = (x, z, y) => [...noMapa(x, z), y];
   const PE = [1.9, 1.4], VARANDA = [ponto(1.9, -1.15, EM_CIMA), ponto(1.15, -1.15, EM_CIMA), ponto(1.15, 1.4, EM_CIMA)];
 
   return {
@@ -332,13 +332,13 @@ export function criarRancho() {
     toqueNaVaranda(o, d) {
       const n = [S, C], p = noMapa(0, 1.55), k = d.x * n[0] + d.z * n[1]; if (Math.abs(k) < 1e-4) return null;
       const u = ((p[0] - o.x) * n[0] + (p[1] - o.z) * n[1]) / k, y = o.y + d.y * u, [i] = noRancho(o.x + d.x * u, o.z + d.z * u);
-      return u > 0 && i > -2.6 && i < 2.6 && y > EM_CIMA - 0.5 && y < EM_CIMA + 2.2 ? ponto(Math.max(-2.1, Math.min(2.1, i)), 1.55, EM_CIMA) : null;
+      return u > 0 && i > -2.6 && i < 2.6 && y > EM_CIMA - 0.5 && y < EM_CIMA + 2.4 ? ponto(Math.max(-2.1, Math.min(2.1, i)), 1.55, EM_CIMA) : null;
     },
     /** A cadeira da varanda: onde ele senta, para onde olha e de onde a câmera o vê, abaixo do beiral. */
     assento: ponto(0, 1.55, EM_CIMA), frente: Math.atan2(-C, S),
     vista(aspecto, fov, olho, mira) {
-      const d = Math.max(9.5, 3.5 / (Math.tan((fov * Math.PI) / 360) * aspecto)), g = GIRO - 0.2, [x, z] = noMapa(0, 1.5);
-      mira.set(x, 2.7, z); olho.set(x + Math.sin(g) * d, 2.7 + d * 0.09, z + Math.cos(g) * d);
+      const d = Math.max(9.5, 3.5 / (Math.tan((fov * Math.PI) / 360) * aspecto)) * K, g = GIRO - 0.2, [x, z] = noMapa(0, 1.5), h = EM_CIMA + 0.35;
+      mira.set(x, h, z); olho.set(x + Math.sin(g) * d, h + d * 0.09, z + Math.cos(g) * d);
     },
     /** modo: '' de fora, 'dentro' no térreo, 'cima' no andar de cima: o que está por cima dele sai da frente. */
     cortar(modo, dt = 1) { some(mAlto, !!modo, dt); some(mPiso, modo === 'dentro', dt); some(mFrente, modo === 'dentro', dt); },

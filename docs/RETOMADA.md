@@ -1,11 +1,13 @@
 # Retomada
 
-Atualizado em 27/12/2026, na 0.25.6.
+Atualizado em 27/12/2026, na 0.25.7.
 
 ## Onde paramos
+**0.25.7: rancho e mãos.** Rancho do Jauru 15% maior, telhado de uma água, alto na varanda (leitura do pedido "girar 180 graus"; conferir com ele). Sem a vara os braços descem ao lado do corpo (sentado, vão para o colo) e o aceno saiu. O app mantém a página parada quando o teclado abre. Testado no navegador; **não testado no iPhone** (o teclado só dá para provar lá).
+
 **0.25.6: relatos dos testes das contas (27/12).** Tutorial: nome, aparência e primeiro peixe, faixa "Tutorial · passo 1/2 de 2", dica do arco da linha e tela "Tutorial concluído". Filtro de palavrão no nome (`web/src/palavrao.js`, espelho da lista de `0005`). Conta com código de amigo e "Sair ou trocar de conta". Campos de texto: cursor e edição (`isTextInteractionEnabled` ligado) e o cartão sobe enquanto se digita. Testado no navegador; **não testado no iPhone** (cursor, colar e teclado só dá para provar lá).
 
-**Falta:** mãos sem a vara, rancho maior e a travada ao tocar na placa.
+**Falta:** a travada ao tocar na placa.
 
 **0.25.5: varanda com a casa inteira** (câmera de frente, sem cortar telhado nem parede). Testado no navegador; **não testado no iPhone**.
 
@@ -22,7 +24,7 @@ Atualizado em 27/12/2026, na 0.25.6.
 **Testado no navegador:** telas (110 toques), amigos com conta falsa e ponta a ponta com dois aparelhos, banco (91 conferências), junção de progresso, relógio, pesca automática em Jauru, tutorial de conta nova, desenhos por segundo. **Não testado:** iPhone. A lista está em `TESTES.md`.
 
 ## Próximo passo
-1. Kenidy testa a 0.25.6. Depois: mãos e rancho; em seguida, a travada da entrada.
+1. Kenidy testa a 0.25.7. Depois: a travada da entrada.
 2. **Proposta feita a ele em 26/12, aguardando resposta:** parar features novas, corrigir bugs, fechar os logins e abrir o teste externo (`ROADMAP.md`, seção 2).
 
 **Barco: adiado por ele** (26/12, 22:02).
