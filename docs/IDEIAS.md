@@ -332,3 +332,4 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | 26/12 21:04: melhorar os minimapas de cada mapa (lavados, sem vida, esquisitos), principalmente o mapa ampliado | protótipo antes e depois a fazer (ramo `visual`) |
 | 26/12 21:05: placa grande de madeira com dois pilares, tábua reta nas pontas com arco no meio, escrita "Recanto do Guerreiro" (nome do rancho); o nome também no minimapa, no local do rancho. Protótipo antes da versão final | protótipo a fazer |
 | 26/12 21:07: nos acessórios, óculos escuros e óculos polarizado parecem o mesmo item | duas saídas no protótipo, a escolher |
+| 26/12 21:18: protótipo da placa e dos minimapas aprovado; os nomes no minimapa, em cartão, ocupam espaço e tampam o mapa: melhorar | nomes só com contorno (ou só o ponto) no protótipo; falta escolher vista real ou desenhado |
