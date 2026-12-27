@@ -181,7 +181,7 @@ export function criarRancho() {
     for (const z of [-2.06, Z_PORTAS]) macia(0.14, teto(z) - PISO, 0.14, '#6e4527', x, (PISO + teto(z)) / 2 - 0.05, z); }
   const JAN = [-1.05, -0.05, 3.2, 4.15]; // z de, z até, y de, y até
   for (const x of [-2.4, 2.4]) tabuas('z', x, -2.05, Z_PORTAS, (z) => teto(z) - 0.07, [JAN]);
-  tabuas('x', Z_PORTAS, -2.4, 2.4, () => teto(Z_PORTAS) - 0.07);
+  tabuas('x', Z_PORTAS, -2.4, 2.4, () => teto(Z_PORTAS) - 0.07, [[0.66, 1.64, PISO, PISO + 1.9]]);
   tabuas('z', 0, -2.0, Z_PORTAS, (z) => teto(z) - 0.2); // parede entre os dois quartos
   // as duas janelas, de seis vidros, uma em cada lateral
   for (const lado of [-1, 1]) {
@@ -193,7 +193,10 @@ export function criarRancho() {
     macia(0.16, 0.09, 1.2, ESCURA, x + lado * 0.06, JAN[2] - 0.06, z);
   }
   // as portas dos dois quartos, voltadas para a varanda
-  for (const x of [-1.15, 1.15]) {
+  macia(0.07, 1.72, 0.92, '#a06a40', 1.66, PISO + 0.95, Z_PORTAS - 0.42); // a da direita fica aberta, para dentro
+  for (const x of [1.15]) for (const d of [-0.5, 0.5]) macia(0.09, 1.86, 0.12, ESCURA, x + d, PISO + 1.0, Z_PORTAS + 0.08);
+  macia(1.1, 0.09, 0.12, ESCURA, 1.15, PISO + 1.94, Z_PORTAS + 0.08);
+  for (const x of [-1.15]) {
     macia(0.92, 1.72, 0.07, '#a06a40', x, PISO + 0.95, Z_PORTAS + 0.07);
     for (let k = -0.3; k <= 0.31; k += 0.2) cx(0.17, 1.6, 0.02, um(['#b98249', '#ae8058', '#a5764f']), x + k, PISO + 0.93, Z_PORTAS + 0.115);
     for (const d of [-0.5, 0.5]) macia(0.09, 1.86, 0.12, ESCURA, x + d, PISO + 1.0, Z_PORTAS + 0.08); macia(1.1, 0.09, 0.12, ESCURA, x, PISO + 1.94, Z_PORTAS + 0.08);
@@ -322,9 +325,15 @@ export function criarRancho() {
     peDaEscada: noMapa(...PE),
     subida: () => [ponto(1.9, 1.05, CHAO + 0.2), ...VARANDA],
     descida: () => [...VARANDA.slice(0, 2).reverse(), ponto(1.9, 1.05, CHAO + 0.2), ponto(...PE, CHAO)],
-    /** O ponto pedido está na varanda? Devolve o caminho até ele, ou null. */
-    naVaranda(x, z) { const [i, k] = noRancho(x, z); return i > -2.7 && i < 2.7 && k > 0.4 && k < 2.8 ? ponto(Math.max(-2.1, Math.min(2.1, i)), Math.max(1.0, Math.min(1.85, k)), EM_CIMA) : null; },
     altura: EM_CIMA,
+    /** Já saiu do quarto para a varanda? Aí a casa fica inteira e a câmera vem para a frente. */
+    naFrente(x, z) { return noRancho(x, z)[1] > 0.8; },
+    /** Toque visto de frente: o ponto da varanda na direção do dedo, ou null se foi fora dela. */
+    toqueNaVaranda(o, d) {
+      const n = [S, C], p = noMapa(0, 1.55), k = d.x * n[0] + d.z * n[1]; if (Math.abs(k) < 1e-4) return null;
+      const u = ((p[0] - o.x) * n[0] + (p[1] - o.z) * n[1]) / k, y = o.y + d.y * u, [i] = noRancho(o.x + d.x * u, o.z + d.z * u);
+      return u > 0 && i > -2.6 && i < 2.6 && y > EM_CIMA - 0.5 && y < EM_CIMA + 2.2 ? ponto(Math.max(-2.1, Math.min(2.1, i)), 1.55, EM_CIMA) : null;
+    },
     /** A cadeira da varanda: onde ele senta, para onde olha e de onde a câmera o vê, abaixo do beiral. */
     assento: ponto(0, 1.55, EM_CIMA), frente: Math.atan2(-C, S),
     vista(aspecto, fov, olho, mira) {

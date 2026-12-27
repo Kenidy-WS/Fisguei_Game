@@ -246,14 +246,14 @@ function andarEmCima(e) {
   if (naEscada()) return;
   if (olhando) return levantar();
   raio.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-  const v = raio.ray.intersectPlane(planoCima.set(planoCima.normal.set(0, 1, 0), -mundo.rancho.altura), new THREE.Vector3()), p = v && mundo.rancho.naVaranda(v.x, v.z);
+  const p = naVaranda() && mundo.rancho.toqueNaVaranda(raio.ray.origin, raio.ray.direction);
   if (p) { seguir([p], null); vibrar('leve'); return; }
   const h = acharPonto(e); if (!h) return;
   if (naLoja(e)) return irALoja();
   const chao = mapa.d(h.x, h.z) < -0.3 || naDoca(mapa, h.x, h.z, 0);
   vibrar('leve'); descerEscada(chao ? () => irPara(h.x, h.z) : null);
 }
-const planoCima = new THREE.Plane();
+const naVaranda = () => emCima && chaoY > 2.4 && !!mundo.rancho?.naFrente(pe.x, pe.z); // lá em cima e fora do quarto
 function irPara(x, z, acao = null) {
   if (emCima) { levantar(); if (!naEscada()) descerEscada(() => irPara(x, z, acao)); return true; }
   const r = caminho.rota(pe, { x, z });
@@ -1001,7 +1001,7 @@ tela.addEventListener('pointermove', (e) => {
     // começou na água ao alcance da linha: arrastar é mirar. No chão, ou longe demais, é passear
     if (!gesto.andou && gesto.mira && fase === 'livre' && mirar()) { gesto.arrastou = andado; return; }
   }
-  if (olhando) return;
+  if (naVaranda()) return;
   if (!gesto.andou && fase === 'livre') { passeio.x += olhar.x - olharAlvo.x; passeio.z += olhar.z - olharAlvo.z; } // pega a câmera de onde ela está, sem tranco
   gesto.andou = true; gesto.mira = false; voltando = false;
   // o chão acompanha o dedo, na mesma velocidade
@@ -1340,7 +1340,7 @@ function passo(dt) {
     olharAlvo.set(pe.x + 0.95, 1.98, pe.z); camAlvo.set(olharAlvo.x + (x_ - 0.95) * 1.133, 1.549, olharAlvo.z + z_ * 1.133);
   } else if (!perto) conterVista(olharAlvo, camAlvo.y);
   if (!perto && (naAcao || fase === 'espera')) caberOsDois(olharAlvo, camAlvo, fase === 'briga' ? pos : alvo);
-  if (olhando) mundo.rancho.vista(camera.aspect, camera.fov, camAlvo, olharAlvo);
+  if (naVaranda() && !naCapa && !provando && fase === 'livre') mundo.rancho.vista(camera.aspect, camera.fov, camAlvo, olharAlvo);
   // acelera e freia, em vez de arrancar; com o dedo na tela, responde na hora
   const calma = !camPronta ? 0 : dedos.size && gesto?.andou ? (fase === 'livre' ? 0 : 0.09) : fase === 'livre' && impulso.lengthSq() > 0.01 ? 0 : tempo < suaveAte ? 1.15 : fase === 'puxando' || fase === 'resultado' ? 0.7 : fase === 'livre' ? 0.36 : 0.45;
   if (chegando && !camPronta) { // chegou numa região: abre a vista a partir do pescador
@@ -1382,7 +1382,7 @@ function passo(dt) {
     gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
   }
   { const casa = mundo.rancho, ve = casa && fase !== 'resultado' && !naCapa, dentro = !!ve && casa.dentro(pe.x, pe.z);
-    casa?.cortar(dentro && !olhando ? (emCima && chaoY > 2 ? 'cima' : 'dentro') : '', dt);
+    casa?.cortar(dentro && !naVaranda() ? (emCima && chaoY > 2 ? 'cima' : 'dentro') : '', dt);
     const pode = dentro && fase === 'livre' && !provando && !naEscada();
     ui.escada(!pode ? '' : olhando ? 'Levantar' : emCima ? 'Descer' : 'Subir', pode && emCima && !olhando); }
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
