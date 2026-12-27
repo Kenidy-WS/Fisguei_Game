@@ -10,7 +10,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | Data | Ideia | Quando |
 |---|---|---|
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
-| 27/12 | Torneio: pensar depois num sorteio semanal de mapa que valha para todos os níveis | a discutir; hoje é fixo no Lago da Fazenda |
+| 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
 | 27/12 | Ajustes visuais (ele vai detalhar) | depois do beta externo |
 | 27/12 | Compras dentro do jogo, com validação no servidor | a desenvolver; `ROADMAP.md`, seção 8 |

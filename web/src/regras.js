@@ -231,12 +231,15 @@ export const TITULOS_MAESTRIA = [
 // ---------- torneio da semana: marcas de peso (sem jogadores inventados; com nomes reais só quando o servidor conduzir) ----------
 export const MARCAS_TORNEIO = [{ nome: 'Ouro', parte: 0.76 }, { nome: 'Prata', parte: 0.58 }, { nome: 'Bronze', parte: 0.4 }];
 export const PREMIO_TORNEIO = [500, 300, 180, 40]; // ouro, prata, bronze e participação
+/** O torneio abre ao alcançar o terceiro mapa. O sorteio da semana é entre os três primeiros, o mesmo para todos (27/12). */
+export const MAPAS_TORNEIO = REGIOES.slice(0, 3);
+export const ENTRADA_TORNEIO = MAPAS_TORNEIO.at(-1);
 /** Maior peixe da semana, numa região só. As marcas cabem no que o jogador já alcança. */
 export function torneio(estado) {
-  const s = numeroDaSemana(), r = REGIOES[0]; // mapa fixo, o único aberto para todos: sorteio por nível separava os jogadores (27/12)
-  const niv = estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel;
+  const s = numeroDaSemana(), r = MAPAS_TORNEIO[Math.floor(sorte(`torneio ${s}`) * MAPAS_TORNEIO.length)];
+  const niv = Math.max(ENTRADA_TORNEIO.nivel, estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel);
   const teto = Math.max(...PEIXES.filter((p) => p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max));
-  return { semana: s, regiao: r, marcas: MARCAS_TORNEIO.map((m) => ({ nome: m.nome, kg: +(teto * m.parte).toFixed(2) })), nivel: niv };
+  return { semana: s, regiao: r, liberado: estado.nivel >= ENTRADA_TORNEIO.nivel, marcas: MARCAS_TORNEIO.map((m) => ({ nome: m.nome, kg: +(teto * m.parte).toFixed(2) })), nivel: niv };
 }
 /** 1 ouro, 2 prata, 3 bronze, 4 participou, 0 ainda não pescou. */
 export function lugarPorPeso(T, kg) { if (!kg) return 0; const i = T.marcas.findIndex((m) => kg >= m.kg); return i < 0 ? 4 : i + 1; }

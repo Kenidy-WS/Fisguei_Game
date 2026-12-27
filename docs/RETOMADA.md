@@ -11,7 +11,7 @@ Versões anteriores: `historico/VERSOES.md`.
 1. Kenidy envia a 0.27.0 para a análise do teste externo (`PUBLICACAO.md`, "Beta externo").
 2. Depois: lag em telas e transições e ajustes visuais.
 
-**Torneio:** mapa fixo (Lago da Fazenda) para todos, decidido em 27/12; vai na build nova da 0.27.0.
+**Torneio:** libera no Pantanal; sorteio semanal entre os três primeiros mapas, igual para todos (decidido em 27/12).
 
 **Barco: adiado por ele** (26/12, 22:02).
 

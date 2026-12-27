@@ -57,7 +57,7 @@ export function criarProgresso(estado, salvar) {
       if (e.noite) c.noite = (c.noite || 0) + 1;
       if (e.doEvento) estado.evento.feito++;
       const d = numeroDoDia(); if (!estado.carimbos.dias.includes(d)) estado.carimbos.dias.push(d);
-      const t = estado.torneio, T = torneio(estado); if (T.regiao.id === e.regiao && e.kg > t.kg) { t.kg = +e.kg.toFixed(2); t.peixe = e.p.id; }
+      const t = estado.torneio, T = torneio(estado); if (T.liberado && T.regiao.id === e.regiao && e.kg > t.kg) { t.kg = +e.kg.toFixed(2); t.peixe = e.p.id; }
       lugarNoTorneio();
     }
     for (const m of estado.missoes.lista) if (MISSOES[m.tipo] && contaMissao(m, MISSOES[m.tipo], e)) prontos.push({ titulo: 'Missão cumprida', texto: m.texto });
