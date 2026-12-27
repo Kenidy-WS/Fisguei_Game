@@ -1,10 +1,12 @@
 # Ligar o Google e o e-mail
 
+**Feito em 26/12:** os dois estão ligados. Falta provar no iPhone. O texto abaixo fica como referência.
+
 O jogo pergunta ao servidor quais formas estão ligadas: o botão aparece sozinho, sem nova versão. O Google precisa também do identificador no código.
 
 ## Google
 1. console.cloud.google.com > criar o projeto "Fisguei".
-2. Google Auth Platform (tela de consentimento): nome **Fisguei**, público **Externo**, e-mail de contato. Depois **Publicar app**; em teste, só entram os e-mails cadastrados.
+2. Google Auth Platform (tela de consentimento): nome **Fisguei**, público **Externo**, e-mail de contato. Depois **Publicar app** (pede página inicial e política: `fisguei.pages.dev`).
 3. Clients > Create client > **iOS**, Bundle ID `app.fisguei`. Copiar o **Client ID** (termina em `.apps.googleusercontent.com`). É público e vai em `web/src/nuvem-config.js`, `ID_GOOGLE`.
 4. Supabase > Authentication > Sign In / Providers > **Google**: ligar e pôr o Client ID em **Client IDs**. Deixar "Skip nonce check" **desligado**: o app envia o nonce.
    Se o painel exigir "Client Secret", criar no Google outro cliente, tipo **Web**, e pôr os dois identificadores (o Web primeiro, separados por vírgula) com o segredo do Web. O segredo fica só no painel.

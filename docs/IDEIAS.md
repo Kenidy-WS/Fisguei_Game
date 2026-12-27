@@ -363,3 +363,15 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |
 | 23:43: juntar o ramo nuvem (login com Google) e enviar ao TestFlight | 0.25.1 |
 | 27/12 00:10: perguntou o que falta para o teste externo e se os termos são necessários já | respondido; aguardando o sim para Apagar conta e link de privacidade |
+
+## Pedidos ao Chat Nuvem, 26/12, 23:47
+| Ideia ou pedido | Situação |
+|---|---|
+| Páginas de termos e privacidade no GitHub, publicadas sozinhas no Cloudflare | feito: publica sozinho a partir de `site/` no `main` |
+| Tela de termos dentro do jogo, usando o mesmo texto do site (um lugar só para editar) | anotado, a fazer |
+| Documento com os limites dos planos gratuitos e quando subir | feito: `LIMITES.md` |
+
+## Pedido de 27/12, 00:13
+| Pedido | Situação |
+|---|---|
+| Excluir conta bem escondido, difícil de acontecer sem querer ou por outra pessoa com o celular; atualizar termos, linguagem profissional e neutra, só o necessário | 0.25.2 |

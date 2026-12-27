@@ -45,7 +45,7 @@ Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas c
 | Revogar o acesso da Apple ao apagar a conta | a fazer (11D em `NUVEM.md`) |
 | Conta obrigatória | A Apple pode questionar login exigido para jogar. Preparar a justificativa ou uma alternativa |
 | Entrar com Google | Se entrar, manter a opção da Apple ao lado |
-| Política de privacidade, termos de uso e página de suporte | no ar em https://fisguei.pages.dev (/privacidade, /termos); fonte em `site/`, publicação manual no projeto `fisguei` do Cloudflare Pages (editar o arquivo não atualiza o site sozinho). Falta pôr os links no Google e na App Store. Revisar com advogado e definir o nome do responsável antes da loja |
+| Política de privacidade, termos de uso e página de suporte | no ar em https://fisguei.pages.dev (/privacidade, /termos); fonte em `site/`, o projeto `fisguei` do Cloudflare Pages está ligado ao GitHub e publica sozinho quando uma mudança em `site/` chega ao `main`. Falta pôr os links no Google e na App Store. Revisar com advogado e definir o nome do responsável antes da loja |
 | Nome e marca | conferir nas lojas e no INPI |
 | Ficha da loja | descrição, palavras-chave, capturas, classificação etária e questionário de privacidade |
 | Conta para a revisão da Apple testar | a definir na 11D |

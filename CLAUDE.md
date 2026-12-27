@@ -5,7 +5,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 ## Antes de começar (todo chat novo)
 1. Ler `docs/RETOMADA.md` (onde paramos e o próximo passo).
 2. Ler `docs/PROJETO.md` (regras do jogo e decisões), `docs/IDEIAS.md` (pedidos) e `docs/ROADMAP.md`.
-3. Para envio à Apple, ler `docs/PUBLICACAO.md`.
+3. Para envio à Apple, ler `docs/PUBLICACAO.md`. Limites dos planos gratuitos: `docs/LIMITES.md`.
 4. Há três chats no projeto: **Jogo** (`main`), **Nuvem** (`nuvem`) e **Visual** (`visual`). Ler `docs/NUVEM.md` (divisão de arquivos, contrato e recados) e assinar os commits com `[Jogo]`, `[Nuvem]` ou `[Visual]`.
 5. Se `docs/RETOMADA.md` apontar uma decisão pendente do Kenidy, perguntar antes de implementar.
 6. `docs/historico/` é só consulta: não é regra atual. Testes pendentes no iPhone: `docs/TESTES.md`.
