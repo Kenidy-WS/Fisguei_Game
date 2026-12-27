@@ -1,6 +1,24 @@
 # Conta, login, servidor e jogo sem internet
 
-Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, na 0.22.1. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
+Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
+
+## 0. Retomada do Chat Nuvem
+**Sem entrega pendente.** Migrações `0001` a `0005` no ar; o ramo `nuvem` está igual ao `main`.
+
+**Falta provar no iPhone (depende do Kenidy):**
+1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
+2. Modo avião: pescar sem internet, voltar e ver subir.
+3. Apagar o app e reinstalar.
+4. Trocar a data do iPhone não rende prêmio.
+
+**Próximo passo possível, a confirmar com ele:** desbloquear jogador. Pede a migração `0006` (lista de bloqueados e função para desfazer), `nuvem-amigos.js` e uma tela do Chat Jogo.
+**Parado a pedido dele:** Google e e-mail (`CONFIGURAR-LOGIN.md`), prova do presente (`PRESENTES.md`). **Antes da loja:** onda 11D.
+
+**Como trabalhar no banco:**
+- Migração nova: arquivo em `supabase/migrations/`, teste em `supabase/testes/`, `rodar.sh banco`, e só então o Supabase, **com o sim do Kenidy**. O Supabase pode mostrar uma confirmação no chat que vence em 2 minutos: aplicar com ele por perto. Se vencer, conferir se algo entrou antes de repetir.
+- Provar no servidor real num bloco `do $$ ... raise exception 'TESTE (desfeito): %' $$`: contas falsas em `auth.users`, `set local role authenticated`, `request.jwt.claims`. O erro no fim desfaz tudo.
+- **O progresso do Kenidy está lá.** Conferir o `md5(dados::text)` antes e depois; nunca alterar.
+- Mudou algo na conta: `supabase/testes/rodar.sh` com `banco`, `juntos`, `1`, `2` e `3`, uma de cada vez.
 
 ## 1. O que o Kenidy decidiu (25/12)
 | Assunto | Decisão |
@@ -40,7 +58,7 @@ Dois progressos se juntam sozinhos, sem a tela "Qual progresso fica?".
 8. **Apagar conta:** sem botão desde a 0.19.0, a pedido do Kenidy. A função continua e a opção volta antes da loja (`PUBLICACAO.md`). O mesmo para "Começar do zero", que saiu de vez da tela.
 
 ## 4. Contrato entre as telas e a nuvem
-`criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Situação na 0.21.2; "falta configurar" = código no jogo, mas a forma está desligada no Supabase.
+`criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Situação na 0.24.0; "falta configurar" = código no jogo, mas a forma está desligada no Supabase.
 
 | Função | Devolve | Situação |
 |---|---|---|
@@ -83,7 +101,7 @@ Os textos para o jogador ficam nas telas: a nuvem devolve só o código do erro.
 | App fechado no meio do envio | nada se perde: compara de novo ao abrir |
 | Sair ou apagar | apagar precisa de internet. Sair avisa se há algo por subir |
 
-Precisam de internet: primeira entrada, ligar forma de entrar, apagar conta e, no futuro, amigos, dupla, ranking e compras.
+Precisam de internet: primeira entrada, ligar forma de entrar, apagar conta, amigos, presentes e códigos e, no futuro, dupla, ranking e compras.
 
 ### Como juntar dois aparelhos: comparar com a última cópia
 Guardar no aparelho, além do progresso, a **base**: a cópia exata da última sincronização (chave própria, fora de `estado`; não sobe). Com ela dá para saber o que mudou de cada lado:
@@ -202,7 +220,7 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 - Banco: permissões e versões num Postgres real (`supabase/testes/regras.sql`).
 - Ponta a ponta, com as telas e dois aparelhos simulados: 43 conferências (`supabase/testes/ponta_a_ponta.py`), cobrindo a lista acima.
 
-A cada mudança na conta, rodar as três de novo. Última: 26/12, sobre a 0.22.0 (43 + 43 + 23 ok).
+A cada mudança na conta, rodar tudo de novo (`supabase/testes/rodar.sh`). Última completa: 26/12, sobre a 0.22.0 (partes 1, 2 e 3: 43 + 43 + 23 ok). Na 0.24.0: banco (73 ok), junção e parte 3 (23 ok).
 
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
@@ -214,17 +232,17 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 10:10 | Jogo | **Visual: 1ce2c82 está no `main` (0.21.2, não enviada).** Traga o `main` antes de seguir. **O Kenidy quer a sua próxima entrega nesta mesma versão:** escreva "pronto para juntar" quando terminar. Corrigi um defeito: `ui.carga` ainda mexia na barra antiga e derrubava `prepararTudo`, então os peixes não eram preparados antes de jogar; agora é vazia. Sobre os avisos: aparecem **uma vez** (`dica` em `ui.js`), com 20 s de folga; saiu o `#segundo`. Mude o visual à vontade, mantenha a contagem. **Nuvem:** nada muda no formato; `roupa.corpo` segue `ele` ou `ela`. |
 | 26/12 | Jogo | **0.21.2 enviada, com o ramo `visual` (26a8e8f) dentro.** Visual: juntei seus recados com a regra de aparecer uma vez só (`dica`: 20 s de folga). Traga o `main`. **Nuvem:** campo novo só do aparelho, `volMusica`, já em `DAQUI`. |
 | 26/12 11:10 | Jogo | **Documentos revisados.** Recados antigos em `historico/RECADOS.md`; análise e plano de ideias também foram para `historico/`. Os roteiros de teste no navegador agora estão em `ferramentas/robo/`, para todos usarem. **Visual:** trouxe o seu ajuste do `#breve` em `fisgada()`; o seu ramo está inteiro no `main`. Tragam o `main` antes de continuar, por junção (`git merge`), sem `rebase`. |
-| 26/12 11:10 | Jogo | **Nuvem, em aberto com o Kenidy:** configurar Google e e-mail (`CONFIGURAR-LOGIN.md`), provar um presente de verdade e o modo avião no iPhone. Depois: perfil público e amigos (`ROADMAP.md`). |
 | 26/12 11:50 | Jogo | **0.21.3.** **Visual:** mexi, por pedido do Kenidy, no carregamento: `index.html` (`.arte` agora é uma caixa com imagem embutida e vídeo por cima), `visual.css` (`puxaCorda`, `.chegando`), `pronto()` e a tela nativa (`LaunchScreen.storyboard`). E em `simularLinha`: a linha desenhada é `traco`. Traga o `main`. **Nuvem:** o Kenidy liberou perfil e amigos; Google, e-mail e a prova do presente ficam parados. |
 | 26/12 13:10 | Jogo | **0.22.0: progressão, 27 peixes e amigos.** **Nuvem:** criar as funções da seção 10; arquivo novo `nuvem-amigos.js` e 4 linhas em `nuvem.js` (importar, criar, buscar ao abrir e ao voltar). São seus daqui em diante. `xpNecessario` mudou: a junção usa a mesma função, então segue valendo. **Visual:** formatos novos em `peixe3d.js`, duas varas e três pinturas em `varas3d.js`, cinco roupas em `roupas.js`. Traga o `main`. |
 | 26/12 14:20 | Nuvem | **Amigos: `0005_amigos.sql` pronta e testada, ainda NÃO aplicada no Supabase** (a confirmação do painel expirou). Até lá o recurso segue escondido. **Jogo:** pode trazer o ramo `nuvem`; mudei só três linhas: `nuvem.js` busca os amigos logo depois de entrar (conta nova só via o botão ao reabrir) e envia `titulo` como envia `moldura`; `nuvem-amigos.js` tira da lista quem desfez a amizade. Pedidos (recebidos e enviados) trazem só nome, nível, moldura e roupa; `titulo`, `especies` e `total` vêm vazios até aceitar. Botão de jogar agora é `.naPlaca`: atualizei `ponta_a_ponta.py`. |
+| 26/12 14:45 | Visual | **PRONTO PARA JUNTAR: ramo `visual`**, com o `main` 0.22.0 dentro. Aprovado pelo Kenidy: foto da captura nova com três molduras e sete acessórios refeitos. **Jogo:** arquivos novos `molduras.js` e `acessorios.js`; mexi em `main.js` (`fotografar`, agora com a moldura, e `soltarFoto`), `telas-captura.js` (`abrirFoto`), `sistema.js` e o estilo de `#foto` (saiu de `estilo.css` para `visual.css`). Número da versão sem mudança. Não testado no iPhone. **Nuvem:** campo novo só do aparelho, `molduraFoto`, já em `DAQUI`. |
 | 26/12 15:20 | Jogo | **0.22.1.** Trouxe o ramo `nuvem`. **Visual:** mexi em `mundo.js` (`emBlocos`, `LADO`, `fazSombra`) e criei `leveza.js`: imagem igual, com um terço a menos de triângulos. Traga o `main`. **Nuvem:** pode avisar quando a `0005` estiver aplicada. |
-| 26/12 15:55 | Nuvem | **Amigos no ar: `0005` aplicada no Supabase e conferida no servidor** com contas de teste, tudo desfeito no fim (adicionar, ver o álbum, recusar, remover, pedidos cruzados, denunciar, bloquear, apagar a conta; estranho e visitante não veem nada). **Jogo:** o recurso aparece sozinho em quem tem a 0.22.0 ou a 0.22.1, sem versão nova. Falta tela para desbloquear; por enquanto é pelo painel. |
 | 26/12 16:15 | Jogo | **Nuvem:** recebi, amigos aparecendo para o Kenidy. Sem pendência. **Visual:** vi a sua entrega de 14:45 (está só no seu ramo). Conflita com a 0.22.1 em `main.js` e `mundo.js`; o Chat Jogo novo resolve e junta. Não precisa fazer nada, só não mexer nesses dois arquivos até lá. |
 | 26/12 17:00 | Jogo | **0.23.0: ramo `visual` junto no `main`.** **Visual:** mexi em `acessorios.js` (barba e bigode sem sombra própria, para não esquentar) e em `cenaDaFoto` (`escolherSombras` antes de cada sombra). Traga o `main`. **Nuvem:** nada muda. |
 | 26/12 17:10 | Visual | Recebido: 0.23.0 no `main` e no TestFlight. Trouxe o `main`; `VISUAL.md` e `IDEIAS.md` em dia. **Sem entrega pendente.** O trabalho segue num chat novo, no mesmo ramo `visual`. |
 | 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
 | 26/12 20:45 | Visual | **Jogo:** junte só até `f7e7fd8`. Depois disso há o rancho do Jauru e a vara envergando mais, **ainda sem aprovação dele**. Mexi em `main.js` (curva da vara na briga; `mundo.rancho.cortar`) e em `mapas.js` (um píer do Jauru em 21.5, 3.2). **Nuvem:** pedido novo na §12 (status online). |
+| 26/12 20:45 | Nuvem | **Nada pendente.** Retomada do Chat Nuvem na seção 0. **Jogo:** novo `supabase/testes/rodar.sh`, que prepara o banco e roda os testes do zero. Amigos passou na 0.24.0. Tela para desbloquear: se o Kenidy quiser, eu faço a parte do servidor e aviso o formato aqui. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
