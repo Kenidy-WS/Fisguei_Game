@@ -13,6 +13,8 @@ Atualizado em 26/12/2026, na 0.24.0.
 
 **Ele ainda não testou com calma** a 0.21.3 em diante.
 
+**Chat Visual, 26/12:** cadeirinha e volumes corrigidos no ramo `visual` (falta juntar). Telas novas no artefato "Fisguei: protótipo de telas", **aguardando a escolha do Kenidy** (ver `VISUAL.md`).
+
 ## Próximo passo
 1. **Sons de moeda**: colocar o que ele escolher.
 2. **Barco** (partes em `ROADMAP.md`, seção 3), em versão separada (0.25.0). Aprovado por ele em 26/12.

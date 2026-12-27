@@ -16,17 +16,25 @@
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
-## Situação em 26/12/2026
-**Tudo o que ele pediu está entregue e no TestFlight, na 0.21.2.** Só um ajuste no `main` espera a próxima versão: "Mordeu!" esconde a palavra curta anterior ("Peixe grande!"), para não ficarem uma sobre a outra.
+## Telas novas em avaliação (26/12, 17:50)
+**Aprovado às 17:43:** botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes (falta colocar no jogo). **Em nova avaliação:** Perfil (conquistas em destaque, sem o peixe grande) e Viveiro (aquário menor, 8 vagas visíveis, sem rolagem).
+Artefato **"Fisguei: protótipo de telas"** (único para telas): jogo, perfil, loja, meus itens, amigos, viveiro e ajustes, com "Como está / Proposta". **Nada disso está no jogo; só entra com a aprovação dele.** A escolher: botões da tela do jogo (A, B, C), nome no lugar de "Armário", formato do perfil e da loja. Recomendado: A, "Meus itens", Carteira, Vitrine.
+
+Diagnóstico da Loja e do Armário: duas fileiras de abas, conteúdo cortado sem aviso de rolagem, itens de usar misturados com melhorias. Ondas incluídas: tela própria do Viveiro e letra mínima de 15 px.
+
+## Situação em 26/12/2026, 17:10
+**Tudo o que ele pediu ao Visual está no jogo e no TestFlight, na 0.23.0.** Sem entrega pendente e sem pedido aberto. A última entrega foi a foto da captura, com três molduras, e os sete acessórios.
+
+**Próximo trabalho:** o que vier do teste dele no iPhone. O Chat Jogo segue com mapas maiores (Litoral primeiro) e depois o barco; os dois mexem em `mundo.js`, então traga o `main` antes de tocar nesse arquivo.
 
 **Falta ver no iPhone:**
-1. Passagem do carregamento (vídeo) para o início, sem travar.
-2. Entrada no mapa. No Jauru, a câmera passa entre folhas de palmeira; se incomodar, desviar o caminho.
-3. Alinhamento de linha, boia, anzol, isca e peixe na captura.
-4. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
-5. Quadros por segundo, em especial no Litoral.
-
-**Na 0.23.0 (aprovado por ele em 26/12): foto da captura e acessórios.** Falta ver no iPhone: tempo para abrir a foto, deslizar entre as molduras, Salvar e Enviar, e quadros por segundo com mochila e barba.
+1. Foto: tempo para abrir, deslizar entre as molduras, Salvar e Enviar.
+2. Quadros por segundo e temperatura com mochila e barba juntas. Se pesar, reduzir primeiro essas duas.
+3. Passagem do carregamento para o início, sem travar.
+4. Entrada no mapa. No Jauru, a câmera passa entre folhas de palmeira; se incomodar, desviar o caminho.
+5. Alinhamento de linha, boia, anzol, isca e peixe na captura.
+6. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
+7. Quadros por segundo no Litoral.
 
 Em pausa: cor trocável de roupa.
 
@@ -38,7 +46,8 @@ Em pausa: cor trocável de roupa.
 - **Identidade rústica:** madeira, corda, papel e marca a fogo. Nada chapado colado sobre a cena; recado e botão parecem objetos do lugar.
 - **Movimento suave:** entra e sai com transição, sem estourar. Nada cobre o pescador nem a ação.
 - **Nada de tela sem propósito:** ele tirou saudação, cartão de perfil e botão de som do início.
-- **Como ele aprova:** protótipo em movimento sobre cenas do próprio jogo, com duas ou três opções; depois entra no jogo. As fontes ficam em `arte/telas/` e `arte/avisos/`.
+- **Como ele aprova:** protótipo em movimento sobre cenas do próprio jogo, com duas ou três opções; depois entra no jogo. As fontes ficam em `arte/telas/` e `arte/avisos/`. As da foto e dos acessórios saíram de `arte/` ao entrar no jogo; o protótipo está no commit `4e29f27`.
+- **Artefatos dele:** "Fisguei: foto da captura", "Fisguei: acessórios" e "Fisguei: telas de início". Pode atualizar sem pedir.
 
 ## Ondas
 | Onda | Entrega | Situação |
@@ -50,9 +59,7 @@ Em pausa: cor trocável de roupa.
 | 5 | Pescador refeito | na 0.16.0 |
 | 6 | Telas de entrada e conta | na 0.16.0; no ar desde a 0.18.0, textos e Ajustes revistos na 0.19.0 |
 
-No ar desde a 0.16.0. No iPhone, a 0.21.0 rodou a 55 a 57 quadros por segundo. Falta medir a 0.21.2, em especial o Litoral.
-
-**Tudo do ramo `visual` está no `main`, na 0.21.2.** Sem entrega pendente. O tamanho dos mapas é do Chat Jogo.
+Depois delas, por pedido: ícone, marca e céu (0.21.0); carregamento, início, captura alinhada e recados (0.21.2); foto e acessórios (0.23.0). No iPhone, a 0.21.0 rodou a 55 a 57 quadros por segundo; as seguintes não foram medidas. O tamanho dos mapas é do Chat Jogo.
 
 ## O que mudou
 ### Onda 1 (25/12, 0.16.0)
@@ -120,15 +127,16 @@ Saíram o cartão marrom do alto (`#aviso` com moldura), o `#cartaz` e a `#faixa
 - **Quantas vezes:** uma, com 20 s de folga (regra de `dica()`, do Chat Jogo). **Usar:** `ui.dica`, `ui.dizer`, `ui.falha`, `ui.faixa` como antes; `ui.bilhete({ titulo, texto, ic, moedas, dura })`. `ui.livre()` não recebe mais texto.
 - **Testado no navegador:** cinco regiões, 393x852 e 375x667, parado, na espera e na briga; toques, objeto achado e tutorial. **Não testado:** iPhone.
 
-### Foto da captura (26/12, pedido dele)
+### Foto da captura (26/12, na 0.23.0, pedido dele)
 - **Cena** (`cenaDaFoto` em `main.js`): a câmera escolhe o ângulo (`melhorGiro`), o peixe vem para a frente e o rosto fica livre. O cenário é inteiro e nítido; a distância ganha ar pela `bruma`. Some o que passa na frente ou fica colado atrás dos dois (`naFoto` em `mundo.js`); as lâmpadas das festas diminuem. Usa os mesmos materiais do jogo: nada novo para compilar.
 - **Molduras** (`molduras.js`): Retrato, com a marca no alto e a vara abaixo dela; Varal, com corda de sisal e galho rachado; Quadro, com letra clara de contorno escuro.
 - **Tela** (`abrirFoto` em `telas-captura.js`, estilo em `visual.css`): as três lado a lado, para deslizar; boinhas pequenas; Fechar e Enviar iguais, Salvar maior no meio. Abre na última usada (`molduraFoto`, só do aparelho).
 - **Recusado por ele:** fundo desfocado, texto queimado na madeira, corda e pregador lisos, tela com fundo liso e miniaturas.
 
-### Acessórios (26/12, pedido dele)
+### Acessórios (26/12, na 0.23.0, pedido dele)
 - `acessorios.js`: mochila, remo, colar, lenço, óculos, bigode e barba refeitos. Cada um tem de uma a três malhas, com a cor nos pontos. Triângulos: mochila 27 mil, barba 21 mil, lenço 17 mil, óculos 9 mil, colar 8 mil, remo 6 mil, bigode 3 mil. Se pesar no iPhone, reduzir primeiro mochila e barba.
 - Sentado, a mochila e o remo ficam pendurados atrás do encosto; antes atravessavam a cadeira.
+- Barba e bigode não fazem sombra própria (Chat Jogo, 0.23.0, para não esquentar). Com mochila e barba, cerca de 48 mil triângulos a mais que sem nada.
 - Lâmpadas das festas sem facetas, com o mesmo número de triângulos.
 
 ### Testado e não testado (foto e acessórios)

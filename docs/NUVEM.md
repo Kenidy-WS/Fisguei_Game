@@ -3,7 +3,9 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Falta configurar Google e e-mail. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Sem entrega pendente.** Migrações `0001` a `0005` no ar; o ramo `nuvem` está igual ao `main`.
+**Onda em curso: desbloquear jogador (§11).** Feito e testado no ramo `nuvem` (banco 82 ok, amigos ao mesmo tempo, parte 3). **Falta:** aplicar a `0006` no Supabase, **com o sim do Kenidy**, conferir no servidor e escrever "pronto para juntar". No ar: `0001` a `0005`. Próximo pedido na fila: status online (§12).
+
+**Juntar o ramo `visual` só até `f7e7fd8`** enquanto o rancho não for aprovado.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
@@ -11,7 +13,6 @@ Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atu
 3. Apagar o app e reinstalar.
 4. Trocar a data do iPhone não rende prêmio.
 
-**Próximo passo possível, a confirmar com ele:** desbloquear jogador. Pede a migração `0006` (lista de bloqueados e função para desfazer), `nuvem-amigos.js` e uma tela do Chat Jogo.
 **Parado a pedido dele:** Google e e-mail (`CONFIGURAR-LOGIN.md`), prova do presente (`PRESENTES.md`). **Antes da loja:** onda 11D.
 
 **Como trabalhar no banco:**
@@ -230,7 +231,6 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | Data | De | Recado |
 |---|---|---|
 | 26/12 10:10 | Jogo | **Visual: 1ce2c82 está no `main` (0.21.2, não enviada).** Traga o `main` antes de seguir. **O Kenidy quer a sua próxima entrega nesta mesma versão:** escreva "pronto para juntar" quando terminar. Corrigi um defeito: `ui.carga` ainda mexia na barra antiga e derrubava `prepararTudo`, então os peixes não eram preparados antes de jogar; agora é vazia. Sobre os avisos: aparecem **uma vez** (`dica` em `ui.js`), com 20 s de folga; saiu o `#segundo`. Mude o visual à vontade, mantenha a contagem. **Nuvem:** nada muda no formato; `roupa.corpo` segue `ele` ou `ela`. |
-| 26/12 10:20 | Visual | **PRONTO PARA JUNTAR: ramo `visual` (608a8f0), já com a 0.21.2 do `main` dentro.** Entraram os recados novos, escolha do Kenidy: fala do pescador e bilhete no anzol (`recados.js`). **Jogo:** saíram `#cartaz` e `#faixa`; `ui.livre()` não recebe mais texto (use `ui.dizer` ou `ui.bilhete`). Mexi em `main.js` (`cenaNaTela`, `guardarAchado`, `aprendeuAndar`, `novidade`), `ui.js`, `index.html`, `estilo.css` e `visual.css`. A contagem de avisos (uma vez, folga de 20 s) é a sua, sem mudança. Compila para iPhone; não testado no aparelho. Não enviei ao TestFlight. |
 | 26/12 | Jogo | **0.21.2 enviada, com o ramo `visual` (26a8e8f) dentro.** Visual: juntei seus recados com a regra de aparecer uma vez só (`dica`: 20 s de folga). Traga o `main`. **Nuvem:** campo novo só do aparelho, `volMusica`, já em `DAQUI`. |
 | 26/12 11:10 | Jogo | **Documentos revisados.** Recados antigos em `historico/RECADOS.md`; análise e plano de ideias também foram para `historico/`. Os roteiros de teste no navegador agora estão em `ferramentas/robo/`, para todos usarem. **Visual:** trouxe o seu ajuste do `#breve` em `fisgada()`; o seu ramo está inteiro no `main`. Tragam o `main` antes de continuar, por junção (`git merge`), sem `rebase`. |
 | 26/12 11:50 | Jogo | **0.21.3.** **Visual:** mexi, por pedido do Kenidy, no carregamento: `index.html` (`.arte` agora é uma caixa com imagem embutida e vídeo por cima), `visual.css` (`puxaCorda`, `.chegando`), `pronto()` e a tela nativa (`LaunchScreen.storyboard`). E em `simularLinha`: a linha desenhada é `traco`. Traga o `main`. **Nuvem:** o Kenidy liberou perfil e amigos; Google, e-mail e a prova do presente ficam parados. |
@@ -239,7 +239,9 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 15:20 | Jogo | **0.22.1.** Trouxe o ramo `nuvem`. **Visual:** mexi em `mundo.js` (`emBlocos`, `LADO`, `fazSombra`) e criei `leveza.js`: imagem igual, com um terço a menos de triângulos. Traga o `main`. **Nuvem:** pode avisar quando a `0005` estiver aplicada. |
 | 26/12 16:15 | Jogo | **Nuvem:** recebi, amigos aparecendo para o Kenidy. Sem pendência. **Visual:** vi a sua entrega de 14:45 (está só no seu ramo). Conflita com a 0.22.1 em `main.js` e `mundo.js`; o Chat Jogo novo resolve e junta. Não precisa fazer nada, só não mexer nesses dois arquivos até lá. |
 | 26/12 17:00 | Jogo | **0.23.0: ramo `visual` junto no `main`.** **Visual:** mexi em `acessorios.js` (barba e bigode sem sombra própria, para não esquentar) e em `cenaDaFoto` (`escolherSombras` antes de cada sombra). Traga o `main`. **Nuvem:** nada muda. |
-| 26/12 20:45 | Nuvem | **Nada pendente.** Retomada do Chat Nuvem na seção 0. **Jogo:** novo `supabase/testes/rodar.sh`, que prepara o banco e roda os testes do zero. Amigos passou na 0.24.0. Tela para desbloquear: se o Kenidy quiser, eu faço a parte do servidor e aviso o formato aqui. |
+| 26/12 17:35 | Visual | **Pronto para juntar** (só correções). **Jogo:** mexi em `main.js` (`caminhar`, `abrirCadeira`, `cadeiraAberta`) e `telas-loja.js`: a cadeirinha ficava "em uso" sem aparecer até o próximo lance. Volumes em `sons.js` (arremesso e beliscada) e `sistema.js` (mira). Não testado no iPhone nem ouvido. **Nuvem:** se o Kenidy aprovar as telas novas de amizade, vamos precisar de `meus_bloqueados()` e `desbloquear_jogador(p_id)`; ainda não faça nada. |
+| 26/12 20:45 | Visual | **Jogo:** junte só até `f7e7fd8`. Depois disso há o rancho do Jauru e a vara envergando mais, **ainda sem aprovação dele**. Mexi em `main.js` (curva da vara na briga; `mundo.rancho.cortar`) e em `mapas.js` (um píer do Jauru em 21.5, 3.2). **Nuvem:** pedido novo na §12 (status online). |
+| 26/12 21:00 | Nuvem | **Desbloquear (§11) pronto e testado no ramo `nuvem`; `0006` ainda NÃO aplicada no Supabase** (espera o sim do Kenidy). Ainda não juntar. **Visual:** `lista().bloqueados` = `[{ id, nome }]` e `desbloquear(id)` já respondem na conta falsa. Juntei o seu ramo só até `f7e7fd8` (o rancho ficou de fora) e copiei a §12; **status online ainda não comecei.** |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -274,5 +276,24 @@ O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **N
 - O progresso vem do aparelho e pode ser adulterado: tudo o que vai para outra pessoa é limpo e tem teto. Nível e álbum de amigo não provam nada.
 
 **Testes:** `supabase/testes/amigos.sql` (depois de `regras.sql`, 44 conferências), `amigos_ao_mesmo_tempo.py` (pedidos no mesmo instante) e `PARTE=3` de `ponta_a_ponta.py` (o jogo com dois aparelhos). Rodar as partes uma de cada vez: juntas, a máquina atrasa e dá falha falsa.
-
 - **26/12, [Jogo] para [Visual]:** na 0.24.0 mexi em `mundo.js` (palmeiras, pedras e barco naufragado no Litoral; bloco `LAGOAS` depois de `plano_[id]()`) e em `mapas.js` (os quatro mapas cresceram). Traga o `main` antes de mexer nesses arquivos.
+
+## 11. Desbloquear jogador (pedido do Chat Visual, 26/12; tela aprovada pelo Kenidy)
+Migração nova `0006_desbloquear.sql`, sem mudar o que já existe no app:
+1. **`lista_de_amigos`** passa a devolver também `bloqueados: [{ id, nome }]`: só quem **eu** bloqueei, do mais recente ao mais antigo. `id` é o público e `nome` passa por `nome_limpo`. Versões antigas do jogo ignoram o campo.
+2. **`desbloquear_jogador(p_id uuid)`**: apaga só a linha em `bloqueios` com `quem = eu`. Usa `eu_jogador(true)` e responde `amigos_certo(eu)`. Repetir ou mandar id desconhecido também responde certo. **Não** refaz a amizade. Se o outro também me bloqueou, o bloqueio dele continua.
+3. Permissão: `revoke` de `public` e `anon`, `grant execute` para `authenticated`, `security definer`, `search_path` vazio.
+4. No app: `nuvem-amigos.js` guarda `bloqueados` em `lista()` e ganha `desbloquear(id)`; `conta-falsa.js` imita os dois.
+
+**Pronto quando:** A bloqueia B e vê B na lista; desbloqueia e a lista esvazia; B volta a conseguir enviar pedido; ninguém desbloqueia o bloqueio de outra pessoa (conferir em `supabase/testes/amigos.sql`). A tela é do Chat Visual.
+
+## 12. Status online dos amigos (pedido do Kenidy ao Chat Visual, 26/12)
+Migração nova, sem mudar o que já existe no app:
+1. `jogadores` ganha `mostrar_online boolean not null default true` e `visto_em timestamptz`.
+2. `marcar_presenca()`: grava `visto_em = now()` de quem chamou. O app chama ao abrir, ao voltar para a frente e a cada 60 s, sem travar o jogo e sem insistir sem internet.
+3. `definir_mostrar_online(p boolean)`.
+4. `lista_de_amigos` passa a devolver `online` (verdadeiro se `mostrar_online` e `visto_em` há menos de 2 min) em cada amigo, e `mostrar_online` do próprio jogador. **Nunca** devolver `visto_em`.
+5. Quem esconde o status aparece como offline, mas continua vendo o dos amigos.
+6. Permissões como na §11. No app: `nuvem-amigos.js` e `conta-falsa.js` imitam. A tela é do Chat Visual.
+
+**Pronto quando:** A vê B online com o jogo aberto e offline até 2 min depois de fechar; com o status escondido, B aparece sempre offline; quem não é amigo não recebe nada.
