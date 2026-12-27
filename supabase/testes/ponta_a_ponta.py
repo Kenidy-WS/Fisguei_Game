@@ -233,31 +233,34 @@ def parte2(nav):
 
 def parte3(nav):
     S['semAmigos'] = True; A = Aparelho(nav); A.mexe(lambda d: (testador(d), d.update(nome='Ana'))); A.abrir(); A.entrar('ana'); espera(lambda: linha('ana')[0] >= 1, 'Ana entra'); A.p.wait_for_timeout(2500)
-    def tela(q): q.p.evaluate("document.querySelector('#folha .fechar')?.click()"); q.p.wait_for_timeout(700); q.p.evaluate("document.querySelector('#nivelAnel').click()"); q.p.wait_for_timeout(700)
-    tem = lambda q: q.p.locator('button.linha', has_text='Amigos').count()
+    def tela(q): q.p.evaluate("document.querySelector('#folha .fechar')?.click()"); q.p.wait_for_timeout(700)
+    tem = lambda q: q.p.locator('#menu [data-menu=amigos]:not([hidden])').count()
+    aba = lambda q, n: (q.p.locator('#folha .abas button', has_text=n).click(), q.p.wait_for_timeout(500))
+    def opcoes(q, quem, linha_, botao):
+        q.p.get_by_label(f'Opções: {quem}').first.click(); q.p.wait_for_timeout(400); q.linha(linha_); q.p.wait_for_timeout(400); q.p.locator('.acoesSobre button', has_text=botao).click()
     tela(A); vale(tem(A) == 0, 'sem as funções no banco: Amigos escondido'); S['semAmigos'] = False
-    A.abrir(); A.p.locator('.naPlaca').click(); espera(lambda: A.p.evaluate("localStorage['fisguei-amigos']") == '1', 'funções no ar: o jogo descobre sozinho'); A.p.wait_for_timeout(1500); tela(A); vale(tem(A) == 1, 'Amigos aparece no perfil')
+    A.abrir(); A.p.locator('.naPlaca').click(); espera(lambda: A.p.evaluate("localStorage['fisguei-amigos']") == '1', 'funções no ar: o jogo descobre sozinho'); A.p.wait_for_timeout(1500); tela(A); vale(tem(A) == 1, 'Amigos aparece na tela do jogo')
     B = Aparelho(nav); B.mexe(lambda d: (testador(d), d.update(nome='Beto', nivel=6), pesca('dourado', 9)(d))); B.abrir(); B.entrar('beto'); espera(lambda: linha('beto')[0] >= 1, 'Beto entra'); B.p.wait_for_timeout(3000)
-    abre = lambda q: (tela(q), q.p.locator('button.linha', has_text='Amigos').click(), q.p.wait_for_timeout(1500))
+    abre = lambda q, n='Adicionar': (tela(q), q.p.locator('#menu [data-menu=amigos]').click(), q.p.wait_for_timeout(1500), aba(q, n))
     codigo = lambda u: banco('select codigo from public.jogadores where usuario=%s', (eu(u),))[0][0]
-    envia = lambda q, c: (q.p.locator('.resgate .campo').fill(c), q.p.locator('.resgate .principal').click())
+    envia = lambda q, c: (aba(q, 'Adicionar'), q.p.locator('.resgate .campo').fill(c), q.p.locator('.resgate .principal').click())
     abre(A); vale(A.p.locator('.meuCodigo b').inner_text().replace('-', '') == codigo('ana'), 'Ana vê o próprio código'); A.foto('30-amigos-vazio')
     envia(A, 'ZZZZ-ZZZZ'); espera(lambda: A.p.get_by_text('Código não encontrado').count(), 'código errado avisa'); envia(A, codigo('beto').lower()); espera(lambda: A.p.get_by_text('Aguardando resposta').count(), 'Ana pede pelo código')
-    abre(B); espera(lambda: B.p.get_by_label('Aceitar: Ana').count(), 'Beto recebe o pedido'); B.foto('31-pedido'); B.p.get_by_label('Recusar: Ana').click(); espera(lambda: not B.p.get_by_label('Aceitar: Ana').count() and not banco('select 1 from public.amizades'), 'recusa')
-    abre(A); envia(A, codigo('beto')); espera(lambda: A.p.get_by_text('Aguardando resposta').count(), 'Ana pede de novo'); abre(B); B.p.get_by_label('Aceitar: Ana').click(); espera(lambda: B.p.get_by_text('Amigos (1)').count(), 'Beto aceita')
-    abre(A); A.p.locator('button.amigo', has_text='Beto').click(); espera(lambda: A.p.get_by_text('Maior do amigo').count(), 'Ana abre o álbum do Beto'); A.p.wait_for_timeout(800); A.foto('32-album-do-amigo'); vale(A.p.get_by_text('Dourado').count() > 0, 'com o dourado dele')
-    A.linha('Denunciar'); A.p.wait_for_timeout(500); A.linha('Nome ofensivo'); espera(lambda: A.p.get_by_text('Denúncia enviada').count() and banco('select motivo, nome from public.denuncias') == [('nome', 'Beto')], 'denúncia chega ao painel')
-    A.p.locator('button.amigo', has_text='Beto').click(); espera(lambda: A.p.get_by_text('Maior do amigo').count(), None); A.linha('Remover amigo'); A.p.wait_for_timeout(400); A.p.locator('.principal', has_text='Remover').click(); espera(lambda: not banco('select 1 from public.amizades'), 'remove')
-    B.p.locator('button.amigo', has_text='Ana').click(); espera(lambda: B.p.get_by_text('Não foi possível concluir').count(), 'Beto já não abre o álbum da Ana')
-    envia(B, codigo('ana')); espera(lambda: banco('select 1 from public.amizades'), None); abre(A); A.p.get_by_label('Aceitar: Beto').click(); espera(lambda: A.p.get_by_text('Amigos (1)').count(), 'amigos outra vez'); A.p.locator('button.amigo', has_text='Beto').click(); espera(lambda: A.p.get_by_text('Maior do amigo').count(), None); A.linha('Bloquear'); A.p.wait_for_timeout(400); A.p.locator('.principal', has_text='Bloquear').click(); espera(lambda: banco('select 1 from public.bloqueios') and not banco('select 1 from public.amizades'), 'bloqueia')
+    abre(B, 'Pedidos'); espera(lambda: B.p.get_by_label('Aceitar: Ana').count(), 'Beto recebe o pedido'); B.foto('31-pedido'); B.p.get_by_label('Recusar: Ana').click(); espera(lambda: not B.p.get_by_label('Aceitar: Ana').count() and not banco('select 1 from public.amizades'), 'recusa')
+    abre(A); envia(A, codigo('beto')); espera(lambda: A.p.get_by_text('Aguardando resposta').count(), 'Ana pede de novo'); abre(B, 'Pedidos'); B.p.get_by_label('Aceitar: Ana').click(); B.p.wait_for_timeout(800); aba(B, 'Amigos'); espera(lambda: B.p.locator('#folha .amigo').count() == 1, 'Beto aceita')
+    abre(A, 'Amigos'); A.p.locator('.amigo button.meio', has_text='Beto').click(); espera(lambda: A.p.get_by_text('Maior do amigo').count(), 'Ana abre o álbum do Beto'); A.p.wait_for_timeout(800); A.foto('32-album-do-amigo'); vale(A.p.get_by_text('Dourado').count() > 0, 'com o dourado dele')
+    opcoes(A, 'Beto', 'Denunciar', 'Nome ofensivo'); espera(lambda: A.p.get_by_text('Denúncia enviada').count() and banco('select motivo, nome from public.denuncias') == [('nome', 'Beto')], 'denúncia chega ao painel')
+    abre(A, 'Amigos'); opcoes(A, 'Beto', 'Remover amigo', 'Remover'); espera(lambda: not banco('select 1 from public.amizades'), 'remove')
+    B.p.locator('.amigo button.meio', has_text='Ana').click(); espera(lambda: B.p.get_by_text('Não foi possível concluir').count(), 'Beto já não abre o álbum da Ana')
+    envia(B, codigo('ana')); espera(lambda: banco('select 1 from public.amizades'), None); abre(A, 'Pedidos'); A.p.get_by_label('Aceitar: Beto').click(); A.p.wait_for_timeout(800); aba(A, 'Amigos'); espera(lambda: A.p.locator('#folha .amigo').count() == 1, 'amigos outra vez'); opcoes(A, 'Beto', 'Bloquear', 'Bloquear'); espera(lambda: banco('select 1 from public.bloqueios') and not banco('select 1 from public.amizades'), 'bloqueia')
     abre(B); envia(B, codigo('ana')); espera(lambda: B.p.get_by_text('Código não encontrado').count(), 'bloqueado: código não encontrado')
-    banco('delete from public.bloqueios'); envia(B, codigo('ana')); espera(lambda: B.p.get_by_text('Aguardando resposta').count(), None); abre(A); A.p.get_by_label('Aceitar: Beto').click(); espera(lambda: A.p.get_by_text('Amigos (1)').count(), None)
+    banco('delete from public.bloqueios'); envia(B, codigo('ana')); espera(lambda: B.p.get_by_text('Aguardando resposta').count(), None); abre(A, 'Pedidos'); A.p.get_by_label('Aceitar: Beto').click(); A.p.wait_for_timeout(800); aba(A, 'Amigos'); espera(lambda: A.p.locator('#folha .amigo').count() == 1, None)
     am = "window.__fisguei.nuvem.amigos"
     B.abrir(); espera(lambda: banco('select visto_em is not null from public.jogadores where usuario=%s', (eu('beto'),))[0][0], 'presença chega ao servidor')
     ver = lambda: A.p.evaluate(f"{am}.buscar(true).then(() => {am}.lista().amigos[0].online)")
     vale(ver() is True, 'Ana vê o Beto online')
     B.p.evaluate(f"{am}.mostrarOnline(false)"); vale(ver() is False and B.p.evaluate(f"{am}.lista().mostrar_online") is False, 'escondido: offline para a Ana')
-    B.p.evaluate('window.__fisguei.nuvem.apagar()'); espera(lambda: linha('beto')[0] == 0, 'Beto apaga a conta'); abre(A); espera(lambda: A.p.locator('button.amigo').count() == 0, 'e some da lista da Ana')
+    B.p.evaluate('window.__fisguei.nuvem.apagar()'); espera(lambda: linha('beto')[0] == 0, 'Beto apaga a conta'); abre(A); espera(lambda: A.p.locator('#folha .amigo').count() == 0, 'e some da lista da Ana')
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
 
 with sync_playwright() as pw:
