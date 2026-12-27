@@ -41,8 +41,7 @@ function veio() {
 }
 const DE_MADEIRA = new Set([...MADEIRA, ...RIPA, ESCURA, CAIBRO, ...POSTE, '#8c5b32', '#6e4527', '#8a5832', '#7b4f30', '#7d4c2a', '#96603a', '#8b5632', '#a06a40', '#8d5c34', '#9a6434', '#b98249', '#8a5a34', '#b98a5c', '#d9ad6e', '#cf9f60', '#e0b67a', '#d3a466', '#b88a50', '#6c4529', '#7a4e2e', '#5f3d25', '#a5764f', '#97693f', '#ae8058', '#6f5138']);
 
-/** frontao: telhado de duas águas com o triângulo virado para a varanda (em avaliação, ferramentas/visual/rancho). */
-export function criarRancho({ frontao = false } = {}) {
+export function criarRancho() {
   const grupo = new THREE.Group();
   const mapa = veio(), material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: mapa }), topo = material.clone();
   const baixo = [], alto = [], piso = [], frente = [], solidos = [], cor = new THREE.Color(), barro = new THREE.Color('#b9825a');
@@ -161,8 +160,7 @@ export function criarRancho({ frontao = false } = {}) {
 
   // ----- andar de cima: piso, quartos de tábua em pé, varanda só na frente, telhado -----
   destino = piso; // o que fica quando ele sobe: chão, guarda-corpo e o que está no piso
-  const PISO = 2.46, Z_PORTAS = 0.65, teto = (z) => 4.55 + (z + 2.1) * 0.2; // uma água só: alta na varanda, caindo para os fundos
-  const alto_ = frontao ? (x) => 5.45 - Math.abs(x) * 0.22 : (x, z) => teto(z); // altura do telhado no ponto
+  const PISO = 2.46, Z_PORTAS = 0.65, teto = (x) => 5.45 - Math.abs(x) * 0.22; // duas águas, com o triângulo virado para a varanda
   // o piso tem o vão da escada
   for (const [x0, x1, z0, z1] of [[-2.55, 1.45, -2.25, 2.25], [1.45, 2.55, -2.25, -0.75], [1.45, 2.55, 0.62, 2.25]]) macia(x1 - x0, 0.17, z1 - z0, '#7b4f30', (x0 + x1) / 2, PISO, (z0 + z1) / 2, 0, 0, 0, 0.04);
   for (let x = -2.3; x <= 2.35; x += 0.46) for (const [z0, z1] of x > 1.45 ? [[-2.27, -0.75], [0.62, 2.27]] : [[-2.27, 2.27]]) macia(0.1, 0.11, z1 - z0, CAIBRO, x, PISO - 0.12, (z0 + z1) / 2); // barrotes aparentes
@@ -178,14 +176,14 @@ export function criarRancho({ frontao = false } = {}) {
       u += w;
     }
   };
-  tabuas('x', -2.05, -2.4, 2.4, (x) => alto_(x, -2.05) - 0.08);
-  for (const x of [-2.45, 2.45]) { for (let z = -1.85; z < Z_PORTAS; z += 0.45) { if (z > -1.15 && z < 0.05) continue; macia(0.03, alto_(x, z) - PISO - 0.14, 0.05, '#7a4e2e', x, (PISO + alto_(x, z) - 0.1) / 2, z + mais(0.02), 0, 0, 0, 0.012); }
+  tabuas('x', -2.05, -2.4, 2.4, (x) => teto(x) - 0.08);
+  for (const x of [-2.45, 2.45]) { for (let z = -1.85; z < Z_PORTAS; z += 0.45) { if (z > -1.15 && z < 0.05) continue; macia(0.03, teto(x) - PISO - 0.14, 0.05, '#7a4e2e', x, (PISO + teto(x) - 0.1) / 2, z + mais(0.02), 0, 0, 0, 0.012); }
     for (const y of [PISO + 0.14, 4.3]) macia(0.06, 0.1, 2.75, '#6e4527', x * 1.008, y, -0.72);
-    for (const z of [-2.06, Z_PORTAS]) macia(0.14, alto_(x, z) - PISO, 0.14, '#6e4527', x, (PISO + alto_(x, z)) / 2 - 0.05, z); }
+    for (const z of [-2.06, Z_PORTAS]) macia(0.14, teto(x) - PISO, 0.14, '#6e4527', x, (PISO + teto(x)) / 2 - 0.05, z); }
   const JAN = [-1.05, -0.05, 3.2, 4.15]; // z de, z até, y de, y até
-  for (const x of [-2.4, 2.4]) tabuas('z', x, -2.05, Z_PORTAS, (z) => alto_(x, z) - 0.07, [JAN]);
-  tabuas('x', Z_PORTAS, -2.4, 2.4, (x) => alto_(x, Z_PORTAS) - 0.07, [[0.66, 1.64, PISO, PISO + 1.9]]);
-  tabuas('z', 0, -2.0, Z_PORTAS, (z) => alto_(0, z) - 0.2); // parede entre os dois quartos
+  for (const x of [-2.4, 2.4]) tabuas('z', x, -2.05, Z_PORTAS, (z) => teto(x) - 0.07, [JAN]);
+  tabuas('x', Z_PORTAS, -2.4, 2.4, (x) => teto(x) - 0.07, [[0.66, 1.64, PISO, PISO + 1.9]]);
+  tabuas('z', 0, -2.0, Z_PORTAS, (z) => teto(0) - 0.2); // parede entre os dois quartos
   // as duas janelas, de seis vidros, uma em cada lateral
   for (const lado of [-1, 1]) {
     const x = lado * 2.4, z = (JAN[0] + JAN[1]) / 2, y = (JAN[2] + JAN[3]) / 2;
@@ -207,59 +205,42 @@ export function criarRancho({ frontao = false } = {}) {
     for (const y of [0.42, 1.5]) { macia(0.82, 0.11, 0.025, '#8d5c34', x, PISO + y, Z_PORTAS + 0.135); cx(0.2, 0.04, 0.012, '#2e2a28', x - 0.33, PISO + y, Z_PORTAS + 0.155); }
   }
   destino = piso;
-  // varanda: postes, guarda-corpo de duas réguas, toalhas penduradas e o refletor
-  destino = alto; for (const x of [-2.42, -0.85, 0.85, 2.42]) tora(V(x, PISO, 2.16), V(x, alto_(x, 2.16) - 0.07, 2.16), 0.075, 0.065, um(POSTE));
+  // varanda: postes, guarda-corpo de duas réguas e o refletor
+  destino = alto; for (const x of [-2.42, -0.85, 0.85, 2.42]) tora(V(x, PISO, 2.16), V(x, teto(x) - 0.07, 2.16), 0.075, 0.065, um(POSTE));
   destino = piso;
   for (const y of [PISO + 0.46, PISO + 0.9]) { macia(4.95, 0.12, 0.07, '#8d5c34', 0, y, 2.22); for (const x of [-2.47, 2.47]) macia(0.07, 0.12, 1.55, '#8d5c34', x, y, 1.45); }
-  const toalha = (x, w, cor_) => { const g = new THREE.PlaneGeometry(w, 1.0, 8, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / 1.0, u = p.getX(i); const cai = t < 0.35; p.setXYZ(i, u * (1 - (cai ? 0 : t * 0.08)), cai ? PISO + 0.62 + t * 1.0 : PISO + 0.97 - (t - 0.35) * 0.95 + Math.sin(u * 14) * 0.012, (cai ? 2.17 : 2.29) + Math.sin(u * 17 + t * 3) * 0.022 * t); } g.translate(x, 0, 0); g.computeVertexNormals(); peca(g, cor_, null, null, null, { grao: 0.04 }); };
-  toalha(0.25, 0.62, '#7fc4d6'); toalha(1.65, 0.34, '#454d58');
   destino = alto;
-  bola(0.12, '#fff2c4', -2.42, alto_(-2.42, 2.3) - 0.38, 2.34); cil(0.17, 0.13, 0.11, '#9aa0a4', -2.42, alto_(-2.42, 2.3) - 0.24, 2.34);
+  bola(0.12, '#fff2c4', -2.42, teto(-2.42) - 0.38, 2.34); cil(0.17, 0.13, 0.11, '#9aa0a4', -2.42, teto(-2.42) - 0.24, 2.34);
   destino = piso;
   macia(0.75, 0.42, 0.42, '#b98a5c', 1.85, PISO + 0.3, -1.6); macia(0.85, 0.16, 1.5, '#d9603f', -1.35, PISO + 0.17, -1.2, 0, 0, 0, 0.07); macia(0.6, 0.13, 0.32, '#f1ece0', -1.35, PISO + 0.3, -1.75, 0, 0, 0, 0.06);
   destino = alto;
-  if (frontao) {
-    // duas águas com a cumeeira da frente para os fundos: o triângulo olha para a varanda
-    for (const [x0, x1] of [[-3.0, 0], [0, 3.0]]) {
-      const g = new THREE.PlaneGeometry(x1 - x0, 5.5, 8, 100); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i); const ponta = Math.abs(x) > 2.99 ? Math.sin(z * 2.1) * 0.035 : 0; p.setXYZ(i, x + ponta, alto_(x, z) + 0.09 + Math.sin((z * 2 * Math.PI) / 0.223) * 0.033, z); }
-      g.computeVertexNormals(); peca(g, '#c3b39b', null, null, null, { grao: 0.08 });
-      const col = g.attributes.color; for (let i = 0; i < p.count; i++) if (Math.sin(p.getX(i) * 3.1 + 2) * Math.sin(p.getZ(i) * 1.7) > 0.45) col.setXYZ(i, col.getX(i) * 0.86, col.getY(i) * 0.83, col.getZ(i) * 0.8);
-    }
-    tora(V(0, alto_(0) + 0.13, -2.82), V(0, alto_(0) + 0.13, 2.82), 0.085, 0.085, '#a4937b', 0.05); // cumeeira
-    for (const x of [-2.42, -1.65, -0.85, 0, 0.85, 1.65, 2.42]) macia(0.09, 0.11, 5.25, CAIBRO, x, alto_(x) - 0.03, 0); // terças
-    for (const z of [-2.1, -0.7, Z_PORTAS, 2.16]) for (const x of [-2.85, 2.85]) tora(V(x, alto_(x) - 0.1, z), V(0, alto_(0) - 0.1, z), 0.05, 0.05, CAIBRO, 0.04);
-    // tesoura da frente: a viga que fecha o triângulo e o pendural no meio
-    tora(V(-2.5, alto_(2.42) - 0.12, 2.16), V(2.5, alto_(2.42) - 0.12, 2.16), 0.065, 0.065, CAIBRO, 0.03);
-    tora(V(0, alto_(2.42) - 0.12, 2.16), V(0, alto_(0) - 0.1, 2.16), 0.055, 0.05, CAIBRO, 0.03);
-    for (const d of [-1, 1]) tora(V(0, alto_(2.42) - 0.08, 2.16), V(d * 1.1, alto_(1.1) - 0.13, 2.16), 0.04, 0.04, CAIBRO, 0.03);
-    for (let z = -2.4; z <= 2.45; z += 0.54) for (const x of [-2.92, 2.92]) macia(0.22, 0.09, 0.07, ESCURA, x, alto_(x) - 0.01, z, 0, 0, x > 0 ? -0.2 : 0.2);
-  } else {
-  // telhado de fibrocimento ondulado, com beiral largo e a estrutura à vista
-  {
-    const z0 = -2.75, z1 = 2.75, L = z1 - z0, larg = 6.0, g = new THREE.PlaneGeometry(larg, L, 108, 16); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + (z0 + z1) / 2; const ponta = Math.abs(z - z0) < 0.01 || Math.abs(z - z1) < 0.01 ? Math.sin(x * 2.1) * 0.035 : 0; p.setXYZ(i, x, teto(z) + 0.09 + Math.sin((x * 2 * Math.PI) / 0.223) * 0.033, z + ponta); }
+  // duas águas com a cumeeira da frente para os fundos: o triângulo olha para a varanda
+  for (const [x0, x1] of [[-3.0, 0], [0, 3.0]]) {
+    const g = new THREE.PlaneGeometry(x1 - x0, 5.5, 8, 100); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i); const ponta = Math.abs(x) > 2.99 ? Math.sin(z * 2.1) * 0.035 : 0; p.setXYZ(i, x + ponta, teto(x) + 0.09 + Math.sin((z * 2 * Math.PI) / 0.223) * 0.033, z); }
     g.computeVertexNormals(); peca(g, '#c3b39b', null, null, null, { grao: 0.08 });
-    const col = g.attributes.color; for (let i = 0; i < p.count; i++) if (Math.sin(p.getX(i) * 3.1 + 2) * Math.sin(p.getZ(i) * 1.7) > 0.45) col.setXYZ(i, col.getX(i) * 0.86, col.getY(i) * 0.83, col.getZ(i) * 0.8); // manchas do tempo
+    const col = g.attributes.color; for (let i = 0; i < p.count; i++) if (Math.sin(p.getX(i) * 3.1 + 2) * Math.sin(p.getZ(i) * 1.7) > 0.45) col.setXYZ(i, col.getX(i) * 0.86, col.getY(i) * 0.83, col.getZ(i) * 0.8);
   }
-  for (const z of [-2.1, -1.2, -0.35, 0.65, 1.45, 2.16]) macia(5.55, 0.11, 0.09, CAIBRO, 0, teto(z) - 0.03, z); // terças
-  for (const x of [-2.42, -0.85, 0.85, 2.42]) for (const [a, b] of [[-2.65, 2.65]]) tora(V(x, teto(a) - 0.1, a), V(x, teto(b) - 0.1, b), 0.05, 0.05, CAIBRO, 0.04);
-  for (const x of [-2.42, -0.85, 0.85, 2.42]) { const h = teto(2.16) - 0.1; for (const dx of [-0.34, 0.34]) if (Math.abs(x + dx) < 2.5) tora(V(x, h - 0.36, 2.16), V(x + dx, h, 2.16), 0.035, 0.035, CAIBRO, 0.03); }
-  for (let x = -2.7; x <= 2.75; x += 0.54) for (const z of [-2.66, 2.66]) macia(0.07, 0.09, 0.22, ESCURA, x, teto(z) - 0.01, z, z > 0 ? 0.2 : -0.2);
-  }
+  tora(V(0, teto(0) + 0.13, -2.82), V(0, teto(0) + 0.13, 2.82), 0.085, 0.085, '#a4937b', 0.05); // cumeeira
+  for (const x of [-2.42, -1.65, -0.85, 0, 0.85, 1.65, 2.42]) macia(0.09, 0.11, 5.25, CAIBRO, x, teto(x) - 0.03, 0); // terças
+  for (const z of [-2.1, -0.7, Z_PORTAS, 2.16]) for (const x of [-2.85, 2.85]) tora(V(x, teto(x) - 0.1, z), V(0, teto(0) - 0.1, z), 0.05, 0.05, CAIBRO, 0.04);
+  // tesoura da frente: a viga que fecha o triângulo e o pendural no meio
+  tora(V(-2.5, teto(2.42) - 0.12, 2.16), V(2.5, teto(2.42) - 0.12, 2.16), 0.065, 0.065, CAIBRO, 0.03);
+  tora(V(0, teto(2.42) - 0.12, 2.16), V(0, teto(0) - 0.1, 2.16), 0.055, 0.05, CAIBRO, 0.03);
+  for (const d of [-1, 1]) tora(V(0, teto(2.42) - 0.08, 2.16), V(d * 1.1, teto(1.1) - 0.13, 2.16), 0.04, 0.04, CAIBRO, 0.03);
+  for (let z = -2.4; z <= 2.45; z += 0.54) for (const x of [-2.92, 2.92]) macia(0.22, 0.09, 0.07, ESCURA, x, teto(x) - 0.01, z, 0, 0, x > 0 ? -0.2 : 0.2);
   destino = piso;
   for (let x = -2.2; x <= 2.2; x += 0.2) cx(0.17, 0.018, 1.42, um(['#a5764f', '#97693f', '#ae8058']), x, PISO + 0.095, 1.42); // tábuas do chão da varanda
   for (let x = -2.3; x <= 2.3; x += 0.33) macia(0.05, 0.42, 0.035, '#7a4e2e', x, PISO + 0.68, 2.22, 0, 0, 0, 0.012); // balaústres
   destino = alto;
   // fio de luzinhas da varanda
-  cipo([[-2.4, 0.3], [-1.2, 0.45], [0, 0.3], [1.2, 0.45], [2.4, 0.3]].map(([x, d]) => V(x, (frontao ? alto_(2.42) + 0.12 : teto(2.3)) - d, d > 0.4 ? 2.33 : 2.3)), 0.008, '#3a2c20');
+  cipo([[-2.4, 0.3], [-1.2, 0.45], [0, 0.3], [1.2, 0.45], [2.4, 0.3]].map(([x, d]) => V(x, teto(2.42) + 0.12 - d, d > 0.4 ? 2.33 : 2.3)), 0.008, '#3a2c20');
 
   // ----- pergolado na lateral esquerda -----
   destino = baixo;
   const PX = -5.15, Z0 = -2.05, Z1 = 0.45;
   for (const [x, z] of [[PX, Z0], [PX, -0.35], [PX, Z1], [-2.62, Z1], [-2.62, Z0]]) { tora(V(x, 0, z), V(x + mais(0.03), 2.3, z), 0.1, 0.085, um(POSTE)); bate(x, z, 0.1); }
-  destino = frente;
+  destino = baixo; // o pergolado é de fora: fica quando ele entra
   for (const [x, z] of [[PX, Z0], [PX, -0.35], [PX, Z1], [-2.62, Z1], [-2.62, Z0]]) { for (const d of [-0.38, 0.38]) if (z + d > Z0 - 0.1 && z + d < Z1 + 0.1) tora(V(x, 1.88, z), V(x, 2.31, z + d), 0.04, 0.04, ESCURA, 0.03); cil(0.014, 0.014, 0.23, '#3a302a', x, 2.34, z, 0, 0, Math.PI / 2, 6); }
   for (const x of [PX, -3.9, -2.62]) tora(V(x, 2.34, Z0 - 0.35), V(x, 2.34, Z1 + 0.4), 0.07, 0.07, ESCURA, 0.06);
   for (let z = Z0 - 0.25; z <= Z1 + 0.35; z += 0.3) macia(3.15, 0.075, 0.085, um(['#6c4529', '#7a4e2e', '#5f3d25']), -3.85, 2.45 + mais(0.01), z, 0, mais(0.012), 0);
@@ -312,7 +293,7 @@ export function criarRancho({ frontao = false } = {}) {
   cil(0.012, 0.012, 0.4, ESCURA, -2.66, 1.95, -0.1); cil(0.13, 0.09, 0.15, '#8a5a34', -2.66, 1.7, -0.1);
   for (let i = 0; i < 28; i++) { const a = i * 2.39, r = 0.2 + sorte() * 0.22; cipo([V(-2.66, 1.76, -0.1), V(-2.66 + Math.cos(a) * r * 0.7, 1.86 - sorte() * 0.1, -0.1 + Math.sin(a) * r * 0.7), V(-2.66 + Math.cos(a) * r * 1.2, 1.45 + sorte() * 0.25, -0.1 + Math.sin(a) * r * 1.2)], 0.014, um(['#4f9a3a', '#66ae48', '#3f8a30'])); }
   cipo([V(-2.62, 0, 0.56), V(-2.56, 0.9, 0.5), V(-2.68, 1.7, 0.58), V(-2.55, 2.5, 0.52)], 0.02, '#6f5138');
-  destino = frente;
+  destino = baixo;
   for (let i = 0; i < 150; i++) { const t = sorte(); folha(-2.55 + mais(0.1) - (t > 0.8 ? 0.06 : 0), 1.7 + t * 1.9 + mais(0.12), 0.45 + mais(0.34) * (0.4 + t), 0.085 + sorte() * 0.045, um(['#5a9a3f', '#72ad4c', '#46823a', '#86bd55'])); }
   destino = baixo;
   for (const [x, z, k] of [[-5.55, -1.3, 1], [-5.6, 2.75, 0.8]]) { macia(0.5, 0.26, 0.34, '#b98a5c', x, 0.13, z, 0, 0.4 * k, 0, 0.07); for (let i = 0; i < 26; i++) folha(x + mais(0.22), 0.32 + sorte() * 0.3, z + mais(0.16), 0.11, um(['#4f8f3a', '#63a548', '#2f6a2a'])); }

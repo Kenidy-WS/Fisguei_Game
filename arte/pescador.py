@@ -114,6 +114,27 @@ def braco(ombro, cotovelo, t, s):
     lo = np.minimum(np.minimum(ombro, cotovelo), m) - 0.22; hi = np.maximum(np.maximum(ombro, cotovelo), m) + 0.22
     b = list(zip(lo, hi)); return [('camisa', manga, b, 0.0115, 800), ('pele', mao, b, 0.0095, 2100)]
 
+# ---------- braços soltos: sem a vara, caídos ao lado do corpo ----------
+def solto(s):
+    """Ombro, cotovelo um pouco para trás e para fora, mão junto da coxa com os dedos levemente curvados."""
+    ombro, cotovelo, pulso = V(0, 0.63, s * 0.4), V(-0.025, 0.31, s * 0.505), V(0.04, 0.035, s * 0.525)
+    mao_c = pulso + V(0.02, -0.075, 0)
+    def manga(p):
+        d = su(cone(p, ombro, cotovelo, 0.142, 0.112), elip(p, ombro, (0.15, 0.15, 0.14)), 0.05)
+        q = (p - ombro) @ ((cotovelo - ombro) / np.linalg.norm(cotovelo - ombro))
+        d += 0.008 * np.sin(q * 48 + p[..., 0] * 9) * np.exp(-((q - 0.27) / 0.11) ** 2)
+        e = pulso - cotovelo; e /= np.linalg.norm(e)
+        return su(su(d, cone(p, cotovelo, cotovelo + e * 0.085, 0.11, 0.105), 0.05), toro(p, cotovelo + e * 0.095, e, 0.09, 0.03), 0.012)
+    def mao(p):
+        d = su(cone(p, cotovelo, pulso, 0.085, 0.058), elip(p, mao_c, (0.075, 0.09, 0.05)), 0.045)      # palma virada para a coxa
+        for i in range(4):                                                                               # dedos
+            x = 0.052 - i * 0.035; a = mao_c + V(x, -0.055, 0); b = a + V(0.008, -0.05 + 0.006 * abs(i - 1), -s * 0.008); c = b + V(0.0, -0.028, -s * 0.026)
+            d = su(d, U(cone(p, a, b, 0.021, 0.019), cone(p, b, c, 0.019, 0.016)), 0.014)
+        a = mao_c + V(0.06, 0.02, -s * 0.012); b = a + V(0.035, -0.055, -s * 0.014)
+        return su(d, cone(p, a, b, 0.029, 0.021), 0.02)                                                  # polegar
+    lo = np.minimum(np.minimum(ombro, cotovelo), mao_c) - 0.22; hi = np.maximum(np.maximum(ombro, cotovelo), mao_c) + 0.22
+    b = list(zip(lo, hi)); return [('camisa', manga, b, 0.0115, 800), ('pele', mao, b, 0.0075, 2000)]
+
 # ---------- cabeça ----------
 def rosto(p):
     """Rosto de desenho: cabeça redonda, bochechas cheias, queixo macio, nariz de botão e orelhas com dobra."""
@@ -189,6 +210,7 @@ GRUPOS = {
         ('pele', pescoco, [(-0.2, 0.2), (0.6, 1.12), (-0.2, 0.2)], 0.016, 160),
         *braco(V(0, 0.63, 0.4), V(0.18, 0.31, 0.52), 0.08, 1)],
     'aceno': braco(V(0, 0.63, -0.4), V(0.34, 0.34, -0.42), 0.46, -1),
+    'soltoD': solto(1), 'soltoE': solto(-1),
     'cabeca': [
         ('pele', rosto, [(-0.55, 0.65), (-0.5, 0.6), (-0.62, 0.62)], 0.0105, 4600),
         ('barba', cabelo, [(-0.65, 0.5), (-0.45, 0.65), (-0.62, 0.62)], 0.0115, 2700),
@@ -215,7 +237,7 @@ def main():
     cab, corpo_, pos, total = [], [], 0, 0
     for nome, pecas in GRUPOS.items():
         campos = [f for _, f, *_ in pecas]
-        if nome == 'aceno': campos = campos + [corpo]
+        if nome in ('aceno', 'soltoD', 'soltoE'): campos = campos + [corpo]
         if nome == 'tronco': campos = campos + [quadril_t]
         for mat, f, b, passo, alvo in pecas:
             v, n, t = malhar(f, b, passo, alvo)

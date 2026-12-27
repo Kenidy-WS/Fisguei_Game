@@ -398,3 +398,19 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 - [ ] Telhado do rancho: duas águas como era, girado, triângulo virado para a varanda (a água única da 0.25.7 foi leitura errada). Protótipo publicado; aguardando aprovação. No jogo: ligar `frontao` em `criarRancho` (mundo.js).
 - [ ] Botão de ficar online: hoje em Amigos e em Ajustes; proposta de deixar só em Amigos, aguardando ele.
 - [ ] Subir tudo junto com as telas do chat de design (não enviar ao TestFlight antes).
+
+## 27/12 11:13
+- [ ] Telhado de duas águas aprovado: aplicar no jogo.
+- [ ] Tirar as toalhas da varanda.
+- [ ] Dentro do rancho só a casa abre; o pergolado continua.
+- [ ] Braços sem a vara ainda estranhos: melhorar a pose e os detalhes.
+- [ ] Toque no pescador (guardar a vara) disputa com o toque para andar.
+- [ ] Torneio da semana tem nomes inventados: usar nomes reais.
+- [ ] Ritmo de progresso: os testadores não podem liberar tudo logo no começo.
+- [ ] Travada ao tocar na placa de pescar continua.
+
+### Ideias para discutir depois (não fazer agora)
+- Torneios multiplayer: inscrição paga com moeda do jogo; tempo limitado; vence o maior peixe de uma região; limite de participantes.
+- Torneios do jogo e torneios criados por jogadores (públicos ou privados, com código ou link), com nome e critérios de vitória que dá para ligar e desligar.
+- Segunda moeda mais rara (diamante), possivelmente paga, para inscrever e criar torneios.
+- Loja com dinheiro real: baús de diamantes em várias quantidades e pacotes (vara, carretilha, isca), com ofertas semanais. Decidir se usa a moeda atual ou uma nova.

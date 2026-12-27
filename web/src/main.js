@@ -972,6 +972,15 @@ function toque(e) {
   else if (fase === 'espera' || fase === 'arremesso') relancar(h);
 }
 const tela = renderer.domElement;
+/** Toque no pescador: área generosa e fixa em volta do corpo na tela (o boneco é pequeno demais para acertar o desenho). */
+const peTela = new THREE.Vector3(), topoTela = new THREE.Vector3();
+function noPescador(e) {
+  const p = pescador.raiz.position;
+  peTela.copy(p).project(camera); topoTela.copy(p).setY(p.y + 1.7).project(camera);
+  const y0 = (1 - peTela.y) * innerHeight / 2, y1 = (1 - topoTela.y) * innerHeight / 2, x = (peTela.x + 1) * innerWidth / 2;
+  const meiaAlt = Math.max(30, Math.abs(y0 - y1) / 2 + 8), meiaLarg = Math.max(26, meiaAlt * 0.6);
+  return ((e.clientX - x) / meiaLarg) ** 2 + ((e.clientY - (y0 + y1) / 2) / meiaAlt) ** 2 < 1;
+}
 // segurar o dedo no jogo não abre a lupa nem o menu do iPhone
 for (const alvo_ of [tela, document.getElementById('btAcao')]) for (const ev of ['touchstart', 'touchend']) alvo_.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 for (const ev of ['contextmenu', 'selectstart', 'dblclick']) document.addEventListener(ev, (e) => { if (!e.target.closest?.('input, .registro')) e.preventDefault(); });
@@ -991,7 +1000,7 @@ tela.addEventListener('pointerdown', (e) => {
   if (fase !== 'livre') return;
   const h = acharPonto(e);
   if (emCima || naLoja(e)) { /* decide ao soltar */ }
-  else if (raio.intersectObject(pescador.raiz, true).length) { varaGuardada = !varaGuardada; vibrar('leve'); som.toque(); gesto.andou = true; ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
+  else if (noPescador(e)) gesto.boneco = true; // guarda ou pega a vara ao soltar; arrastar continua passeando
   else if (h && mapa.d(h.x, h.z) > 0.1 && !naDoca(mapa, h.x, h.z, 0)) { gesto.mira = true; gesto.h = h; }
 });
 tela.addEventListener('pointermove', (e) => {
@@ -1029,7 +1038,8 @@ function soltarDedo(e, valeToque) {
   if (!dedos.delete(e.pointerId)) return;
   if (dedos.size) return;
   if (gesto?.andou && (e.timeStamp - (gesto.quando || 0) > 90 || fase !== 'livre')) impulso.set(0, 0, 0); // parou o dedo antes de soltar
-  if (valeToque && gesto && !gesto.andou) { if (gesto.mira && (fase === 'livre' || fase === 'mirando')) lancarEm(gesto.h); else toque(e); } else largarMira();
+  if (valeToque && gesto && !gesto.andou && gesto.boneco && fase === 'livre') { varaGuardada = !varaGuardada; vibrar('leve'); som.toque(); ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
+  else if (valeToque && gesto && !gesto.andou) { if (gesto.mira && (fase === 'livre' || fase === 'mirando')) lancarEm(gesto.h); else toque(e); } else largarMira();
   gesto = null;
 }
 tela.addEventListener('pointerup', (e) => soltarDedo(e, true));
