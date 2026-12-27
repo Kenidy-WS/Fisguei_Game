@@ -368,3 +368,10 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Páginas de termos e privacidade no GitHub, publicadas sozinhas no Cloudflare | feito: publica sozinho a partir de `site/` no `main` |
 | Tela de termos dentro do jogo, usando o mesmo texto do site (um lugar só para editar) | anotado, a fazer |
 | Documento com os limites dos planos gratuitos e quando subir | feito: `LIMITES.md` |
+
+## Pedido de 27/12, 11:10 (Chat Nuvem): compras e torneios
+| Ideia ou pedido | Situação |
+|---|---|
+| Compras dentro do jogo (moedas, pacotes, roupas e itens), com validação no servidor | a desenvolver em breve; requisitos em `ROADMAP.md`, seção 8 |
+| Torneios entre jogadores, com validação no servidor | ideia a desenvolver; requisitos em `ROADMAP.md`, seção 8 |
+

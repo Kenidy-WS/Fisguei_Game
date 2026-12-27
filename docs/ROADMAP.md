@@ -96,3 +96,19 @@ Lista única em `TESTES.md`.
 - **Mapas maiores:** o tamanho é de cada mapa (`ext` em `mapas.js`). Para crescer outro: `ext`, o desenho da água, pontes e decks.
 - **Outros prédios:** `vila.js` ergue o armazém a partir de uma posição.
 - **Varas:** modelo novo entra em `varas3d.js` e `VARAS`.
+
+## 8. Antes de compras e torneios (anotado em 27/12, a pedido dele)
+Hoje o progresso nasce no aparelho e o servidor aceita o que recebe (`0001`). Serve para o jogo gratuito, não para dinheiro nem disputa. Planejar junto com o recurso, antes de fazer as telas.
+
+**Compras**
+- Item digital no iOS é vendido pela compra no app da Apple (In-App Purchase).
+- O servidor confere o recibo com a Apple e registra o que foi comprado; o aparelho não decide.
+- Saldo e itens pagos ficam em tabelas que o app não grava, separados do progresso.
+- Prever restaurar compras, reembolso, conta apagada e uso sem internet.
+- Antes: cadastro de contratos e dados bancários no App Store Connect, revisar termos e privacidade (`site/`).
+
+**Torneios**
+- O servidor define início, fim, regras e prêmio, e entrega o prêmio.
+- O resultado enviado pelo aparelho precisa ser conferido (limites por peixe, tempo e quantidade de capturas). Conferir reduz a trapaça, não elimina.
+- Precisa de internet; o resto do jogo continua funcionando sem ela.
+
