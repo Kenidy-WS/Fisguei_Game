@@ -38,3 +38,9 @@ Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daq
 12. Diário: o número aparece na aba certa.
 
 - Conta opcional (a enviar): jogar sem conta, entrar depois e conferir o progresso; entrar numa conta antiga depois de jogar sem conta; "Já tenho uma conta" na primeira tela.
+
+## 5. Torneio semanal (depois da tela)
+1. Pescar na região do torneio e ver o seu nome na classificação; com duas contas, a ordem pelo peso.
+2. Denunciar e bloquear alguém da classificação.
+3. Na segunda-feira, o prêmio chega em Presentes, sem pagar em dobro pelas marcas.
+

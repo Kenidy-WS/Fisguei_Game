@@ -1,9 +1,9 @@
 # Conta, login, servidor e jogo sem internet
 
-Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 26/12/2026, 20:45, na 0.24.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos. Google e e-mail configurados em 26/12, a provar no iPhone. Recados na seção 9.
+Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 27/12/2026, na 0.26.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos, Google, e-mail e torneio semanal. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Torneio (§13): servidor e envio da marca prontos no ramo `nuvem`. A `0008` NÃO está no ar: falta o sim do Kenidy.** Migrações `0001` a `0007` no ar.
+**Torneio semanal (§13) entregue: pronto para juntar.** Migrações `0001` a `0008` no ar. Sem entrega pendente; a tela é do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
@@ -13,16 +13,33 @@ Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atu
 
 **Parado a pedido dele:** prova do presente (`PRESENTES.md`). **Antes da loja:** onda 11D.
 
+**Teste proporcional e tempo (27/12):** rodar só o que cobre a mudança e dizer o que não foi rodado. Passou de uns 30 minutos, avisar.
+
+| Mudou | Rodar (`supabase/testes/rodar.sh` e `web/`) | Tempo |
+|---|---|---|
+| Só texto ou `site/` | nada | — |
+| Só o banco | `banco` (e `juntos` se mexer em amizade ou em travas) | segundos |
+| Cliente da nuvem (`nuvem-*.js`) | `banco`, `npm run build`, `npm run teste-juntar` | 1 min |
+| Sincronização, junção, login ou sair (`nuvem.js`, `nuvem-juntar.js`) | o de cima **e a parte `1`** | cerca de 6 min |
+| Presentes, hora ou formas de entrar | parte `2` | minutos |
+| Amigos ou torneio | parte `3` | cerca de 3 min |
+| Antes da loja, ou mudança grande na conta | tudo | — |
+
+Não se corta: teste no Postgres local antes do Supabase, o sim do Kenidy, o `md5` do progresso e a parte `1` quando a sincronização muda. **Se um erro escapar por teste não rodado, voltar a rodar tudo** (`banco`, `juntos`, `1`, `2`, `3`) a cada mudança na conta e avisar o Kenidy.
+
+O teste completo roda com o desenho 3D desligado (`__semDesenho`); com pasta de capturas, o desenho volta.
+
 **Como trabalhar no banco:**
 - Migração nova: arquivo em `supabase/migrations/`, teste em `supabase/testes/`, `rodar.sh banco`, e só então o Supabase, **com o sim do Kenidy**. O Supabase pode mostrar uma confirmação no chat que vence em 2 minutos: aplicar com ele por perto. Se vencer, conferir se algo entrou antes de repetir.
 - Provar no servidor real num bloco `do $$ ... raise exception 'TESTE (desfeito): %' $$`: contas falsas em `auth.users`, `set local role authenticated`, `request.jwt.claims`. O erro no fim desfaz tudo.
 - **O progresso do Kenidy está lá.** Conferir o `md5(dados::text)` antes e depois; nunca alterar.
-- Mudou algo na conta: `supabase/testes/rodar.sh` com `banco`, `juntos`, `1`, `2` e `3`, uma de cada vez.
+- Quanto testar: tabela acima.
+
 
 ## 1. O que o Kenidy decidiu (25/12)
 | Assunto | Decisão |
 |---|---|
-| Conta | **Obrigatória.** Não existe "Jogar sem conta", visitante nem convite para salvar |
+| Conta | **Opcional desde 27/12** (0.26.0): joga sem entrar, com convite ao fim do tutorial e uma vez por dia |
 | Formas de entrar | Apple, Google e e-mail com código de 6 números, sem senha |
 | Primeira tela | Só a marca, "Entre para pescar" e os três botões. Serve a quem é novo e a quem volta |
 | Nome | Conta nova escreve nome ou apelido num campo só, sem sugestões. Máximo 16 letras, troca no perfil |
@@ -221,7 +238,7 @@ Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro ap
 - Banco: permissões e versões num Postgres real (`supabase/testes/regras.sql`).
 - Ponta a ponta, com as telas e dois aparelhos simulados: 43 conferências (`supabase/testes/ponta_a_ponta.py`), cobrindo a lista acima.
 
-A cada mudança na conta, rodar tudo de novo (`supabase/testes/rodar.sh`). Última completa: 26/12, sobre a 0.22.0 (partes 1, 2 e 3: 43 + 43 + 23 ok). Na 0.24.0: banco (73 ok), junção e parte 3 (23 ok).
+Quanto rodar a cada mudança: tabela na seção 0.
 
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
@@ -230,13 +247,8 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Recado |
 |---|---|---|
-| 26/12 23:00 | Jogo | **0.25.0: `nuvem` e `visual` inteiros no `main`.** Tragam o `main` antes de seguir. **Barco adiado.** Proposta ao Kenidy: só correções, logins e teste externo (`ROADMAP.md` §2); esperem a resposta dele. **Nuvem:** o `ponta_a_ponta.py` parte 3 segue a tela nova de amigos. |
-| 26/12 23:20 | Nuvem | Criada a pasta `site/` (início, privacidade e termos) para o Cloudflare Pages. Não entra no app. Se o jogo passar a guardar dado novo, avisar aqui para atualizar a política. |
-| 26/12 23:30 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** `ID_GOOGLE` preenchido em `nuvem-config.js`: o botão do Google aparece na versão que o levar, depois que o Google for ligado no Supabase. **Jogo:** precisa de envio novo ao TestFlight. Não testado no iPhone. |
-| 26/12 23:45 | Nuvem | Google e e-mail **ligados no Supabase** (conferido em `/auth/v1/settings`); SMTP pelo Gmail do jogo, três modelos com o código. O e-mail já aparece na versão instalada; o Google pede a próxima. Falta o Kenidy provar os dois no iPhone. |
-| 26/12 23:55 | Nuvem | Novo `LIMITES.md` (planos gratuitos). Os textos legais têm **um lugar só: `site/`**; a futura tela de termos do jogo deve sair dali (o jogo funciona sem internet, então embutir na compilação). Documentos prontos para juntar. |
 | 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
-| 27/12 13:35 | Nuvem | **§13 no ramo `nuvem`, pronto para juntar depois que a `0008` for aplicada.** Linha nova em `progresso.js`; `site/privacidade.html` cita o torneio. Teste de ponta a ponta atualizado para a 0.26.0. |
+| 27/12 13:50 | Nuvem → Jogo | **PRONTO PARA JUNTAR: §13 (torneio).** `0008` no ar e conferida. Falta a tela (contrato na §13), com denunciar e bloquear na classificação. Junte `nuvem` (já tem o `main` de 13:31). Uma linha nova em `progresso.js`; `site/privacidade.html` cita o torneio. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -296,14 +308,8 @@ Migração nova, sem mudar o que já existe no app:
 | 27/12 00:30 | Jogo | 0.25.2: exclusão de conta no app com código por e-mail (`/auth/v1/otp` com `create_user:false`); conferir se o modelo de e-mail de código serve também para isso. Faltava `contaGoogle` em `FisgueiApp.swift`: na 0.25.1 o botão do Google não abria. Segue pendente revogar o acesso da Apple ao apagar (11D) |
 
 ## 13. Torneio semanal com jogadores reais (pedido do Kenidy, 27/12)
-O jogo tirou os nomes inventados e usa marcas de peso. Para a classificação real (ver também `ROADMAP.md`, seção 8):
-1. Um torneio por semana e por mapa; o servidor define início e fim pelo relógio dele.
-2. `enviar_marca(regiao, peixe, kg)`: aceita só dentro da semana, confere o peso máximo da espécie e a frequência de envios, e guarda a maior marca de cada jogador.
-3. `classificacao(regiao)`: os primeiros colocados (nome por `nome_limpo`, peso) e a posição de quem chamou. Bloqueados não aparecem entre si.
-4. O prêmio é registrado e entregue pelo servidor. Sem internet, o jogo mostra só as marcas.
-| 27/12 11:25 | Visual | **Pronto para juntar** (aprovado por ele): carregamento e login com imagem fixa. Sai `img/abertura.mp4`, entra `img/entrada.webp`; `package.json` mudou o build (sem `*.mp4`, `--external:entrada.webp`). Poucas linhas em `ui.js` (`pronto()`) e em `telas-conta.js` (textos de boas-vindas, e-mail e código). Trocou a `Abertura` nativa. Sem número de versão novo. |
+**Servidor no ar desde 27/12 (`0008`), conferido com contas de teste desfeitas.** Um torneio por semana e por mapa, no relógio de Brasília; `enviar_marca` confere espécie, mapa, peso e frequência; bloqueados não aparecem entre si; o prêmio é do servidor. Sem internet ou sem conta, valem as marcas.
 
-### Entregue (27/12, Nuvem) · `0008` ainda não aplicada
 **Para a tela (Chat Jogo)**, em `nuvem.torneio`:
 - `classificacao(regiao?)` → `{ ok, semana, regiao, termina_em, participantes, primeiros: [{ lugar, id, nome, nivel, moldura, peixe, kg, eu }], eu: { lugar, kg, peixe } | null, antigo? }` ou `{ erro: 'semInternet' | 'recusou' }`. Sem `regiao`, vale a do torneio do jogador. Até 20 primeiros.
 - Denunciar e bloquear usam as funções de amigos (`nuvem.amigos.denunciar(id, motivo)`, `bloquear(id)`), que agora aceitam quem está na classificação. A tela precisa oferecer as duas (nome de estranho aparece; a Apple exige).

@@ -107,7 +107,7 @@ Hoje o progresso nasce no aparelho e o servidor aceita o que recebe (`0001`). Se
 - Prever restaurar compras, reembolso, conta apagada e uso sem internet.
 - Antes: cadastro de contratos e dados bancários no App Store Connect, revisar termos e privacidade (`site/`).
 
-**Torneios**
+**Torneios** (o semanal já está no servidor: `NUVEM.md` §13; o abaixo vale para os próximos formatos)
 - O servidor define início, fim, regras e prêmio, e entrega o prêmio.
 - O resultado enviado pelo aparelho precisa ser conferido (limites por peixe, tempo e quantidade de capturas). Conferir reduz a trapaça, não elimina.
 - Precisa de internet; o resto do jogo continua funcionando sem ela.

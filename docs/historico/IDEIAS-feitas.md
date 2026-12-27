@@ -112,3 +112,4 @@
 - [x] Travada ao tocar na placa de pescar continua.  (27/12 11:13)
 - [x] Login opcional: começa sem conta, convite ao fim do tutorial e uma vez por dia com "Agora não"; sem conta não há amigos; ao entrar, o progresso sincroniza.  (27/12 11:20)
 - [x] Ritmo meio-termo aplicado e status online só em Amigos.  (27/12 12:13)
+- [x] Chat Nuvem: otimizar o tempo e os tokens sem perder qualidade: teste conforme a mudança, teste completo sem o 3D, chat novo por entrega (`NUVEM.md` §0).  (27/12 13:30)

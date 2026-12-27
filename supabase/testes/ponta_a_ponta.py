@@ -7,7 +7,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import psycopg2
 from playwright.sync_api import sync_playwright, Locator
-# sem placa de vídeo os botões nunca "param quietos" para o Playwright: o toque vai direto ao elemento (espera existir e estar habilitado)
+# sem placa de vídeo os botões nunca "param quietos" para o Playwright: o toque vai direto ao elemento (espera aparecer e estar habilitado)
 def _toque(l, **k):
     l.wait_for(state='visible', timeout=30000)
     for _ in range(120):
@@ -103,6 +103,7 @@ subprocess.run(['npm', 'run', 'build'], cwd=web, check=True, capture_output=True
 IPHONE = """(() => { const D = Date, real = D.now.bind(D), L = localStorage, salto = () => +(L.salto || 0); D.now = () => real() + salto(); // data do aparelho mexida: localStorage.salto
   window.Date = new Proxy(D, { construct: (T, a) => (a.length ? new T(...a) : new T(D.now())), apply: () => new D(D.now()).toString() });
   window.lerContador = () => { window.fisgueiContinuo = { c: real() - 1.7e12, d: D.now() }; }; window.lerContador(); })();
+window.__semDesenho = __SEM__; // o 3D só é desenhado quando há capturas a tirar
 window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 150); // menos quadros: a máquina de teste não tem placa de vídeo
 (() => { const L = localStorage, conta = (r) => setTimeout(() => window.fisgueiConta(r), 20);
   if (!L.apar) L.apar = 'aparelho-' + Math.random(); if (L.ud) window.fisgueiSalvo = L.ud; if (L.nuv) window.fisgueiNuvem = L.nuv;
@@ -124,7 +125,7 @@ def espera(fn, nome, s=90):
     vale(False, nome or 'espera')
 class Aparelho:
     vez = 0
-    def __init__(self, nav): self.c = nav.new_context(viewport={'width': 390, 'height': 844}); self.c.add_init_script(IPHONE); self.p = self.c.new_page(); self.erros = []; self.p.on('pageerror', lambda e: 'denied for this document' in str(e) or self.erros.append(str(e))); self.abrir()
+    def __init__(self, nav): self.c = nav.new_context(viewport={'width': 390, 'height': 844}); self.c.add_init_script(IPHONE.replace('__SEM__', 'false' if FOTOS else 'true')); self.p = self.c.new_page(); self.erros = []; self.p.on('pageerror', lambda e: 'denied for this document' in str(e) or self.erros.append(str(e))); self.abrir()
     def abrir(self): self.p.goto(f'file://{web}/dist/index.html'); self.pronto()
     def fechar(self): self.u = self.ud(); self.p.goto('about:blank')
     def pronto(self):

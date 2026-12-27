@@ -5,12 +5,12 @@ Atualizado em 27/12/2026, na 0.26.0.
 ## Onde paramos
 **0.26.0.** Conta opcional (nome e tutorial sem entrar; convite ao fim e uma vez por dia); telas novas de carregamento e login (ramo `visual`); rancho com telhado de duas águas aprovado, sem toalhas e com pergolado sempre visível; braços soltos esculpidos; toque no pescador com área fixa; torneio por marcas de peso; entrada na pescaria sem travada (mapinha preparado no carregamento). **Não testado no iPhone.**
 
-**No main, ainda não enviado:** ritmo do beta (meio-termo) e status online só em Amigos. **Segurar o TestFlight** até o Chat Nuvem entregar o torneio com jogadores reais (NUVEM.md, seção 13); depois fazer a tela e enviar tudo junto.
+**No main, ainda não enviado:** ritmo do beta (meio-termo) e status online só em Amigos. **Segurar o TestFlight:** o torneio com jogadores reais já está no servidor e no ramo `nuvem` (NUVEM.md, seção 13); falta juntar, fazer a tela e enviar tudo junto.
 
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. Esperar o torneio do Chat Nuvem, juntar, fazer a tela da classificação, testar só o torneio e enviar.
+1. Juntar o ramo `nuvem`, fazer a tela da classificação, testar só o torneio e enviar.
 2. Kenidy testa no iPhone. Teste externo do TestFlight: `ROADMAP.md`, seção 2.
 
 **Barco: adiado por ele** (26/12, 22:02).
@@ -21,7 +21,7 @@ Versões anteriores: `historico/VERSOES.md`.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | correções do teste dele |
-| Nuvem | `nuvem` | tudo no `main`; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
+| Nuvem | `nuvem` | torneio pronto para juntar; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
 | Visual | `visual` | tudo no `main`; sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.

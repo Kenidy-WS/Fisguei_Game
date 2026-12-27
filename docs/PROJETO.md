@@ -72,7 +72,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Economia** (`ferramentas/economia.js`, refeita em 26/12 com 87 peixes; 15 min por dia, entre parênteses 45): Amazônia no dia 8 (3), Litoral no 22 (8), 87 espécies perto do 52 (19), tralha no máximo no 49 (21).
 
 ## Voltar todo dia
-- **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio da semana por marcas de peso (ouro, prata, bronze e participação, sem jogadores inventados; com jogadores reais só quando o servidor conduzir); 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
+- **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio da semana por marcas de peso (ouro, prata, bronze e participação, sem jogadores inventados; com conta e internet, classificação real por mapa e prêmio do servidor: um por semana, o da melhor colocação, 500, 300, 180 ou 40 moedas, entregue em Presentes; `NUVEM.md` §13); 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
 - **Prêmio diário:** sete primeiros dias; dia perdido não volta (decisão dele).
 - **Relógio:** a hora do prêmio vem do servidor quando há internet (`relogio.js`); voltar a data do aparelho não renova nada.
 - **Clima:** muda a cada 3 horas por região. Chuva: mordida mais rápida e mais peixe de couro. Neblina: mais troféu. Lua cheia de verdade.
