@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 26/12/2026, na 0.24.2.
+Atualizado em 26/12/2026, na 0.25.1.
 
 ## Onde paramos
 **0.25.1: login com Google e e-mail.** Ramo `nuvem` junto (identificador do Google; Google e e-mail ligados no Supabase) e site de privacidade e termos no ar. Falta provar os dois logins no iPhone.

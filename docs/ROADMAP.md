@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 26/12/2026, na 0.25.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 26/12/2026, na 0.25.1. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -49,7 +49,7 @@ Sem features novas até o teste externo.
 | Ordem | Etapa | Entrega | Quem | Pronto quando |
 |---|---|---|---|---|
 | 1 | Validar a 0.25.0 | Testes de `TESTES.md` e correções | Kenidy e Jogo | Sem bug que atrapalhe jogar |
-| 2 | Logins | Google e e-mail (`CONFIGURAR-LOGIN.md`) | Kenidy e Nuvem | Três formas entrando no iPhone |
+| 2 | Logins | Google e e-mail: configurados e na 0.25.1; falta provar no iPhone | Kenidy e Nuvem | Três formas entrando no iPhone |
 | 3 | Exigências | Devolver "Apagar conta", política de privacidade, e-mail de contato, informações do teste | Jogo e Kenidy | Lista de `PUBLICACAO.md` atendida |
 | 4 | Teste externo | Grupo, análise da Apple e link público | Kenidy | Um amigo jogando |
 

@@ -1,6 +1,6 @@
 # Testes pendentes no iPhone
 
-Atualizado em 26/12/2026, na 0.25.0. Lista única: ao validar, apague o item daqui.
+Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daqui.
 
 ## 1. Telas e jogo (0.23.0 a 0.25.0)
 1. Lançamento longo, para a outra margem: a câmera mostra você e o peixe.
@@ -23,6 +23,7 @@ Atualizado em 26/12/2026, na 0.25.0. Lista única: ao validar, apague o item daq
 2. Tempo de abrir o jogo e de entrar em cada mapa.
 
 ## 4. Conta e amigos
+0. Entrar com Google e com e-mail (código), e vincular à conta que já existe.
 1. Duas contas em dois iPhones: pedir, aceitar, ver álbum, remover, bloquear e desbloquear.
 2. Status online, e esconder o status.
 3. Modo avião: pescar sem internet, voltar e ver subir.
