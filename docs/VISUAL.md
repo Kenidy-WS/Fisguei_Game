@@ -176,3 +176,8 @@ Ficam na seção 9 de `NUVEM.md`.
 - Óculos: desenho próprio para o polarizado (âmbar, cordão azul) ou um item só.
 - Peso no iPhone não medido.
 
+## Onda 2 concluída: Ajustes (26/12)
+- Cartelas sem subtítulo na tela principal; títulos 19 px, explicações 15 px, linhas de 64 px, ícones de 32 px. Telas internas com as mesmas medidas (classe `.cartela.aj`).
+- Presentes e Sair entram como linhas nas cartelas (`telas-presentes.js`, `telas-conta.js`).
+- Falta: chave "Mostrar quando estou online" (onda 4) e conferir Ajustes com conta ligada.
+

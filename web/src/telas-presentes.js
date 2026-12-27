@@ -48,7 +48,7 @@ export function telasDePresentes(kit) {
     /** Linha pronta para os Ajustes, com a marca de quantos esperam. Vazio fora do app ou sem nuvem. */
     atalhoPresentes() {
       if (!tem()) return []; const n = P().lista().length, b = html('button', 'linha portaPresentes', `${icone('presente', 24)}<b>Presentes<small>${n ? `${n} para receber` : 'Resgatar código'}</small></b>${n ? `<em>${n}</em>` : ''}<i class="seta"></i>`);
-      b.onclick = () => { som.toque(); volta = abrirAjustes; abrirPresentes(); }; return [grupo('Recompensas', b)];
+      b.onclick = () => { som.toque(); volta = abrirAjustes; abrirPresentes(); }; return [b];
     },
     presentesEsperando: () => (tem() ? P().lista().length : 0),
     /** Faixa no alto do Diário, só quando há presente para receber. */

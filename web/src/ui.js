@@ -222,24 +222,28 @@ export function criarUI(estado, acoes) {
     const b = html('button', 'linha' + (perigo ? ' perigo' : ''), `${icone(ic, 24)}<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b><i class="seta"></i>`);
     b.onclick = () => { som.toque(); fn(); }; return b;
   }
+  // Ajustes: letras e linhas maiores, em cartelas sem subtítulo
+  const cartela = (...linhas) => { const c = el('div', 'cartela aj'); c.append(...linhas); return c; };
+  const maior = (g) => { g.querySelector('.cartela').classList.add('aj'); return g; };
   function abrirAjustes() {
-    abrir('Ajustes', ...telas.atalhoConta(), ...telas.atalhoPresentes(),
-      grupo('Preferências',
-        porta('peixe', 'Jogo', 'Modo de pesca, minimapa e iluminação', ajustesJogo),
-        porta('som', 'Som e vibração', estado.som ? 'Volume dos efeitos e do ambiente' : 'Som desligado', ajustesSom),
-        porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos)),
-      grupo('Ajuda',
-        porta('ajuda', 'Como jogar', 'Regras e dicas', () => abrirGuia()),
-        porta('missoes', 'Relatar um problema', 'Copia os dados técnicos do jogo', abrirRegistro)),
-      ...telas.saida(), el('p', 'detalhe centro', `Versão ${VERSAO}`));
+    const presentes = telas.atalhoPresentes();
+    abrir('Ajustes', ...telas.atalhoConta(),
+      cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa e luz', ajustesJogo),
+        porta('som', 'Som e vibração', estado.som ? 'Volumes' : 'Som desligado', ajustesSom),
+        porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos),
+        ...presentes),
+      cartela(porta('ajuda', 'Como jogar', 'Regras e dicas', () => abrirGuia()),
+        porta('missoes', 'Relatar um problema', 'Copia os dados técnicos do jogo', abrirRegistro),
+        ...telas.saida()),
+      el('p', 'detalhe centro', `Versão ${VERSAO}`));
   }
   function ajustesJogo() {
-    abrir('Jogo', comVolta(abrirAjustes), grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.')),
-      grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
-        escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.')));
+    abrir('Jogo', comVolta(abrirAjustes), maior(grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.'))),
+      maior(grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
+        escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.'))));
   }
   function ajustesSom() {
-    abrir('Som e vibração', comVolta(abrirAjustes), grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica')), grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga')));
+    abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))));
   }
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
@@ -248,7 +252,7 @@ export function criarUI(estado, acoes) {
   }
   function abrirAvisos(recusado = false) {
     const liga = (titulo, texto, valor, fn, apagada) => { const l = html('div', 'linha' + (apagada ? ' apagada' : ''), `<b>${titulo}${texto ? `<small>${texto}</small>` : ''}</b>`), b = el('button', 'chave' + (valor ? ' ligada' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-label', titulo); b.setAttribute('aria-checked', !!valor); b.disabled = !!apagada; b.onclick = () => { som.toque(); fn(!valor); }; l.append(b); return l; };
-    const A = estado.avisos, partes = [comVolta(abrirAjustes), grupo('Geral', liga('Permitir notificações', '', A.ligado, ligarAvisos)), grupo('Receber sobre', ...TIPOS.map(([id, nome, texto]) => liga(nome, texto, A[id], (v) => { A[id] = v; acoes.mudou(); marcar(estado); abrirAvisos(); }, !A.ligado))), el('p', 'detalhe centro', 'No máximo uma por dia, entre 9h e 20h, e nenhuma nos dias em que você já jogou.')];
+    const A = estado.avisos, partes = [comVolta(abrirAjustes), maior(grupo('Geral', liga('Permitir notificações', '', A.ligado, ligarAvisos))), maior(grupo('Receber sobre', ...TIPOS.map(([id, nome, texto]) => liga(nome, texto, A[id], (v) => { A[id] = v; acoes.mudou(); marcar(estado); abrirAvisos(); }, !A.ligado)))), el('p', 'detalhe centro', 'No máximo uma por dia, entre 9h e 20h, e nenhuma nos dias em que você já jogou.')];
     if (recusado) { const b = html('button', 'principal', 'Abrir Ajustes do iPhone'); b.onclick = () => { som.toque(); abrirAjustesDoIphone(); }; partes.splice(1, 0, el('p', 'detalhe centro', 'As notificações do Fisguei estão bloqueadas no iPhone. Ative nos Ajustes do aparelho.'), b); }
     abrir('Notificações', ...partes);
     if (A.ligado && !recusado) perguntar(false).then((r) => { if (r === 'nao' && folha.querySelector('h2')?.textContent === 'Notificações') abrirAvisos(true); });

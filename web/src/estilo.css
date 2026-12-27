@@ -487,3 +487,12 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 #folha.armario .cartela{margin-bottom:6px}#folha.armario .secundario{margin-top:12px}
 .maisItens{position:absolute;left:50%;bottom:calc(var(--base) + 10px);transform:translateX(-50%);z-index:3;padding:5px 14px;border-radius:20px;background:var(--casca);color:#fff3da;font:800 14px Baloo,system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.35);animation:pulaMais 1.3s ease-in-out infinite;transition:opacity .25s}
 .maisItens.some{opacity:0}@keyframes pulaMais{50%{transform:translate(-50%,-4px)}}
+/* Ajustes com letras maiores (26/12) */
+.cartela.aj{margin-bottom:12px}
+.cartela.aj .linha{min-height:64px;padding:9px 12px;gap:12px}
+.cartela.aj .linha.alta{padding:12px}
+.cartela.aj .linha b{font-size:19px}
+.cartela.aj .linha small{font-size:15px;line-height:1.25}
+.cartela.aj .linha>span{font-size:15px}
+.cartela.aj .linha>.ic{width:32px;height:32px}
+.cartela.aj .abas button{font-size:15px;min-height:42px}
