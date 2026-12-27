@@ -357,7 +357,7 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 ## Pedidos ao Chat Jogo, 26/12, 22:02
 | Ideia ou pedido | Situação |
 |---|---|
-| Listar todos os testes pendentes; juntar Nuvem e Visual e enviar ao TestFlight; limpeza; documentação e sequência em dia | em andamento (0.25.0) |
+| Listar todos os testes pendentes; juntar Nuvem e Visual e enviar ao TestFlight; limpeza; documentação e sequência em dia | feito na 0.25.0; testes em `TESTES.md` |
 | Barco fica para depois | adiado |
-| Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | a responder |
+| Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | respondido; aguardando a decisão dele |
 | 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |

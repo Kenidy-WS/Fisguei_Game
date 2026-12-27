@@ -38,21 +38,10 @@ Ajuste pedido ao aprovar: mais afastado do rio (`RANCHO.z = -4.6`), terreiro liv
 
 - Protótipo: cada tela tem “Aprovo / Ajustar”, observação e “Copiar minhas escolhas” (pedido dele).
 
-## Situação em 26/12/2026, 17:10
-**Tudo o que ele pediu ao Visual está no jogo e no TestFlight, na 0.23.0.** Sem entrega pendente e sem pedido aberto. A última entrega foi a foto da captura, com três molduras, e os sete acessórios.
+## Situação na 0.25.0
+**Tudo o que ele aprovou está no jogo** (Chat Jogo juntou o ramo em 26/12). Sem entrega pendente. O que falta ver no iPhone está em `TESTES.md`.
 
-**Próximo trabalho:** o que vier do teste dele no iPhone. O Chat Jogo segue com mapas maiores (Litoral primeiro) e depois o barco; os dois mexem em `mundo.js`, então traga o `main` antes de tocar nesse arquivo.
-
-**Falta ver no iPhone:**
-1. Foto: tempo para abrir, deslizar entre as molduras, Salvar e Enviar.
-2. Quadros por segundo e temperatura com mochila e barba juntas. Se pesar, reduzir primeiro essas duas.
-3. Passagem do carregamento para o início, sem travar.
-4. Entrada no mapa. No Jauru, a câmera passa entre folhas de palmeira; se incomodar, desviar o caminho.
-5. Alinhamento de linha, boia, anzol, isca e peixe na captura.
-6. Ritmo da fala e do bilhete (molas em `recados.js`: fala 6,5; bilhete 4,4; número menor é mais lento).
-7. Quadros por segundo no Litoral.
-
-Em pausa: cor trocável de roupa.
+Pedido ainda em aberto: povoar melhor o resto dos mapas (26/12, 20:35; a 0.24.1 fez parte). Em pausa: cor trocável de roupa e barco.
 
 ## Direção (decisão do Kenidy, 25/12)
 - Desenho bonito, **não realismo**, inclusive no pescador e nos peixes. Colorido e aconchegante.

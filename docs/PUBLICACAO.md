@@ -15,7 +15,7 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
-Última versão enviada: 0.24.2 (26/12/2026), com envio concluído no GitHub Actions. Falta confirmar o processamento no App Store Connect.
+Última versão enviada: 0.25.0 (26/12/2026), com envio concluído no GitHub Actions. Falta confirmar o processamento no App Store Connect.
 
 As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 
@@ -28,6 +28,15 @@ O envio só sai se o app assinado tiver a permissão "Entrar com a Apple".
 4. Depois de aprovado, criar o link público no grupo (dá para limitar o número de testadores).
 
 Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas compilações da mesma versão.
+
+## Falta antes do teste externo
+| Item | Quem |
+|---|---|
+| Devolver "Apagar conta" em Ajustes > Conta (depende do sim dele) | Jogo |
+| Política de privacidade publicada em um endereço | Jogo escreve, Kenidy aprova |
+| E-mail de contato, descrição do beta, o que testar e contato da revisão | Kenidy |
+| Grupo interno criado no App Store Connect | Kenidy |
+| Nota para a revisão explicando a conta obrigatória | Jogo |
 
 ## Falta antes da loja
 | Item | Situação |

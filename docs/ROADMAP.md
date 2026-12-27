@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 26/12/2026, na 0.22.1. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 26/12/2026, na 0.25.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -23,6 +23,9 @@ Atualizado em 26/12/2026, na 0.22.1. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Progressão, peixes e amigos | Curva mais longa, maestria, colecionador; 27 peixes; amigos por código, com servidor no ar em 26/12 | 0.22.0 |
 | Calor | Um terço a menos de triângulos com a mesma imagem, 30 quadros atrás das telas; aviso de presente no Diário | 0.22.1 |
 | Foto e acessórios | Foto da captura com três molduras e sete acessórios refeitos | 0.23.0 |
+| Mapas maiores | Litoral com cabo e ilhas; lagoas em Jauru, Pantanal e Amazônia; lugares e bosques | 0.24.0 e 0.24.1 |
+| Câmera | Afasta no lançamento longo | 0.24.2 |
+| Telas, rancho e amigos | Telas novas, rancho do Jauru, minimapa real, desbloquear, status online | 0.25.0 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -40,25 +43,24 @@ Atualizado em 26/12/2026, na 0.22.1. Plano aprovado pelo Kenidy em 25/12. Uma on
 | Social. Perfil público, amigos, dupla | perfil e amigos feitos na 0.22.0; dupla não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Agora: 0.24.2 no TestFlight
-Mapas maiores feitos e ajustados. Kenidy testa no iPhone. Próxima onda: barco, em versão separada.
+## 2. Sequência proposta em 26/12 (aguardando o sim dele)
+Sem features novas até o teste externo.
 
-**Ordem aprovada por ele em 26/12, 12:25:** 1. sons e progressão, 2. peixes novos, 3. perfil e amigos (feitas); **4. mapas maiores, 5. barco**. Login com Google e e-mail e a prova do presente ficam parados.
-
-## 3. Próximas ondas
-| Ordem | Onda | Entrega | Quem | Pronto quando |
+| Ordem | Etapa | Entrega | Quem | Pronto quando |
 |---|---|---|---|---|
-| 2 | Mapas maiores | Litoral primeiro (pedido dele), depois Jauru, Pantanal e Amazônia, do tamanho do Lago | Jogo | Cada um com dois ou mais pontos de pesca próprios, sem esquentar mais |
-| 3 | Barco | Pescar embarcado, guiando o barco (partes abaixo) | Jogo e Visual | Ele validar no iPhone |
-| Parado | Entrar com e-mail e Google | Configurar (`CONFIGURAR-LOGIN.md`) | Kenidy e Nuvem | Três formas funcionando |
-| Parado | Provar um presente | Criar um presente e resgatar | Kenidy e Nuvem | Chega uma vez só |
-| 4 | Monetização | Anúncio opcional com recompensa e compra para remover anúncios (a confirmar) | Jogo | Testados no TestFlight |
-| 5 | Nome e beta externo | INPI; grupo de testadores | Kenidy | Um amigo jogando |
-| 6 | 11D, Loja | Exigências da Apple, ficha, capturas (`PUBLICACAO.md`) | todos | Aprovado pela Apple |
+| 1 | Validar a 0.25.0 | Testes de `TESTES.md` e correções | Kenidy e Jogo | Sem bug que atrapalhe jogar |
+| 2 | Logins | Google e e-mail (`CONFIGURAR-LOGIN.md`) | Kenidy e Nuvem | Três formas entrando no iPhone |
+| 3 | Exigências | Devolver "Apagar conta", política de privacidade, e-mail de contato, informações do teste | Jogo e Kenidy | Lista de `PUBLICACAO.md` atendida |
+| 4 | Teste externo | Grupo, análise da Apple e link público | Kenidy | Um amigo jogando |
 
-**Barco, em partes:** 1. embarcar e desembarcar no trapiche; 2. guiar tocando na água, com caminho só por água; 3. lançar, brigar e mostrar o peixe a bordo; 4. balanço, rastro, som e modelos de barco. Peixes de mar aberto combinam com ele. Hoje sobra pouca água para navegar: depende dos mapas maiores.
-
-Depois do lançamento: ver amigo online, pescar em dupla, torneio entre amigos, eventos pelo servidor, Android. Adiado por ele: soltar ou vender o peixe.
+## 3. Depois
+| Item | Situação |
+|---|---|
+| Barco | adiado por ele em 26/12. Partes: embarcar no trapiche; guiar pela água; lançar e brigar a bordo; balanço, rastro, som e modelos |
+| Provar um presente de verdade | parado |
+| Monetização | a confirmar |
+| Nome (INPI) e loja (11D) | antes de publicar |
+| Ver depois | pescar em dupla, torneio entre amigos, eventos pelo servidor, Android, mais ilhas |
 
 ## 4. Progressão: avaliação de 26/12
 Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda de compra ou presente.
@@ -81,20 +83,11 @@ Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda d
 4. Destino para as moedas: varas e roupas de colecionador.
 
 ## 5. Validar no iPhone
-- **0.24.0:** mapas maiores (andar até as ilhas e lagoas, temperatura, tempo de abrir).
-- **0.23.0:** foto da captura (abrir, deslizar, Salvar, Enviar), mochila e barba, calor.
-- **0.22.1:** calor, fluidez, faixa de presente no Diário.
-- **0.22.0:** progressão, maestria, títulos, 27 peixes, som do peixe, amigos com duas contas.
-- **0.21.3:** abertura sem piscar, viagem sem travar, linha em curva.
-- **0.21.2:** abertura com vídeo, cadeirinha, pescadora, músicas, som de mira, avisos.
-- **0.21.1:** botão único, acessórios combinados, volumes.
-- **0.21.0:** emoção e duração da briga, sons, presentes nos Ajustes.
-- **Antes:** modo avião, apagar e reinstalar.
+Lista única em `TESTES.md`.
 
 ## 6. Melhorias, sem travar o lançamento
 - Som de moeda melhor e variações de cada som.
 - Mais varas, pinturas e roupas. Outros prédios, como oficina e roupeiro.
-- Tela para desbloquear jogador.
 - À espera do Kenidy: opção de 30 quadros por segundo nos Ajustes, se ainda esquentar; variações de cor dos peixes; vibração própria para cada truque da briga.
 
 ## 7. O que o código já deixa preparado
