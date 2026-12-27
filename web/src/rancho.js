@@ -43,7 +43,7 @@ const DE_MADEIRA = new Set([...MADEIRA, ...RIPA, ESCURA, CAIBRO, ...POSTE, '#8c5
 export function criarRancho() {
   const grupo = new THREE.Group();
   const mapa = veio(), material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: mapa }), topo = material.clone();
-  const baixo = [], alto = [], frente = [], solidos = [], cor = new THREE.Color(), barro = new THREE.Color('#b9825a');
+  const baixo = [], alto = [], piso = [], frente = [], solidos = [], cor = new THREE.Color(), barro = new THREE.Color('#b9825a');
   let destino = baixo, q_ = 7;
   const sorte = () => (q_ = (q_ * 16807) % 2147483647) / 2147483647, um = (l) => l[Math.floor(sorte() * l.length)], mais = (v) => (sorte() - 0.5) * 2 * v;
   const bate = (x, z, r) => solidos.push([...noMapa(x, z), r]);
@@ -158,10 +158,12 @@ export function criarRancho() {
   for (const [x, z] of [[-0.9, 0.35], [0.9, -0.6]]) { cil(0.008, 0.008, 0.45, ESCURA, x, 2.15, z); cil(0.05, 0.15, 0.13, '#e9b949', x, 1.9, z); bola(0.05, '#fff3b0', x, 1.83, z); }
 
   // ----- andar de cima: piso, quartos de tábua em pé, varanda só na frente, telhado -----
-  destino = alto;
+  destino = piso; // o que fica quando ele sobe: chão, guarda-corpo e o que está no piso
   const PISO = 2.46, Z_PORTAS = 0.65, CUME = -0.35, teto = (z) => 5.02 - Math.abs(z - CUME) * 0.21;
-  macia(5.1, 0.17, 4.5, '#7b4f30', 0, PISO, 0, 0, 0, 0, 0.04);
-  for (let x = -2.3; x <= 2.35; x += 0.46) macia(0.1, 0.11, 4.55, CAIBRO, x, PISO - 0.12, 0); // barrotes aparentes
+  // o piso tem o vão da escada
+  for (const [x0, x1, z0, z1] of [[-2.55, 1.45, -2.25, 2.25], [1.45, 2.55, -2.25, -0.75], [1.45, 2.55, 0.62, 2.25]]) macia(x1 - x0, 0.17, z1 - z0, '#7b4f30', (x0 + x1) / 2, PISO, (z0 + z1) / 2, 0, 0, 0, 0.04);
+  for (let x = -2.3; x <= 2.35; x += 0.46) for (const [z0, z1] of x > 1.45 ? [[-2.27, -0.75], [0.62, 2.27]] : [[-2.27, 2.27]]) macia(0.1, 0.11, z1 - z0, CAIBRO, x, PISO - 0.12, (z0 + z1) / 2); // barrotes aparentes
+  destino = alto;
   /** Tábuas em pé, de larguras um pouco diferentes, com mata-junta. */
   const tabuas = (eixo, fixo, de, ate, topoDe, vaos = []) => {
     for (let u = de, i = 0; u < ate - 0.02; i++) {
@@ -198,13 +200,18 @@ export function criarRancho() {
     bola(0.045, '#d9b35b', x + 0.3, PISO + 0.95, Z_PORTAS + 0.15);
     for (const y of [0.42, 1.5]) { macia(0.82, 0.11, 0.025, '#8d5c34', x, PISO + y, Z_PORTAS + 0.135); cx(0.2, 0.04, 0.012, '#2e2a28', x - 0.33, PISO + y, Z_PORTAS + 0.155); }
   }
+  destino = piso;
   // varanda: postes, guarda-corpo de duas réguas, toalhas penduradas e o refletor
-  for (const x of [-2.42, -0.85, 0.85, 2.42]) tora(V(x, PISO, 2.16), V(x, teto(2.16) - 0.07, 2.16), 0.075, 0.065, um(POSTE));
+  destino = alto; for (const x of [-2.42, -0.85, 0.85, 2.42]) tora(V(x, PISO, 2.16), V(x, teto(2.16) - 0.07, 2.16), 0.075, 0.065, um(POSTE));
+  destino = piso;
   for (const y of [PISO + 0.46, PISO + 0.9]) { macia(4.95, 0.12, 0.07, '#8d5c34', 0, y, 2.22); for (const x of [-2.47, 2.47]) macia(0.07, 0.12, 1.55, '#8d5c34', x, y, 1.45); }
   const toalha = (x, w, cor_) => { const g = new THREE.PlaneGeometry(w, 1.0, 8, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / 1.0, u = p.getX(i); const cai = t < 0.35; p.setXYZ(i, u * (1 - (cai ? 0 : t * 0.08)), cai ? PISO + 0.62 + t * 1.0 : PISO + 0.97 - (t - 0.35) * 0.95 + Math.sin(u * 14) * 0.012, (cai ? 2.17 : 2.29) + Math.sin(u * 17 + t * 3) * 0.022 * t); } g.translate(x, 0, 0); g.computeVertexNormals(); peca(g, cor_, null, null, null, { grao: 0.04 }); };
   toalha(0.25, 0.62, '#7fc4d6'); toalha(1.65, 0.34, '#454d58');
+  destino = alto;
   bola(0.12, '#fff2c4', -2.42, teto(2.3) - 0.38, 2.34); cil(0.17, 0.13, 0.11, '#9aa0a4', -2.42, teto(2.3) - 0.24, 2.34);
+  destino = piso;
   macia(0.75, 0.42, 0.42, '#b98a5c', 1.85, PISO + 0.3, -1.6); macia(0.85, 0.16, 1.5, '#d9603f', -1.35, PISO + 0.17, -1.2, 0, 0, 0, 0.07); macia(0.6, 0.13, 0.32, '#f1ece0', -1.35, PISO + 0.3, -1.75, 0, 0, 0, 0.06);
+  destino = alto;
   // telhado de fibrocimento ondulado, com beiral largo e a estrutura à vista
   for (const [z0, z1] of [[-2.75, CUME], [CUME, 2.75]]) {
     const L = z1 - z0, larg = 6.0, g = new THREE.PlaneGeometry(larg, L, 108, 8); g.rotateX(-Math.PI / 2);
@@ -218,8 +225,10 @@ export function criarRancho() {
   for (const x of [-2.42, -0.85, 0.85, 2.42]) for (const [a, b] of [[-2.65, CUME], [CUME, 2.65]]) tora(V(x, teto(a) - 0.1, a), V(x, teto(b) - 0.1, b), 0.05, 0.05, CAIBRO, 0.04);
   for (const x of [-2.42, -0.85, 0.85, 2.42]) { const h = teto(2.16) - 0.1; for (const dx of [-0.34, 0.34]) if (Math.abs(x + dx) < 2.5) tora(V(x, h - 0.36, 2.16), V(x + dx, h, 2.16), 0.035, 0.035, CAIBRO, 0.03); }
   for (let x = -2.7; x <= 2.75; x += 0.54) for (const z of [-2.66, 2.66]) macia(0.07, 0.09, 0.22, ESCURA, x, teto(z) - 0.01, z, z > 0 ? 0.2 : -0.2);
+  destino = piso;
   for (let x = -2.2; x <= 2.2; x += 0.2) cx(0.17, 0.018, 1.42, um(['#a5764f', '#97693f', '#ae8058']), x, PISO + 0.095, 1.42); // tábuas do chão da varanda
   for (let x = -2.3; x <= 2.3; x += 0.33) macia(0.05, 0.42, 0.035, '#7a4e2e', x, PISO + 0.68, 2.22, 0, 0, 0, 0.012); // balaústres
+  destino = alto;
   // fio de luzinhas da varanda
   cipo([V(-2.4, teto(2.3) - 0.3, 2.3), V(-1.2, teto(2.3) - 0.45, 2.33), V(0, teto(2.3) - 0.3, 2.3), V(1.2, teto(2.3) - 0.45, 2.33), V(2.4, teto(2.3) - 0.3, 2.3)], 0.008, '#3a2c20');
 
@@ -294,19 +303,29 @@ export function criarRancho() {
   for (let i = 0; i < 4; i++) cil(0.052, 0.052, 0.008, '#d9ad6e', 3.601, 0.12 + i * 0.15, -1.545, Math.PI / 2, 0, 0, 10);
   // cada malha sai já no lugar do mapa: a esfera que o corte de visão e as sombras usam é a do mundo
   const malha = (lista, mat) => { const g = mergeGeometries(lista).rotateY(GIRO).translate(RANCHO.x, 0, RANCHO.z), m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.computeBoundingSphere(); grupo.add(m); return m; };
-  const mBaixo = malha(baixo, material), mAlto = malha([...alto, ...frente], topo);
+  const mBaixo = malha(baixo, material), mFrente = malha(frente, topo), mPiso = malha(piso, topo.clone()), mAlto = malha(alto, topo.clone());
+  const some = (m, v, dt) => { // desaparece aos poucos
+    const a = (m.userData.a || 0) + ((v ? 1 : 0) - (m.userData.a || 0)) * Math.min(1, dt * 7); m.userData.a = a;
+    m.visible = a <= 0.99; const meio = a > 0.01 && a <= 0.99, t = m.material;
+    if (t.transparent !== meio) { t.transparent = meio; t.needsUpdate = true; } t.opacity = 1 - a; t.depthWrite = !meio;
+  };
+  // ----- subir: do pé da escada à varanda, passando pelo quarto -----
+  const EM_CIMA = PISO + 0.09, CHAO = 0.02, ponto = (x, z, y) => [...noMapa(x, z), y];
+  const PE = [1.9, 1.4], VARANDA = [ponto(1.9, -1.15, EM_CIMA), ponto(1.15, -1.15, EM_CIMA), ponto(1.15, 1.4, EM_CIMA)];
 
-  let aberto = 0;
   return {
     grupo, solidos,
-    malhas: [mBaixo, mAlto],
+    malhas: [mBaixo, mFrente, mPiso, mAlto],
     porta: noMapa(-3.2, 1.2),
-    /** Ele está dentro, atrás da casa ou sob o pergolado? Então o que está por cima sai da frente. */
-    cobre(x, z) { const [i, k] = noRancho(x, z); return (i > -2.5 && i < 2.5 && k > -2.2 && k < 2.1) || (i > -5.4 && i <= -2.4 && k > -2.5 && k < 0.8) || (Math.abs(x - RANCHO.x) < 3.4 && z < RANCHO.z - 0.5 && z > RANCHO.z - 6.5); },
-    cortar(tirar, dt = 1) {
-      aberto += ((tirar ? 1 : 0) - aberto) * Math.min(1, dt * 7);
-      const some = aberto > 0.99; mAlto.visible = !some; const meio = aberto > 0.01 && !some;
-      if (topo.transparent !== meio) { topo.transparent = meio; topo.needsUpdate = true; } topo.opacity = 1 - aberto; topo.depthWrite = !meio;
-    },
+    /** Ele está mesmo dentro de casa? Atrás dela ou no pergolado não conta. */
+    dentro(x, z) { const [i, k] = noRancho(x, z); return i > -2.4 && i < 2.4 && k > -2.1 && k < 2.1; },
+    peDaEscada: noMapa(...PE),
+    subida: () => [ponto(1.9, 1.05, CHAO + 0.2), ...VARANDA],
+    descida: () => [...VARANDA.slice(0, 2).reverse(), ponto(1.9, 1.05, CHAO + 0.2), ponto(...PE, CHAO)],
+    /** O ponto pedido está na varanda? Devolve o caminho até ele, ou null. */
+    naVaranda(x, z) { const [i, k] = noRancho(x, z); return i > -2.7 && i < 2.7 && k > 0.4 && k < 2.8 ? ponto(Math.max(-2.1, Math.min(2.1, i)), Math.max(1.0, Math.min(1.85, k)), EM_CIMA) : null; },
+    altura: EM_CIMA,
+    /** modo: '' de fora, 'dentro' no térreo, 'cima' no andar de cima: o que está por cima dele sai da frente. */
+    cortar(modo, dt = 1) { some(mAlto, !!modo, dt); some(mPiso, modo === 'dentro', dt); some(mFrente, modo === 'dentro', dt); },
   };
 }

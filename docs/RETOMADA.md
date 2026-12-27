@@ -1,8 +1,10 @@
 # Retomada
 
-Atualizado em 26/12/2026, na 0.25.2.
+Atualizado em 26/12/2026, na 0.25.3.
 
 ## Onde paramos
+**0.25.3: ajustes relatados em 27/12.** Rancho do Jauru: o telhado só abre dentro de casa; botão "Subir"/"Descer" leva à varanda, onde dá para andar (sem pescar lá de cima). Diário: o aviso da Semana fica na aba Semana. Testado no navegador; **não testado no iPhone**.
+
 **0.25.2: exclusão de conta e privacidade no app.** Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). Corrigido o botão do Google, que não abria na 0.25.1. Textos do site atualizados. Testado no navegador com conta falsa; **não testado no iPhone**.
 
 **0.25.1: login com Google e e-mail.** Ramo `nuvem` junto (identificador do Google; Google e e-mail ligados no Supabase) e site de privacidade e termos no ar. Falta provar os dois logins no iPhone.
@@ -12,7 +14,7 @@ Atualizado em 26/12/2026, na 0.25.2.
 **Testado no navegador:** telas (110 toques), amigos com conta falsa e ponta a ponta com dois aparelhos, banco (91 conferências), junção de progresso, relógio, pesca automática em Jauru, tutorial de conta nova, desenhos por segundo. **Não testado:** iPhone. A lista está em `TESTES.md`.
 
 ## Próximo passo
-1. Kenidy testa a 0.25.2 (`TESTES.md`).
+1. Kenidy testa a 0.25.3 (`TESTES.md`).
 2. **Proposta feita a ele em 26/12, aguardando resposta:** parar features novas, corrigir bugs, fechar os logins e abrir o teste externo (`ROADMAP.md`, seção 2).
 
 **Barco: adiado por ele** (26/12, 22:02).

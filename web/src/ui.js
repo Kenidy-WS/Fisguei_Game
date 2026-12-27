@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.25.2';
+export const VERSAO = '0.25.3';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -55,7 +55,7 @@ export function criarUI(estado, acoes) {
     const cl = acoes.clima(); $('#tempo').innerHTML = cl === 'limpo' ? '' : icone(cl, 26); $('#tempo').hidden = cl === 'limpo';
     marcarDiario();
   }
-  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
+  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.semana + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
   const botao = $('#btAcao'), ROTULO = { esperar: ['molinete', 'Mexer'], fisgar: ['fisgar', 'Fisgue!'], recolher: ['molinete', 'Segure'], artificial: ['molinete', 'Recolher'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
@@ -312,6 +312,7 @@ export function criarUI(estado, acoes) {
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
+  $('#btEscada').onclick = () => { som.toque(); acoes.escada(); };
   $('#btCadeira').setAttribute('aria-label', 'Guardar a cadeirinha'); $('#btCadeira').innerHTML = placa('cadeira', 46, 3); $('#btCadeira').onclick = () => { som.toque(); acoes.cadeira(); };
   $('#nivelAnel').onclick = () => { som.toque(); telas.perfil(); };
   let canto = null; const montarCanto = () => acoes.mapinha($('#cantinho'), { escala: 3.1, volta: 1.6, toque: () => { som.toque(); abrirMapa(); } });
@@ -426,6 +427,7 @@ export function criarUI(estado, acoes) {
     lance: (txt) => dizerLance(txt, 1500),
     /** Depois da primeira pescaria, uma vez: a aparência é livre e pode mudar quando quiser. */
     /** O botão da cadeirinha só existe enquanto ela está aberta no cenário. */
+    escada(txt) { const b = $('#btEscada'), v = noMenu && !!txt; if (txt && b.textContent !== txt) b.textContent = txt; b.classList.toggle('fora', !v); },
     cadeira(v) { if (v === cadeiraFora) return; cadeiraFora = v; ver('#btCadeira', noMenu && v); },
     suaCara() {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();

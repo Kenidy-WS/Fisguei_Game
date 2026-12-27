@@ -143,6 +143,7 @@ const ui = criarUI(estado, {
   nuvem,
   /** Uma janela fechou: a tela volta para o que está acontecendo de verdade no jogo. */
   retomar: () => telaDaFase(),
+  escada: () => (emCima ? descerEscada() : subirEscada()),
   inclinar: (v) => { inclina = v; },
   toquinho: () => toquinho(),
   acharPescador: () => enquadrar(),
@@ -221,7 +222,32 @@ function parar() {
   rota = []; aoChegar = null; pegada.visible = false; passoV = 0;
   const a = aguaPerto(pe); if (a) praAgua.set(a[0], 0, a[1]);
 }
+let emCima = false; // subindo, no andar de cima ou descendo
+const naEscada = () => emCima && rota.length > 0 && rota.at(-1).descendo !== undefined;
+function seguir(pontos, acao) { rota = pontos; aoChegar = acao; voltando = true; pegada.visible = false; }
+function subirEscada() {
+  const casa = mundo.rancho; if (!casa || emCima || fase !== 'livre') return;
+  const ate = caminho.rota(pe, { x: casa.peDaEscada[0], z: casa.peDaEscada[1] }); if (!ate) return;
+  const sobe = casa.subida(); sobe.at(-1).descendo = false; emCima = true; montada = null; seguir([...ate, ...sobe], null);
+}
+function descerEscada(depois = null) {
+  const desce = mundo.rancho.descida(); desce.at(-1).descendo = true;
+  seguir(desce, () => { emCima = false; depois?.(); });
+}
+/** Toque com ele lá em cima: anda pela varanda, ou desce e vai até lá. */
+function andarEmCima(e) {
+  if (naEscada()) return;
+  raio.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const v = raio.ray.intersectPlane(planoCima.set(planoCima.normal.set(0, 1, 0), -mundo.rancho.altura), new THREE.Vector3()), p = v && mundo.rancho.naVaranda(v.x, v.z);
+  if (p) { seguir([p], null); vibrar('leve'); return; }
+  const h = acharPonto(e); if (!h) return;
+  if (naLoja(e)) return irALoja();
+  const chao = mapa.d(h.x, h.z) < -0.3 || naDoca(mapa, h.x, h.z, 0);
+  vibrar('leve'); descerEscada(chao ? () => irPara(h.x, h.z) : null);
+}
+const planoCima = new THREE.Plane();
 function irPara(x, z, acao = null) {
+  if (emCima) { if (!naEscada()) descerEscada(() => irPara(x, z, acao)); return true; }
   const r = caminho.rota(pe, { x, z });
   if (!r || !r.length) return false;
   rota = r; aoChegar = acao; voltando = true;
@@ -253,7 +279,7 @@ function caminhar(dt) {
     for (let i = 1; i < rota.length; i++) resta += Math.hypot(rota[i][0] - rota[i - 1][0], rota[i][1] - rota[i - 1][1]);
     // ganha velocidade, alivia na curva fechada e freia antes de chegar
     const vira = Math.abs(Math.atan2(Math.sin(praOnde - rumoDele), Math.cos(praOnde - rumoDele)));
-    const quer = Math.min(THREE.MathUtils.clamp(4.2 + resta * 0.24, 4.2, 7.8), Math.sqrt(2 * 13 * resta) + 0.6) * (1 - 0.5 * Math.min(1, vira / 1.6));
+    const quer = Math.min(emCima ? 2.6 : THREE.MathUtils.clamp(4.2 + resta * 0.24, 4.2, 7.8), Math.sqrt(2 * 13 * resta) + 0.6) * (1 - 0.5 * Math.min(1, vira / 1.6));
     passoV += THREE.MathUtils.clamp(quer - passoV, -24 * dt, 20 * dt);
     let passo_ = dt * passoV;
     const antes_ = passada;
@@ -262,13 +288,15 @@ function caminhar(dt) {
     while (passo_ > 0 && rota.length) {
       const [x, z] = rota[0], d = Math.hypot(x - pe.x, z - pe.z);
       if (d > 0.01) praOnde = Math.atan2(-(z - pe.z), x - pe.x);
+      const y = rota[0][2]; if (y !== undefined) chaoY += (y - chaoY) * (d > passo_ ? passo_ / d : 1); // degrau e piso de cima
       if (d <= passo_) { pe.x = x; pe.z = z; passo_ -= d; rota.shift(); } else { pe.x += ((x - pe.x) / d) * passo_; pe.z += ((z - pe.z) / d) * passo_; passo_ = 0; }
     }
     if (!rota.length) { const f = aoChegar; parar(); f?.(); }
   }
   // a cadeirinha: vem para onde ele lança; andar um pouco não mexe nela; longe demais, ela é recolhida
   const longeDela = montada ? Math.hypot(pe.x - montada.x, pe.z - montada.z) : 9; let nova = false;
-  if (!estado.equip.cadeira || naCapa || (longeDela > 5 && montada)) montada = null;
+  if (emCima) abrirAqui = false;
+  if (!estado.equip.cadeira || naCapa || emCima || (longeDela > 5 && montada)) montada = null;
   if (estado.equip.cadeira && (abrirAqui || (['arremesso', 'espera', 'fisgada', 'briga'].includes(fase) && (!montada || longeDela > 0.05)))) { montada = { x: pe.x, z: pe.z }; nova = true; }
   abrirAqui = false;
   const noLugar = !!montada && !rota.length && Math.hypot(pe.x - montada.x, pe.z - montada.z) < 0.05;
@@ -276,7 +304,7 @@ function caminhar(dt) {
   const senta = noLugar && !provando && fase !== 'puxando' && fase !== 'resultado' ? 1 : 0; // só levanta para andar ou mostrar o peixe
   sentado += (senta - sentado) * (1 - Math.exp(-dt * (senta ? 5 : 12))); if (Math.abs(senta - sentado) < 0.004) sentado = senta; pescador.sentar(sentado); pescador.cadeirinha(!!montada && !provando, noLugar, nova, dt);
   const alto = naDoca(mapa, pe.x, pe.z, -0.1) ? 0.3 : Math.min(0.02, mapa.d(pe.x, pe.z) > -0.4 ? -0.1 : 0.02);
-  chaoY += (alto - chaoY) * (1 - Math.exp(-dt * 10));
+  if (!emCima) chaoY += (alto - chaoY) * (1 - Math.exp(-dt * 10));
   pescador.raiz.position.x = pe.x; pescador.raiz.position.z = pe.z;
   pescador.andar(passada, andando, chaoY);
   if (farol.visible) farol.children.forEach((a, i) => a.scale.setScalar(1 + Math.sin(tempo * 4 - i) * 0.14));
@@ -317,7 +345,7 @@ function vestirRegiao() {
   lampiao.position.copy(mundo.lampiao);
   caminho = mundo.caminho;
   pe.copy(doca(mapa).ponta).addScaledVector(doca(mapa).dir, 0.2);
-  rota = []; aoChegar = null; chaoY = 0.3; camPronta = false;
+  rota = []; aoChegar = null; chaoY = 0.3; camPronta = false; emCima = false;
   queueMicrotask(() => { parar(); moverCardume(); });
   pescador.raiz.position.copy(pe);
   alvo.copy(pontoNaAgua(mapa, 1, pe)).setY(NIVEL_AGUA);
@@ -913,6 +941,7 @@ function retratoDele(roupa = estado.roupa, corpo = false) {
   if (nova) { cena.add(r); pescador.vestir(vestido); } r.rotation.y = antes_; r.position.copy(y_); r.scale.setScalar(e_); return f;
 }
 function toque(e) {
+  if (emCima) { if (fase === 'livre') andarEmCima(e); return; }
   const h = acharPonto(e);
   if (!h) return;
   if (naLoja(e) && (fase === 'livre' || fase === 'espera')) { if (fase === 'espera') recolherLinha(); return irALoja(); }
@@ -940,7 +969,7 @@ tela.addEventListener('pointerdown', (e) => {
   gesto = { x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, t: tempo, andou: false, mira: false, arrastou: 0 };
   if (fase !== 'livre') return;
   const h = acharPonto(e);
-  if (naLoja(e)) { /* decide ao soltar */ }
+  if (emCima || naLoja(e)) { /* decide ao soltar */ }
   else if (raio.intersectObject(pescador.raiz, true).length) { pescador.acenar(); vibrar('leve'); som.toque(); gesto.andou = true; }
   else if (h && mapa.d(h.x, h.z) > 0.1 && !naDoca(mapa, h.x, h.z, 0)) { gesto.mira = true; gesto.h = h; }
 });
@@ -1326,7 +1355,7 @@ function passo(dt) {
   pertoS += ((naCapa || provando || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS) * (1 - Math.exp(-dt * 4));
   furo.value.set(vistaPe.x, vistaPe.y, vistaPe.z, pertoS); // de perto, nada fica na frente dele
   if ((tempo * 6 | 0) !== ((tempo - dt) * 6 | 0)) {
-    mundo.vista(pertoS > 0.02 || naCapa); pescador.coberto(pertoS < 0.02 && !naCapa && mundo.tapado(camera.position, { x: pe.x, y: chaoY + 1.1, z: pe.z }));
+    mundo.vista(pertoS > 0.02 || naCapa); pescador.coberto(pertoS < 0.02 && !naCapa && !emCima && mundo.tapado(camera.position, { x: pe.x, y: chaoY + 1.1, z: pe.z }));
     vistaTela.set(pe.x, 0.8, pe.z).project(camera); ui.cantinho(fase === 'livre' && !naCapa && !provando); ui.longeDele(fase === 'livre' && !naCapa && !provando && (Math.abs(vistaTela.x) > 0.98 || Math.abs(vistaTela.y) > 0.9));
   }
   ui.mapear(dt);
@@ -1338,7 +1367,9 @@ function passo(dt) {
   if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
     gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
   }
-  mundo.rancho?.cortar(fase !== 'resultado' && !naCapa && mundo.rancho.cobre(pe.x, pe.z), dt);
+  { const casa = mundo.rancho, ve = casa && fase !== 'resultado' && !naCapa, dentro = !!ve && casa.dentro(pe.x, pe.z);
+    casa?.cortar(dentro ? (emCima && chaoY > 2 ? 'cima' : 'dentro') : '', dt);
+    ui.escada(!dentro || fase !== 'livre' || provando || naEscada() ? '' : emCima ? 'Descer' : 'Subir'); }
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
   sombras.animar(tempo, dt);
   fx.animar(dt);
@@ -1460,5 +1491,5 @@ renderer.setAnimationLoop(() => {
 });
 
 // usado nos testes automáticos
-window.__fisguei = { nuvem, get linha() { return [...linhaGeo.attributes.instanceStart.data.array]; }, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
+window.__fisguei = { get casa() { return [pe.x, pe.z, chaoY, emCima]; }, irPara, subirEscada, nuvem, get linha() { return [...linhaGeo.attributes.instanceStart.data.array]; }, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
   lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: tecnicaDe(peixe), ritmo: 2 }); largarPeixe(); } };

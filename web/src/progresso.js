@@ -82,7 +82,8 @@ export function criarProgresso(estado, salvar) {
   const visitas = () => estado.viveiro.peixes.reduce((n, id) => n + (PEIXES.find((p) => p.id === id)?.raridade || 0) * 2 + (estado.album[id]?.dourado ? 2 : 0), 0);
   /** Quantas coisas esperam ser recebidas, por aba. */
   function pendentes() {
-    return { hoje: estado.missoes.lista.filter((m) => m.feito >= m.total && !m.pago).length + (estado.semanal.feito >= estado.semanal.total && !estado.semanal.pago ? 1 : 0) + (temBrinde() ? 1 : 0) + (estado.carimbos.dias.length >= CARIMBO.dias && !estado.carimbos.pago ? 1 : 0),
+    return { hoje: estado.missoes.lista.filter((m) => m.feito >= m.total && !m.pago).length + (temBrinde() ? 1 : 0),
+      semana: (estado.semanal.feito >= estado.semanal.total && !estado.semanal.pago ? 1 : 0) + (estado.carimbos.dias.length >= CARIMBO.dias && !estado.carimbos.pago ? 1 : 0),
       conquistas: CONQUISTAS.filter((c) => grauDe(c, estado) > (estado.medalhas[c.id] || 0)).length, evento: estado.evento.feito >= META_EVENTO && !estado.evento.pago ? 1 : 0 };
   }
   return { virar, registrar, medalhasAntes, receber, diaDoBrinde, temBrinde, visitas, pendentes, lugarNoTorneio };

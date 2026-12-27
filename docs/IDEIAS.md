@@ -376,3 +376,6 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 |---|---|
 | Excluir conta bem escondido, difícil de acontecer sem querer ou por outra pessoa com o celular; atualizar termos, linguagem profissional e neutra, só o necessário | 0.25.2 |
 | (00:14) A exclusão ter verificação em duas etapas, com código | 0.25.2 |
+| (00:19) Telhado do rancho do Jauru abria só de chegar do lado | 0.25.3: abre só dentro de casa |
+| (00:19) Subir ao segundo andar do rancho | 0.25.3: botão Subir/Descer e varanda para andar |
+| (00:24) Aviso vermelho do Diário na aba Hoje com prêmio na Semana | 0.25.3 |
