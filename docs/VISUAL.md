@@ -33,6 +33,10 @@ Pedido dele: rever design e gráficos e ver o que aproveitar de um vídeo com 12
 | Partículas, sombras suaves | já existem; ajuste fino |
 | Reflexo planar, céu HDRI, desfoque de movimento | não usar: custo alto ou pouco efeito com a câmera de cima |
 
+**Onda 2 (27/12): protótipo pronto, aguardando a escolha dele.** Artefato "Fisguei: luz e cor": Hoje, Suave e Marcada em Jauru à tarde, Jauru à noite e Amazônia com chuva. Fontes em `arte/luz/` (`montar.sh`, depois `filma.py`; caminhos do ambiente em que foi feito). Nada disso está no jogo.
+- Para entrar no jogo: no protótipo a correção de cor é fixa no material; no jogo precisa virar uniforme, para trocar de horário sem compilar de novo. O facho entra em `prepararTudo()`.
+- Não medido no iPhone. Não testado: dia, neblina, outras regiões, captura e foto.
+
 Lembrar: na arte de entrada ele recusou textura por material e sombra de contato (ficou borrado).
 
 ## Telas novas em avaliação (26/12, 17:50)
