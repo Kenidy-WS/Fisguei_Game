@@ -382,6 +382,17 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | (00:41) Sentar na cadeirinha da varanda, sem cortar o telhado, só observando | 0.25.4: botão Sentar/Levantar, câmera de frente para a casa |
 | (00:51) Guardar a vara (andando, na varanda), sem encher a tela de botões; (00:52) às vezes ele precisa andar com ela | 0.25.4: toque no pescador guarda ou pega; na casa fica guardada; ao lançar volta |
 | (01:06) Em cima, a casa ficava sem telhado e sem parede (print) | 0.25.5: na varanda a casa fica inteira, com câmera de frente; porta do quarto aberta |
+| (27/12 09:22) Telas de criação de conta simples demais e personagem "pelado": usar imagem fixa com cenário pronto e personagem caprichado | [Visual] protótipo com 3 artes, aguardando escolha |
+| (27/12 09:22) Abertura com imagem fixa bem bonita no lugar do vídeo (mais leve) | [Visual] no mesmo protótipo |
+| (27/12 09:22) Cartão de entrar maior; textos de e-mail e código profissionais, sem "não precisa de senha" | [Visual] no mesmo protótipo |
+| (27/12 09:33) Gostou do fim de tarde; textura 3D "massinha", composição pesada; quer 2 ou 3 telas diferentes, uma por momento | [Visual] cenas desenhadas (A traço, B silhueta) no protótipo, aguardando escolha |
+| (27/12 09:37) Gostou da silhueta desenhada; alinhar os elementos (peixe) e fazer outras imagens no mesmo estilo para momentos diferentes | [Visual] 5 cenas no protótipo (abertura tarde/manhã/noite, entrar, e-mail), aguardando aprovação |
+| (27/12 10:11) A silhueta perdeu a identidade do jogo | [Visual] cenas com o cenário e o personagem do jogo, câmera aberta e acabamento de desenho, aguardando aprovação |
+| (27/12 10:22) Estilo desenhado ficou ruim: voltar ao visual original do jogo, imagens estáticas bem trabalhadas e com menos textura de massinha | [Visual] teste de acabamento em uma cena (antes e depois), aguardando aprovação |
+| (27/12 10:35) Acabamento com textura ficou borrado; usar o original como base, caprichar nos detalhes e pode acrescentar elementos que o jogo não tem, com cara de arte | [Visual] original em 1179x2556 com sol, vitórias-régias, tuiuiú, taboas, brilhos e linha até o peixe; aguardando aprovação |
+| (27/12 11:00) Usar a tela inicial do jogo como base (ele gostou dela), acrescentar pouco e tirar o que atrapalha; uma para o carregamento inicial e uma variação para o login | [Visual] feitas as duas e postas no protótipo (arte/entrada/); aguardando aprovação |
+| (27/12 11:07) Gostou; inverter: pôr do sol no carregamento e dia no login; corrigir o peixe desalinhado | [Visual] invertidas; dourado fisgado, com a linha saindo da vara até a boca; aguardando aprovação |
+| (27/12 11:14) Dia no carregamento e pôr do sol no login; aprovado | [Visual] no jogo (ramo visual): imagens fixas, vídeo removido, cartão maior e textos novos; pronto para juntar |
 
 ## 27/12 (testes das contas)
 - [x] Rancho um pouco mais alto, largo e maior; telhado virado, sem atravessar o boneco (0.25.7).

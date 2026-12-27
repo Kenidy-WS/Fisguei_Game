@@ -299,3 +299,4 @@ O jogo tirou os nomes inventados e usa marcas de peso. Para a classificação re
 2. `enviar_marca(regiao, peixe, kg)`: aceita só dentro da semana, confere o peso máximo da espécie e a frequência de envios, e guarda a maior marca de cada jogador.
 3. `classificacao(regiao)`: os primeiros colocados (nome por `nome_limpo`, peso) e a posição de quem chamou. Bloqueados não aparecem entre si.
 4. O prêmio é registrado e entregue pelo servidor. Sem internet, o jogo mostra só as marcas.
+| 27/12 11:25 | Visual | **Pronto para juntar** (aprovado por ele): carregamento e login com imagem fixa. Sai `img/abertura.mp4`, entra `img/entrada.webp`; `package.json` mudou o build (sem `*.mp4`, `--external:entrada.webp`). Poucas linhas em `ui.js` (`pronto()`) e em `telas-conta.js` (textos de boas-vindas, e-mail e código). Trocou a `Abertura` nativa. Sem número de versão novo. |

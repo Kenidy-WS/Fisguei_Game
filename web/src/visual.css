@@ -41,11 +41,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @media (max-height:700px){#abertura>.folhaConta{top:calc(var(--topo) + 20vh)}.folhaConta .corpo{padding-top:12px}}
 @media (prefers-reduced-motion:reduce){.boiaEspera,.casas.errou,.casas i.vez::after,#abertura>.folhaConta{animation:none!important}}
 
-/* ----- carregamento e início (26/12): arte do pôr do sol que se dissolve na cena ao vivo ----- */
+/* ----- carregamento e início (26/12): arte fixa de dia que se dissolve na cena ao vivo ----- */
 #abertura{padding-top:max(calc(var(--topo) + 8px),9.500vh);background:none}#abertura::before,#abertura::after{display:none}#abertura.entrando::after{display:block}
-#abertura.carregando{background:#c9a0a8}
+#abertura.carregando{background:#8fbfe0}
 #abertura .arte{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s ease-in-out;will-change:opacity}#abertura.carregando .arte{opacity:1;transition:none}
-.arte img,.arte video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.arte video{opacity:0;transition:opacity .5s}.arte video.anda{opacity:1}
+.arte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #abertura .marca{transition:opacity .45s ease-out}
 #abertura .marca,.carregando .marca{width:82%;max-width:360px;transform:none}
 #abertura .carga{position:absolute;z-index:2;left:50%;width:min(76%,340px);transform:translateX(-50%);bottom:calc(var(--base) + 5vh);text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}#abertura.carregando .carga{opacity:1;transition:opacity .45s ease-out}#abertura.chegando .marca,#abertura.chegando .carga{opacity:0}
@@ -62,6 +62,22 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @media (prefers-reduced-motion:reduce){.corda svg{animation:none}}
 #abertura>.folhaConta{top:calc(max(calc(var(--topo) + 8px),9.500vh) + min(44.500vw,196px) + 4px)}
 @media (max-height:700px){#abertura:has(.folhaConta) .marca{opacity:0;transition:opacity .2s}#abertura>.folhaConta{top:calc(var(--topo) + 8vh)}}
+
+/* ----- entrar (27/12): imagem fixa do pôr do sol, marca menor e cartão maior, sem cobrir o pescador ----- */
+.fundoEntrada{position:absolute!important;inset:0;background:url(entrada.webp) 50% 50%/cover no-repeat;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;pointer-events:none}
+#abertura.entrando .fundoEntrada{opacity:1;visibility:visible}
+#abertura.entrando::after{display:none}
+#abertura.entrando{padding:max(calc(var(--topo) + 4px),4.700vh) 12px max(var(--base),18px)}
+#abertura .marca{transition:opacity .45s ease-out,width .5s}
+#abertura.entrando .marca{width:61%;max-width:240px}
+#abertura.entrando #capa{width:100%;max-width:400px}
+#abertura.entrando #capa .entrada{gap:10px;padding:0 18px 15px;margin:0;overflow:hidden;border-radius:26px;background:var(--papel)}
+#abertura.entrando #capa .entrada h2{margin:0 -18px 2px;padding:11px 0;font-size:25px;color:#fff3da;text-shadow:0 2px 0 #5b3820;box-shadow:0 3px 0 #5b3820;background:linear-gradient(rgba(255,255,255,.12),transparent 30%,rgba(0,0,0,.16)),repeating-linear-gradient(91deg,transparent 0 46px,rgba(60,32,12,.16) 47px 48px,transparent 49px 83px,rgba(60,32,12,.1) 84px 86px),var(--madeira)}
+#capa .entrada p{margin:2px 0 0;font-size:15.500px}
+#abertura.entrando .entrada .forma{height:55px;font-size:18px}
+.folhaConta label{display:block;text-align:left;font-weight:800;font-size:15px;margin:0 4px 6px}
+/* tela baixa: o cartão encolhe e a imagem sobe um pouco, para o pescador ficar acima dele */
+@media (max-height:700px){.fundoEntrada{background-position:50% 70%}#abertura.entrando .entrada .forma{height:46px}#abertura.entrando #capa .entrada{gap:8px}#abertura.entrando #capa .entrada h2{font-size:21px;padding:8px 0}}
 
 /* ----- recados (26/12): fala do pescador e bilhete no anzol. O movimento está em recados.js ----- */
 #fala,#bilhete{position:fixed;left:0;top:0;visibility:hidden;color:var(--tinta)}#fala{z-index:2;will-change:transform,opacity;pointer-events:none}
