@@ -393,3 +393,8 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 - [x] Campos de texto: cursor piscando e edição no meio do texto (0.25.6).
 - [ ] Entrada ainda trava ao tocar na placa "pescar" (giro da câmera).
 - [x] (10:23) Painel de digitar subia demais com o teclado (0.25.7).
+
+## 27/12 10:47
+- [ ] Telhado do rancho: duas águas como era, girado, triângulo virado para a varanda (a água única da 0.25.7 foi leitura errada). Protótipo publicado; aguardando aprovação. No jogo: ligar `frontao` em `criarRancho` (mundo.js).
+- [ ] Botão de ficar online: hoje em Amigos e em Ajustes; proposta de deixar só em Amigos, aguardando ele.
+- [ ] Subir tudo junto com as telas do chat de design (não enviar ao TestFlight antes).
