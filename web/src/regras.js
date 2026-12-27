@@ -198,7 +198,7 @@ export const CONQUISTAS = [
   { g: 'Habilidade', id: 'fundo', nome: 'Água funda', texto: 'Peixes pescados no fundo', metas: [15, 80, 300], conta: (e) => e.conta.fundo || 0 },
   { g: 'Habilidade', id: 'maior', nome: 'Peso pesado', texto: 'Maior peixe, em kg', metas: [10, 40, 120], conta: (e) => Math.floor(Math.max(0, ...A(e).map(([, r]) => r.recorde))) },
   { g: 'Habilidade', id: 'isca', nome: 'Isca certa', texto: 'Peixes com a isca preferida', metas: [15, 80, 300], conta: (e) => e.conta.iscaCerta || 0 },
-  { g: 'Habilidade', id: 'torneio', nome: 'Pódio', texto: 'Pódios no torneio semanal', metas: [1, 4, 12], conta: (e) => e.conta.podios || 0 },
+  { g: 'Habilidade', id: 'torneio', nome: 'Pódio', texto: 'Medalhas no torneio semanal', metas: [1, 4, 12], conta: (e) => e.conta.podios || 0 },
   { g: 'Exploração', id: 'abertas', nome: 'Pé na estrada', texto: 'Regiões abertas', metas: [2, 4, 5], conta: (e) => REGIOES.filter((r) => r.nivel <= e.nivel).length },
   { g: 'Exploração', id: 'passos', nome: 'Sola gasta', texto: 'Metros andados', metas: [500, 4000, 20000], conta: (e) => Math.floor(e.conta.metros || 0) },
   { g: 'Exploração', id: 'achados', nome: 'Rio limpo', texto: 'Coisas tiradas da água', metas: [5, 40, 150], conta: (e) => Object.values(e.achados).reduce((a, b) => a + b, 0) },
@@ -226,15 +226,15 @@ export const TITULOS_MAESTRIA = [
   { id: 'ouro5', nome: 'Mão de ouro', pede: 'Ouro em 5 espécies', tem: (e) => maestrias(e)[2] >= 5 }, { id: 'ouro20', nome: 'Domador de rios', pede: 'Ouro em 20 espécies', tem: (e) => maestrias(e)[2] >= 20 }, { id: 'todos', nome: 'Grande mestre', pede: 'Ouro em todas as espécies', tem: (e) => maestrias(e)[2] >= PEIXES.length },
 ];
 
-// ---------- torneio da semana: contra pescadores do jogo ----------
-const RIVAIS = ['Tião da Balsa', 'Dona Neide', 'Zé Pintado', 'Seu Osvaldo', 'Bia Remanso', 'Chico Tarrafa', 'Lurdes do Cais', 'Nando Isca', 'Vó Tereza', 'Beto Caiçara', 'Rosa Piraputanga', 'Mestre Dito'];
-export const PREMIO_TORNEIO = [500, 300, 180, 80, 80, 80, 40, 40, 40, 40];
-/** Maior peixe da semana, numa região só. O teto dos rivais cabe no que o jogador já alcança. */
+// ---------- torneio da semana: marcas de peso (sem jogadores inventados; com nomes reais só quando o servidor conduzir) ----------
+export const MARCAS_TORNEIO = [{ nome: 'Ouro', parte: 0.76 }, { nome: 'Prata', parte: 0.58 }, { nome: 'Bronze', parte: 0.4 }];
+export const PREMIO_TORNEIO = [500, 300, 180, 40]; // ouro, prata, bronze e participação
+/** Maior peixe da semana, numa região só. As marcas cabem no que o jogador já alcança. */
 export function torneio(estado) {
   const s = numeroDaSemana(), abertas = REGIOES.filter((r) => r.nivel <= Math.max(1, estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel));
   const r = abertas[Math.floor(sorte(`torneio ${s}`) * abertas.length)], niv = estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel;
-  const teto = Math.max(...PEIXES.filter((p) => p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max)), dia = ((numeroDoDia() + 3) % 7) + 1;
-  const nomes = [...RIVAIS].sort((a, b) => sorte(a + s) - sorte(b + s)).slice(0, 9);
-  const lista = nomes.map((nome, i) => ({ nome, kg: +(teto * (0.12 + 0.76 * sorte(nome + s + 'kg') ** 1.3) * Math.min(1, 0.45 + 0.08 * dia + 0.1 * sorte(nome + dia))).toFixed(2), i }));
-  return { semana: s, regiao: r, lista, nivel: niv };
+  const teto = Math.max(...PEIXES.filter((p) => p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max));
+  return { semana: s, regiao: r, marcas: MARCAS_TORNEIO.map((m) => ({ nome: m.nome, kg: +(teto * m.parte).toFixed(2) })), nivel: niv };
 }
+/** 1 ouro, 2 prata, 3 bronze, 4 participou, 0 ainda não pescou. */
+export function lugarPorPeso(T, kg) { if (!kg) return 0; const i = T.marcas.findIndex((m) => kg >= m.kg); return i < 0 ? 4 : i + 1; }

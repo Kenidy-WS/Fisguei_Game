@@ -49,3 +49,12 @@ const testes = {
 };
 for (const [nome, fn] of Object.entries(testes)) { fn(); console.log('ok  ', nome); }
 console.log('ok   400 sorteios com 2 e 3 aparelhos: nenhum peixe, moeda, XP ou item sumiu nem dobrou');
+
+// jogou sem conta e entrou numa que já existia: soma o que fez, e o nome e a aparência da conta ficam
+{
+  const conta = { ...novo(), nome: 'Ana', roupa: { chapeu: 'palha' }, moedas: 500, total: 40, nivel: 3 }; conta.conta.lances = 60;
+  const visita = { ...novo(), nome: 'Teste', roupa: { chapeu: 'bone' }, moedas: 80, total: 2 }; visita.conta.lances = 3;
+  const j = juntar({ ...novo(), roupa: { chapeu: 'bone' } }, visita, conta);
+  assert.equal(j.nome, 'Ana'); assert.deepEqual(j.roupa, { chapeu: 'palha' }); assert.equal(j.moedas, 580); assert.equal(j.total, 42);
+  console.log('ok   jogou sem conta e entrou numa conta antiga');
+}

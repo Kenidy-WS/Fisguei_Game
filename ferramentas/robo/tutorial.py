@@ -5,7 +5,7 @@ js=open(AQUI+'bot.js').read(); fs=[]
 def f(j,n,ms=900): j.foto(n,ms); fs.append(n)
 # 1: conta nova, tutorial, tela pequena
 j=Jogo({"licao":0},375,667)
-print('novo',j.e("[__fisguei.fase,__fisguei.estado.licao]")); f(j,'t1'); j.e(js)
+print('novo',j.e("[__fisguei.fase,__fisguei.estado.licao]")); j.g.locator('button:visible',has_text='Começar a pescar').click(); j.g.wait_for_timeout(1500); f(j,'t1'); j.e(js)
 box=None
 j.e("__fisguei.lancar(-1.2,-4)"); j.g.wait_for_timeout(300); print(j.e("__fisguei.fase"))
 j.ate('espera',9000); f(j,'t2',500); j.ate('briga',30000); f(j,'t3',400); j.ate('resultado',60000); print('licao',j.e("__fisguei.estado.licao"),j.er); j.fim()

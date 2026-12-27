@@ -1,6 +1,6 @@
 # Testes pendentes no iPhone
 
-Atualizado em 26/12/2026, na 0.25.0. Lista única: ao validar, apague o item daqui.
+Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daqui.
 
 ## 1. Telas e jogo (0.23.0 a 0.25.0)
 1. Lançamento longo, para a outra margem: a câmera mostra você e o peixe.
@@ -23,9 +23,18 @@ Atualizado em 26/12/2026, na 0.25.0. Lista única: ao validar, apague o item daq
 2. Tempo de abrir o jogo e de entrar em cada mapa.
 
 ## 4. Conta e amigos
+0. Entrar com Google e com e-mail (código), e vincular à conta que já existe.
 1. Duas contas em dois iPhones: pedir, aceitar, ver álbum, remover, bloquear e desbloquear.
 2. Status online, e esconder o status.
 3. Modo avião: pescar sem internet, voltar e ver subir.
 4. Apagar o app e reinstalar: o progresso volta.
 5. Trocar a data do iPhone não rende prêmio.
 6. Conta nova do zero: tutorial até o primeiro peixe.
+7. Excluir conta (0.25.2): **usar uma conta nova de teste, nunca a sua**. Conferir Face ID, chegada do código e a volta à tela de entrada.
+8. Privacidade e termos abrem no navegador.
+9. Rancho (0.25.3): telhado fechado ao passar por fora; Subir, andar na varanda, Descer e tocar fora estando em cima.
+10. Varanda (0.25.4): Sentar, ver a casa de frente, Levantar.
+11. Vara: tocar no pescador, andar sem ela, lançar e ver a vara voltar.
+12. Diário: o número aparece na aba certa.
+
+- Conta opcional (a enviar): jogar sem conta, entrar depois e conferir o progresso; entrar numa conta antiga depois de jogar sem conta; "Já tenho uma conta" na primeira tela.

@@ -23,6 +23,8 @@ window.contaFalsa = (op = {}) => (estado, mudou) => {
       async desbloquear(id) { anota('desbloquear', id); await espera(); if (!q.net) return rede(); q.amigos.bloqueados = (q.amigos.bloqueados || []).filter((x) => x.id !== id); mudou(); return { ok: true }; }, async denunciar(id, m) { anota('denunciar', id, m); await espera(); return rede() || { ok: true }; },
       async ver(id) { await espera(); return rede() || (q.perfis?.[id] ? { ok: true, perfil: q.perfis[id] } : { erro: 'recusou' }); } },
     async ligar(f) { await espera(); return rede() || (q.formas[f] = true, { ok: true }); }, async desligar(f) { await espera(); return rede() || (q.formas[f] = false, { ok: true }); },
-    async agora() {}, async sair() { anota('sair'); await espera(); q.saiu = true; }, async apagar() { anota('apagar'); await espera(); return q.net ? (q.apagou = true) : false; },
+    async agora() {}, async sair() { anota('sair'); await espera(); q.saiu = true; }, async confirmarDono() { anota('dono'); return q.dono !== false; }, async pedirExclusao() { anota('pedirExclusao'); await espera(); return rede() || (q.relay ? { forma: 'apple' } : { forma: 'email', email: 'teste@exemplo.com' }); },
+    async excluir(p) { anota('excluir', p?.codigo || 'apple'); await espera(); if (rede()) return rede(); if (p?.codigo === '000000') return { erro: 'codigo' }; await this.apagar(); return { ok: true }; },
+    async apagar() { anota('apagar'); await espera(); return q.net ? (q.apagou = true) : false; },
   };
 };

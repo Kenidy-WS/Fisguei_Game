@@ -361,6 +361,8 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Barco fica para depois | adiado |
 | Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | respondido; aguardando a decisão dele |
 | 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |
+| 23:43: juntar o ramo nuvem (login com Google) e enviar ao TestFlight | 0.25.1 |
+| 27/12 00:10: perguntou o que falta para o teste externo e se os termos são necessários já | respondido; aguardando o sim para Apagar conta e link de privacidade |
 
 ## Pedidos ao Chat Nuvem, 26/12, 23:47
 | Ideia ou pedido | Situação |
@@ -369,9 +371,67 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Tela de termos dentro do jogo, usando o mesmo texto do site (um lugar só para editar) | anotado, a fazer |
 | Documento com os limites dos planos gratuitos e quando subir | feito: `LIMITES.md` |
 
+## Pedido de 27/12, 00:13
+| Pedido | Situação |
+|---|---|
+| Excluir conta bem escondido, difícil de acontecer sem querer ou por outra pessoa com o celular; atualizar termos, linguagem profissional e neutra, só o necessário | 0.25.2 |
+| (00:14) A exclusão ter verificação em duas etapas, com código | 0.25.2 |
+| (00:19) Telhado do rancho do Jauru abria só de chegar do lado | 0.25.3: abre só dentro de casa |
+| (00:19) Subir ao segundo andar do rancho | 0.25.3: botão Subir/Descer e varanda para andar |
+| (00:24) Aviso vermelho do Diário na aba Hoje com prêmio na Semana | 0.25.3 |
+| (00:41) Sentar na cadeirinha da varanda, sem cortar o telhado, só observando | 0.25.4: botão Sentar/Levantar, câmera de frente para a casa |
+| (00:51) Guardar a vara (andando, na varanda), sem encher a tela de botões; (00:52) às vezes ele precisa andar com ela | 0.25.4: toque no pescador guarda ou pega; na casa fica guardada; ao lançar volta |
+| (01:06) Em cima, a casa ficava sem telhado e sem parede (print) | 0.25.5: na varanda a casa fica inteira, com câmera de frente; porta do quarto aberta |
+| (27/12 09:22) Telas de criação de conta simples demais e personagem "pelado": usar imagem fixa com cenário pronto e personagem caprichado | [Visual] protótipo com 3 artes, aguardando escolha |
+| (27/12 09:22) Abertura com imagem fixa bem bonita no lugar do vídeo (mais leve) | [Visual] no mesmo protótipo |
+| (27/12 09:22) Cartão de entrar maior; textos de e-mail e código profissionais, sem "não precisa de senha" | [Visual] no mesmo protótipo |
+| (27/12 09:33) Gostou do fim de tarde; textura 3D "massinha", composição pesada; quer 2 ou 3 telas diferentes, uma por momento | [Visual] cenas desenhadas (A traço, B silhueta) no protótipo, aguardando escolha |
+| (27/12 09:37) Gostou da silhueta desenhada; alinhar os elementos (peixe) e fazer outras imagens no mesmo estilo para momentos diferentes | [Visual] 5 cenas no protótipo (abertura tarde/manhã/noite, entrar, e-mail), aguardando aprovação |
+| (27/12 10:11) A silhueta perdeu a identidade do jogo | [Visual] cenas com o cenário e o personagem do jogo, câmera aberta e acabamento de desenho, aguardando aprovação |
+| (27/12 10:22) Estilo desenhado ficou ruim: voltar ao visual original do jogo, imagens estáticas bem trabalhadas e com menos textura de massinha | [Visual] teste de acabamento em uma cena (antes e depois), aguardando aprovação |
+| (27/12 10:35) Acabamento com textura ficou borrado; usar o original como base, caprichar nos detalhes e pode acrescentar elementos que o jogo não tem, com cara de arte | [Visual] original em 1179x2556 com sol, vitórias-régias, tuiuiú, taboas, brilhos e linha até o peixe; aguardando aprovação |
+| (27/12 11:00) Usar a tela inicial do jogo como base (ele gostou dela), acrescentar pouco e tirar o que atrapalha; uma para o carregamento inicial e uma variação para o login | [Visual] feitas as duas e postas no protótipo (arte/entrada/); aguardando aprovação |
+| (27/12 11:07) Gostou; inverter: pôr do sol no carregamento e dia no login; corrigir o peixe desalinhado | [Visual] invertidas; dourado fisgado, com a linha saindo da vara até a boca; aguardando aprovação |
+| (27/12 11:14) Dia no carregamento e pôr do sol no login; aprovado | [Visual] no jogo (ramo visual): imagens fixas, vídeo removido, cartão maior e textos novos; pronto para juntar |
+
+## 27/12 (testes das contas)
+- [x] Rancho um pouco mais alto, largo e maior; telhado virado, sem atravessar o boneco (0.25.7).
+- [x] (0.25.7) Mãos: movimento estranho ao guardar a vara ou pegar o peixe; sem vara, não ficar na pose de segurar.
+- [x] Tutorial: nome, aparência e depois o primeiro peixe; passo à vista (1 de 2), objetivo na tela e fechamento claro (0.25.6).
+- [x] Tutorial: explicar o arco da força da linha (0.25.6).
+- [x] Filtro de palavrão na hora de escolher o nome (0.25.6).
+- [x] Código de amigo também na Conta; "Sair ou trocar de conta" dentro da Conta (0.25.6).
+- [x] Campos de texto: cursor piscando e edição no meio do texto (0.25.6).
+- [ ] Entrada ainda trava ao tocar na placa "pescar" (giro da câmera).
+- [x] (10:23) Painel de digitar subia demais com o teclado (0.25.7).
+
+## 27/12 10:47
+- [ ] Telhado do rancho: duas águas como era, girado, triângulo virado para a varanda (a água única da 0.25.7 foi leitura errada). Protótipo publicado; aguardando aprovação. No jogo: ligar `frontao` em `criarRancho` (mundo.js).
+- [ ] Botão de ficar online: hoje em Amigos e em Ajustes; proposta de deixar só em Amigos, aguardando ele.
+- [ ] Subir tudo junto com as telas do chat de design (não enviar ao TestFlight antes).
+
+## 27/12 11:13
+- [ ] Telhado de duas águas aprovado: aplicar no jogo.
+- [ ] Tirar as toalhas da varanda.
+- [ ] Dentro do rancho só a casa abre; o pergolado continua.
+- [ ] Braços sem a vara ainda estranhos: melhorar a pose e os detalhes.
+- [ ] Toque no pescador (guardar a vara) disputa com o toque para andar.
+- [ ] Torneio da semana tem nomes inventados: usar nomes reais.
+- [ ] Ritmo de progresso: os testadores não podem liberar tudo logo no começo.
+- [ ] Travada ao tocar na placa de pescar continua.
+
+### Ideias para discutir depois (não fazer agora)
+- Torneios multiplayer: inscrição paga com moeda do jogo; tempo limitado; vence o maior peixe de uma região; limite de participantes.
+- Torneios do jogo e torneios criados por jogadores (públicos ou privados, com código ou link), com nome e critérios de vitória que dá para ligar e desligar.
+- Segunda moeda mais rara (diamante), possivelmente paga, para inscrever e criar torneios.
+- Loja com dinheiro real: baús de diamantes em várias quantidades e pacotes (vara, carretilha, isca), com ofertas semanais. Decidir se usa a moeda atual ou uma nova.
+
+## 27/12 11:20
+- [x] Login opcional: começa sem conta, convite ao fim do tutorial e uma vez por dia com "Agora não"; sem conta não há amigos; ao entrar, o progresso sincroniza.
+- [ ] Visto na implementação: quem sai da conta, joga de novo sem conta e entra de novo soma recompensas repetidas. Fechar no servidor antes de compras e torneios.
+
 ## Pedido de 27/12, 11:10 (Chat Nuvem): compras e torneios
 | Ideia ou pedido | Situação |
 |---|---|
 | Compras dentro do jogo (moedas, pacotes, roupas e itens), com validação no servidor | a desenvolver em breve; requisitos em `ROADMAP.md`, seção 8 |
 | Torneios entre jogadores, com validação no servidor | ideia a desenvolver; requisitos em `ROADMAP.md`, seção 8 |
-

@@ -21,7 +21,7 @@ export function planejar(estado) {
   // festas: só no primeiro dia de cada uma, nos próximos dois meses
   if (A.festa) for (let n = 1; n <= 60; n++) { const d = new Date(hoje); d.setDate(d.getDate() + n); const f = FESTAS.find((q) => diaDaFesta(q.de, d.getFullYear()) === (d.getMonth() + 1) * 100 + d.getDate()); if (f) por(n, 10, `${f.nome} começou`, `Participe do evento e ganhe um item exclusivo: ${f.brinde[2]}.`); }
   const fimDaSemana = (7 - new Date(t0).getDay()) % 7;
-  if (A.torneio && fimDaSemana > 0 && estado.torneio?.kg) por(fimDaSemana, 11, 'Último dia do torneio', 'Ainda dá tempo de melhorar sua posição.');
+  if (A.torneio && fimDaSemana > 0 && estado.torneio?.kg) por(fimDaSemana, 11, 'Último dia do torneio', 'Ainda dá tempo de alcançar a próxima marca.');
   // peixe que falta, na hora em que ele morde
   if (A.peixe) {
     const falta = PEIXES.filter((p) => p.nivel <= estado.nivel && !estado.album[p.id] && p.raridade < 4 && p.horas[0] >= 8 && p.horas[0] <= 19), base = Math.floor(hoje / DIAS);

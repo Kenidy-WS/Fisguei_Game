@@ -54,7 +54,7 @@ Dois progressos se juntam sozinhos, sem a tela "Qual progresso fica?".
 5. **Ajustes:** o cartão no alto abre a Conta: selo, capturas por enviar e formas vinculadas (ao menos uma).
 6. **Falhas com texto próprio:** e-mail incompleto, código errado ou vencido, reenviar, cancelou, sem internet na primeira entrada.
 7. **Sair ou trocar de conta** (Ajustes > Sessão): com tudo salvo, só confirma. Com algo por subir, avisa que se perde.
-8. **Apagar conta:** sem botão desde a 0.19.0, a pedido do Kenidy. A função continua e a opção volta antes da loja (`PUBLICACAO.md`). O mesmo para "Começar do zero", que saiu de vez da tela.
+8. **Apagar conta:** de volta na 0.25.2, escondida: Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). A função `apagar_conta` não mudou; a segunda etapa é conferida só no app.
 
 ## 4. Contrato entre as telas e a nuvem
 `criarNuvem(...)` devolve este objeto. As telas só usam o que está aqui. Situação na 0.24.0; "falta configurar" = código no jogo, mas a forma está desligada no Supabase.
@@ -235,7 +235,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 23:30 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** `ID_GOOGLE` preenchido em `nuvem-config.js`: o botão do Google aparece na versão que o levar, depois que o Google for ligado no Supabase. **Jogo:** precisa de envio novo ao TestFlight. Não testado no iPhone. |
 | 26/12 23:45 | Nuvem | Google e e-mail **ligados no Supabase** (conferido em `/auth/v1/settings`); SMTP pelo Gmail do jogo, três modelos com o código. O e-mail já aparece na versão instalada; o Google pede a próxima. Falta o Kenidy provar os dois no iPhone. |
 | 26/12 23:55 | Nuvem | Novo `LIMITES.md` (planos gratuitos). Os textos legais têm **um lugar só: `site/`**; a futura tela de termos do jogo deve sair dali (o jogo funciona sem internet, então embutir na compilação). Documentos prontos para juntar. |
-- **27/12, 11:12, Nuvem → Jogo:** pronto para juntar (só docs): compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md`, seção 8. Os dois exigem validação no servidor antes das telas.
+| 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -292,3 +292,12 @@ Migração nova, sem mudar o que já existe no app:
 6. Permissões como na §11. No app: `nuvem-amigos.js` e `conta-falsa.js` imitam. A tela é do Chat Visual.
 
 **Pronto quando:** A vê B online com o jogo aberto e offline até 2 min depois de fechar; com o status escondido, B aparece sempre offline; quem não é amigo não recebe nada.
+| 27/12 00:30 | Jogo | 0.25.2: exclusão de conta no app com código por e-mail (`/auth/v1/otp` com `create_user:false`); conferir se o modelo de e-mail de código serve também para isso. Faltava `contaGoogle` em `FisgueiApp.swift`: na 0.25.1 o botão do Google não abria. Segue pendente revogar o acesso da Apple ao apagar (11D) |
+
+## 13. Torneio semanal com jogadores reais (pedido do Kenidy, 27/12)
+O jogo tirou os nomes inventados e usa marcas de peso. Para a classificação real (ver também `ROADMAP.md`, seção 8):
+1. Um torneio por semana e por mapa; o servidor define início e fim pelo relógio dele.
+2. `enviar_marca(regiao, peixe, kg)`: aceita só dentro da semana, confere o peso máximo da espécie e a frequência de envios, e guarda a maior marca de cada jogador.
+3. `classificacao(regiao)`: os primeiros colocados (nome por `nome_limpo`, peso) e a posição de quem chamou. Bloqueados não aparecem entre si.
+4. O prêmio é registrado e entregue pelo servidor. Sem internet, o jogo mostra só as marcas.
+| 27/12 11:25 | Visual | **Pronto para juntar** (aprovado por ele): carregamento e login com imagem fixa. Sai `img/abertura.mp4`, entra `img/entrada.webp`; `package.json` mudou o build (sem `*.mp4`, `--external:entrada.webp`). Poucas linhas em `ui.js` (`pronto()`) e em `telas-conta.js` (textos de boas-vindas, e-mail e código). Trocou a `Abertura` nativa. Sem número de versão novo. |

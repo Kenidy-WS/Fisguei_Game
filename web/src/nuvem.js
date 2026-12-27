@@ -244,7 +244,24 @@ export function criarNuvem(estado, jogo) {
       try { if (sessao?.acesso) await chamar('/auth/v1/logout?scope=local', { metodo: 'POST', acesso: sessao.acesso }); } catch {}
       limpar();
     },
+    /** O iPhone confirma que é o dono (Face ID, Touch ID ou código) antes de uma ação sem volta. */
+    confirmarDono: async () => !nativo() || (await pedir('confirmarDono', 120e3)).ok === 'sim',
     /** Apaga conta, progresso e cópias no servidor e limpa este aparelho. Falso = nada foi apagado. */
+    /** Exclusão em duas etapas: código no e-mail da conta. O endereço oculto da Apple não recebe o nosso e-mail: aí a segunda etapa é entrar de novo com a Apple. */
+    async pedirExclusao() {
+      let u; try { u = await comSessao('/auth/v1/user'); } catch (e) { return recusa('pedir exclusão', e); }
+      if (!u?.email || /@privaterelay\.appleid\.com$/i.test(u.email)) return { forma: 'apple' };
+      const r = await mandarCodigo(u.email, (k) => chamar('/auth/v1/otp', { corpo: { email: k, create_user: false } }));
+      return r.ok ? { forma: 'email', email: u.email } : r;
+    },
+    /** Só apaga com a segunda prova, e se ela for da mesma conta. Com e-mail, `prova` é { email, codigo }; sem, é a janela da Apple. */
+    async excluir(prova) {
+      let s;
+      if (prova) { try { s = await conferirCodigo('email', prova.email, prova.codigo); } catch (e) { return codigoRuim(prova.email, e); } }
+      else { const p = await provar('apple'); if (p.erro) return p; try { s = lerSessao(await chamar('/auth/v1/token?grant_type=id_token', { corpo: p.corpo })); } catch (e) { return recusa('confirmar exclusão', e); } }
+      if (s.usuario !== guarda?.usuario) return { erro: 'outraConta' };
+      abrirSessao(s); return (await this.apagar()) ? { ok: true } : { erro: 'apagar' };
+    },
     async apagar() {
       if (ocupado) await ocupado; if (parado) return false;
       try { await comSessao('/rest/v1/rpc/apagar_conta', { corpo: {} }); } catch (e) { anotar('nuvem: apagar falhou', e.status, e.message); return false; }

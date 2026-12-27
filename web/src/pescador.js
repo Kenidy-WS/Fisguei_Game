@@ -30,12 +30,12 @@ function ler(bytes) {
 /** Corpo da pescadora: as mesmas peças, remodeladas. Rosto fino embaixo, ombros estreitos, cintura e quadril. */
 const sino = (v, c, l) => Math.exp(-(((v - c) / l) ** 2)), sobe = (v, a, b) => THREE.MathUtils.smoothstep(v, a, b);
 function feminina(grupo, mat, geo) {
-  const g = geo.clone(), p = g.attributes.position, bracos = grupo === 'aceno' || (grupo === 'tronco' && geo.boundingBox.max.z > 0.5);
+  const g = geo.clone(), p = g.attributes.position, bracos = grupo === 'aceno' || grupo.startsWith('solto') || (grupo === 'tronco' && geo.boundingBox.max.z > 0.5);
   const c = geo.boundingBox.getCenter(new THREE.Vector3()); const muda = (f) => { for (let i = 0; i < p.count; i++) { const [x, y, z] = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, x, y, z); } };
   if (grupo === 'cabeca' && mat === 'pele') muda((x, y, z) => { const q = 1 - sobe(y, -0.42, 0.05); return [x * (1 - 0.05 * q), y * (y < 0 ? 0.97 : 1), z * (1 - 0.2 * q)]; });
   else if (grupo === 'cabeca' && mat === 'barba' && c.x > 0.3) muda((x, y, z) => [x, c.y + 0.03 + (y - c.y) * 0.5 - Math.abs(z) * 0.06, z * 0.94]); // sobrancelha fina
   else if (grupo === 'cabeca' && mat === 'boca') muda((x, y, z) => [x + 0.004, c.y + (y - c.y) * 1.2, z * 0.72]);
-  else if (bracos) { const e = grupo === 'aceno' ? -1 : 1; muda((x, y, z) => [x * 0.97, 0.63 + (y - 0.63) * 0.95, z * 0.9 - e * 0.028]); }
+  else if (bracos) { const e = grupo === 'aceno' || grupo === 'soltoE' ? -1 : 1; muda((x, y, z) => [x * 0.97, 0.63 + (y - 0.63) * 0.95, z * 0.9 - e * 0.028]); }
   else if (grupo === 'tronco' && mat === 'pele') muda((x, y, z) => [x * 0.86, y, z * 0.8]);
   else if (grupo === 'tronco') muda((x, y, z) => { const k = 1 - 0.2 * sino(y, 0.2, 0.17) - 0.13 * sobe(y, 0.5, 0.8), b = x > 0 ? 0.075 * sino(y, 0.47, 0.13) * (sino(z, 0.15, 0.13) + sino(z, -0.15, 0.13)) : 0; return [x * (1 - 0.12 * sino(y, 0.2, 0.17)) + b, y, z * k]; });
   else if (grupo === 'raiz') muda((x, y, z) => [x * (1 + 0.05 * sino(y, 0.92, 0.1)), y, z * (0.9 + 0.17 * sino(y, 0.9, 0.12))]);
@@ -70,8 +70,12 @@ export function criarPescador(cena) {
   const ombro = V(0, 0.63, -0.4), braco = new THREE.Group();
   aceno.position.copy(ombro); braco.position.copy(ombro).negate(); aceno.add(braco); tronco.add(aceno);
   cabeca.position.set(0.02, 1.175, 0); cabeca.rotation.y = -0.25; cabeca.scale.setScalar(0.88); tronco.add(cabeca); cabeca.add(topete);
-  const esculpidas = [], DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone };
-  for (const [grupo, mat, geo] of ler(escultura)) { geo.computeBoundingBox(); const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o); esculpidas.push([o, geo, feminina(grupo, mat, geo)]); }
+  // braços soltos (sem a vara): esculpidos já caídos, cada um no seu ombro, para balançar ao andar
+  const naVara = [], soltos = [0.4, -0.4].map((z) => { const ombro_ = new THREE.Group(), dentro = new THREE.Group(); ombro_.position.set(0, 0.63, z); dentro.position.copy(ombro_.position).negate(); ombro_.add(dentro); ombro_.visible = false; tronco.add(ombro_); return ombro_; });
+  const esculpidas = [], DESTINO = { perna0: pernas[0].userData.dentro, perna1: pernas[1].userData.dentro, raiz, tronco: tronco_, aceno: braco, cabeca, topete, bone, soltoD: soltos[0].children[0], soltoE: soltos[1].children[0] };
+  for (const [grupo, mat, geo] of ler(escultura)) { geo.computeBoundingBox(); const o = new THREE.Mesh(geo, TINTA[mat]); o.castShadow = o.receiveShadow = true; DESTINO[grupo].add(o);
+    if (grupo === 'aceno' || (grupo === 'tronco' && geo.boundingBox.max.z > 0.5)) naVara.push(o); // os braços que seguram
+    esculpidas.push([o, geo, feminina(grupo, mat, geo)]); }
 
   const brilho = new THREE.MeshBasicMaterial({ color: '#ffffff' }), branquinho = lam({ color: '#fffdf8', emissive: '#6b665e' }), iris = lam({ color: '#7a4522', emissive: '#2a1408' }), palpebra = lam({ color: '#ffcfa8', emissive: '#4d2c1a' }), pupila = new THREE.MeshBasicMaterial({ color: '#170d08' }), olhos = [];
   for (const s of [-1, 1]) {
@@ -102,8 +106,7 @@ export function criarPescador(cena) {
   }
   const chapeu = new THREE.Group(), naCara = new THREE.Group(), noCorpo = new THREE.Group();
   cabeca.add(chapeu, naCara); tronco.add(noCorpo);
-  let acenando = -9;
-  let gAng = 0.9, gVerga = 0, gPeso = 0, pediu = false, altura = 0.3, passada = 0, andando = 0;
+    let gAng = 0.9, gVerga = 0, gPeso = 0, altura = 0.3, passada = 0, andando = 0;
 
   const meia = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2);
   const cil = (r1, r2, h) => new THREE.CylinderGeometry(r1, r2, h, 24);
@@ -212,9 +215,8 @@ export function criarPescador(cena) {
       const k = montada * 1.22 * raiz.scale.x; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k);
       if (junto) { const a = raiz.rotation.y, r = -0.62 * (1 - sentado) * raiz.scale.x; cadeira.rotation.y = a; cadeira.position.set(raiz.position.x + Math.cos(a) * r, altura, raiz.position.z - Math.sin(a) * r); }
     },
-    acenar() { pediu = true; },
     /** Posição neutra, para a foto. */
-    aprumar() { aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
+    aprumar() { for (const o of naVara) o.visible = true; for (const q of soltos) q.visible = false; aceno.rotation.set(0, 0, 0); tronco.rotation.set(0, 0, 0); cabeca.rotation.z = 0; pernas.forEach((q) => { q.rotation.z = 0; }); for (const o of olhos) o.scale.y = 1; },
     /** Arremesso: ângulo da vara, quanto a ponta verga (sinal: para trás ou para a frente) e o peso do gesto. */
     lancar(ang, verga, peso) { gAng = ang; gVerga = verga; gPeso = peso; },
     recolhendo(v) { recolhe += (v - recolhe) * 0.2; },
@@ -231,11 +233,11 @@ export function criarPescador(cena) {
     noite(v) { lanterna.visible = v; },
     /** balanco: -1 para trás, +1 para a frente. curva: 0 a 1. */
     animar(t, balanco, curva, alvo) {
-      if (pediu) { pediu = false; acenando = t; }
-      // levanta o braço, balança e baixa
-      const k = (t - acenando) / 1.8, sobe = k >= 0 && k < 1 ? Math.min(1, Math.sin(k * Math.PI) * 2) : 0;
-      aceno.rotation.set(sobe * (1.7 + Math.sin(t * 13) * 0.35), 0, sobe * 0.7 + (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
+      aceno.rotation.set(0, 0, (gAng - 0.9) * gPeso * (gAng > 0.9 ? 0.3 : 0.62));
       const balanca = Math.sin(passada) * 0.66 * andando, tras = (gAng - 0.9) * gPeso, passoG = -tras * 0.2; // tras: positivo armando, negativo no golpe
+      // com a vara, os braços que a seguram; sem ela, os soltos (balançam ao contrário das pernas e vão para o colo quando senta)
+      for (const o of naVara) o.visible = varaVe;
+      soltos.forEach((q, i) => { q.visible = !varaVe; q.rotation.z = sentado * 0.95 + (i ? 1 : -1) * balanca * 0.55; q.rotation.x = sentado * (i ? 0.12 : -0.12); });
       pernas[0].rotation.z = balanca + passoG + sentado * 1.38; pernas[1].rotation.z = -balanca - passoG + sentado * 1.3; pernas.forEach((q, i) => { q.rotation.y = sentado * (i ? -0.16 : 0.16); });
       raiz.position.y = altura - sentado * 0.38 + Math.abs(Math.cos(passada)) * 0.055 * andando;
       tronco.rotation.y = Math.sin(passada) * 0.1 * andando - tras * 0.2;

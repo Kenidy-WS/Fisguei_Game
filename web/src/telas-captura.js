@@ -28,7 +28,7 @@ export function telaDaCaptura(kit, telas) {
       mostrar(null, true); falar('');
       const p = r.peixe, selos = [];
       if (r.dourado) selos.push(['ouro', 'Dourado!']);
-      if (r.novo) selos.push(['novo', 'Novo!']); else if (r.recorde) selos.push(['recorde', 'Recorde!']); else if (r.lugar && r.lugar <= 3) selos.push(['posto', `${r.lugar}º maior`]);
+      if (r.novo) selos.push(['novo', 'Novo!']); else if (r.recorde) selos.push(['recorde', 'Recorde!']); else if (r.lugar && r.lugar <= 3) selos.push(['posto', `Torneio: ${['ouro', 'prata', 'bronze'][r.lugar - 1]}`]);
       if (r.porte === 2) selos.push(['trofeu', 'Troféu']);
       const c = html('div', `cartaoPeixe${r.dourado ? ' dourado' : ''}`, `<div class="selos">${selos.map(([k, t]) => `<i class="${k}">${t}</i>`).join('')}</div>
         <span class="etiqueta" style="background:${COR_RARIDADE[p.raridade]}">${RARIDADE[p.raridade]}</span><h2>${p.nome}</h2>
@@ -43,8 +43,9 @@ export function telaDaCaptura(kit, telas) {
       if (r.doDia) marco('peixe', 'Peixe do dia: moedas em dobro');
       if (r.doEvento) marco('estrela', `${r.doEvento}: bônus do evento`);
       if (r.isca) marco('iscas', 'Isca preferida: bônus');
+      if (estado.licao === 1) marco('certo', 'Tutorial: falta um passo, aprender a andar', true);
       const botoes = el('div', 'botoes'), f = html('button', 'camera', icone('foto', 28)); f.setAttribute('aria-label', 'Tirar foto'); f.onclick = () => { vibrar('leve'); abrirFoto(); };
-      const b = el('button', 'principal', 'Continuar'); b.onclick = () => { som.toque(); guardar(); acoes.continuar(); };
+      const b = el('button', 'principal', estado.licao === 1 ? 'Continuar tutorial' : 'Continuar'); b.onclick = () => { som.toque(); guardar(); acoes.continuar(); };
       // um toque apressado não pula a comemoração
       b.style.pointerEvents = 'none'; setTimeout(() => { b.style.pointerEvents = ''; }, 600);
       botoes.append(f, b); c.append(botoes);

@@ -32,7 +32,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - iOS primeiro. Android pode vir depois, reaproveitando o jogo.
 - GitHub Actions: compila a cada envio ao `main`; TestFlight com `git push -f origin main:testflight` ou disparo manual.
 - Arquivos do jogo embutidos no app (funciona offline, sem CDN).
-- Conta obrigatória e progresso no Supabase, com jogo completo sem internet: `docs/NUVEM.md`. O jogo nunca espera a rede.
+- Conta opcional e progresso no Supabase, com jogo completo sem internet: `docs/NUVEM.md`. O jogo nunca espera a rede.
 
 ## Segurança
 - O repositório é PÚBLICO. Nunca gravar chaves, `.p8`, senhas ou dados pessoais.

@@ -1,6 +1,6 @@
 // Tudo que acontece na pescaria passa por aqui e vira missão, conquista, torneio, brinde.
 import { PEIXES } from './peixes.js';
-import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, eventoDeHoje, hoje } from './regras.js';
+import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, lugarPorPeso, eventoDeHoje, hoje } from './regras.js';
 import { numeroDoDia, numeroDaSemana } from './relogio.js';
 
 /** Dá um prêmio: { moedas, isca e qtd, item: [categoria, valor] }. Usado pelas regras do jogo e pelos presentes do servidor. */
@@ -27,7 +27,7 @@ export function criarProgresso(estado, salvar) {
     // fecha o torneio que passou
     const t = estado.torneio;
     if (t && t.semana !== numeroDaSemana()) {
-      if (t.kg && t.lugar) { pagar(PREMIO_TORNEIO[t.lugar - 1]); if (t.lugar <= 3) estado.conta.podios = (estado.conta.podios || 0) + 1; avisos.push(`Torneio: ${t.lugar}º lugar, +${PREMIO_TORNEIO[t.lugar - 1]} moedas!`); }
+      if (t.kg && t.lugar) { const m = PREMIO_TORNEIO[t.lugar - 1] || 0; pagar(m); if (t.lugar <= 3) estado.conta.podios = (estado.conta.podios || 0) + 1; avisos.push(`Torneio da semana: ${['medalha de ouro', 'medalha de prata', 'medalha de bronze', 'participação'][t.lugar - 1]}, +${m} moedas.`); }
       estado.torneio = null;
     }
     if (!estado.torneio) { estado.torneio = { semana: numeroDaSemana(), nivel: estado.nivel, kg: 0, peixe: null, lugar: 0 }; }
@@ -65,7 +65,7 @@ export function criarProgresso(estado, salvar) {
     for (const q of CONQUISTAS) { const g = grauDe(q, estado); if (g > (antes[q.id] || 0)) prontos.push({ titulo: 'Conquista', texto: `${q.nome}: ${['bronze', 'prata', 'ouro'][g - 1]}` }); }
     return prontos;
   }
-  function lugarNoTorneio() { const T = torneio(estado); estado.torneio.lugar = estado.torneio.kg ? 1 + T.lista.filter((r) => r.kg > estado.torneio.kg).length : 0; return estado.torneio.lugar; }
+  function lugarNoTorneio() { estado.torneio.lugar = lugarPorPeso(torneio(estado), estado.torneio.kg); return estado.torneio.lugar; }
   // ----- receber -----
   const receber = {
     missao(m) { if (m.pago || m.feito < m.total) return 0; m.pago = true; pagar(m.premio); estado.conta.missoes = (estado.conta.missoes || 0) + 1; salvar(); return m.premio; },
@@ -82,7 +82,8 @@ export function criarProgresso(estado, salvar) {
   const visitas = () => estado.viveiro.peixes.reduce((n, id) => n + (PEIXES.find((p) => p.id === id)?.raridade || 0) * 2 + (estado.album[id]?.dourado ? 2 : 0), 0);
   /** Quantas coisas esperam ser recebidas, por aba. */
   function pendentes() {
-    return { hoje: estado.missoes.lista.filter((m) => m.feito >= m.total && !m.pago).length + (estado.semanal.feito >= estado.semanal.total && !estado.semanal.pago ? 1 : 0) + (temBrinde() ? 1 : 0) + (estado.carimbos.dias.length >= CARIMBO.dias && !estado.carimbos.pago ? 1 : 0),
+    return { hoje: estado.missoes.lista.filter((m) => m.feito >= m.total && !m.pago).length + (temBrinde() ? 1 : 0),
+      semana: (estado.semanal.feito >= estado.semanal.total && !estado.semanal.pago ? 1 : 0) + (estado.carimbos.dias.length >= CARIMBO.dias && !estado.carimbos.pago ? 1 : 0),
       conquistas: CONQUISTAS.filter((c) => grauDe(c, estado) > (estado.medalhas[c.id] || 0)).length, evento: estado.evento.feito >= META_EVENTO && !estado.evento.pago ? 1 : 0 };
   }
   return { virar, registrar, medalhasAntes, receber, diaDoBrinde, temBrinde, visitas, pendentes, lugarNoTorneio };

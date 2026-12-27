@@ -18,7 +18,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.25.1';
+export const VERSAO = '0.26.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -55,7 +55,7 @@ export function criarUI(estado, acoes) {
     const cl = acoes.clima(); $('#tempo').innerHTML = cl === 'limpo' ? '' : icone(cl, 26); $('#tempo').hidden = cl === 'limpo';
     marcarDiario();
   }
-  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
+  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.semana + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
   const botao = $('#btAcao'), ROTULO = { esperar: ['molinete', 'Mexer'], fisgar: ['fisgar', 'Fisgue!'], recolher: ['molinete', 'Segure'], artificial: ['molinete', 'Recolher'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
@@ -147,7 +147,9 @@ export function criarUI(estado, acoes) {
     fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 220);
     acoes.retomar();
   }
-  janela.addEventListener('click', (e) => { if (e.target === janela && !janela.classList.contains('baixa') && !janela.classList.contains('palco')) fechar(); });
+  // fecha só se o toque começou no fundo: o cartão se move ao digitar e não pode se fechar sozinho
+  let noFundo = false; janela.addEventListener('pointerdown', (e) => { noFundo = e.target === janela && !janela.classList.contains('digitando'); });
+  janela.addEventListener('click', (e) => { if (noFundo && e.target === janela && !janela.classList.contains('baixa') && !janela.classList.contains('palco')) fechar(); });
 
   function item({ desenho, icone: ic, titulo, texto, rotulo, ativo, fn, barra }) {
     const l = el('div', 'item'), t = el('div', 'meio');
@@ -295,7 +297,7 @@ export function criarUI(estado, acoes) {
     abrir('Relatar um problema', comVolta(abrirAjustes), el('p', 'detalhe centro', 'Copie os dados abaixo e envie junto com a descrição do problema.'), b, el('pre', 'registro', tudo));
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(), dizer: (txt) => dizer({ txt, ic: 'certo', dura: 2.5 }),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
@@ -312,6 +314,8 @@ export function criarUI(estado, acoes) {
   btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
+  $('#btSentar').onclick = () => { som.toque(); acoes.sentar(); };
+  $('#btEscada').onclick = () => { som.toque(); acoes.escada(); };
   $('#btCadeira').setAttribute('aria-label', 'Guardar a cadeirinha'); $('#btCadeira').innerHTML = placa('cadeira', 46, 3); $('#btCadeira').onclick = () => { som.toque(); acoes.cadeira(); };
   $('#nivelAnel').onclick = () => { som.toque(); telas.perfil(); };
   let canto = null; const montarCanto = () => acoes.mapinha($('#cantinho'), { escala: 3.1, volta: 1.6, toque: () => { som.toque(); abrirMapa(); } });
@@ -333,9 +337,20 @@ export function criarUI(estado, acoes) {
   });
   for (const ev of ['pointerup', 'pointercancel']) botao.addEventListener(ev, () => segurar(false));
 
+  // digitando, o cartão vai para o alto: o teclado cobriria o campo
+  let digitou = 0;
+  const campoDeTexto = (t) => t.tagName === 'INPUT' && !['range', 'checkbox', 'radio'].includes(t.type);
+  folha.addEventListener('focusin', (e) => {
+    if (!campoDeTexto(e.target)) return; clearTimeout(digitou); janela.classList.add('digitando');
+    const corpo = folha.querySelector('.corpo'); if (corpo) setTimeout(() => { corpo.scrollTop += e.target.getBoundingClientRect().top - corpo.getBoundingClientRect().top - 70; }, 60);
+  });
+  // espera o toque no botão terminar antes de o cartão descer
+  folha.addEventListener('focusout', () => { clearTimeout(digitou); digitou = setTimeout(() => janela.classList.remove('digitando'), 250); });
+
   // arrastar para baixo fecha o cartão, como no iPhone
   let puxa = null;
   folha.addEventListener('touchstart', (e) => {
+    if (e.target.closest('input')) { puxa = null; return; } // arrastar o cursor no campo não puxa o cartão
     const corpo = folha.querySelector('.corpo');
     puxa = corpo && corpo.contains(e.target) && corpo.scrollTop > 0 ? null : { y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now(), d: 0, travado: null };
   }, { passive: true });
@@ -378,6 +393,10 @@ export function criarUI(estado, acoes) {
     acoes.comecar(); acoes.mudou(); som.toque(); vibrar('leve'); livre();
   }
   document.body.classList.add('abrindo');
+  function conviteConta() {
+    if (!telas.semConta() || estado.conviteConta === acoes.hoje() || !janela.hidden && !janela.classList.contains('saindo')) return;
+    estado.conviteConta = acoes.hoje(); acoes.mudou(); telas.convidarConta();
+  }
   const LUTA = { calma: ['molinete', 'Segure', ''], boa: ['molinete', 'Segure', ''], errou: ['molinete', 'Segure', ''], tomou: ['molinete', 'Segure', ''], aviso: ['molinete', 'Atenção', 'aviso'], cansado: ['molinete', 'Puxe!', 'cansado'], forte: ['molinete', 'Puxando forte', 'forca'], soltando: ['molinete', 'Puxe!', 'puxe'],
     puxando: ['solta', 'Solte!', 'solte'], esticada: ['solta', 'Solte!', 'solte'], pulou: ['solta', 'Solte!', 'solte'], correndo: ['relogio', 'Espere', 'correndo'], noAr: ['relogio', 'Espere', 'correndo'], travou: ['dedo', 'Toque', 'toques'], esquerda: ['arrasta', 'Arraste', 'praEsquerda'], direita: ['arrasta', 'Arraste', 'praDireita'], pego: ['certo', 'Pegou!', 'pego'] };
   const LANCE = { pulou: 'Saltou!', noAr: 'Saltou!', travou: 'Travou no fundo!', esquerda: 'Rumo à galhada!', direita: 'Rumo à galhada!', boa: 'Muito bem!', errou: 'Ele recuperou o fôlego', tomou: 'A linha escorregou', soltando: 'O anzol está soltando' };
@@ -414,6 +433,7 @@ export function criarUI(estado, acoes) {
     trofeu(nome, peso) { mostrar(null, true); falar(nome); aviso.classList.add('trofeu'); aviso.append(el('small', null, peso)); },
     /** Fala do tutorial: fica até o próximo passo. */
     ensinar(txt) { falar(txt); },
+    objetivo(txt, passo) { const o = $('#objetivo'); if (o.dataset.txt === txt) return; o.dataset.txt = txt; if (txt) { o.firstElementChild.textContent = `Tutorial · passo ${passo} de 2`; o.lastElementChild.textContent = txt; } o.classList.toggle('fora', !txt); },
     dizer(txt, dura) { dizer({ txt, ic: 'dedo', dura }); },
     /** Dica de aprendizado: aparece uma vez só, salvo as poucas em que a repetição ajuda. O contador fica no progresso. */
     dica(chave, txt, vezes = 1, tempo = true) {
@@ -426,12 +446,20 @@ export function criarUI(estado, acoes) {
     lance: (txt) => dizerLance(txt, 1500),
     /** Depois da primeira pescaria, uma vez: a aparência é livre e pode mudar quando quiser. */
     /** O botão da cadeirinha só existe enquanto ela está aberta no cenário. */
+    escada(txt, sentar) { const b = $('#btEscada'), v = noMenu && !!txt; if (txt && b.textContent !== txt) b.textContent = txt; b.classList.toggle('fora', !v); $('#btSentar').classList.toggle('fora', !(v && sentar)); $('#botoesCasa').classList.toggle('dois', !!sentar); },
     cadeira(v) { if (v === cadeiraFora) return; cadeiraFora = v; ver('#btCadeira', noMenu && v); },
     suaCara() {
       if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();
-      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Continuar pescando');
+      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Começar a pescar');
       sim.onclick = () => { som.toque(); telas.armario('corpo'); }; nao.onclick = () => { som.toque(); fechar(); };
       c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, em Itens.'), sim, nao); abrir('Seu pescador', c);
+    },
+    /** Convite para entrar na conta: no fim do tutorial e na primeira vez de cada dia. */
+    conviteConta,
+    tutorialFeito() {
+      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Começar a jogar');
+      sim.onclick = () => { som.toque(); fechar(); setTimeout(conviteConta, 350); };
+      c.append(html('div', 'selo', icone('certo', 40)), el('h2', null, 'Tutorial concluído'), el('p', null, 'Você ganhou 50 moedas. As sombras na água são peixes: lance perto delas.'), sim); abrir('Tutorial', c);
     },
     /** Posição do sinal sobre a boia e tempo que resta para fisgar (1 a 0). */
     sinal(x, y, resta) {
@@ -462,10 +490,10 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     convite, contaMudou() { telas.contaMudou(); telas.pintarAmigos(); marcarDiario(); },
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() {
-      const a = $('#abertura'), arte = a.querySelector('.arte'), v = arte?.querySelector('video'); if (!a.classList.contains('carregando') || a.dataset.vai) return; a.dataset.vai = 1;
+      const a = $('#abertura'), arte = a.querySelector('.arte'); if (!a.classList.contains('carregando') || a.dataset.vai) return; a.dataset.vai = 1;
       for (const e of a.querySelectorAll('.corda i, .corda u')) { const x = getComputedStyle(e).transform; e.style.animation = 'none'; e.style.transform = x; e.getBoundingClientRect(); e.style.transition = 'transform .5s cubic-bezier(.3,.1,.3,1)'; e.style.transform = 'none'; } // completa a partir de onde está, sem salto
-      setTimeout(() => { v?.pause?.(); a.classList.remove('carregando'); }, 640); // vídeo parado durante a passagem: a cena fica com a máquina só para ela
-      setTimeout(() => { v?.removeAttribute('src'); v?.load?.(); arte?.remove(); }, 2600); // solta o vídeo da memória
+      setTimeout(() => a.classList.remove('carregando'), 640);
+      setTimeout(() => arte?.remove(), 2600);
     },
     lugarDaPlaca([x, y, l, h]) { const s = $('#abertura').style; s.setProperty('--px', `${x * 100}%`); s.setProperty('--py', `${y * 100}%`); s.setProperty('--pl', `${l * 100}%`); s.setProperty('--ph', `${h * 100}%`); },
     /** A água sobe e cobre a tela, o barco leva até a região enquanto ela é montada, e a água segue subindo. */

@@ -4,6 +4,7 @@ import { trilha } from './trilha.js';
 import { tocar, fundo, laco, preparar, pedirSons } from './sons.js';
 
 export const nativo = () => window.webkit?.messageHandlers?.fisguei;
+export function abrirSite(pagina) { if (nativo()) nativo().postMessage({ tipo: 'abrirSite', dados: pagina }); else window.open(`https://fisguei.pages.dev/${pagina}`, '_blank'); }
 /** Guarda uma imagem nas Fotos, ou abre a folha de compartilhar do iPhone. */
 export function foto(dados, como) {
   if (nativo()) nativo().postMessage({ tipo: 'foto', dados, como });

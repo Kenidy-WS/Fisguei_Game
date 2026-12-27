@@ -1,5 +1,5 @@
 import { PEIXES, naHora, moraEm } from './peixes.js';
-import { peixeDoDia, BRINDES, CARIMBO, PREMIO_SEMANAL, CONQUISTAS, PREMIO_MEDALHA, MEDALHA, grauDe, torneio, PREMIO_TORNEIO, climaDe, CLIMA, luaCheia } from './regras.js';
+import { peixeDoDia, BRINDES, CARIMBO, PREMIO_SEMANAL, CONQUISTAS, PREMIO_MEDALHA, MEDALHA, grauDe, torneio, lugarPorPeso, PREMIO_TORNEIO, climaDe, CLIMA, luaCheia } from './regras.js';
 import { META_EVENTO, totalMedalhas } from './progresso.js';
 import { horaCerta, faltaDaSemana, numeroDoDia } from './relogio.js';
 
@@ -13,7 +13,7 @@ export function telasDoDiario(kit, telas) {
   }
   let aba = 'hoje';
   function diario(qual = aba) {
-    aba = qual; const p = D.pendentes(), marca = (n) => (n ? `<i>${n}</i>` : ''), t = abas([['hoje', 'Hoje'], ['semana', 'Semana'], ['conquistas', 'Conquistas'], ['evento', 'Evento']], aba, diario); t.classList.add('comMarca');
+    aba = qual; const p = D.pendentes(), marca = (n) => (n ? `<i>${n}</i>` : ''), t = abas([['hoje', 'Hoje'], ['semana', `Semana${marca(p.semana)}`], ['conquistas', 'Conquistas'], ['evento', 'Evento']], aba, diario); t.classList.add('comMarca');
     [p.hoje + telas.presentesEsperando(), 0, p.conquistas, p.evento].forEach((n, i) => t.children[i].insertAdjacentHTML('beforeend', marca(n)));
     abrir('Diário', t, ...{ hoje, semana, conquistas, evento }[aba]());
   }
@@ -28,10 +28,10 @@ export function telasDoDiario(kit, telas) {
     return partes;
   }
   function semana() {
-    const s = estado.semanal, c = estado.carimbos, T = torneio(estado), eu = estado.torneio, lista = [...T.lista, ...(eu.kg ? [{ nome: estado.nome || 'Você', kg: eu.kg, eu: true }] : [])].sort((a, b) => b.kg - a.kg), falta = faltaDaSemana(), d0 = numeroDoDia() - (7 - falta);
+    const s = estado.semanal, c = estado.carimbos, T = torneio(estado), eu = estado.torneio, lugar = lugarPorPeso(T, eu.kg), falta = faltaDaSemana(), d0 = numeroDoDia() - (7 - falta);
     const dias = html('div', 'carimbos', ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((l, i) => `<div class="${c.dias.includes(d0 + i) ? 'ok' : ''}${d0 + i === numeroDoDia() ? ' hoje' : ''}"><span>${l}</span><i>${c.dias.includes(d0 + i) ? icone('peixe', 24) : ''}</i></div>`).join(''));
-    const tabela = html('div', 'torneio', lista.map((r, i) => `<div class="${r.eu ? 'eu' : ''} t${i + 1}"><i>${i + 1}</i><b>${r.nome}</b><span>${kg(r.kg)}</span><small>${moedaTxt(PREMIO_TORNEIO[i])}</small></div>`).join(''));
-    return [html('div', 'faixaTorneio', `${icone('trofeu', 34)}<div><b>Torneio: maior peixe</b><span>${T.regiao.nome} · termina em ${falta === 1 ? 'menos de um dia' : `${falta} dias`}</span></div>`), tabela, el('p', 'detalhe centro', eu.kg ? 'Vale o seu maior peixe da semana. A classificação muda ao longo dos dias.' : 'Pesque nesta região para participar.'),
+    const tabela = html('div', 'torneio', T.marcas.map((m, i) => `<div class="${lugar === i + 1 ? 'eu ' : ''}t${i + 1}"><i>${i + 1}</i><b>${m.nome}</b><span>${kg(m.kg)} ou mais</span><small>${moedaTxt(PREMIO_TORNEIO[i])}</small></div>`).join(''));
+    return [html('div', 'faixaTorneio', `${icone('trofeu', 34)}<div><b>Torneio: maior peixe</b><span>${T.regiao.nome} · termina em ${falta === 1 ? 'menos de um dia' : `${falta} dias`}</span></div>`), tabela, el('p', 'detalhe centro', eu.kg ? `Seu maior peixe: ${kg(eu.kg)}. O prêmio da marca alcançada é pago quando a semana termina.` : `Pesque nesta região para participar. Participar já vale ${PREMIO_TORNEIO[3]} moedas.`),
       el('h3', null, 'Missão da semana'), missao({ ic: 'estrela', titulo: s.texto, feito: s.feito, total: s.total, premio: moedaTxt(PREMIO_SEMANAL.moedas), pago: s.pago, fn: () => { D.receber.semanal(); diario(); } }), el('p', 'detalhe centro', `Prêmio extra: ${PREMIO_SEMANAL.qtd} iscas especiais.`),
       el('h3', null, `Presença: pesque em ${CARIMBO.dias} dias da semana`), dias, missao({ ic: 'carimbo', titulo: `${CARIMBO.moedas} moedas e ${CARIMBO.qtd} iscas especiais`, feito: c.dias.length, total: CARIMBO.dias, premio: 'Receber', pago: c.pago, fn: () => { D.receber.carimbo(); diario(); } })];
   }

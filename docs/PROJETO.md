@@ -72,7 +72,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Economia** (`ferramentas/economia.js`, refeita em 26/12 com 87 peixes; 15 min por dia, entre parênteses 45): Amazônia no dia 8 (3), Litoral no 22 (8), 87 espécies perto do 52 (19), tralha no máximo no 49 (21).
 
 ## Voltar todo dia
-- **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio contra pescadores do jogo; 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
+- **Diário:** 3 missões por dia, uma de cada dificuldade e só as possíveis; missão e carimbo da semana; torneio da semana por marcas de peso (ouro, prata, bronze e participação, sem jogadores inventados; com jogadores reais só quando o servidor conduzir); 22 conquistas de 3 medalhas; evento. Prêmio de missão não recebido é pago na virada do dia.
 - **Prêmio diário:** sete primeiros dias; dia perdido não volta (decisão dele).
 - **Relógio:** a hora do prêmio vem do servidor quando há internet (`relogio.js`); voltar a data do aparelho não renova nada.
 - **Clima:** muda a cada 3 horas por região. Chuva: mordida mais rápida e mais peixe de couro. Neblina: mais troféu. Lua cheia de verdade.
@@ -82,7 +82,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 ## Telas
 - **Avisos, três níveis:** o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica e truque na **fala do pescador**, um balão que não cobre a ação; missão, conquista e novidade no **bilhete no anzol**, ao lado do minimapa (`recados.js`, escolha dele em 26/12). Peixe perdido: a fala diz o motivo e o conselho. Nada fixo no canto.
 - **Início:** carregamento com arte de pôr do sol e barra de corda com boia; depois, a cena ao vivo no mapa e na hora do jogo, com a placa "Pescar" em 3D. Sem cartão de perfil, saudação nem botão de som.
-- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero" e sem apagar conta, a pedido dele; apagar precisa voltar antes da loja (`PUBLICACAO.md`).
+- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero". Vara: toque no pescador guarda ou pega (sem botão); na casa fica guardada; ao lançar volta. Exclusão escondida de propósito (27/12): Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). Privacidade e termos ficam na mesma tela e abrem no navegador.
 - **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
 - **Avisos de ensino aparecem uma vez** (pedido dele, reforçado em 26/12), com 20 s entre um e outro. Duas vezes só: "Beliscou" e "Arraste para girar". Depois do primeiro aviso, o mesmo acontecimento mostra só uma ou duas palavras. Novo aviso segue `dica()` em `ui.js`.
@@ -99,7 +99,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.
 
 ## Conta e progresso
-Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. Hoje só pela Apple; Google e e-mail estão prontos no código e aparecem quando forem configurados (`CONFIGURAR-LOGIN.md`). Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
+Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o convite para entrar aparece ao fim dele e uma vez por dia, com "Agora não". Amigos, status online e presentes exigem conta. O que foi feito sem conta sobe ao entrar; numa conta que já existe, soma, e o nome e a aparência dela ficam. Progresso no Supabase com cópia de trabalho no aparelho. Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
 
 **Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Fica escondido até o servidor ter as funções.
 
@@ -146,3 +146,5 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 
 ## Nome e marca
 "Fisguei: Pesca e Coleção", provisório: falta a busca no INPI. Marca aprovada em 25/12: a Pescador original com ajuste fino. Ícone: boia na água com a sombra do peixe por baixo. Onde estão os arquivos: `RETOMADA.md`.
+
+- 27/12 (0.25.6): tutorial na ordem nome → aparência → primeiro peixe → andar, sempre com o passo à vista.

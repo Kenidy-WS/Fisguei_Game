@@ -42,8 +42,8 @@ struct JogoView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        // é um jogo: sem seleção de texto nem lupa ao segurar o dedo
-        config.preferences.isTextInteractionEnabled = false
+        // ligado para os campos terem cursor e edição no meio do texto; no resto do jogo a página bloqueia seleção e lupa
+        config.preferences.isTextInteractionEnabled = true
         // a arte do carregamento é um vídeo mudo, dentro da página
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -58,6 +58,7 @@ struct JogoView: UIViewRepresentable {
         web.backgroundColor = UIColor(red: 0.79, green: 0.63, blue: 0.66, alpha: 1)
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
+        web.scrollView.delegate = context.coordinator
         web.allowsLinkPreview = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
 
@@ -72,7 +73,12 @@ struct JogoView: UIViewRepresentable {
 }
 
 /// Recebe os pedidos do jogo: vibrar e salvar o progresso.
-final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScrollViewDelegate {
+    /// Ao abrir o teclado o iPhone empurra a página inteira para cima. O jogo já posiciona o campo, então a página fica parada.
+    func scrollViewDidScroll(_ lista: UIScrollView) {
+        if lista.contentOffset != .zero { lista.contentOffset = .zero }
+    }
+
     static let chave = "progresso"
     static let chaveNuvem = "nuvem"
 
@@ -196,7 +202,10 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "nuvemGuardar":
             // o que este aparelho sabe da nuvem anda junto com o progresso: os dois no mesmo lugar
             if let dados = corpo["dados"] as? String, !dados.isEmpty { UserDefaults.standard.set(dados, forKey: Ponte.chaveNuvem) } else { UserDefaults.standard.removeObject(forKey: Ponte.chaveNuvem) }
-        case "contaLer", "contaApple", "contaGuardar":
+        case "abrirSite":
+            // só as páginas do próprio jogo
+            if let pagina = corpo["dados"] as? String, ["privacidade", "termos"].contains(pagina), let url = URL(string: "https://fisguei.pages.dev/" + pagina) { UIApplication.shared.open(url) }
+        case "contaLer", "contaApple", "contaGoogle", "contaGuardar", "confirmarDono":
             conta.atender(tipo, corpo, message.webView)
         default:
             break

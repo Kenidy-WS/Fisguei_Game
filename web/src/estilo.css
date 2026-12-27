@@ -437,6 +437,7 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 /* 0.21.1: um botão só para mexer, recolher e brigar; cadeirinha com botão próprio */
 #btAcao.esperar{--miolo:#5b9638}
 #btCadeira{position:fixed;left:14px;top:calc(var(--topo) + 156px);z-index:1;width:46px;transition:opacity .3s;filter:drop-shadow(0 3px 3px rgba(16,40,30,.4))}#btCadeira.fora{opacity:0;pointer-events:none}#btAchar{top:calc(var(--topo) + 210px)}
+#botoesCasa{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 118px);z-index:1;display:flex;justify-content:center;gap:12px;pointer-events:none}#botoesCasa button{pointer-events:auto;min-width:120px;min-height:44px;padding:8px 22px;border:0;border-radius:24px;background:#fff3d6;color:#5b3b25;font-family:inherit;font-weight:800;font-size:16px;box-shadow:0 3px 0 #c9a86a,0 5px 10px rgba(16,40,30,.35);transition:opacity .25s}#botoesCasa button.fora{opacity:0;pointer-events:none}#botoesCasa:not(.dois) #btSentar{display:none}
 
 /* maestria */
 .maestria{display:flex;align-items:center;gap:12px;margin:12px 0;padding:11px 13px;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px #ead7ab}.maestria .meio{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.maestria span{font-size:14px;color:var(--suave)}
@@ -541,3 +542,9 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 .meuCodigo>div{flex:1}.meuCodigo>div b{display:block;font:400 28px/1.15 Lilita;letter-spacing:1.5px}
 .acoesSobre p{margin:0}.acoesSobre .cartela{margin:0}.acoesSobre .cartela button{text-align:left}.acoesSobre .principal.vermelho{background:#d5432c;box-shadow:0 4px 0 #992c1a}
 #folha .resgate{margin-bottom:14px}
+
+#objetivo{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 14px);z-index:2;pointer-events:none;white-space:nowrap;text-align:center;background:#fff3d6;color:#5b3b25;border-radius:18px;padding:8px 20px 10px;box-shadow:0 3px 0 #c9a86a,0 6px 14px rgba(16,40,30,.3);transition:opacity .3s}
+#objetivo small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4622b}#objetivo b{font-size:17px}#objetivo.fora{opacity:0}
+#fio.olhe{animation:olheFio .7s ease-in-out infinite alternate}@keyframes olheFio{to{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ffe27a)}}
+body,body *{-webkit-touch-callout:none}body input{-webkit-touch-callout:default}.campo,.ficha input,.quemSou input{caret-color:#c4622b;-webkit-user-select:text;user-select:text}
+#janela.digitando{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}#janela.digitando #folha{height:52%;max-height:52%;min-height:0;border-radius:26px;animation:none}
