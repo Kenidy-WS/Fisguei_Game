@@ -320,3 +320,21 @@ Teste da 0.23.0: "o que eu testei tá legal".
 | Aprovado: botões C, Loja em vitrine, "Meus itens", telas de amizade e Ajustes | falta colocar no jogo |
 | Apagar os sete artefatos antigos | feito |
 | 17:46: óculos polarizado é acessório: só em Vestuário > Acessórios (toque põe ou tira), sem botão próprio como a cadeirinha | no protótipo |
+
+## Pedido de 26/12, 20:41 (testou a 0.24.0: "ficaram legais, achei bem divertido")
+- Pontes demais muito perto umas das outras: avaliar a distribuição, sem tirar todas. Gostou da ponte longa que cruza com outra.
+- Povoar os mapas com itens e construções (há áreas grandes vazias).
+- Gostou das ilhas do Litoral. Depois, mais ilhas, para rodar de barco.
+- Barco talvez só em alguns mapas por enquanto (mapa com muita ponte é difícil de navegar).
+- Moeda: fica o som atual. Nenhuma das amostras entra.
+- Não gostou do som da boia nos toques: mandar outras opções. A isca artificial não tem som; as outras usam todas o mesmo.
+- Ícones da artificial e da especial são iguais. Não entende o que é a especial nem vê diferença no jogo.
+- Aviso de "cadeirinha guardada" no meio da tela: descer um pouco.
+- O Chat Visual (design) está ajustando design e algumas mecânicas em paralelo.
+- (20:49) Não exagerar no povoamento: precisa sobrar mata; nem toda beira de rio tem construção.
+- (20:50) Botão nos Ajustes, com texto e ícone no padrão do jogo, para desligar o tema das festas (Natal e as próximas) e jogar com o visual normal.
+- (21:00) Sons escolhidos: C ("Ploc grave") na boia e H ("Ploc duplo") na artificial. A trilha demora demais para começar a tocar.
+- (21:02) Números de peixe na tela de viagem parecem poucos: são calculados sozinhos; o texto passou a dizer espécies do mapa e quantas ele já pescou.
+
+Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e mais ilhas.
+- (21:12) Bug com foto: lançou para a outra margem (11 m) e, na briga, a câmera ficou no meio da linha, sem mostrar ele nem o peixe. Quer afastar até caber os dois e aproximar conforme o peixe vem. Corrigido na 0.24.2.

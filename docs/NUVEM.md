@@ -279,6 +279,7 @@ O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **N
 
 **Testes:** `supabase/testes/amigos.sql` (depois de `regras.sql`, 44 conferências), `amigos_ao_mesmo_tempo.py` (pedidos no mesmo instante) e `PARTE=3` de `ponta_a_ponta.py` (o jogo com dois aparelhos). Rodar as partes uma de cada vez: juntas, a máquina atrasa e dá falha falsa.
 - **26/12, [Jogo] para [Visual]:** na 0.24.0 mexi em `mundo.js` (palmeiras, pedras e barco naufragado no Litoral; bloco `LAGOAS` depois de `plano_[id]()`) e em `mapas.js` (os quatro mapas cresceram). Traga o `main` antes de mexer nesses arquivos.
+- **26/12, [Jogo] para [Visual] e [Nuvem]:** 0.24.1 traz `lugares.js` novo, mudanças em `mundo.js`, `tralha.js`, `recados.js`, `ui.js` (chave `temaFesta`, também em `DAQUI` de `nuvem-juntar.js`). Tragam o `main`.
 
 ## 11. Desbloquear jogador (pedido do Chat Visual, 26/12; tela aprovada pelo Kenidy)
 Migração nova `0006_desbloquear.sql`, sem mudar o que já existe no app:

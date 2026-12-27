@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
+import { povoar } from './lugares.js';
 import { erguerArmazem } from './vila.js';
 import { decorar } from './festas.js';
 import { criarCaminho } from './caminho.js';
@@ -206,7 +207,8 @@ function montar(id, festa) {
 
   // ----- utilidades de plantio -----
   const A = armazem(mapa);
-  const livre = (x, z, folga = 0.8) => mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8) && Math.hypot(x - A.x, z - A.z) > 2.6 + Math.min(1.2, folga) && Math.hypot(x - A.porta.x, z - A.porta.z) > 1.5;
+  const reservas = []; // o que já tem dono: a mata não nasce em cima
+  const livre = (x, z, folga = 0.8) => !reservas.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) && mapa.d(x, z) < -folga && !naDoca(mapa, x, z, 0.8) && Math.hypot(x - A.x, z - A.z) > 2.6 + Math.min(1.2, folga) && Math.hypot(x - A.porta.x, z - A.porta.z) > 1.5;
   /** Espalha n objetos em terra, numa caixa. */
   const espalhar = (n, fn, { x0 = -11, x1 = 11, z0 = -20, z1 = 14, folga = 0.9, max = 99, espaco = 0 } = {}) => {
     const usados = [];
@@ -561,21 +563,25 @@ function montar(id, festa) {
   // só fora da área central, que já é cheia
   const longe_ = (fn) => (x, z) => { if (Math.abs(x) > 8.5 || z < -13 || z > 10) fn(x, z); };
   const TUDO = { x0: -X.x, x1: X.x, z0: X.z0, z1: X.z1 + 10 }, vezes = (larg * comp) / 2904; // mapa maior, mais mata
+  const erguer = (arvore) => povoar(id, { arvore, mapa, add, caixa, cil, V, E, G, bate, rnd, um, animais, solidos, reservas, portas, marcar: (v) => { inteiro = v; if (v) altos.push(v); } });
   const plano_ = {
     lago: () => {
       cabana(-13, -3, 0.4, '#f1dfbd', '#a8543c'); cabana(15.5, 5.5, -0.35, '#dfe6dc', '#4f7480'); cabana(20, 1.5, -0.6, '#f0d6b0', '#8a5a3a'); cabana(21.5, 12, -0.5, '#e6ddc6', '#5f7f4a'); cabana(-26, 1, 0.5, '#e9d3b4', '#a8543c'); acampamento(-13, 23, '#e0813c'); acampamento(11.5, -32, '#3f8a99'); acampamento(26, 24, '#c9a24c');
+      erguer((x, z) => (rnd() < 0.4 ? pinha(x, z, rnd(0.8, 1.2)) : redonda(x, z, rnd(0.75, 1.15), ['#4c9342', '#5ea64a', '#3f8439'])));
       espalhar(Math.round(95 * vezes), longe_((x, z) => (rnd() < 0.4 ? pinha(x, z, rnd(0.8, 1.2)) : redonda(x, z, rnd(0.75, 1.15), ['#4c9342', '#5ea64a', '#3f8439']))), { ...TUDO, espaco: 2.4, folga: 2 });
       espalhar(45, longe_((x, z) => moitaFlor(x, z, rnd(0.55, 0.9), ['#4f9a3d', '#5cab45'], ['#ff8fa3', '#ffd24d', '#ffffff'])), { ...TUDO, espaco: 2, folga: 1.3 });
     },
     jauru: () => {
       cabana(-12.5, 2, 0.5, '#e3c79a', '#8f6a3e'); acampamento(13.5, -8, '#c9a24c'); acampamento(-8, 14, '#4f8f6a');
       const torta2 = inteira(1.9, 1.2, (x, z, s, folhas) => { bate(x, z, 0.35 * s); haste(V(x, 0, z), V(x + 0.35 * s, 0.9 * s, z), 0.2 * s, 0.15 * s, '#6f5138'); haste(V(x + 0.35 * s, 0.9 * s, z), V(x - 0.1 * s, 1.8 * s, z + 0.1), 0.15 * s, 0.09 * s, '#6f5138'); for (const [a, b, c] of [[-0.6, 2.0, 0], [0.35, 2.15, 0.3], [-0.1, 2.45, -0.3]]) folhas_(um(folhas), V(x + a * s, b * s, z + c * s), 0.8 * s, 0.46 * s, 0.8 * s); });
+      erguer((x, z) => torta2(x, z, rnd(0.75, 1.2), rnd() < 0.16 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34']));
       espalhar(85, longe_((x, z) => torta2(x, z, rnd(0.75, 1.2), rnd() < 0.16 ? ['#f7c531', '#ffd94a'] : ['#5f8f3a', '#739f42', '#4f7d34'])), { ...TUDO, espaco: 2.5, folga: 2.4 });
       espalhar(28, longe_((x, z) => coqueiro(x, z, rnd(0.8, 1.2), rnd(-0.2, 0.2), true)), { ...TUDO, folga: 1.4, max: 4, espaco: 2 });
       espalhar(40, longe_((x, z) => { const s = rnd(0.35, 0.95); bate(x, z, s); pedra(x, z, s, 0.1); }), { ...TUDO, espaco: 2, folga: 1.3 });
     },
     pantanal: () => {
       cabana(-14, 5, 0.4, '#d9c7a0', '#7a5a42'); cabana(13, 11, -0.4, '#c8d6cc', '#8f4f3c'); acampamento(11, -12, '#d98f3a');
+      erguer((x, z) => (rnd() < 0.5 ? coqueiro(x, z, rnd(0.8, 1.2), rnd(-0.5, 0.5), true) : redonda(x, z, rnd(0.8, 1.15), ['#7c9c3e', '#6b8c38', '#8fae48'])));
       espalhar(55, longe_((x, z) => coqueiro(x, z, rnd(0.8, 1.2), rnd(-0.5, 0.5), true)), { ...TUDO, espaco: 2.6, folga: 1.6 });
       espalhar(40, longe_((x, z) => redonda(x, z, rnd(0.8, 1.15), rnd() < 0.25 ? ['#e678a8', '#f59ac2'] : ['#7c9c3e', '#6b8c38', '#8fae48'])), { ...TUDO, espaco: 2.8, folga: 2.2 });
       espalhar(35, longe_((x, z) => moitaFlor(x, z, rnd(0.6, 0.95), ['#7c9c3e', '#8fae48'], null)), { ...TUDO, espaco: 2, folga: 1.2 });
@@ -583,6 +589,7 @@ function montar(id, festa) {
     },
     amazonia: () => {
       cabana(-14, 1, 0.5, '#a5774b', '#c9a14e'); cabana(12.5, 2, -0.3, '#b98a5c', '#8f7a3e'); acampamento(3, -17, '#c9682f');
+      erguer((x, z) => redonda(x, z, rnd(0.85, 1.3), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42']));
       espalhar(68, longe_((x, z) => redonda(x, z, rnd(0.85, 1.3), ['#2f6b35', '#3b7c3d', '#285c30', '#4b8c42'])), { ...TUDO, espaco: 2.6, folga: 2.2 });
       espalhar(38, longe_((x, z) => coqueiro(x, z, rnd(0.7, 1), rnd(-0.4, 0.4))), { ...TUDO, espaco: 2.4, folga: 1.4 });
       espalhar(26, longe_(cogumelos), { ...TUDO, folga: 1 });
@@ -590,6 +597,7 @@ function montar(id, festa) {
     litoral: () => {
       cabana(-12, 13, 0.4, '#e9f0ea', '#3f8fa3'); cabana(12, 13.5, -0.4, '#f6d9b8', '#d9603f'); acampamento(0.5, 17, '#e8b53a');
       cabana(23.6, -1, -1.35, '#f2e3c4', '#3f8fa3'); cabana(-24, 16, 0.5, '#dcebe4', '#d9603f'); cabana(24, 18, -0.6, '#f6d9b8', '#2f7d8c'); acampamento(-19.5, -12.5, '#d8432f');
+      erguer((x, z) => coqueiro(x, z, rnd(0.85, 1.2), rnd(-1.1, 1.1)));
       for (const [x, z, c] of [[-10, 7.5, '#e8436f'], [9.5, 7.8, '#f2b441'], [3.4, 9.8, '#57ad63'], [-15.5, 8.5, '#2f8fa3'], [16, 9, '#e9663c']]) if (livre(x, z, 0.8)) {
         bate(x, z, 0.3); add(cil(0.04, 0.04, 1.8), '#e9e2d2', V(x, 0.9, z)); for (let i = 0; i < 8; i++) add(new THREE.ConeGeometry(1.15, 0.5, 6, 1, true, (i / 8) * 6.283, 0.786), i % 2 ? '#f8f3e8' : c, V(x, 1.85, z)); add(caixa(1.3, 0.05, 0.8), c, V(x + 1.2, 0.03, z + 0.5), E(0, rnd(-0.5, 0.5), 0));
       }
