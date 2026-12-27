@@ -9,7 +9,7 @@ Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
 1. Kenidy envia a 0.27.0 para a análise do teste externo (`PUBLICACAO.md`, "Beta externo").
-2. Juntar o ramo `visual` (revisão gráfica e fluidez de 27/12), enviar ao TestFlight e pedir a ele a seção 0 de `TESTES.md`.
+2. Revisão gráfica e fluidez juntada ao `main` e enviada: ele testa a seção 0 de `TESTES.md`.
 
 **Torneio:** libera no Pantanal; sorteio semanal entre os três primeiros mapas, igual para todos (decidido em 27/12).
 
@@ -22,7 +22,7 @@ Versões anteriores: `historico/VERSOES.md`.
 |---|---|---|
 | Jogo | `main` | correções do teste dele |
 | Nuvem | `nuvem` | torneio junto na 0.27.0; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
-| Visual | `visual` | **pronto para juntar:** luz e cor dos mapas, árvores em camadas e fluidez (`VISUAL.md`) |
+| Visual | `visual` | tudo no `main` (revisão gráfica de 27/12); sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 

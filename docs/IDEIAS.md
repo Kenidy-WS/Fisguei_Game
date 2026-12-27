@@ -12,7 +12,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
 | 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
-| 27/12 | Luz e cor dos mapas, árvores em camadas, jogo mais leve, entrada pela placa e caminhada sem engasgo | pronto no ramo `visual`; falta juntar e validar no iPhone |
+| 27/12 | Luz e cor dos mapas, árvores em camadas, jogo mais leve, entrada pela placa e caminhada sem engasgo | enviado ao TestFlight (0.27.0); falta validar no iPhone |
 | 27/12 | Compras dentro do jogo, com validação no servidor | a desenvolver; `ROADMAP.md`, seção 8 |
 | 27/12 | Quem sai, joga sem conta e entra de novo soma recompensas repetidas | fechar no servidor antes das compras |
 | 26/12 | Tela de termos dentro do jogo, com o mesmo texto de `site/` | a fazer |

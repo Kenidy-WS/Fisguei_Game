@@ -16,7 +16,7 @@
 
 **Precisa mexer num desses?** Pode, se for urgente: anote em Recados, para não se perder na junção. Quem sobe o número da versão é quem envia ao TestFlight.
 
-## Revisão gráfica e de fluidez (27/12): pronta no ramo `visual`, falta juntar ao `main`
+## Revisão gráfica e de fluidez (27/12): no `main` e no TestFlight; falta validar no iPhone
 Tudo aprovado por ele em 27/12 (15:20 e 15:49). Partiu de um vídeo com 12 técnicas para deixar um jogo realista; aqui o estilo desenho continua, e serviu só a técnica. **Nada foi testado no iPhone** (lista em `TESTES.md`).
 
 ### O que mudou na imagem
