@@ -597,6 +597,12 @@ function aprendeuAndar() {
   estado.licao = 9; estado.moedas += 50; salvar(estado); document.body.classList.remove('aprendendo'); farol.visible = false; som.pegou();
   ui.livre(); ui.tutorialFeito();
 }
+/** Sem conta, o convite aparece uma vez por dia, com o pescador parado e nada aberto. */
+let paradoDesde = 0;
+function lembrarConta() {
+  if (estado.licao < 2 || naCapa || fase !== 'livre' || rota.length || ui.aberta() || provando) { paradoDesde = 0; return; }
+  if (performance.now() - (paradoDesde ||= performance.now()) > 3500) { paradoDesde = performance.now(); ui.conviteConta(); }
+}
 /** Enquanto ensina: o objetivo fica no alto, e a instrução volta sempre que ele fica parado sem nada aberto (peixe que escapou, tela fechada). */
 let ocioso = 0, ensinado = false, arcoVisto = false; // ocioso: desde quando está parado, em tempo de relógio
 function guiar() {
@@ -1407,7 +1413,7 @@ function passo(dt) {
   if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
     gotaEm = 0.28 + Math.random() * 0.4; const r_ = noCorpo(1); fx.pinga(r_); if (mapa.d(r_.x, r_.z) > 0.1) fx.onda(r_, 0.5, 0.9);
   }
-  guiar();
+  guiar(); lembrarConta();
   { const casa = mundo.rancho, ve = casa && fase !== 'resultado' && !naCapa, dentro = !!ve && casa.dentro(pe.x, pe.z);
     casa?.cortar(dentro && !naVaranda() ? (emCima && chaoY > 2 ? 'cima' : 'dentro') : '', dt);
     const pode = dentro && fase === 'livre' && !provando && !naEscada();

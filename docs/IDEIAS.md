@@ -416,4 +416,5 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 - Loja com dinheiro real: baús de diamantes em várias quantidades e pacotes (vara, carretilha, isca), com ofertas semanais. Decidir se usa a moeda atual ou uma nova.
 
 ## 27/12 11:20
-- [ ] Começar direto no tutorial e pedir login só no fim (por causa da revisão da Apple). Sugerido: login opcional. **Aguardando a decisão dele.**
+- [x] Login opcional: começa sem conta, convite ao fim do tutorial e uma vez por dia com "Agora não"; sem conta não há amigos; ao entrar, o progresso sincroniza.
+- [ ] Visto na implementação: quem sai da conta, joga de novo sem conta e entra de novo soma recompensas repetidas. Fechar no servidor antes de compras e torneios.

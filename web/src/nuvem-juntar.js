@@ -3,7 +3,7 @@
 import { xpNecessario } from './regras.js';
 
 /** Ajustes de cada aparelho: não sobem nem descem. */
-export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'temaFesta', 'avisos', 'assistida', 'molduraFoto'];
+export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'temaFesta', 'avisos', 'assistida', 'molduraFoto', 'conviteConta'];
 const ordenado = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? v.map(ordenado) : Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] != null).map((k) => [k, ordenado(v[k])]))) : v);
 /** Texto que só muda se o progresso mudou: não liga para ordem dos campos, relógio nem ajustes do aparelho. */
 export const retrato = (p) => { const d = { ...p }; for (const k of [...DAQUI, 'relogio', 'relogioDia', 'recebidos']) delete d[k]; return JSON.stringify(ordenado(d)); };
@@ -58,6 +58,8 @@ export function juntar(base, aparelho, servidor) {
   const r = porChave(a, s, (k) => (REGRA[k] || escolha)(b[k], a[k], s[k])); // campo desconhecido segue "escolha": nunca some
   let xp = Math.max(0, xpTotal(s) + xpTotal(a) - xpTotal(b)), nivel = 1; while (xp >= xpNecessario(nivel)) xp -= xpNecessario(nivel++);
   r.nivel = nivel; r.xp = xp;
+  // jogou sem conta e entrou numa que já existia: o nome e a aparência dela ficam
+  if (!n(b.total) && !n(b.conta?.lances) && n(s.total)) { if (s.nome) r.nome = s.nome; if (s.roupa) r.roupa = s.roupa; }
   // o mesmo presente entregue nos dois aparelhos: a soma contou duas vezes, desconta uma
   for (const [id, p] of Object.entries(a.presentes || {})) if (s.presentes?.[id] && !b.presentes?.[id]) {
     if (p.moedas) { r.moedas = Math.max(0, n(r.moedas) - p.moedas); r.conta.moedas = Math.max(0, n(r.conta.moedas) - p.moedas); }

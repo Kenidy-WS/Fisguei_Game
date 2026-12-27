@@ -26,7 +26,7 @@ ERRO.outraConta = 'A confirmação foi feita com outra conta. A sua conta não f
 const erroDe = (e) => ERRO[e] || ERRO.recusou;
 
 export function telasDaConta(kit, telas) {
-  const { $, el, html, icone, estado, acoes, abrir, som, grupo, porta, comVolta, abrirAjustes, folha, janela } = kit, nuvem = acoes.nuvem;
+  const { $, el, html, icone, estado, acoes, abrir, fechar, som, grupo, porta, comVolta, abrirAjustes, folha, janela } = kit, nuvem = acoes.nuvem;
   const ligada = () => !!nuvem?.disponivel();
   const contaAberta = () => !janela.hidden && folha.querySelector('h2')?.textContent === 'Conta';
   const capa = () => $('#capa'), abertura = () => $('#abertura');
@@ -35,12 +35,13 @@ export function telasDaConta(kit, telas) {
   // ----- entrada: a marca, o convite e as formas de entrar -----
   function entrada(recado = '') {
     fecharFolha(); abertura().classList.add('entrando');
-    const c = el('div', 'cartaoCapa entrada'); c.append(el('h2', null, 'Boas-vindas'), el('p', null, 'Entre para jogar e manter seu progresso salvo.'));
+    const c = el('div', 'cartaoCapa entrada'); c.append(el('h2', null, 'Entrar'), el('p', null, 'Acesse a sua conta para continuar de onde parou.'));
     const r = el('p', 'erroConta', recado); r.setAttribute('role', 'alert'); r.hidden = !recado; c.append(r);
     for (const f of nuvem.formasDisponiveis()) {
       const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`);
       b.onclick = () => { if (ocupado) return; som.toque(); if (f === 'email') pedirEmail(); else entrarCom(f, b); }; c.append(b);
     }
+    c.append(botao('secundario', 'Voltar', () => { if (!ocupado) pedirNome(); }));
     capa().replaceChildren(c);
   }
   async function entrarCom(f, b) {
@@ -74,6 +75,7 @@ export function telasDaConta(kit, telas) {
   const janelaConta = (titulo, voltar, ...corpo) => { const area = el('form', 'formularioConta'); area.noValidate = true; area.append(...corpo); abrir(titulo, comVolta(voltar), area); return area; };
   const caminhos = {
     entrar: { titulo: 'Entrar com e-mail', folha: folhaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => entrada(), pronto: (r) => entrou(r.nova) },
+    jogo: { titulo: 'Entrar com e-mail', folha: janelaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => convidar(), pronto: () => conectou() },
     voltar: { titulo: 'Entrar com e-mail', folha: janelaConta, mandar: (e) => nuvem.pedirCodigo(e), conferir: (e, c) => nuvem.confirmarCodigo(e, c), sair: () => conta(), pronto: () => conta() },
     excluir: { titulo: 'Confirmar exclusão', folha: janelaConta, mandar: (e) => nuvem.pedirExclusao().then((r) => (r.forma ? { ok: true } : r)), conferir: (email, codigo) => nuvem.excluir({ email, codigo }), sair: () => privacidade(), atras: () => excluir(), nota: 'Ao digitar o código, a conta é excluída definitivamente.', pronto: () => {} },
     vincular: { titulo: 'Vincular e-mail', folha: janelaConta, mandar: (e) => nuvem.ligarEmail(e), conferir: (e, c) => nuvem.confirmarEmail(e, c), sair: () => conta(), pronto: () => conta() },
@@ -113,8 +115,30 @@ export function telasDaConta(kit, telas) {
     const i = campo('Nome ou apelido', { placeholder: 'Nome ou apelido', maxlength: 16, autocomplete: 'nickname', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' }), e = aviso(), b = el('button', 'principal', 'Começar'); i.oninput = () => e.dizer('');
     capa().replaceChildren();
     const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Como quer ser chamado?', null, quem, e.p, b, el('p', 'detalhe centro', 'Você pode mudar isso depois, no perfil.')).onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) { som.toque(); return e.dizer('Digite um nome ou apelido.'); } if (nomeVetado(n)) { som.toque(); return e.dizer('Escolha outro nome.'); } estado.nome = n; acoes.mudou(); pescar(); };
-    focar(i);
+    if (!nuvem.precisaEntrar()) return focar(i);
+    // quem já joga em outro aparelho entra direto; o teclado só abre quando tocar no campo
+    const ja = botao('secundario', 'Já tenho uma conta', () => entrada()); ja.type = 'button'; abertura().querySelector('.folhaConta .corpo').append(ja);
   }
+
+  // ----- convite para entrar: a conta é opcional, e o jogo segue sem ela -----
+  function convidar(recado = '', titulo = 'Salve seu progresso') {
+    const c = el('div', 'centro convite entrada'), depois = botao('secundario', 'Agora não', () => fechar());
+    c.append(sinal(COM), el('p', null, 'Com uma conta, o progresso fica salvo e você pode jogar com amigos. O que você já fez continua valendo.'));
+    if (recado) c.append(el('p', 'erroConta', recado));
+    for (const f of nuvem.formasDisponiveis()) {
+      const b = html('button', `forma ${f}`, `${LOGO[f]}<span>Continuar com ${FORMA[f][1]}</span>`);
+      b.onclick = async () => {
+        if (ocupado) return; som.toque(); if (f === 'email') return pedirEmail(caminhos.jogo);
+        ocupado = true; b.innerHTML = `${BOIA}Entrando...`; const r = await nuvem.entrar(f).catch(() => ({ erro: 'recusou' })); ocupado = false;
+        if (r.ok) return conectou(); if (b.isConnected) convidar(r.erro === 'cancelou' ? '' : erroDe(r.erro), titulo);
+      };
+      c.append(b);
+    }
+    const docs = el('p', 'detalhe centro'), link = (t_, p) => { const a = el('button', 'textual', t_); a.onclick = () => abrirSite(p); return a; };
+    docs.append(link('Privacidade', 'privacidade'), ' · ', link('Termos de uso', 'termos'));
+    c.append(depois, docs); abrir(titulo, c);
+  }
+  function conectou() { fechar(); estado.conviteConta = ''; acoes.mudou(); kit.dizer?.('Conta conectada.'); }
 
   // ----- selo: o que está salvo e onde -----
   function pintarSelo(s) {
@@ -184,13 +208,18 @@ export function telasDaConta(kit, telas) {
 
   /** No alto dos Ajustes: quem está jogando e se está salvo. Toque abre a conta. */
   function cartaoConta() {
+    if (nuvem.precisaEntrar()) {
+      const b = html('button', 'donoConta', `<div><b>Entrar na conta</b><span>Salvar o progresso e jogar com amigos</span></div><i class="seta"></i>`); b.prepend(telas.quadroDele());
+      b.onclick = () => { som.toque(); convidar(); }; return b;
+    }
     const b = html('button', 'donoConta', `<div><b></b><span>Nível ${estado.nivel}</span></div><i class="seta"></i>`); b.querySelector('b').textContent = estado.nome || 'Pescador'; b.prepend(telas.quadroDele()); b.children[1].append(selo() || '');
     b.onclick = () => { som.toque(); conta(); }; return b;
   }
 
   return {
-    /** Mostra a entrada no lugar da capa, se este aparelho ainda não tem conta. */
-    entrada: () => { if (!ligada() || !nuvem.precisaEntrar()) return false; entrada(); return true; }, selo,
+    /** Quem é novo escolhe o nome no lugar da capa (ou entra numa conta que já tem). */
+    entrada: () => { if (!ligada() || estado.nome || estado.licao) return false; abertura().classList.add('entrando'); pedirNome(); return true; }, selo,
+    semConta: () => ligada() && nuvem.precisaEntrar(), convidarConta: () => convidar(),
     atalhoConta: () => (ligada() ? [cartaoConta()] : []),
     saida: () => [],
     contaMudou() {
@@ -198,6 +227,6 @@ export function telasDaConta(kit, telas) {
       // o servidor ligou ou desligou uma forma de entrar com esta tela aberta
       const q = capa().querySelector('.entrada'); if (q && !ocupado && !abertura().querySelector('.folhaConta') && [...q.querySelectorAll('.forma')].map((b) => b.classList[1]).join() !== nuvem.formasDisponiveis().join()) entrada();
     },
-    ...telasDePresentes(kit),
+    ...telasDePresentes(kit, telas),
   };
 }

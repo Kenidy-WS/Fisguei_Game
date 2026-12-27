@@ -297,7 +297,7 @@ export function criarUI(estado, acoes) {
     abrir('Relatar um problema', comVolta(abrirAjustes), el('p', 'detalhe centro', 'Copie os dados abaixo e envie junto com a descrição do problema.'), b, el('pre', 'registro', tudo));
   }
 
-  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(),
+  const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(), dizer: (txt) => dizer({ txt, ic: 'certo', dura: 2.5 }),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
@@ -393,6 +393,10 @@ export function criarUI(estado, acoes) {
     acoes.comecar(); acoes.mudou(); som.toque(); vibrar('leve'); livre();
   }
   document.body.classList.add('abrindo');
+  function conviteConta() {
+    if (!telas.semConta() || estado.conviteConta === acoes.hoje() || !janela.hidden && !janela.classList.contains('saindo')) return;
+    estado.conviteConta = acoes.hoje(); acoes.mudou(); telas.convidarConta();
+  }
   const LUTA = { calma: ['molinete', 'Segure', ''], boa: ['molinete', 'Segure', ''], errou: ['molinete', 'Segure', ''], tomou: ['molinete', 'Segure', ''], aviso: ['molinete', 'Atenção', 'aviso'], cansado: ['molinete', 'Puxe!', 'cansado'], forte: ['molinete', 'Puxando forte', 'forca'], soltando: ['molinete', 'Puxe!', 'puxe'],
     puxando: ['solta', 'Solte!', 'solte'], esticada: ['solta', 'Solte!', 'solte'], pulou: ['solta', 'Solte!', 'solte'], correndo: ['relogio', 'Espere', 'correndo'], noAr: ['relogio', 'Espere', 'correndo'], travou: ['dedo', 'Toque', 'toques'], esquerda: ['arrasta', 'Arraste', 'praEsquerda'], direita: ['arrasta', 'Arraste', 'praDireita'], pego: ['certo', 'Pegou!', 'pego'] };
   const LANCE = { pulou: 'Saltou!', noAr: 'Saltou!', travou: 'Travou no fundo!', esquerda: 'Rumo à galhada!', direita: 'Rumo à galhada!', boa: 'Muito bem!', errou: 'Ele recuperou o fôlego', tomou: 'A linha escorregou', soltando: 'O anzol está soltando' };
@@ -450,9 +454,11 @@ export function criarUI(estado, acoes) {
       sim.onclick = () => { som.toque(); telas.armario('corpo'); }; nao.onclick = () => { som.toque(); fechar(); };
       c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, em Itens.'), sim, nao); abrir('Seu pescador', c);
     },
+    /** Convite para entrar na conta: no fim do tutorial e na primeira vez de cada dia. */
+    conviteConta,
     tutorialFeito() {
       const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Começar a jogar');
-      sim.onclick = () => { som.toque(); fechar(); };
+      sim.onclick = () => { som.toque(); fechar(); setTimeout(conviteConta, 350); };
       c.append(html('div', 'selo', icone('certo', 40)), el('h2', null, 'Tutorial concluído'), el('p', null, 'Você ganhou 50 moedas. As sombras na água são peixes: lance perto delas.'), sim); abrir('Tutorial', c);
     },
     /** Posição do sinal sobre a boia e tempo que resta para fisgar (1 a 0). */

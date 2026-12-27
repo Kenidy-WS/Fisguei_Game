@@ -35,14 +35,14 @@ Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas c
 | Informar no App Store Connect o link https://fisguei.pages.dev/privacidade | Kenidy |
 | E-mail de contato, descrição do beta, o que testar e contato da revisão | Kenidy |
 | Grupo interno criado no App Store Connect | Kenidy |
-| Nota para a revisão explicando a conta obrigatória | Jogo |
+| Na revisão: deixar desmarcado o login obrigatório (conta opcional desde 27/12) | Jogo |
 
 ## Falta antes da loja
 | Item | Situação |
 |---|---|
 | **Apagar conta dentro do app** (regra 5.1.1(v) da Apple) | feito na 0.25.2; falta testar no iPhone |
 | Revogar o acesso da Apple ao apagar a conta | a fazer (11D em `NUVEM.md`) |
-| Conta obrigatória | A Apple pode questionar login exigido para jogar. Preparar a justificativa ou uma alternativa |
+| Conta | Opcional: o revisor joga sem entrar. A exclusão de conta continua no app |
 | Entrar com Google | Se entrar, manter a opção da Apple ao lado |
 | Política de privacidade, termos de uso e página de suporte | no ar em https://fisguei.pages.dev (/privacidade, /termos); fonte em `site/`, o projeto `fisguei` do Cloudflare Pages está ligado ao GitHub e publica sozinho quando uma mudança em `site/` chega ao `main`. Falta pôr os links no Google e na App Store. Revisar com advogado e definir o nome do responsável antes da loja |
 | Nome e marca | conferir nas lojas e no INPI |

@@ -36,3 +36,5 @@ Atualizado em 26/12/2026, na 0.25.1. Lista única: ao validar, apague o item daq
 10. Varanda (0.25.4): Sentar, ver a casa de frente, Levantar.
 11. Vara: tocar no pescador, andar sem ela, lançar e ver a vara voltar.
 12. Diário: o número aparece na aba certa.
+
+- Conta opcional (a enviar): jogar sem conta, entrar depois e conferir o progresso; entrar numa conta antiga depois de jogar sem conta; "Já tenho uma conta" na primeira tela.

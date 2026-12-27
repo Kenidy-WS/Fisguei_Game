@@ -9,7 +9,7 @@ const erroDe = (e) => ERRO[e] || ERRO.recusou;
 
 export function telasDosAmigos(kit, telas) {
   const { $, el, html, kg, icone, estado, acoes, abrir, comVolta, som, vibrar, folha, janela, grupo, figura, abas, perguntar, fechar } = kit, A = () => acoes.nuvem?.amigos;
-  const tem = () => !!acoes.nuvem?.disponivel() && !!A()?.existe(), titulo = () => (janela.hidden ? '' : folha.querySelector('h2')?.textContent);
+  const tem = () => !!acoes.nuvem?.disponivel() && !telas.semConta() && !!A()?.existe(), titulo = () => (janela.hidden ? '' : folha.querySelector('h2')?.textContent);
   function retrato(p) { const m = MOLDURAS.find((q) => q.id === p.moldura) || MOLDURAS[0], d = el('div', 'retrato'); d.style.setProperty('--m1', m.cor[0]); d.style.setProperty('--m2', m.cor[1]); d.append(figura(() => acoes.retratoDele(p.roupa)), el('i', null, p.nivel)); return d; }
   const recado = (t) => { const r = el('p', 'erroConta', t); r.setAttribute('role', 'alert'); return r; };
   /** O servidor só informa quem está no jogo depois do pedido da seção 12 de NUVEM.md. Até lá, nada de status. */
@@ -73,7 +73,7 @@ export function telasDosAmigos(kit, telas) {
     }
     abrir('Amigos', ...partes);
   }
-  function abrirAmigos() { amigos('', A().lista().pedidos.length ? 'pedidos' : 'lista'); const antes = JSON.stringify(A().lista()); A().buscar(true).then((ok) => { if (titulo() !== 'Amigos') return; if (!ok) return amigos(ERRO.semInternet); if (JSON.stringify(A().lista()) !== antes && !folha.querySelector('.resgate .campo')?.value) amigos(); }); }
+  function abrirAmigos() { if (telas.semConta()) return telas.convidarConta(); amigos('', A().lista().pedidos.length ? 'pedidos' : 'lista'); const antes = JSON.stringify(A().lista()); A().buscar(true).then((ok) => { if (titulo() !== 'Amigos') return; if (!ok) return amigos(ERRO.semInternet); if (JSON.stringify(A().lista()) !== antes && !folha.querySelector('.resgate .campo')?.value) amigos(); }); }
 
   function abrirBloqueados(aviso = '') {
     const l = A().lista().bloqueados || [], partes = []; if (aviso) partes.push(recado(aviso));
@@ -115,7 +115,7 @@ export function telasDosAmigos(kit, telas) {
   }
 
   /** Marca de pedidos à espera, no nível (que abre o perfil). */
-  function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
+  function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem() && !telas.semConta(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
     pintarAmigos, abrirAmigos,
     atalhoCodigo: () => { const q = tem() && A().lista().codigo; return q ? [meuCodigo(q)] : []; },

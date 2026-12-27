@@ -99,7 +99,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.
 
 ## Conta e progresso
-Conta obrigatória e progresso no Supabase, com cópia de trabalho no aparelho. Hoje só pela Apple; Google e e-mail estão prontos no código e aparecem quando forem configurados (`CONFIGURAR-LOGIN.md`). Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
+Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o convite para entrar aparece ao fim dele e uma vez por dia, com "Agora não". Amigos, status online e presentes exigem conta. O que foi feito sem conta sobe ao entrar; numa conta que já existe, soma, e o nome e a aparência dela ficam. Progresso no Supabase com cópia de trabalho no aparelho. Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
 
 **Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Fica escondido até o servidor ter as funções.
 
