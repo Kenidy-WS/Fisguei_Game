@@ -66,7 +66,7 @@ class H(BaseHTTPRequestHandler):
                     if any(corpo['email'] in I.values() for I in S['ident'].values()): return self.manda(422, {'error_code': 'email_exists'})
                     S['correio'].append((corpo['email'], '654321', u))
                 return self.manda(200, self.pessoa(u))
-            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',))):
+            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',)), ('marcar_presenca', ()), ('definir_mostrar_online', ('p',))):
                 if S.get('semAmigos') and f in self.path and 'ami' in f: return self.manda(404, {'code': 'PGRST202'})
                 if f in self.path:
                     v = banco(f"select public.{f}({','.join(['%s' + ('::uuid' if x == 'p_id' else '') for x in a])})", [corpo[x] for x in a], u)[0][0]
@@ -252,6 +252,11 @@ def parte3(nav):
     envia(B, codigo('ana')); espera(lambda: banco('select 1 from public.amizades'), None); abre(A); A.p.get_by_label('Aceitar: Beto').click(); espera(lambda: A.p.get_by_text('Amigos (1)').count(), 'amigos outra vez'); A.p.locator('button.amigo', has_text='Beto').click(); espera(lambda: A.p.get_by_text('Maior do amigo').count(), None); A.linha('Bloquear'); A.p.wait_for_timeout(400); A.p.locator('.principal', has_text='Bloquear').click(); espera(lambda: banco('select 1 from public.bloqueios') and not banco('select 1 from public.amizades'), 'bloqueia')
     abre(B); envia(B, codigo('ana')); espera(lambda: B.p.get_by_text('Código não encontrado').count(), 'bloqueado: código não encontrado')
     banco('delete from public.bloqueios'); envia(B, codigo('ana')); espera(lambda: B.p.get_by_text('Aguardando resposta').count(), None); abre(A); A.p.get_by_label('Aceitar: Beto').click(); espera(lambda: A.p.get_by_text('Amigos (1)').count(), None)
+    am = "window.__fisguei.nuvem.amigos"
+    B.abrir(); espera(lambda: banco('select visto_em is not null from public.jogadores where usuario=%s', (eu('beto'),))[0][0], 'presença chega ao servidor')
+    ver = lambda: A.p.evaluate(f"{am}.buscar(true).then(() => {am}.lista().amigos[0].online)")
+    vale(ver() is True, 'Ana vê o Beto online')
+    B.p.evaluate(f"{am}.mostrarOnline(false)"); vale(ver() is False and B.p.evaluate(f"{am}.lista().mostrar_online") is False, 'escondido: offline para a Ana')
     B.p.evaluate('window.__fisguei.nuvem.apagar()'); espera(lambda: linha('beto')[0] == 0, 'Beto apaga a conta'); abre(A); espera(lambda: A.p.locator('button.amigo').count() == 0, 'e some da lista da Ana')
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
 

@@ -16,7 +16,7 @@ do $$ declare t text; begin foreach t in array array['jogadores', 'amizades', 'b
 select falha('select public.pessoa(auth.uid(), true)', '42501'), falha('select public.lista_de_amigos(auth.uid())', '42501'), falha('select public.eu_jogador(true)', '42501'), falha($$select public.nome_vetado('x')$$, '42501');
 select sou(98); select vale((public.meus_amigos() ->> 'codigo') = cod(98), 'a primeira chamada já traz o código');
 select sou(1); select vale((public.meus_amigos() ->> 'codigo') ~ '^[A-HJKMNP-Z2-9]{8}$' and public.meus_amigos() ->> 'codigo' = cod(1), 'código criado uma vez, sem letras que se confundem');
-select sou(2); select vale(public.meus_amigos() - 'codigo' = '{"amigos":[],"pedidos":[],"enviados":[],"bloqueados":[]}', 'lista vazia');
+select sou(2); select vale(public.meus_amigos() - 'codigo' = '{"amigos":[],"pedidos":[],"enviados":[],"bloqueados":[],"mostrar_online":true}', 'lista vazia');
 select vale(public.perfil_do_amigo(pub(1)) = '{"ok":false,"erro":"recusou"}', 'estranho não vê o perfil');
 select vale(public.pedir_amizade(cod(2)) ->> 'erro' = 'voce' and public.pedir_amizade('ZZZZZZZZ') ->> 'erro' = 'codigo' and public.pedir_amizade(null) ->> 'erro' = 'codigo', 'próprio código, código errado e nulo');
 select vale((public.pedir_amizade(lower(left(cod(1), 4)) || '-' || right(cod(1), 4)) -> 'lista' -> 'enviados' -> 0) @> '{"nome":"Ana","nivel":9,"titulo":"","especies":0,"total":0}', 'pedido com traço e minúscula; ainda não amigo: sem título, espécies nem total');
@@ -25,12 +25,24 @@ select vale(public.perfil_do_amigo(pub(1)) ->> 'erro' = 'recusou', 'pedido em ab
 select vale(public.responder_amizade(pub(1), true) ->> 'erro' = 'recusou' and nomes(public.meus_amigos() -> 'amigos') = '', 'quem pediu não aceita o próprio pedido');
 select sou(1); select vale(nomes(public.meus_amigos() -> 'pedidos') = 'Beto' and public.perfil_do_amigo(pub(2)) ->> 'erro' = 'recusou', 'quem recebeu vê o pedido, não o perfil');
 select vale(nomes(public.responder_amizade(pub(2), true) -> 'lista' -> 'amigos') = 'Beto' and (public.responder_amizade(pub(2), true) ->> 'ok')::boolean, 'aceita; repetir não quebra');
-select sou(2); select vale(public.meus_amigos() -> 'amigos' -> 0 = jsonb_build_object('id', pub(1), 'nome', 'Ana', 'nivel', 9, 'titulo', 'lago', 'moldura', 'ouro', 'roupa', '{"chapeu":"palha","acessorios":["cachimbo"],"polarizado":true}'::jsonb, 'especies', 2, 'total', 40), 'amigo: a ficha do contrato e nada além');
+select sou(2); select vale(public.meus_amigos() -> 'amigos' -> 0 = jsonb_build_object('id', pub(1), 'nome', 'Ana', 'nivel', 9, 'titulo', 'lago', 'moldura', 'ouro', 'roupa', '{"chapeu":"palha","acessorios":["cachimbo"],"polarizado":true}'::jsonb, 'especies', 2, 'total', 40, 'online', false), 'amigo: a ficha do contrato e nada além');
 select vale(public.perfil_do_amigo(pub(1)) -> 'perfil' -> 'album' = '{"lambari":{"qtd":3,"recorde":0.05,"dourado":true,"trofeu":false},"pintado":{"qtd":1,"recorde":12.5,"dourado":false,"trofeu":true}}', 'álbum sem datas');
 select vale((select string_agg(k, ',' order by k) from jsonb_object_keys(public.perfil_do_amigo(pub(1)) -> 'perfil') k) = 'album,especies,id,moldura,nivel,nome,roupa,titulo,total' and strpos(public.perfil_do_amigo(pub(1))::text || public.meus_amigos()::text, conta(1)::text) = 0, 'sem moedas, conta nem o id verdadeiro');
 select sou(3); select public.meus_amigos(); select vale(public.perfil_do_amigo(pub(1)) ->> 'erro' = 'recusou' and public.remover_amigo(pub(1)) ->> 'ok' = 'true' and public.bloquear_jogador(pub(1)) ->> 'erro' = 'recusou' and public.denunciar_jogador(pub(1), 'nome') ->> 'erro' = 'recusou', 'terceiro, mesmo com o id público: nada');
 select vale(public.perfil_do_amigo(null) ->> 'erro' = 'recusou' and public.perfil_do_amigo(gen_random_uuid()) ->> 'erro' = 'recusou' and public.responder_amizade(null, true) ->> 'erro' = 'recusou' and public.bloquear_jogador(null) ->> 'erro' = 'recusou', 'ids nulos e inventados');
 select sou(1); select vale(nomes(public.meus_amigos() -> 'amigos') = 'Beto', 'a amizade dos outros não mudou');
+-- status online
+select sou(1); select public.marcar_presenca();
+select sou(2); select vale((public.meus_amigos() -> 'amigos' -> 0 ->> 'online')::boolean, 'amigo com o jogo aberto aparece online');
+select vale(strpos(public.meus_amigos()::text, 'visto') = 0 and strpos(public.perfil_do_amigo(pub(1))::text, 'visto') = 0, 'a hora em que foi visto não sai do banco');
+reset role; update public.jogadores set visto_em = now() - interval '121 seconds' where usuario = conta(1); set role authenticated;
+select vale(not (public.meus_amigos() -> 'amigos' -> 0 ->> 'online')::boolean, 'mais de 2 minutos sem sinal: offline');
+select sou(1); select public.marcar_presenca(); select vale(public.definir_mostrar_online(false) -> 'lista' -> 'mostrar_online' = 'false', 'esconde o status');
+select sou(2); select public.marcar_presenca(); select vale(not (public.meus_amigos() -> 'amigos' -> 0 ->> 'online')::boolean, 'escondido aparece offline');
+select sou(1); select vale((public.meus_amigos() -> 'amigos' -> 0 ->> 'online')::boolean, 'quem esconde continua vendo os amigos');
+select vale(public.definir_mostrar_online(null) -> 'lista' -> 'mostrar_online' = 'false', 'valor nulo não muda'); select vale((public.definir_mostrar_online(true) -> 'lista' ->> 'mostrar_online')::boolean, 'volta a mostrar');
+select sou(3); select vale(public.meus_amigos() -> 'amigos' = '[]', 'quem não é amigo não recebe nada');
+set role anon; select falha('select public.marcar_presenca()', '42501'), falha('select public.definir_mostrar_online(false)', '42501'); set role authenticated; select sou(1);
 -- remover, cancelar, recusar, cruzados
 select vale(nomes(public.remover_amigo(pub(2)) -> 'lista' -> 'amigos') = '' and public.perfil_do_amigo(pub(2)) ->> 'erro' = 'recusou', 'removeu: não vê mais');
 select sou(2); select vale(public.perfil_do_amigo(pub(1)) ->> 'erro' = 'recusou' and nomes(public.meus_amigos() -> 'amigos') = '', 'nem o outro lado');
