@@ -36,7 +36,7 @@ Atualizado em 26/12/2026, na 0.25.0. Plano aprovado pelo Kenidy em 25/12. Uma on
 | 4. Trabalhar a isca | feita |
 | 5. Iscas e modos | feita |
 | 6. Som | feita na 0.21.2; faltam moeda melhor e variações |
-| N1. E-mail e Google | código pronto; falta configurar |
+| N1. E-mail e Google | configurado em 26/12; falta provar no iPhone |
 | N2. Hora do servidor | feita |
 | N3. Presentes e códigos | feita; falta provar com um presente de verdade |
 | N4. Eventos pelo servidor | não começou |

@@ -361,3 +361,10 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Barco fica para depois | adiado |
 | Pensando em: sem features novas, só corrigir bugs, fechar logins (outras plataformas) e abrir teste externo no TestFlight; pediu opinião | respondido; aguardando a decisão dele |
 | 26/12 (protótipo aprovado): telas de amizade com todos os fluxos e status online | no jogo (ramo `visual`); status online espera o servidor |
+
+## Pedidos ao Chat Nuvem, 26/12, 23:47
+| Ideia ou pedido | Situação |
+|---|---|
+| Páginas de termos e privacidade no GitHub, publicadas sozinhas no Cloudflare | fonte em `site/`; ligação aguardando o sim dele |
+| Tela de termos dentro do jogo, usando o mesmo texto do site (um lugar só para editar) | anotado, a fazer |
+| Documento com os limites dos planos gratuitos e quando subir | feito: `LIMITES.md` |

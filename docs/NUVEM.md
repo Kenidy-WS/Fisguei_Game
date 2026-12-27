@@ -234,6 +234,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 26/12 23:20 | Nuvem | Criada a pasta `site/` (início, privacidade e termos) para o Cloudflare Pages. Não entra no app. Se o jogo passar a guardar dado novo, avisar aqui para atualizar a política. |
 | 26/12 23:30 | Nuvem | **PRONTO PARA JUNTAR: ramo `nuvem`.** `ID_GOOGLE` preenchido em `nuvem-config.js`: o botão do Google aparece na versão que o levar, depois que o Google for ligado no Supabase. **Jogo:** precisa de envio novo ao TestFlight. Não testado no iPhone. |
 | 26/12 23:45 | Nuvem | Google e e-mail **ligados no Supabase** (conferido em `/auth/v1/settings`); SMTP pelo Gmail do jogo, três modelos com o código. O e-mail já aparece na versão instalada; o Google pede a próxima. Falta o Kenidy provar os dois no iPhone. |
+| 26/12 23:55 | Nuvem | Novo `LIMITES.md` (planos gratuitos). Os textos legais têm **um lugar só: `site/`**; a futura tela de termos do jogo deve sair dali (o jogo funciona sem internet, então embutir na compilação). Documentos prontos para juntar. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
