@@ -1,8 +1,12 @@
 # Retomada
 
-Atualizado em 27/12/2026, na 0.25.7.
+Atualizado em 27/12/2026, na 0.26.0.
 
 ## Onde paramos
+**0.26.0.** Conta opcional (nome e tutorial sem entrar; convite ao fim e uma vez por dia); telas novas de carregamento e login (ramo `visual`); rancho com telhado de duas águas aprovado, sem toalhas e com pergolado sempre visível; braços soltos esculpidos; toque no pescador com área fixa; torneio por marcas de peso; entrada na pescaria sem travada (mapinha preparado no carregamento). **Não testado no iPhone.**
+
+**Aguardando decisão dele:** ritmo de progressão no beta (simulado, não aplicado: XP x2,2 e moedas por peixe x0,65); botão de status online só na tela de Amigos.
+
 **0.25.7: rancho e mãos.** Rancho do Jauru 15% maior, telhado de uma água, alto na varanda (leitura do pedido "girar 180 graus"; conferir com ele). Sem a vara os braços descem ao lado do corpo (sentado, vão para o colo) e o aceno saiu. O app mantém a página parada quando o teclado abre. Testado no navegador; **não testado no iPhone** (o teclado só dá para provar lá).
 
 **0.25.6: relatos dos testes das contas (27/12).** Tutorial: nome, aparência e primeiro peixe, faixa "Tutorial · passo 1/2 de 2", dica do arco da linha e tela "Tutorial concluído". Filtro de palavrão no nome (`web/src/palavrao.js`, espelho da lista de `0005`). Conta com código de amigo e "Sair ou trocar de conta". Campos de texto: cursor e edição (`isTextInteractionEnabled` ligado) e o cartão sobe enquanto se digita. Testado no navegador; **não testado no iPhone** (cursor, colar e teclado só dá para provar lá).
