@@ -133,6 +133,8 @@ Referência enviada em 24/12:
 As regras de gráfico em vigor (desenho bonito, sem realismo) estão em `VISUAL.md`.
 
 ## Monetização (proposta)
+Decisão de 26/12: lançar usando só planos gratuitos; gastar apenas quando o número de jogadores justificar.
+
 Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - Primeira versão: anúncio opcional com recompensa e compra para remover anúncios.
 - Depois: visuais, mapas extras, passe de temporada.
