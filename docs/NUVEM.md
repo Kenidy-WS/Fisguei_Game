@@ -248,7 +248,6 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | Data | De | Recado |
 |---|---|---|
 | 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
-| 27/12 13:50 | Nuvem → Jogo | **PRONTO PARA JUNTAR: §13 (torneio).** `0008` no ar e conferida. Falta a tela (contrato na §13), com denunciar e bloquear na classificação. Junte `nuvem` (já tem o `main` de 13:31). Uma linha nova em `progresso.js`; `site/privacidade.html` cita o torneio. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
 O jogo já tem as telas (`telas-amigos.js`) e o cliente (`nuvem-amigos.js`). **No ar desde 26/12 (`0005`).** Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.

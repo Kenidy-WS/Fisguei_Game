@@ -3,15 +3,13 @@
 Atualizado em 27/12/2026, na 0.26.0.
 
 ## Onde paramos
-**0.26.0.** Conta opcional (nome e tutorial sem entrar; convite ao fim e uma vez por dia); telas novas de carregamento e login (ramo `visual`); rancho com telhado de duas águas aprovado, sem toalhas e com pergolado sempre visível; braços soltos esculpidos; toque no pescador com área fixa; torneio por marcas de peso; entrada na pescaria sem travada (mapinha preparado no carregamento). **Não testado no iPhone.**
-
-**No main, ainda não enviado:** ritmo do beta (meio-termo) e status online só em Amigos. **Segurar o TestFlight:** o torneio com jogadores reais já está no servidor e no ramo `nuvem` (NUVEM.md, seção 13); falta juntar, fazer a tela e enviar tudo junto.
+**0.27.0.** Torneio semanal com jogadores reais (aba Semana: primeiros colocados, classificação completa, denunciar e bloquear; `telas-torneio.js`), ritmo do beta em meio-termo e status online só em Amigos. Testado no robô só o torneio (`torneio.py`) e a junção de progresso. **Não testado no iPhone**, nem com dois jogadores reais.
 
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. Juntar o ramo `nuvem`, fazer a tela da classificação, testar só o torneio e enviar.
-2. Kenidy testa no iPhone. Teste externo do TestFlight: `ROADMAP.md`, seção 2.
+1. Kenidy testa a 0.27.0 no iPhone (torneio: `TESTES.md`).
+2. Teste externo do TestFlight: `ROADMAP.md`, seção 2.
 
 **Barco: adiado por ele** (26/12, 22:02).
 

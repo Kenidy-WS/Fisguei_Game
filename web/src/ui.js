@@ -6,6 +6,7 @@ import { telasDoDiario } from './telas-diario.js';
 import { telaDaCaptura } from './telas-captura.js';
 import { telasDaConta } from './telas-conta.js';
 import { telasDosAmigos } from './telas-amigos.js';
+import { telasDoTorneio } from './telas-torneio.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
 import { icone, placa, tampo } from './icones.js';
@@ -18,7 +19,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.26.0';
+export const VERSAO = '0.27.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -301,7 +302,7 @@ export function criarUI(estado, acoes) {
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
   const fila = []; function revelar() { const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
-  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
+  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
 
   // ----- menu fixo -----
   const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 56], ['viveiro', 'Viveiro', () => telas.viveiro(), 'viveiro', 56], ['camisa', 'Itens', () => telas.armario(), 'visual', 56], ['loja', 'Loja', () => telas.loja(), 'loja', 56], ['amigos', 'Amigos', () => telas.abrirAmigos(), 'amigos', 48], ['album', 'Álbum', () => telas.album(), 'album', 66], ['mapa', 'Mapa', abrirRegioes, 'mapa', 66]];

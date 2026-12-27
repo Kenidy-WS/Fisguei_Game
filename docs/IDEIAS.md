@@ -324,5 +324,3 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 | Compras dentro do jogo (moedas, pacotes, roupas e itens), com validação no servidor | a desenvolver em breve; requisitos em `ROADMAP.md`, seção 8 |
 | Torneios entre jogadores, com validação no servidor | semanal: servidor no ar, falta a tela (`NUVEM.md` §13); os demais formatos seguem como ideia |
 
-## 27/12 12:13
-- [ ] Enviar tudo numa versão só, junto com o torneio com jogadores reais (Chat Nuvem em andamento). **Não enviar ao TestFlight antes.**
