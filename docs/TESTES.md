@@ -62,3 +62,11 @@ Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daq
 1. Arrastar para o lado nas subtelas volta uma tela; arrastar para baixo continua fechando.
 2. Abrir e fechar Loja, Diário, Itens e Álbum: conferir se o engasgo diminuiu.
 3. Torneio: o mapa da semana igual nas duas contas; conta abaixo do nível 4 vê o torneio bloqueado; seu destaque dentro do cartão.
+- [ ] Artificial: stick, popper e sapinho aparecem na água, nadam ao segurar, soltam bolhas; fluidez e aquecimento.
+- [ ] Loja: comprar popper, sapinho e stick; estoque antigo aparece como popper; arrebentar a linha perde só a isca em uso.
+
+## Moedas (28/12, falta no iPhone)
+- Melhoria na loja: a confirmação aparece e cobra uma vez.
+- Lançar com massa, fechar o app antes da mordida e reabrir: a isca volta.
+- Sair da conta, jogar sem ela e entrar de novo: os peixes entram, as moedas continuam as da conta.
+- Dois aparelhos sem internet comprando a mesma vara: depois de sincronizar, cobra uma vez.

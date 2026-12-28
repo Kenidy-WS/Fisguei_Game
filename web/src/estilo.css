@@ -570,3 +570,4 @@ body,body *{-webkit-touch-callout:none}body input{-webkit-touch-callout:default}
 button.modelo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:18px;background:#fdf6e6;border:3px solid transparent;color:#4a2e18}
 button.modelo.sel{border-color:#5a9e3a}button.modelo svg{width:62px;height:62px;flex:none}
 button.modelo span{flex:1;font:600 13px/1.35 system-ui}button.modelo b{display:block;font-size:17px}button.modelo small{display:block;color:#8a6a45;font-size:12px}button.modelo i{font:700 12px system-ui;color:#5a9e3a}
+#modelos button.falta { opacity: .6; }

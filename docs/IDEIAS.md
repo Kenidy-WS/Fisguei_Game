@@ -25,7 +25,6 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
 | 27/12 | Luz e cor dos mapas, árvores em camadas, jogo mais leve, entrada pela placa e caminhada sem engasgo | enviado ao TestFlight (0.27.0); falta validar no iPhone |
 | 27/12 | Compras dentro do jogo, com validação no servidor | a desenvolver; `ROADMAP.md`, seção 8 |
-| 27/12 | Quem sai, joga sem conta e entra de novo soma recompensas repetidas | fechar no servidor antes das compras |
 | 26/12 | Tela de termos dentro do jogo, com o mesmo texto de `site/` | a fazer |
 | 26/12 | Barco para pescar embarcado | adiado por ele |
 | 25/12 | Som de moeda melhor | recusou as amostras; só entra com aprovação |
@@ -47,3 +46,4 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 - Opção de 30 quadros por segundo, para economizar bateria, se a 0.22.1 ainda esquentar.
 - Variações de cor dos peixes, além do dourado.
 - Vibração própria para cada truque da briga.
+- 28/12 13:32 **Novas iscas só na loja**: cada uma comprada, preço que desafie sem quebrar a economia; rever estoque e recompensas. Feito (preços aprovados, estoque antigo virou popper); falta o ajuste do Chat Nuvem e testar no iPhone.

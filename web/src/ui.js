@@ -1,6 +1,6 @@
 import { ISCA } from './desenhos.js';
 import { PEIXES, REGIOES } from './peixes.js';
-import { ISCAS, xpNecessario, MODELOS, modeloDe, iscaDe } from './regras.js';
+import { ISCAS, xpNecessario, MODELOS, modeloDe, iscaDe, estoque } from './regras.js';
 import { TECNICAS } from './isca.js';
 import { telasDoAlbum } from './telas-album.js';
 import { telasDaLoja } from './telas-loja.js';
@@ -105,13 +105,14 @@ export function criarUI(estado, acoes) {
   // ----- iscas: um botão; tocar abre as três -----
   function fecharIscas() { $('#iscas').classList.add('fora'); }
   function isca() {
-    const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estado.iscas[id]}</em>`);
+    const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estoque(estado, id)}</em>`);
+    const nenhuma = (id) => (id === 'artificial' ? !Object.keys(MODELOS).some((m) => estado.iscas[m] > 0) : id !== 'minhoca' && !estoque(estado, id));
     $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i], n) => {
       const art = id === 'artificial', nome = art ? `${MODELOS[estado.modelo]?.nome || 'Popper'} ▾` : i.nome.replace('Isca ', '').replace(/^./, (q) => q.toUpperCase());
       const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 52, n)}${qtd(id)}<span>${nome}</span>${estado.isca === id ? '<i>em uso</i>' : ''}`);
       o.onclick = () => {
         som.toque();
-        if (estado.iscas[id] === 0) return telas.loja('iscas');
+        if (nenhuma(id)) return telas.loja('iscas');
         if (art) return modelos();
         estado.isca = id; acoes.mudou(); const n = estado.dicas[`i_${id}`] || 0; estado.dicas[`i_${id}`] = Math.min(1, n + 1); livre(n ? '' : i.texto);
       };
@@ -123,8 +124,8 @@ export function criarUI(estado, acoes) {
     const aberto = $('#modelos'); if (aberto) return aberto.remove();
     const b = el('div'); b.id = 'modelos';
     b.append(...Object.entries(MODELOS).map(([id, m]) => {
-      const o = html('button', estado.modelo === id ? 'sel' : '', `<em class="bola">${ISCA[id]}</em><span>${m.nome}</span><small>${JEITO_CURTO[m.tecnica]}</small>`);
-      o.onclick = () => { som.toque(); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); isca(); };
+      const tem = estado.iscas[id] || 0, o = html('button', `${estado.modelo === id ? 'sel' : ''}${tem ? '' : ' falta'}`, `<em class="bola">${ISCA[id]}</em><span>${m.nome}</span><small>${tem ? `${JEITO_CURTO[m.tecnica]} · ${tem}` : 'Na loja'}</small>`);
+      o.onclick = () => { som.toque(); if (!tem) return telas.loja('iscas'); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); isca(); };
       return o;
     }));
     const mais = html('button', 'mais', 'Ver detalhes'); mais.onclick = () => { som.toque(); detalhesDasIscas(); };
@@ -134,11 +135,11 @@ export function criarUI(estado, acoes) {
   function detalhesDasIscas() {
     const daqui = PEIXES.filter((p) => (p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)) && iscaDe(p) === 'artificial');
     abrir('Isca artificial', ...Object.entries(MODELOS).map(([id, m]) => {
-      const quem = daqui.filter((p) => modeloDe(p) === id).map((p) => p.nome).join(', ');
-      const o = html('button', `modelo${estado.modelo === id ? ' sel' : ''}`, `${ISCA[id]}<span><b>${m.nome}</b>${TECNICAS[m.tecnica].texto}<small>${quem ? `Neste mapa: ${quem}` : 'Nenhum peixe deste mapa prefere esta'}</small></span>${estado.modelo === id ? '<i>em uso</i>' : ''}`);
-      o.onclick = () => { som.toque(); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); fechar(); };
+      const tem = estado.iscas[id] || 0, quem = daqui.filter((p) => modeloDe(p) === id).map((p) => p.nome).join(', ');
+      const o = html('button', `modelo${estado.modelo === id ? ' sel' : ''}`, `${ISCA[id]}<span><b>${m.nome}</b>${TECNICAS[m.tecnica].texto}<small>${quem ? `Neste mapa: ${quem}` : 'Nenhum peixe deste mapa prefere esta'}</small><small>${tem ? `Você tem ${tem}` : 'Comprar na loja'}</small></span>${estado.modelo === id && tem ? '<i>em uso</i>' : ''}`);
+      o.onclick = () => { som.toque(); if (!tem) return telas.loja('iscas'); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); fechar(); };
       return o;
-    }), el('p', 'detalhe centro', 'Toque em uma para usar. As três dividem o mesmo estoque.'));
+    }), el('p', 'detalhe centro', 'Cada uma é comprada separada, na loja. Só se perde se a linha arrebentar.'));
   }
 
   // ----- janelas -----

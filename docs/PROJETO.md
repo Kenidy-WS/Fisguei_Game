@@ -151,3 +151,5 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 
 ## Três iscas artificiais (decidido em 28/12)
 Stick (toques curtos), Popper (puxa e para) e Sapinho (recolhida contínua), no mesmo estoque e preço. Cada predador prefere um tipo (`MODELOS` e `modeloDe` em `regras.js`); o ritmo vem do tipo escolhido. Escolha num balão acima da barra de iscas, com "Ver detalhes". A isca visível na água, com bolhas e rastro, é a etapa seguinte (protótipo aprovado: https://claude.ai/artifact/5pPvq1bv5ZSebSiupzGuJg).
+
+- **Artificiais na loja (28/12, aprovado):** cada tipo é comprado e estocado separado: popper 300 (nível 4), sapinho 450 (nível 5), stick 600 (nível 6). Só na loja, nunca em brinde. Não gasta; perde-se quando a linha arrebenta. Estoque antigo virou popper.

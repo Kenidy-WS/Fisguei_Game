@@ -1,6 +1,6 @@
 // Junta o progresso de dois aparelhos sem perguntar nada. Regras por campo: seção 5 de docs/NUVEM.md.
 // base = a última cópia que os dois lados tinham em comum. O que este aparelho fez = aparelho - base; isso se soma ao servidor.
-import { xpNecessario } from './regras.js';
+import { xpNecessario, migrarIscas, estoque } from './regras.js';
 import { repetidos, DO_SERVIDOR } from './nuvem-repetidos.js';
 
 /** Ajustes de cada aparelho: não sobem nem descem. */
@@ -52,7 +52,7 @@ const REGRA = {
 
 /** Função pura. Devolve o progresso junto, sem os ajustes do aparelho. */
 export function juntar(base, aparelho, servidor, { jaEsteve = false } = {}) {
-  const limpo = (p) => { const d = structuredClone(p || {}); for (const k of [...DAQUI, 'recebidos']) delete d[k]; return d; }, b = limpo(base), a = limpo(aparelho), s = limpo(servidor);
+  const limpo = (p) => { const d = structuredClone(p || {}); for (const k of [...DAQUI, 'recebidos']) delete d[k]; migrarIscas(d.iscas); return d; }, b = limpo(base), a = limpo(aparelho), s = limpo(servidor);
   // "Começar do zero" vale mais que qualquer soma: quem recomeçou por último fica inteiro
   if (n(a.recomeco) !== n(s.recomeco)) return n(a.recomeco) > n(s.recomeco) ? a : s;
   if (retrato(a) === retrato(b)) return { ...s, relogio: maior(a.relogio, s.relogio) };
@@ -77,8 +77,9 @@ export function juntar(base, aparelho, servidor, { jaEsteve = false } = {}) {
   // o mesmo presente entregue nos dois aparelhos: a soma contou duas vezes, desconta uma
   for (const [id, p] of Object.entries(a.presentes || {})) if (s.presentes?.[id] && !b.presentes?.[id]) {
     if (p.moedas) { r.moedas = Math.max(0, n(r.moedas) - p.moedas); r.conta.moedas = Math.max(0, n(r.conta.moedas) - p.moedas); }
-    if (p.isca && r.iscas) r.iscas[p.isca] = Math.max(0, n(r.iscas[p.isca]) - p.qtd);
+    const isca = p.isca === 'artificial' ? 'popper' : p.isca; // estoque antigo, um só
+    if (isca && r.iscas) r.iscas[isca] = Math.max(0, n(r.iscas[isca]) - p.qtd);
   }
-  if (r.isca && r.isca !== 'minhoca' && !(r.iscas?.[r.isca] > 0)) r.isca = 'minhoca';
+  if (r.isca && r.isca !== 'minhoca' && !(r.iscas && estoque(r) > 0)) r.isca = 'minhoca';
   return r;
 }

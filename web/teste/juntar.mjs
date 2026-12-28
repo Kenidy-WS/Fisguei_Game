@@ -90,3 +90,10 @@ console.log('ok   400 sorteios com 2 e 3 aparelhos: nenhum peixe, moeda, XP ou i
   assert.equal(j.moedas, 500); assert.equal(j.conta.moedas, 900); assert.deepEqual(j.iscas, conta.iscas); assert.deepEqual(j.varas, [0]); assert.deepEqual(j.premios, []); assert.equal(j.total, 42); assert.equal(j.conta.lances, 63);
   console.log('ok   voltou à conta depois de jogar sem ela: moedas não somam de novo');
 }
+// artificial por tipo: estoque antigo no servidor, novo no aparelho
+{
+  const velho = { ...novo(), total: 10, iscas: { massa: 0, especial: 0, artificial: 2 } }, aqui = { ...c(velho), iscas: { massa: 0, especial: 0, popper: 3, stick: 1 }, isca: 'artificial', modelo: 'stick' };
+  const j = juntar(velho, aqui, c(velho)); assert.equal(j.iscas.popper, 3); assert.equal(j.iscas.stick, 1); assert(!('artificial' in j.iscas)); assert.equal(j.isca, 'artificial');
+  const k = juntar(velho, aqui, { ...c(velho), total: 11 }); assert.equal(k.iscas.popper, 3); assert.equal(k.iscas.stick, 1); assert.equal(k.isca, 'artificial');
+  console.log('ok   artificial por tipo: estoque antigo e novo se juntam');
+}

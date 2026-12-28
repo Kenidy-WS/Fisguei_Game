@@ -164,7 +164,8 @@ Baixar troca o progresso e reabre o jogo: fazer só com a linha fora da água e 
 | `som`, `volEfeitos`, `volAmbiente`, `vibracao`, `luz`, `assistida`, `minimapa`, `avisos` | são do aparelho: não sobem |
 
 - Campo desconhecido: vale o do aparelho se mudou, senão o do servidor. Nunca apagar o que não se conhece (versão antiga do jogo lendo progresso de versão nova).
-- **Limites aceitos:** comprar a mesma peça nos dois aparelhos sem internet gasta duas vezes; receber o mesmo prêmio nos dois paga duas vezes. É raro e não vale complicar agora.
+- **Compra e prêmio repetidos (28/12, pedido do Kenidy):** a mesma compra nos dois lados devolve o preço, e o mesmo prêmio pago nos dois conta uma vez (`nuvem-repetidos.js`). Iscas compradas nos dois somam e cobram as duas. Limite que fica: compras **diferentes** com o mesmo saldo valem as duas, e o saldo para em zero.
+- **Saiu da conta, jogou sem ela e voltou:** se o aparelho já esteve na conta (`recebidos`), entram os peixes e a experiência; moedas, iscas, compras e prêmios ficam os da conta. Aparelho que nunca esteve soma uma vez, como antes. A lista `recebidos` guarda os últimos 8 aparelhos.
 - A junção deve ser uma função pura, `juntar(base, aparelho, servidor)`, em `nuvem-juntar.js`, com testes: repetir não muda nada; a ordem dos aparelhos não muda somas; nenhum peixe do álbum some.
 
 ### Hora (11C)
@@ -242,11 +243,14 @@ Quanto rodar a cada mudança: tabela na seção 0.
 
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
+
+- **28/12, [Jogo] para [Nuvem]: estoque da artificial agora é por tipo** (`iscas.popper`, `iscas.stick`, `iscas.sapo`; o antigo `iscas.artificial` vira popper). Sem mudança no banco. Ajustar antes do próximo envio, depois de trazer o `main` (`migrarIscas` e `estoque` estão em `regras.js`): (1) em `nuvem-juntar.js`, `migrarIscas` em base, aparelho e servidor dentro de `juntar`; (2) na mesma função, a última conferência usar `estoque(r) > 0` (hoje a artificial escolhida volta para minhoca depois de juntar); ao descontar presente repetido, `artificial` conta como `popper`; (3) em `nuvem-presentes.js`, chamar `migrarIscas(estado.iscas)` depois de `darPremio`. Cobrir com teste de junção (estoque antigo no servidor, novo no aparelho).
 ## 9. Recados entre os chats
 Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Recado |
 |---|---|---|
+| 28/12 | Nuvem | **Pronto para juntar** (ramo `nuvem`): revisão das moedas, a pedido do Kenidy. Mexi em arquivos do Jogo: `progresso.js` (presença e evento pagos ao virar), `telas-loja.js` (oferta respeita o nível; melhoria pede confirmação), `main.js` e `sistema.js` (isca volta se o jogo fechar antes da mordida; `reg.premiado` anota maestria paga), `regras.js` (`VAGAS`, `premioDoEvento`, `META_EVENTO`). Recado das artificiais atendido. Sem mudança no banco. |
 | 28/12 | Nuvem | **Pronto para juntar** (ramo `nuvem`): nomes, versão mínima e manutenção, contrato na §14. `web/src/palavrao.js` precisa das palavras novas e da regra do número no fim (`0009`); sem conta, é o único filtro. |
 | 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
 

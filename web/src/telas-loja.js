@@ -1,11 +1,12 @@
-import { VARAS, ISCAS, TRALHA, GRAUS, EQUIPAMENTO } from './regras.js';
+import { TECNICAS } from './isca.js';
+import { VARAS, ISCAS, TRALHA, GRAUS, EQUIPAMENTO, MODELOS } from './regras.js';
 import { CATEGORIAS, ROUPA_PADRAO, chaveItem, com, COR_CHAPEU, semAcessorio, usando, temItem } from './roupas.js';
 import { ISCA } from './desenhos.js';
 import { sorte, hoje } from './relogio.js';
 
 const COR = ['pele', 'corCabelo', 'corChapeu', 'boia'];
 const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda a diferença.', 'Linha boa segura peixe grande.', 'Para dourado e tucunaré, leve uma artificial.', 'Dizem que há peixe grande na água funda.', 'Leve umas iscas extras, sempre ajuda.', 'Com chuva, os bagres aparecem mais.'];
-const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['artificial', 1, 90], amazonia: ['fruta', 9, 75], litoral: ['artificial', 1, 90] };
+const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['popper', 1, 225], amazonia: ['fruta', 9, 75], litoral: ['stick', 1, 450] };
 
 export function telasDaLoja(kit, telas) {
   const { el, html, icone, placa, moedaTxt, estado, acoes, abrir, abas, comVolta, topo, fechar, som, vibrar, folha, janela, figura, perguntar } = kit;
@@ -38,7 +39,7 @@ export function telasDaLoja(kit, telas) {
     if (qual) return folhaDe(CATS[qual], [comVolta(() => loja()), saldo(), ...{ tralha, varas, iscas }[qual]()]);
     const duas = el('div', 'duas');
     const capaDe = { varas: () => figura(() => acoes.fotoVara(estado.vara, estado.roupa.vara)), tralha: () => html('div', 'placas', placa('cadeira', 64, 3) + placa('linha', 64, 1)), iscas: () => html('div', 'placas', placa('iscas', 82, 1)), roupas: () => figura(() => acoes.retratoDele(estado.roupa), 'pessoa') };
-    const sub = { varas: `${VARAS.length} modelos`, tralha: `cadeirinha e ${TRALHA.length} melhorias`, iscas: `${Object.values(ISCAS).filter((i) => i.preco).length} tipos`, roupas: 'roupas e acessórios' };
+    const sub = { varas: `${VARAS.length} modelos`, tralha: `cadeirinha e ${TRALHA.length} melhorias`, iscas: `${Object.values(ISCAS).filter((i) => i.preco).length - 1 + Object.keys(MODELOS).length} tipos`, roupas: 'roupas e acessórios' };
     for (const [id, nome] of Object.entries(CATS)) {
       const b = el('button', 'ladr'), v = el('div', 'capaCat'); v.append(capaDe[id]()); b.append(v, el('b', null, nome), el('span', null, sub[id]));
       b.onclick = () => { som.toque(); loja(id); }; duas.append(b);
@@ -55,8 +56,8 @@ export function telasDaLoja(kit, telas) {
       linha.append(cartao({ desenho: cat === 'vara' ? figura(() => acoes.fotoVara(estado.vara, i[0])) : COR.includes(cat) ? `<i class="bolaCor" style="background:${i[0]}"></i>` : figura(() => acoes.retratoDele(com(estado.roupa, cat, i[0]), !['chapeu', 'cabelo'].includes(cat)), 'pessoa'), selo: 'Só hoje, -40%', titulo: i[1], texto: `${CATEGORIAS.find((c) => c[0] === cat)[1]}. De <s>${i[2]}</s> por ${preco}.`, rotulo: moedaTxt(preco), ativo: estado.moedas >= preco,
         fn: () => { pagar(preco); estado.ofertaDia = hoje(); estado.guardaRoupa.push(chaveItem(cat, i[0])); vestir(com(estado.roupa, cat, i[0])); topo(); loja('', true); } }));
     }
-    const [id, qtd, preco] = REGIONAL[estado.regiao], I = ISCAS[id];
-    linha.append(cartao({ desenho: ISCA[id], selo: 'Da região', titulo: `${I.nome} (${qtd})`, texto: `Isca mais usada nesta região. Você tem ${estado.iscas[id]}.`, rotulo: moedaTxt(preco), ativo: estado.moedas >= preco, fn: () => { pagar(preco); estado.iscas[id] += qtd; estado.isca = id; acoes.mudou(); topo(); loja('', true); } }));
+    const [id, qtd, preco] = REGIONAL[estado.regiao], art = MODELOS[id], I = art || ISCAS[id];
+    linha.append(cartao({ desenho: ISCA[id], selo: 'Da região', titulo: `${I.nome} (${qtd})`, texto: `Isca mais usada nesta região. Você tem ${estado.iscas[id]}.`, rotulo: !art || estado.nivel >= art.nivel ? moedaTxt(preco) : `Nível ${art.nivel}`, ativo: estado.moedas >= preco && (!art || estado.nivel >= art.nivel), fn: () => { pagar(preco); estado.iscas[id] += qtd; estado.isca = art ? 'artificial' : id; if (art) estado.modelo = id; acoes.mudou(); topo(); loja('', true); } }));
     return [fala, linha];
   }
   function tralha() {
@@ -94,8 +95,9 @@ export function telasDaLoja(kit, telas) {
     })];
   }
   function iscas() {
-    const l = Object.entries(ISCAS).filter(([, i]) => i.preco).map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, ${i.pacote > 1 ? `pacote com ${i.pacote}` : 'vendida por unidade'}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
-    return [...l, el('p', 'detalhe centro', 'A isca preferida de cada peixe aparece na ficha dele, no álbum.')];
+    const l = Object.entries(ISCAS).filter(([id, i]) => i.preco && id !== 'artificial').map(([id, i]) => { const niv = estado.nivel >= i.nivel; return fileira({ desenho: ISCA[id], titulo: i.nome, texto: `${i.texto}<br><u>Você tem ${estado.iscas[id]}</u>, ${i.pacote > 1 ? `pacote com ${i.pacote}` : 'vendida por unidade'}`, rotulo: niv ? moedaTxt(i.preco) : `Nível ${i.nivel}`, ativo: niv && estado.moedas >= i.preco, fn: () => { pagar(i.preco); estado.iscas[id] += i.pacote; estado.isca = id; acoes.mudou(); topo(); loja('iscas'); } }); });
+    const artificiais = Object.entries(MODELOS).map(([id, m]) => { const niv = estado.nivel >= m.nivel; return fileira({ desenho: ISCA[id], titulo: m.nome, texto: `Artificial. ${TECNICAS[m.tecnica].texto}<br><u>Você tem ${estado.iscas[id] || 0}</u>, vendida por unidade`, rotulo: niv ? moedaTxt(m.preco) : `Nível ${m.nivel}`, ativo: niv && estado.moedas >= m.preco, fn: () => { pagar(m.preco); estado.iscas[id] = (estado.iscas[id] || 0) + 1; estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); topo(); loja('iscas'); } }); });
+    return [...l, ...artificiais, el('p', 'detalhe centro', 'As artificiais não gastam: só se perdem se a linha arrebentar.'), el('p', 'detalhe centro', 'A isca preferida de cada peixe aparece na ficha dele, no álbum.')];
   }
   function ligar(id, v) { estado.equip[id] = v; if (id === 'cadeira' && v) acoes.abrirCadeira(); if (id === 'polarizado') estado.roupa = v ? com(estado.roupa, 'acessorio', id) : semAcessorio(estado.roupa, id); acoes.mudou(); }
   /** Veste e mantém o equipamento de acordo com o que se vê: pôr outros óculos guarda o polarizado. */

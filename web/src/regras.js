@@ -39,7 +39,7 @@ export const ISCAS = {
   minhoca: { nome: 'Minhoca', preco: 0, pacote: 0, nivel: 1, texto: 'Ilimitada. Boa para bagres e peixes pequenos.' },
   massa: { nome: 'Massa', preco: 40, pacote: 5, nivel: 1, texto: 'Preferida de tilápia, carpa e piau.' },
   fruta: { nome: 'Frutinha', preco: 60, pacote: 5, nivel: 3, texto: 'Preferida de pacu e tambaqui.' },
-  artificial: { nome: 'Isca artificial', preco: 120, pacote: 1, nivel: 4, dura: true, texto: 'Sem boia, para predadores. Não gasta: só se perde se a linha arrebentar.' },
+  artificial: { nome: 'Isca artificial', preco: 300, pacote: 1, nivel: 4, dura: true, texto: 'Sem boia, para predadores. Não gasta: só se perde se a linha arrebentar.' },
   especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Atrai peixes raros e afasta os comuns. A boia ganha um brilho dourado.' },
 };
 const GOSTA = {
@@ -52,9 +52,9 @@ export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').
 
 /** Os três tipos de artificial (28/12): o estoque é um só, cada tipo tem seu jeito de recolher e seus peixes. */
 export const MODELOS = {
-  stick: { nome: 'Stick', tecnica: 'toques' },
-  popper: { nome: 'Popper', tecnica: 'pausado' },
-  sapo: { nome: 'Sapinho', tecnica: 'continuo' },
+  stick: { nome: 'Stick', tecnica: 'toques', preco: 600, nivel: 6 },
+  popper: { nome: 'Popper', tecnica: 'pausado', preco: 300, nivel: 4 },
+  sapo: { nome: 'Sapinho', tecnica: 'continuo', preco: 450, nivel: 5 },
 };
 const PEGA = {
   stick: 'dourado robalo bicuda cachorra cachorralarga saicanga apapa pirarucu joaninha espada cavala camurupim',
@@ -264,3 +264,8 @@ export function torneio(estado) {
 }
 /** 1 ouro, 2 prata, 3 bronze, 4 participou, 0 ainda não pescou. */
 export function lugarPorPeso(T, kg) { if (!kg) return 0; const i = T.marcas.findIndex((m) => kg >= m.kg); return i < 0 ? 4 : i + 1; }
+
+/** O estoque da artificial é por tipo (28/12). O estoque antigo, um só, vira popper. */
+export function migrarIscas(iscas) { if (iscas && 'artificial' in iscas) { if (iscas.artificial > 0) iscas.popper = (iscas.popper || 0) + iscas.artificial; delete iscas.artificial; } return iscas; }
+/** Quantas o jogador tem da isca em uso; na artificial, do tipo escolhido. */
+export const estoque = (estado, id = estado.isca, modelo = estado.modelo) => estado.iscas[id === 'artificial' ? modelo : id] || 0;
