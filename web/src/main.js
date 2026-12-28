@@ -20,7 +20,7 @@ import { carregar, salvar, vibrar, vibracaoLigada, som, iniciarSom, prepararSom,
 import { criarUI } from './ui.js';
 import { criarNuvem } from './nuvem.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros, formaDe } from './peixe3d.js';
-import { abrirEspera, esperar, tocar, chanceDe, apelo, melhorIsca, tecnicaDe, TECNICAS, CHANCE } from './isca.js';
+import { abrirEspera, esperar, tocar, chanceDe, apelo, melhorIsca, TECNICAS, CHANCE } from './isca.js';
 import { criarVitrine } from './vitrine.js';
 import logoSvg from './logo.svg';
 import { criarBoia } from './tralha.js';
@@ -31,7 +31,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
-import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito } from './regras.js';
+import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito, modeloDe, MODELOS } from './regras.js';
 
 const estado = carregar();
 somLigado(estado.som);
@@ -136,7 +136,7 @@ linhaAtras.frustumCulled = false; linhaAtras.renderOrder = 5; cena.add(linhaAtra
 // ---------- jogo ----------
 let fase = 'livre'; // livre, arremesso, espera, fisgada, briga, puxando, resultado
 let tf = 0, vez = null, peixe = null, peso = 0, zona = 'raso';
-let alarme = 0, pulso = 0, tensao = 0, progresso = 0, segurando = false, estalo = 0, iscaUsada = 'minhoca', salto = 0, saltoEm = 0;
+let alarme = 0, pulso = 0, tensao = 0, progresso = 0, segurando = false, estalo = 0, iscaUsada = 'minhoca', modeloUsado = 'popper', salto = 0, saltoEm = 0;
 const INICIO = BRIGA.inicio;
 const SALTO = 1, RETIRADA = 1.7, POSE = 5.2; // segundos: salto do peixe, arco para fora da água, cena toda
 let br = null, sobraAviso = 0, cheio = 0, progressoVisto = 0, lento = 0, metros = 0; // br: a briga em andamento (briga.js)
@@ -448,7 +448,7 @@ function arremessar(p) {
   conta.lances++; proximo = null; saida.copy(boia.position);
   alvo.copy(p).setY(NIVEL_AGUA);
   zona = zonaDe(p);
-  iscaUsada = estado.isca;
+  iscaUsada = estado.isca; modeloUsado = MODELOS[estado.modelo] ? estado.modelo : 'popper';
   gastou = iscaUsada !== 'minhoca' && !ISCAS[iscaUsada].dura && Math.random() >= efeito(estado, 'caixa'); // a artificial volta sempre, menos quando a linha arrebenta
   if (gastou) {
     estado.iscas[iscaUsada]--;
@@ -480,7 +480,7 @@ function sortear() {
     if (noCardume() && p.raridade >= 2) w *= 1.9;
     if (naHora(p, hora)) w *= 2.5; // morde mais no horário dele
     else if (p.noturno && !noite) w *= 0.6;
-    if (iscaUsada === 'artificial') w *= iscaDe(p) === 'artificial' ? 4 : 0.06; // só predador ataca a artificial
+    if (iscaUsada === 'artificial') w *= iscaDe(p) !== 'artificial' ? 0.06 : modeloDe(p) === modeloUsado ? 6 : 1.2; // só predador ataca a artificial, e mais o do tipo dele
     else if (iscaDe(p) === iscaUsada) w *= iscaUsada === 'minhoca' ? 1.5 : 2.8; // isca certa
     if (clima === 'chuva' && p.arte.bigode) w *= 1.8;
     if (luaCheia() && noite && (p.noturno || p.raridade === 4)) w *= 1.6;
@@ -1203,13 +1203,13 @@ function passo(dt) {
       if (sorte !== 'nada' && sorte !== 'roubo') vazios = 0;
       if (sorte !== 'achado') sombras.atrair(alvo);
       peixe = sortear(); peso = sortearPeso();
-      vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: tecnicaDe(peixe), tranquila: estado.assistida, ritmo: (perfeito ? 1.3 : 1) * (noCardume() ? 1.35 : 1) * (clima === 'chuva' ? 1.2 : 1) / (1 - efeito(estado, 'boia')) });
+      vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, tranquila: estado.assistida, ritmo: (perfeito ? 1.3 : 1) * (noCardume() ? 1.35 : 1) * (clima === 'chuva' ? 1.2 : 1) / (1 - efeito(estado, 'boia')) });
       arrasto = Math.max(0.45, (alvo.distanceTo(pe) - 1.7) / 6.5); andaIsca = 0; segurando = false; // o trajeto dura uns 6,5 s segurando, perto ou longe
       if (estado.licao === 0) { peixe = PEIXES.find((p) => p.id === 'tilapia'); peso = 0.8; vez = abrirEspera({ sorte: 'mordida', tranquila: true, ritmo: 2 }); }
       dourado = estado.licao > 0 && Math.random() < 0.04; largarPeixe();
       mudar('espera');
       ui.esperando(vez.artificial); if (!estado.licao) ui.ensinar('Espere a boia afundar...');
-      else if (vez.artificial) ui.dica('artificial', 'Artificial: trabalhe a isca com o botão. Cada peixe prefere um jeito.');
+      else if (vez.artificial) ui.dica(`art_${modeloUsado}`, `${MODELOS[modeloUsado].nome}: ${TECNICAS[vez.tecnica].texto.replace(/^./, (q) => q.toLowerCase())}`);
     }
   } else if (fase === 'espera') {
     alvo.lerp(iscaVai, 1 - Math.exp(-dt * 7));
@@ -1565,4 +1565,4 @@ renderer.setAnimationLoop(() => {
 
 // usado nos testes automáticos
 window.__fisguei = { get casa() { return [pe.x, pe.z, chaoY, emCima]; }, irPara, subirEscada, sentarNaVaranda, nuvem, get linha() { return [...linhaGeo.attributes.instanceStart.data.array]; }, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
-  lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: tecnicaDe(peixe), ritmo: 2 }); largarPeixe(); } };
+  lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, ritmo: 2 }); largarPeixe(); } };

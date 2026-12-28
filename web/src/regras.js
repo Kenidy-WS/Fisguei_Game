@@ -50,6 +50,19 @@ const GOSTA = {
 /** A isca que cada peixe prefere. */
 export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').includes(p.id)) || 'minhoca';
 
+/** Os três tipos de artificial (28/12): o estoque é um só, cada tipo tem seu jeito de recolher e seus peixes. */
+export const MODELOS = {
+  stick: { nome: 'Stick', tecnica: 'toques' },
+  popper: { nome: 'Popper', tecnica: 'pausado' },
+  sapo: { nome: 'Sapinho', tecnica: 'continuo' },
+};
+const PEGA = {
+  stick: 'dourado robalo bicuda cachorra cachorralarga saicanga apapa pirarucu joaninha espada cavala camurupim',
+  sapo: 'traira trairao jeju blackbass aruana piranha piranhapreta pirambeba',
+};
+/** O tipo de artificial que o predador prefere; quem não está nas listas é do popper. */
+export const modeloDe = (p) => Object.keys(PEGA).find((m) => PEGA[m].split(' ').includes(p.id)) || 'popper';
+
 /** Risco da briga. As chances da mordida estão em isca.js. A Pesca tranquila (campo "assistida") só alivia, não tira conteúdo. */
 export const RISCO = {
   escorrega: 2, // no raso, a linha escorrega estas vezes antes de arrebentar
