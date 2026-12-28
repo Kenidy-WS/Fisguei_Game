@@ -28,7 +28,7 @@ export const novoEstado = () => structuredClone(PADRAO);
 export function carregar() {
   let bruto = window.fisgueiSalvo;
   if (!bruto) try { bruto = localStorage.getItem(CHAVE); } catch {}
-  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; if (lido.mesa !== 2) { delete lido.volEfeitos; delete lido.volAmbiente; delete lido.mesa; } lido.volMusica ??= lido.volAmbiente ?? 0.5; migrarIscas(lido.iscas); return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, avisos: { ...p.avisos, ...lido.avisos }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
+  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; if (lido.mesa !== 2) { delete lido.volEfeitos; delete lido.volAmbiente; delete lido.mesa; } lido.volMusica ??= lido.volAmbiente ?? 0.5; migrarIscas(lido.iscas); const naAgua = lido.iscaNaAgua; delete lido.iscaNaAgua; if (naAgua && lido.iscas && naAgua in lido.iscas) { lido.iscas[naAgua]++; lido.isca = naAgua; } return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, avisos: { ...p.avisos, ...lido.avisos }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
 }
 let avisarNuvem = () => {}, trocando = false;
 export const aoSalvar = (fn) => { avisarNuvem = fn; };

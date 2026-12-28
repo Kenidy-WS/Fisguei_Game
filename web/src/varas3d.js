@@ -197,10 +197,13 @@ export function criarVara(indice, pintura = 'original', grau = 0) {
 
 // ---------- retratos para as telas: o próprio modelo 3D, fotografado ----------
 const fotos = {};
-let estudio = null;
+let estudio = null, soProntas_ = false;
+/** A foto só se já existir, sem desenhar nada: para a tela pôr na hora o que está pronto. */
+export function soProntas(fn) { soProntas_ = true; try { return fn(); } finally { soProntas_ = false; } }
 /** Monta, fotografa e desmonta. "meia" é a meia altura enquadrada, em unidades da cena. */
 export function retrato(renderer, chave, montar, W, H, meia, fundo = null, manter = false) {
   if (fotos[chave]) return fotos[chave];
+  if (soProntas_) return null;
   if (!estudio) {
     const cena = new THREE.Scene(); cena.background = new THREE.Color('#d3e8df');
     const luz = new THREE.DirectionalLight('#fff4de', 2.6); luz.position.set(-2, 4, 5); cena.add(luz, new THREE.HemisphereLight('#ffffff', '#b9c4a0', 2.1));

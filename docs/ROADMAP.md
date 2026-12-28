@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 27/12/2026, na 0.27.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 28/12/2026. Última versão enviada: 0.27.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -38,7 +38,7 @@ Atualizado em 27/12/2026, na 0.27.0. Plano aprovado pelo Kenidy em 25/12. Uma on
 | 4. Trabalhar a isca | feita |
 | 5. Iscas e modos | feita |
 | 6. Som | feita na 0.21.2; faltam moeda melhor e variações |
-| N1. E-mail e Google | configurado em 26/12; falta provar no iPhone |
+| N1. E-mail e Google | feita; ele confirmou que os logins funcionam |
 | N2. Hora do servidor | feita |
 | N3. Presentes e códigos | feita; falta provar com um presente de verdade |
 | N4. Eventos pelo servidor | não começou |
@@ -100,7 +100,7 @@ Lista única em `TESTES.md`.
 - **Varas:** modelo novo entra em `varas3d.js` e `VARAS`.
 
 ## 8. Antes de compras e torneios (anotado em 27/12, a pedido dele)
-Hoje o progresso nasce no aparelho e o servidor aceita o que recebe (`0001`). Serve para o jogo gratuito, não para dinheiro nem disputa. Planejar junto com o recurso, antes de fazer as telas.
+Hoje o progresso nasce no aparelho e o servidor aceita o que recebe (`0001`); só o torneio e a troca de nome são conferidos lá. Serve para o jogo gratuito, não para dinheiro nem disputa. Planejar junto com o recurso, antes de fazer as telas.
 
 **Compras**
 - Item digital no iOS é vendido pela compra no app da Apple (In-App Purchase).

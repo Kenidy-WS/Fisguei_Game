@@ -1,6 +1,7 @@
+import { soProntas } from './varas3d.js';
 import { ISCA } from './desenhos.js';
 import { PEIXES, REGIOES } from './peixes.js';
-import { ISCAS, xpNecessario, MODELOS, modeloDe, iscaDe, estoque } from './regras.js';
+import { VARAS, ISCAS, xpNecessario, MODELOS, modeloDe, iscaDe, estoque } from './regras.js';
 import { TECNICAS } from './isca.js';
 import { telasDoAlbum } from './telas-album.js';
 import { telasDaLoja } from './telas-loja.js';
@@ -170,14 +171,16 @@ export function criarUI(estado, acoes) {
     if (eraTitulo && eraTitulo !== titulo) { area.classList.add(rumo < 0 ? 'vemEsq' : rumo > 0 || volta ? 'vemDir' : 'vemCima'); cab.querySelector('h2').classList.add('surge'); }
     else if (eraTitulo && rumo) for (const c of area.children) if (!c.matches('.abas,.balcao,.saldo')) c.classList.add('surge'); // trocar de aba: nada desliza, só o conteúdo aparece
     rumo = 0; if (!vendo && (!eraTitulo || eraTitulo !== titulo)) animaAte = performance.now() + (eraTitulo ? 260 : 360);
-    folha.replaceChildren(cab, area); janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
+    folha.replaceChildren(cab, area);
+    if (janela.hidden) { janela.classList.add('preparando'); requestAnimationFrame(() => requestAnimationFrame(() => { animaAte = Math.max(animaAte, vendo ? 0 : performance.now() + 360); janela.classList.remove('preparando'); })); }
+    janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
   function fechar() {
-    if (!vendo && !janela.classList.contains('baixa')) animaAte = performance.now() + 220;
-    if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 220); }
-    if (vendo) { vendo = false; acoes.fecharVitrine(); setTimeout(() => janela.classList.remove('palco'), 220); }
+    if (!vendo && !janela.classList.contains('baixa')) animaAte = performance.now() + 280;
+    if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 280); }
+    if (vendo) { vendo = false; acoes.fecharVitrine(); setTimeout(() => janela.classList.remove('palco'), 280); }
     janela.classList.add('saindo');
-    fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 220);
+    janela.classList.remove('preparando'); fechando = setTimeout(() => { janela.hidden = true; janela.classList.remove('saindo'); }, 280);
     acoes.retomar();
   }
   // fecha só se o toque começou no fundo: o cartão se move ao digitar e não pode se fechar sozinho
@@ -334,9 +337,24 @@ export function criarUI(estado, acoes) {
 
   const kit = { $, el, html, kg, icone, placa, moedaTxt, estado, acoes, abrir, palco, fechar, abas, perguntar, comVolta, item, topo, som, vibrar, folha, janela, mostrar, falar, ver, livre, FOTO, grupo, porta, abrirAjustes: () => abrirAjustes(), comecar: () => comecar(), dizer: (txt) => dizer({ txt, ic: 'certo', dura: 2.5 }),
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
-    figura(fn, cls = '') { const i = el('img', cls); i.alt = ''; fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); return i; } };
-  const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
-  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas)); telas.regioes = abrirRegioes; telas.convite = convite;
+    figura(fn, cls = '') {
+      const i = el('img', cls); i.alt = ''; const pronta = soProntas(fn);
+      if (pronta) i.src = pronta; else { fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); } return i;
+    } };
+  const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.classList.add('chegou'); i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
+  // ----- fotos feitas antes: com o jogo parado, uma de cada vez, para as telas abrirem prontas -----
+  let tocouEm = performance.now(), feitas = '', porFazer = [];
+  addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true);
+  setInterval(() => {
+    if (!janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
+    const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}`;
+    if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
+    while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } break; }
+  }, 450);
+  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas)); telas.regioes = abrirRegioes;
+  telas.fotosDasTelas = () => [() => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
+    ...PEIXES.filter((p) => p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)).map((p) => () => acoes.fotoPeixe(p, { silhueta: !estado.album[p.id], dourado: estado.album[p.id]?.dourado })),
+    ...VARAS.map((v, i) => () => acoes.fotoVara(i, v.colecao ? 'original' : estado.roupa.vara)), ...telas.fotosDaLoja()]; telas.convite = convite;
 
   // ----- menu fixo -----
   const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 56], ['viveiro', 'Viveiro', () => telas.viveiro(), 'viveiro', 56], ['camisa', 'Itens', () => telas.armario(), 'visual', 56], ['loja', 'Loja', () => telas.loja(), 'loja', 56], ['amigos', 'Amigos', () => telas.abrirAmigos(), 'amigos', 48], ['album', 'Álbum', () => telas.album(), 'album', 66], ['mapa', 'Mapa', abrirRegioes, 'mapa', 66]];

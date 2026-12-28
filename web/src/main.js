@@ -169,7 +169,7 @@ const ui = criarUI(estado, {
   fecharVitrine: () => vitrine.fechar(),
   fotografar: (moldura) => fotografar(moldura), soltarFoto: () => soltarFoto(),
   fotoAchado: (id) => fotoAchado(renderer, id),
-  fotoVara: (i, pintura) => fotoVara(renderer, i, pintura),
+  fotoVara: (i, pintura) => fotoVara(renderer, i, pintura), parado: () => fase === 'livre' && andando < 0.05 && !preparando && desenhados > 120,
   segurar: (v) => { segurando = v; },
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z), irAoArmazem: () => irALoja(),
@@ -407,6 +407,7 @@ window.fisgueiPausa = (v) => { coberto = v; conferirTela(); };
 let conta = { lances: 0, mordidas: 0, pegos: 0, fisgadaPerdida: 0, brigaPerdida: 0, vazios: {} };
 function resumir() { if (!conta.lances) return; anotar('resumo:', { ...conta, isca: estado.isca, tranquila: estado.assistida }); conta = { lances: 0, mordidas: 0, pegos: 0, fisgadaPerdida: 0, brigaPerdida: 0, vazios: {} }; }
 function devolverIsca() {
+  delete estado.iscaNaAgua;
   if (gastou) { gastou = false; estado.iscas[iscaUsada]++; estado.isca = iscaUsada; salvar(estado); }
 }
 function recolherLinha() {
@@ -424,6 +425,7 @@ function enquadrar() { voltando = true; impulso.set(0, 0, 0); }
 function mudar(f) {
   anotar('fase', `${fase} > ${f}`, peixe && (f === 'fisgada' || f === 'resultado') ? peixe.id : '');
   fase = f; tf = 0;
+  if (f !== 'arremesso' && f !== 'espera' && estado.iscaNaAgua) { delete estado.iscaNaAgua; salvar(estado); }
 }
 anotar('--- jogo aberto ---', `${innerWidth}x${innerHeight}`, window.fisgueiRecarregado ? 'recarregado pelo iPhone (memória)' : '');
 setTimeout(() => nuvem.iniciar?.(), 300); // depois do primeiro quadro, para não pesar na abertura
@@ -453,7 +455,7 @@ function arremessar(p) {
   iscaUsada = estado.isca; modeloUsado = MODELOS[estado.modelo] ? estado.modelo : 'popper';
   gastou = iscaUsada !== 'minhoca' && !ISCAS[iscaUsada].dura && Math.random() >= efeito(estado, 'caixa'); // a artificial volta sempre, menos quando a linha arrebenta
   if (gastou) {
-    estado.iscas[iscaUsada]--;
+    estado.iscas[iscaUsada]--; estado.iscaNaAgua = iscaUsada; // fechou antes da mordida: volta ao abrir
     if (estado.iscas[iscaUsada] <= 0) estado.isca = 'minhoca';
     salvar(estado);
   }
@@ -673,7 +675,7 @@ function capturar() {
   let xp = 16 + peixe.raridade * 11 + (novo ? 28 : 0);
   if (zona === 'fundo') { moedas = Math.round(moedas * RISCO.fundo); xp = Math.round(xp * RISCO.fundo); }
   if (estado.equip.cadeira) xp = Math.round(xp * 1.1);
-  const mestre = maestriaDe(peixe, reg); for (let g = mestreAntes; g < mestre; g++) { moedas += PREMIO_MAESTRIA[g].moedas; xp += PREMIO_MAESTRIA[g].xp; }
+  const mestre = maestriaDe(peixe, reg); for (let g = mestreAntes; g < mestre; g++) { moedas += PREMIO_MAESTRIA[g].moedas; xp += PREMIO_MAESTRIA[g].xp; reg.premiado = g + 1; }
   estado.moedas += moedas; estado.conta.moedas += moedas; estado.xp += xp;
   let subiu = 0;
   while (estado.xp >= xpNecessario(estado.nivel)) { estado.xp -= xpNecessario(estado.nivel); estado.nivel++; subiu = estado.nivel; }

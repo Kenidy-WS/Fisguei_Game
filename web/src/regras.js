@@ -137,6 +137,14 @@ export function eventoDeHoje() {
   return { id, nome, texto: `${texto} valem 50% a mais.`, vale, chave: `${id}-${numeroDaSemana()}` };
 }
 
+export const META_EVENTO = 15;
+/** Prêmio do evento pela chave guardada no progresso: serve também para o evento que já passou. */
+export function premioDoEvento(chave) {
+  const f = FESTAS.find((q) => new RegExp(`^${q.id}-\\d+$`).test(chave)), item = f?.brinde;
+  return item ? { moedas: 300, item } : { moedas: f ? 300 : 200, isca: 'especial', qtd: 3 };
+}
+export const VAGAS = [0, 0, 0, 0, 200, 350, 600, 1000, 1600]; // preço da 4ª à 8ª vaga do viveiro
+
 // ---------- missões ----------
 /* n: quantidade; conta(e): este acontecimento vale? pode(ctx): dá para cumprir com o que o jogador tem? */
 const P = (f = () => true) => (e) => e.tipo === 'peixe' && f(e);

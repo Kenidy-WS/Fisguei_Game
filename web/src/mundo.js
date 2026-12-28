@@ -192,8 +192,8 @@ function montar(id, festa) {
 
   // ----- terreno e água -----
   // miolo jogável com malha fina; em volta, uma faixa de mata com malha larga, para a câmera nunca bater na borda
-  const X = extensao(mapa), larg = X.x * 2 + 2, comp = X.z1 - X.z0 + 12, meioZ = (X.z0 + X.z1) / 2 + 5, nx = larg * 4, nz = comp * 4, FAIXA = 15;
-  const eixo = (ini, n) => [...Array.from({ length: FAIXA }, (_, i) => ini - FAIXA + i), ...Array.from({ length: n + 1 }, (_, i) => ini + i * 0.25), ...Array.from({ length: FAIXA }, (_, i) => ini + n * 0.25 + 1 + i)];
+  const X = extensao(mapa), larg = X.x * 2 + 2, comp = X.z1 - X.z0 + 12, meioZ = (X.z0 + X.z1) / 2 + 5, nx = larg * 4, nz = comp * 4, ALEM = [16.4, 18.4, 21, 24.5, 29, 34.5, 41, 49], RECUOS = [...Array.from({ length: 15 }, (_, i) => i + 1), ...ALEM], FAIXA = RECUOS.length; // além da mata, o chão continua até os morros, com malha cada vez mais larga
+  const eixo = (ini, n) => [...RECUOS.map((q) => ini - q).reverse(), ...Array.from({ length: n + 1 }, (_, i) => ini + i * 0.25), ...RECUOS.map((q) => ini + n * 0.25 + q)];
   const xs = eixo(-larg / 2, nx), zs = eixo(meioZ - comp / 2, nz), LX = xs.length;
   const grade_ = (y) => {
     const g = new THREE.BufferGeometry(), pos = new Float32Array(LX * zs.length * 3), idx = new Uint32Array((LX - 1) * (zs.length - 1) * 6);
@@ -201,15 +201,19 @@ function montar(id, festa) {
     for (let j = 0, k = 0; j < zs.length - 1; j++) for (let i = 0; i < LX - 1; i++) { const c = j * LX + i, d = c + LX; idx.set([c, d, c + 1, c + 1, d, d + 1], k); k += 6; }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
   };
+  // fora da borda antiga, a margem segue reta: o rio continua até sumir
+  const BX = larg / 2 + 15, BZ0 = meioZ - comp / 2 - 15, BZ1 = meioZ + comp / 2 + 15, prende = THREE.MathUtils.clamp;
+  const longeDe = (x, z) => Math.hypot(Math.max(0, Math.abs(x) - BX), Math.max(0, BZ0 - z, z - BZ1)), dFora = (x, z) => { const qx = Math.max(0, Math.abs(x) - BX), qz = Math.max(0, BZ0 - z, z - BZ1), dobra = (q) => 0.034 * q * q; return mapa.d(prende(x + (qx > 0 ? 0 : dobra(qz)), -BX, BX), prende(z + (qz > 0 ? 0 : dobra(qx)), BZ0, BZ1)); }; // e faz a curva, para sumir atrás da mata
+  const colina = (x, z, d) => { const q = longeDe(x, z); return q <= 0 || d > -2 ? 0 : THREE.MathUtils.smoothstep(q, 1, 32) * THREE.MathUtils.smoothstep(-d, 2, 9) * (id === 'litoral' ? 0.5 : 1) * (1.5 + 1.1 * Math.sin(x * 0.11 + 1.7) + 0.9 * Math.sin(z * 0.13 + x * 0.05)); };
   const terreno = grade_(0);
   const p = terreno.attributes.position, dist = new Float32Array(p.count);
   const paleta = solo.grama.map((h) => new THREE.Color(h)), areia = new THREE.Color(solo.areia), leito = new THREE.Color(solo.leito);
   const molhada = areia.clone().multiplyScalar(0.82);
   const margem = id === 'litoral' ? 2.6 : id === 'jauru' ? 1.25 : id === 'amazonia' ? 0.45 : 0.75;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), d = mapa.d(x, z);
+    const x = p.getX(i), z = p.getZ(i), d = dFora(x, z);
     dist[i] = d;
-    p.setY(i, d > 0 ? NIVEL_AGUA - Math.min(0.5, d * 0.35) : d > -0.4 ? NIVEL_AGUA * (1 + d / 0.4) : 0);
+    p.setY(i, d > 0 ? NIVEL_AGUA - Math.min(0.5, d * 0.35) : d > -0.4 ? NIVEL_AGUA * (1 + d / 0.4) : colina(x, z, d));
   }
   terreno.computeVertexNormals();
   terreno.setAttribute('d', new THREE.BufferAttribute(dist, 1));
@@ -686,7 +690,7 @@ function montar(id, festa) {
       for (const [x, z, r] of solidos) marca(x, z, r * 2 + 0.55, 0.55); for (const [x, , z, r] of altos) if (r > 0.5) marca(x, z, r * 1.25, 0.34); }
     terreno.setAttribute('oc', new THREE.BufferAttribute(oc, 1)); }
   // debaixo da água opaca não há o que ver
-  retalhar(terreno, materialChao(paleta, areia, molhada, leito, margem), (c) => dist[c] < 0.9, (c) => dist[c] < -4 && terra[c] > 1.6, (m) => { m.receiveShadow = true; m.renderOrder = 1; }); // depois das peças: o chão tapado por elas nem é pintado
+  retalhar(terreno, materialChao(paleta, areia, molhada, leito, margem), (c) => dist[c] < 0.9, (c) => dist[c] < -4 && terra[c] > 1.6 && longeDe(p.getX(c), p.getZ(c)) <= 0, (m) => { m.receiveShadow = true; m.renderOrder = 1; }); // depois das peças: o chão tapado por elas nem é pintado
 
   // capim espalhado em manchas, longe da trilha e da areia
   if (id !== 'litoral') {
@@ -711,6 +715,19 @@ function montar(id, festa) {
     quieta = false; inteiro = null;
   }
 
+  // fecho: carreiras de copas cheias até o chão, cada vez maiores, sobre as colinas. Só entra na tela com a câmera baixa.
+  { let sorte = 977; const r_ = (a = 0, b = 1) => a + (b - a) * ((sorte = (sorte * 16807) % 2147483647) / 2147483647), mar = id === 'litoral';
+    for (const [q, passo, tam] of [[-3.2, 3.3, 0.95], [2.5, 3.9, 1.25], [9, 5.2, 1.7], [16, 6.6, 2.1]]) {
+      const x0 = -BX - q, x1 = BX + q, z0 = BZ0 - q, z1 = BZ1 + q, L = [];
+      for (let x = x0; x < x1; x += passo) L.push([x, z0], [x, z1]); for (let z = z0; z < z1; z += passo) L.push([x0, z], [x1, z]);
+      for (const [x, z] of L) {
+        const a = x + r_(-1, 1) * passo * 0.3, b = z + r_(-1, 1) * passo * 0.3, d = dFora(a, b), s = tam * r_(0.8, 1.25); if (d > (mar ? -2.5 : -1.5) - s || Math.hypot(a, b) > 73 - 1.8 * s) continue; // os morros do horizonte ficam a 75
+        const c = r_() < 0.05 ? MATO[3] : MATO[Math.floor(r_(0, 2.99))], y = colina(a, b, d); inteiro = [a, y + 1.2 * s, b, 1.6 * s];
+        add(cil(0.13 * s, 0.21 * s, 1.7 * s, 5), '#7d5232', V(a, y + 0.45 * s, b));
+        add(G.longe[r_() > 0.5 ? 1 : 0], c, V(a, y + 1.25 * s, b), E(0, r_(0, 40), 0), V(1.75 * s, 1.35 * s * r_(0.85, 1.25), 1.75 * s));
+      } }
+    inteiro = null; quieta = false; }
+
   if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos, ...(rancho ? [[RANCHO.x - 0.8, RANCHO.z + 2, 6]] : [])], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
   emBlocos(fixas);
   if (rancho) fazSombra.push(...rancho.malhas);
@@ -718,7 +735,7 @@ function montar(id, festa) {
   return {
     grupo, vidro, poste, caminho, trilhas, rancho, soltos,
     /** Distância até a margem, já calculada na montagem (vale também na mata em volta). */
-    dist(x, z) { const f = (v, l, ini, n) => (v < ini ? v - l[0] : v > ini + n * 0.25 ? FAIXA + n + (v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
+    dist(x, z) { const fora_ = (q) => { const k = RECUOS.findIndex((r) => r >= q); return k < 0 ? FAIXA : k + 1; }, f = (v, l, ini, n) => (v < ini ? FAIXA - fora_(ini - v) : v > ini + n * 0.25 ? FAIXA + n + fora_(v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
     vista(tudo) { for (const b of partes) b.m.material = tudo ? material : firme; },
     fazSombra,
     /** Há algo alto entre a câmera e o ponto? (então aparece a silhueta do pescador) */

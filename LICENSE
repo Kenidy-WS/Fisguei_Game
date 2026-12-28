@@ -1,0 +1,44 @@
+Fisguei: Pesca e Coleção
+Copyright © 2026 Kenidy Wiquerson Pereira dos Santos. Todos os direitos reservados.
+
+LICENÇA PROPRIETÁRIA
+
+Este repositório é público apenas para permitir a compilação do aplicativo.
+O Fisguei não é software livre nem de código aberto.
+
+Sem autorização prévia e por escrito do titular, é proibido, no todo ou em parte:
+  1. usar, copiar, modificar, traduzir ou criar obras derivadas;
+  2. distribuir, sublicenciar, vender, alugar ou disponibilizar a terceiros;
+  3. compilar, publicar ou oferecer o jogo, ou outro feito a partir dele,
+     em qualquer loja, site ou serviço;
+  4. reaproveitar a arte, os modelos 3D, as músicas, os textos, o nome
+     "Fisguei" ou a identidade visual;
+  5. usar este conteúdo para treinar modelos de inteligência artificial.
+
+A única exceção são os direitos que os Termos de Serviço do GitHub dão a outros
+usuários de ver o repositório e fazer fork dentro do próprio GitHub. O fork não
+dá permissão de uso, cópia para fora do GitHub, distribuição ou publicação.
+
+Componentes de terceiros listados em TERCEIROS.md seguem as próprias licenças.
+
+O conteúdo é fornecido "como está", sem garantias. A lei aplicável é a
+brasileira, em especial as Leis nº 9.609/1998 (software) e nº 9.610/1998
+(direitos autorais).
+
+------------------------------------------------------------------------------
+
+PROPRIETARY LICENSE (English)
+
+Copyright © 2026 Kenidy Wiquerson Pereira dos Santos. All rights reserved.
+
+This repository is public only so that the application can be built. This is
+not free or open source software. Without prior written permission from the
+copyright holder, you may not use, copy, modify, create derivative works of,
+distribute, sublicense, sell, build, publish or host any part of it; reuse its
+art, 3D models, music, texts, the name "Fisguei" or its visual identity; or use
+it to train artificial intelligence models.
+
+The only exception is the right that the GitHub Terms of Service grant to other
+users to view and fork this repository within GitHub. Forking grants no further
+rights. Third-party components listed in TERCEIROS.md keep their own licenses.
+Provided "as is", without warranty. Governed by Brazilian law.

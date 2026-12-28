@@ -24,6 +24,11 @@ window.contaFalsa = (op = {}) => (estado, mudou) => {
       async ver(id) { await espera(); return rede() || (q.perfis?.[id] ? { ok: true, perfil: q.perfis[id] } : { erro: 'recusou' }); } },
     // q.torneio = { lago: { participantes, primeiros: [{ lugar, id, nome, nivel, moldura, peixe, kg, eu }], eu } }. Segue a seção 13 de docs/NUVEM.md.
     torneio: { enviar: async () => false, async classificacao(r = 'lago') { anota('classificacao', r); await espera(); return rede() || { ok: true, regiao: r, semana: 0, termina_em: Date.now() + 2 * 864e5, participantes: 0, primeiros: [], eu: null, ...q.torneio?.[r] }; } },
+    // q.nome = { nome, escolher, custo }, q.emUso = ['ana'], q.versaoMinima = '9.0.0', q.manutencao = 15. Seguem a seção 14 de docs/NUVEM.md.
+    nome: { situacao: () => ({ nome: null, escolher: null, custo: 3000, chegou: true, ...q.nome }), async buscar() { await espera(); return q.net; },
+      async definir(t) { anota('definirNome', t); await espera(); if (!q.dentro) return { erro: 'semConta' }; if (!q.net) return rede(); const nome = t.trim(), atual = q.nome?.nome, custo = atual && atual !== nome ? 3000 : 0;
+        if (!nome) return { erro: 'invalido' }; if (q.emUso?.includes(nome.toLowerCase())) return { erro: 'emUso' }; if (estado.moedas < custo) return { erro: 'moedas', custo }; estado.moedas -= custo; estado.nome = nome; q.nome = { ...q.nome, nome, escolher: null }; mudou(); return { ok: true, nome, cobrado: custo }; } },
+    aviso: { consultar: async () => q.net, precisaAtualizar: () => q.net && !!q.versaoMinima, manutencao: () => q.manutencao ?? null },
     async ligar(f) { await espera(); return rede() || (q.formas[f] = true, { ok: true }); }, async desligar(f) { await espera(); return rede() || (q.formas[f] = false, { ok: true }); },
     async agora() {}, async sair() { anota('sair'); await espera(); q.saiu = true; }, async confirmarDono() { anota('dono'); return q.dono !== false; }, async pedirExclusao() { anota('pedirExclusao'); await espera(); return rede() || (q.relay ? { forma: 'apple' } : { forma: 'email', email: 'teste@exemplo.com' }); },
     async excluir(p) { anota('excluir', p?.codigo || 'apple'); await espera(); if (rede()) return rede(); if (p?.codigo === '000000') return { erro: 'codigo' }; await this.apagar(); return { ok: true }; },

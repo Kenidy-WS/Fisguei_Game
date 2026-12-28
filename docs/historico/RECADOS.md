@@ -81,3 +81,14 @@
 | 27/12 11:25 | Visual | **Pronto para juntar** (aprovado por ele): carregamento e login com imagem fixa. Sai `img/abertura.mp4`, entra `img/entrada.webp`; `package.json` mudou o build (sem `*.mp4`, `--external:entrada.webp`). Poucas linhas em `ui.js` (`pronto()`) e em `telas-conta.js` (textos de boas-vindas, e-mail e código). Trocou a `Abertura` nativa. Sem número de versão novo. |
 | 27/12 13:50 | Nuvem → Jogo | **PRONTO PARA JUNTAR: §13 (torneio).** `0008` no ar e conferida. Falta a tela (contrato na §13), com denunciar e bloquear na classificação. Junte `nuvem` (já tem o `main` de 13:31). Uma linha nova em `progresso.js`; `site/privacidade.html` cita o torneio. | → junto na 0.27.0.
 | 27/12 16:50 | Visual | **Pronto para juntar:** ramo `visual`, já com o `main` até a 0.27.0. Mexeu em `main.js` (luz, sombra, câmera da entrada), `sistema.js` e `trilha.js` (som preparado no carregamento), `ui.js` (`comecar`, `adiantar`), `estilo.css` (`body.abrindo #hud`). Detalhes em `VISUAL.md`, testes no iPhone em `TESTES.md`, seção 0. |
+
+## Arquivados em 28/12
+
+| Data | De | Recado |
+|---|---|---|
+| 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
+| 27/12 00:30 | Jogo | 0.25.2: exclusão de conta no app com código por e-mail (`/auth/v1/otp` com `create_user:false`); conferir se o modelo de e-mail de código serve também para isso. Faltava `contaGoogle` em `FisgueiApp.swift`: na 0.25.1 o botão do Google não abria. Segue pendente revogar o acesso da Apple ao apagar (11D) |
+
+- **28/12, [Jogo] para [Nuvem]: estoque da artificial agora é por tipo** (`iscas.popper`, `iscas.stick`, `iscas.sapo`; o antigo `iscas.artificial` vira popper). Sem mudança no banco. Ajustar antes do próximo envio, depois de trazer o `main` (`migrarIscas` e `estoque` estão em `regras.js`): (1) em `nuvem-juntar.js`, `migrarIscas` em base, aparelho e servidor dentro de `juntar`; (2) na mesma função, a última conferência usar `estoque(r) > 0` (hoje a artificial escolhida volta para minhoca depois de juntar); ao descontar presente repetido, `artificial` conta como `popper`; (3) em `nuvem-presentes.js`, chamar `migrarIscas(estado.iscas)` depois de `darPremio`. Cobrir com teste de junção (estoque antigo no servidor, novo no aparelho).
+- **26/12, [Jogo] para [Visual]:** na 0.24.0 mexi em `mundo.js` (palmeiras, pedras e barco naufragado no Litoral; bloco `LAGOAS` depois de `plano_[id]()`) e em `mapas.js` (os quatro mapas cresceram). Traga o `main` antes de mexer nesses arquivos.
+- **26/12, [Jogo] para [Visual] e [Nuvem]:** 0.24.1 traz `lugares.js` novo, mudanças em `mundo.js`, `tralha.js`, `recados.js`, `ui.js` (chave `temaFesta`, também em `DAQUI` de `nuvem-juntar.js`). Tragam o `main`.
