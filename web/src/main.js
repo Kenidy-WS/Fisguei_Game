@@ -23,6 +23,7 @@ import { criarNuvem } from './nuvem.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros, formaDe } from './peixe3d.js';
 import { abrirEspera, esperar, tocar, chanceDe, apelo, melhorIsca, TECNICAS, CHANCE } from './isca.js';
 import { criarVitrine } from './vitrine.js';
+import { criarPalco } from './palco.js';
 import logoSvg from './logo.svg';
 import { criarBoia } from './tralha.js';
 import { criarPlaca } from './placa.js';
@@ -163,7 +164,7 @@ const ui = criarUI(estado, {
   abrirCadeira: () => { abrirAqui = true; },
   cadeiraAberta: () => !!montada || abrirAqui,
   vestir: (r) => { vestirPescador(r); },
-  provador: (v, comVara) => provar(v, comVara),
+  provador: (v, comVara, cat) => { abaProva = cat; provar(v, comVara); },
   fotoPeixe: (p, opc) => { pintar(null); try { return fotoPeixe(renderer, p, opc); } finally { pintar(tomAgora); } },
   vitrine: (p, dourado) => vitrine.peixe(p, dourado),
   fecharVitrine: () => vitrine.fechar(),
@@ -190,12 +191,12 @@ function vestirPescador(r) {
   pescador.vestir(r); pescador.vara(estado.vara, r.vara, estado.tralha.molinete || 0);
   tralha.cor(r.boia);
 }
-let varaProvada = false, varaGuardada = false;
+let varaProvada = false, varaGuardada = false, palco = null, abaProva = 'traje'; // palco: a cena de Meus itens e do provador
 /** Câmera chega perto para ver a roupa. */
 function provar(v, comVara = false) {
   varaProvada = v && comVara;
   if (provando === v) return;
-  provando = v;
+  provando = v; if (v) (palco ??= criarPalco()).entrar();
   if (v && fase === 'mirando') largarMira();
   if (!v) vestirPescador(estado.roupa); // o que só foi experimentado volta
   pescador.raiz.rotation.y = v ? -1.25 : 2.25;
@@ -300,7 +301,7 @@ function caminhar(dt) {
     passoV += THREE.MathUtils.clamp(quer - passoV, -24 * dt, 20 * dt);
     let passo_ = dt * passoV;
     const antes_ = passada;
-    passada += passo_ * (3.1 - passoV * 0.17); estado.conta.metros = (estado.conta.metros || 0) + passo_;
+    passada += passo_ * 3.6; estado.conta.metros = (estado.conta.metros || 0) + passo_;
     if (Math.floor(antes_ / Math.PI) !== Math.floor(passada / Math.PI)) som.passo(naDoca(mapa, pe.x, pe.z, -0.2));
     while (passo_ > 0 && rota.length) {
       const [x, z] = rota[0], d = Math.hypot(x - pe.x, z - pe.z);
@@ -728,7 +729,7 @@ async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
   for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
   // o que só apareceria ao tocar na placa fica pronto aqui: o material sem recorte e a foto do mapinha
-  mundo.vista(false); renderer.compile(cena, camera); mundo.vista(true); await folga();
+  mundo.vista(false); renderer.compile(cena, camera); mundo.vista(true); await folga(); (palco ??= criarPalco()).aquecer(renderer, pescador); await folga();
   mapinha.preparar(); if (naCapa) { await folga(); prepararSom(estado.regiao); ui.adiantar(); }
   passo_(1); await folga();
 }
@@ -915,7 +916,7 @@ function relancar(h) {
 }
 /** Tamanho na cena do que está na linha. */
 const tam = () => (achado ? 1.4 : tamanhoNaCena(peixe, peso));
-const SOLTA = 0.42;
+const SOLTA = 0.42, antesIsca = new THREE.Vector3();
 /** Arremesso: ângulo da vara (0 na horizontal à frente, passa de 90 graus atrás do ombro) e a ponta como mola, que atrasa na ida, chicoteia e treme até parar. */
 const golpe = { ang: 0.9, vel: 0, verga: 0, vv: 0, peso: 0 };
 function vergar(dt, k) {
@@ -932,7 +933,7 @@ const suave = (k) => k * k * (3 - 2 * k);
 // ---------- toque ----------
 const raio = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -NIVEL_AGUA);
 // no provador, arrastar o dedo gira o pescador
-let giro = null, giroY = 0;
+let giro = null, giroY = 0, vendo = false, giroVer = 0, verAte = 0; const parar_ = () => { vendo = false; };
 addEventListener('pointerdown', (e) => { giro = (provando || vitrine.ativa) && e.target.id === 'janela' ? e.clientX : null; giroY = e.clientY; });
 addEventListener('pointermove', (e) => {
   if (giro !== null && vitrine.ativa) { vitrine.girar(e.clientX - giro, e.clientY - giroY); giro = e.clientX; giroY = e.clientY; return; }
@@ -1027,7 +1028,7 @@ tela.addEventListener('pointerdown', (e) => {
   ui.fecharIscas();
   if (dedos.size > 1) { if (gesto) { gesto.andou = true; gesto.mira = false; largarMira(); } return; }
   gesto = { x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, t: tempo, andou: false, mira: false, arrastou: 0 };
-  if (fase !== 'livre') return;
+  if (fase !== 'livre' || vendo) return;
   const h = acharPonto(e);
   if (emCima || naLoja(e)) { /* decide ao soltar */ }
   else if (noPescador(e)) gesto.boneco = true; // guarda ou pega a vara ao soltar; arrastar continua passeando
@@ -1053,6 +1054,7 @@ tela.addEventListener('pointermove', (e) => {
     // começou na água ao alcance da linha: arrastar é mirar. No chão, ou longe demais, é passear
     if (!gesto.andou && gesto.mira && fase === 'livre' && mirar()) { gesto.arrastou = andado; return; }
   }
+  if (vendo || (gesto.boneco && fase === 'livre' && !rota.length && !emCima)) { if (!vendo) { vendo = true; giroVer = -1.35; vibrar('leve'); } else giroVer += dx * 0.012; verAte = tempo + 7; gesto.andou = true; impulso.set(0, 0, 0); return; } // arrastar nele: olhar de perto e girar
   if (naVaranda()) return;
   if (!gesto.andou && fase === 'livre') { passeio.x += olhar.x - olharAlvo.x; passeio.z += olhar.z - olharAlvo.z; } // pega a câmera de onde ela está, sem tranco
   gesto.andou = true; gesto.mira = false; voltando = false;
@@ -1068,6 +1070,7 @@ function soltarDedo(e, valeToque) {
   if (!dedos.delete(e.pointerId)) return;
   if (dedos.size) return;
   if (gesto?.andou && (e.timeStamp - (gesto.quando || 0) > 90 || fase !== 'livre')) impulso.set(0, 0, 0); // parou o dedo antes de soltar
+  if (vendo) { if (valeToque && gesto && !gesto.andou) { if (noPescador(e)) verAte = tempo + 7; else parar_(); } gesto = null; return; }
   if (valeToque && gesto && !gesto.andou && gesto.boneco && fase === 'livre') { varaGuardada = !varaGuardada; vibrar('leve'); som.toque(); ui.dica('guardarVara', 'Toque no pescador para guardar ou pegar a vara', 1); }
   else if (valeToque && gesto && !gesto.andou) { if (gesto.mira && (fase === 'livre' || fase === 'mirando')) lancarEm(gesto.h); else toque(e); } else largarMira();
   gesto = null;
@@ -1192,13 +1195,16 @@ function passo(dt) {
     pos.copy(pescador.ponta).add(new THREE.Vector3(-0.1, -1.1 + Math.sin(tempo * 2) * 0.05, 0));
   } else if (fase === 'arremesso') {
     const k = Math.min(tf / tempoVoo(), 1);
-    if (k < SOLTA) {
-      const v = suave(Math.min(1, k / 0.3));
-      origem.copy(pescador.ponta); origem.y -= 0.6;
-      pos.lerpVectors(saida, origem, v); pos.y += Math.sin(v * Math.PI) * 0.5; origem.copy(pos);
-    } else {
-      const v = 1 - (1 - (k - SOLTA) / (1 - SOLTA)) ** 1.4;
-      pos.lerpVectors(origem, alvo, v); pos.y += Math.sin(v * Math.PI) * (1.6 + origem.distanceTo(alvo) * 0.12);
+    if (k < SOLTA) { // a isca vai para trás do ombro, atrasada em relação à ponta, com a linha esticada
+
+      const v = suave(Math.min(1, k / 0.34)), ang = -Math.PI / 2 - v * Math.PI * 0.53 - Math.max(0, k - 0.34) * 1.6, comp = THREE.MathUtils.lerp(1.0, 1.95, v);
+      origem.copy(alvo).sub(pe).setY(0).normalize().multiplyScalar(Math.cos(ang) * comp).add(pescador.ponta); origem.y = Math.max(chaoY + 0.35, origem.y + Math.sin(ang) * comp);
+      pos.lerpVectors(saida, origem, suave(Math.min(1, k / 0.16))); origem.copy(pos);
+    } else { // sai com a velocidade que tinha e faz um arco só até a água
+      const x0 = (k - SOLTA) / (1 - SOLTA), g_ = (q) => q - 0.07 * (1 - Math.exp(-q / 0.07)), x = g_(x0) / g_(1), v = 1 - (1 - x) ** 1.75, D = origem.distanceTo(alvo), w = 1 - v;
+      antesIsca.lerpVectors(origem, alvo, 0.30).setY(origem.y + 1.6 + D * 0.10);
+      pos.copy(origem).multiplyScalar(w * w * w).addScaledVector(antesIsca, 3 * w * w * v);
+      antesIsca.lerpVectors(alvo, origem, 0.20).setY(alvo.y + 2.2 + D * 0.18); pos.addScaledVector(antesIsca, 3 * w * v * v).addScaledVector(alvo, v * v * v);
     }
     if (k >= 1) {
       som.agua(); vibrar('agua'); fx.respingo(alvo, 12, 0.7); fx.onda(alvo, 1.1); boiaY = 0; boiaV = -1.6;
@@ -1338,14 +1344,15 @@ function passo(dt) {
   if (!provando) {
     const virado = fase === 'mirando' ? marca.position : ['arremesso', 'espera', 'fisgada', 'briga'].includes(fase) ? alvo : null;
     const b = pescador.raiz.position;
-    const quer = olhando ? mundo.rancho.frente : naCapa ? -0.35 : virado ? Math.atan2(-(virado.z - b.z), virado.x - b.x) : fase === 'puxando' || fase === 'resultado' ? poseGiro : rota.length ? praOnde : Math.atan2(-praAgua.z, praAgua.x);
+    const quer = vendo ? giroVer : olhando ? mundo.rancho.frente : naCapa ? -0.35 : virado ? Math.atan2(-(virado.z - b.z), virado.x - b.x) : fase === 'puxando' || fase === 'resultado' ? poseGiro : rota.length ? praOnde : Math.atan2(-praAgua.z, praAgua.x);
     const atual = pescador.raiz.rotation.y;
-    pescador.raiz.rotation.y = atual + Math.atan2(Math.sin(quer - atual), Math.cos(quer - atual)) * (1 - Math.exp(-dt * (fase === 'puxando' ? 3 : rota.length ? 9 : 6)));
+    pescador.raiz.rotation.y = atual + Math.atan2(Math.sin(quer - atual), Math.cos(quer - atual)) * (1 - Math.exp(-dt * (fase === 'puxando' ? 3 : vendo ? 14 : rota.length ? 9 : 6)));
     rumoDele = pescador.raiz.rotation.y;
   }
   // vara e corpo nunca mudam de pose de uma vez
   balancoS += (balanco - balancoS) * (1 - Math.exp(-dt * 14)); curvaS += (curva - curvaS) * (1 - Math.exp(-dt * 9));
   vergar(Math.min(dt, 0.034), fase === 'arremesso' ? Math.min(1, tf / tempoVoo()) : null);
+  pescador.luta(fase === 'briga' && br ? { segurando, tensao, puxada, forca: peixe.forca, tam: Math.min(1, Math.max(0, (tam() - 0.4) / 1.5)) } : null);
   pescador.animar(tempo, balancoS, curvaS, pos);
   const fisgado = !!peixe3d?.grupo.visible && (fase === 'briga' || fase === 'puxando' || fase === 'resultado');
   tralha.isca(naCapa || fase === 'livre' || fase === 'mirando' ? estado.isca : iscaUsada);
@@ -1398,6 +1405,8 @@ function passo(dt) {
     const [x_, z_] = VISTA_CAPA[estado.regiao] || VISTA_CAPA.outra;
     olharAlvo.set(pe.x + 0.95, 1.98, pe.z); camAlvo.set(olharAlvo.x + (x_ - 0.95) * 1.133, 1.549, olharAlvo.z + z_ * 1.133);
   } else if (!perto) conterVista(olharAlvo, camAlvo.y);
+  if (vendo && (fase !== 'livre' || rota.length || provando || ui.aberta() || tempo > verAte)) vendo = false;
+  if (vendo) { const d_ = 4.5 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))); olharAlvo.set(pe.x, chaoY + 0.95, pe.z); camAlvo.set(pe.x, chaoY + 0.95 + d_ * 0.16, pe.z + d_); }
   if (!perto && (naAcao || fase === 'espera')) caberOsDois(olharAlvo, camAlvo, fase === 'briga' ? pos : alvo);
   if (naVaranda() && !naCapa && !provando && fase === 'livre') mundo.rancho.vista(camera.aspect, camera.fov, camAlvo, olharAlvo);
   // acelera e freia, em vez de arrancar; com o dedo na tela, responde na hora
@@ -1430,7 +1439,7 @@ function passo(dt) {
   tremor = Math.max(0, tremor - dt * 0.7);
   camera.position.x += Math.sin(tempo * 61) * tremor * 0.5; camera.position.y += Math.sin(tempo * 47) * tremor * 0.3;
   camera.updateMatrixWorld(); vistaPe.set(pe.x, chaoY + 0.9, pe.z).applyMatrix4(camera.matrixWorldInverse);
-  pertoS += ((naCapa || provando || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS) * (1 - Math.exp(-dt * (entrada ? 10 : 4))); // na entrada, o recorte da folhagem (caro) sai antes de a câmera acelerar
+  pertoS += ((naCapa || provando || vendo || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS) * (1 - Math.exp(-dt * (entrada ? 10 : 4))); // na entrada, o recorte da folhagem (caro) sai antes de a câmera acelerar
   furo.value.set(vistaPe.x, vistaPe.y, vistaPe.z, pertoS); // de perto, nada fica na frente dele
   if ((tempo * 6 | 0) !== ((tempo - dt) * 6 | 0)) {
     mundo.vista(pertoS > 0.02 || naCapa); pescador.coberto(pertoS < 0.02 && !naCapa && !emCima && mundo.tapado(camera.position, { x: pe.x, y: chaoY + 1.1, z: pe.z }));
@@ -1562,7 +1571,8 @@ renderer.setAnimationLoop(() => {
   ultimoDesenho = agora; pintar(tomAgora);
   renderer.shadowMap.needsUpdate = ++quadro % 2 === 0;
   if (compilando) { quadroAntes = agora; return; }
-  if (!window.__semDesenho && !preparando) renderer.render(cena, camera); // enquanto prepara, a tela de carregar fica com a máquina só para ela
+  if (!window.__semDesenho && !preparando && provando) palco.desenhar(renderer, pescador, abaProva, dtS);
+  else if (!window.__semDesenho && !preparando) renderer.render(cena, camera); // enquanto prepara, a tela de carregar fica com a máquina só para ela
   if (++desenhados === 3) { preparando = true; setTimeout(abrir, 12000); prepararTudo().catch((e) => anotar('preparo falhou:', String(e))).then(() => { preparando = false; aquecendo = 1; }); } // nunca fica preso no carregamento
   // só abre depois de alguns quadros seguidos sem engasgo: a subida da água não trava
   if (aquecendo) { firmes = agora - quadroAntes < 34 ? firmes + 1 : 0; if (firmes >= 8 || ++aquecendo > 70) abrir(); }

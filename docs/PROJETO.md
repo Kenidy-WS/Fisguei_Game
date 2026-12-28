@@ -62,7 +62,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Loja vende, "Itens" usa o que já é seu.** Loja em vitrine: Varas, Equipamentos, Iscas, Vestuário. Meus itens: Equipamentos, Vara, Vestuário, Pessoa. Viveiro tem tela e botão próprios.
 - **Roupa é um conjunto de cor fixa: outra cor é outra roupa** (decisão dele, 25/12). Trocam de cor só as peças lisas: chapéu, pintura da vara e boia. Pele, cabelo e cor do cabelo são livres.
 - **Acessórios se combinam por lugar:** rosto, olhos, pescoço e costas (`LUGAR` em `roupas.js`). Tocar de novo tira. O polarizado conta como óculos. Toda marca de "Em uso" sai de `usando()`.
-- **Pescadora:** corpo e rosto próprios, remodelados das mesmas peças (`feminina` em `pescador.js`), com cabelo longo ao escolher. Toda roupa serve nos dois.
+- **Pescadora:** rosto próprio e corpo remodelado da mesma malha (`pescador-ela.js`), com cabelo longo ao escolher. Toda roupa serve nos dois.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre em Itens > Pessoa.
 - **Peixes em mais de uma região** (`tambem` em `peixes.js`): dourado, pintado, piraputanga e pacu também vivem no Jauru; cachara e pacu, também no Pantanal. Contam no álbum da região de origem.
 - **5 iscas** e molduras. **Armazém** no mapa: oferta do dia e isca da região; o botão Loja continua.

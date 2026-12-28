@@ -8,7 +8,7 @@ Atualizado em 28/12/2026. Última versão enviada: 0.27.0.
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
-**28/12 (tarde):** ramo `nuvem` juntado; telas abrem prontas e suaves; setas no ranking; telas de nome, atualização obrigatória, manutenção e termos feitas (`telas-avisos.js`). Falta: juntar o `visual` quando terminar, subir a versão e enviar. Antes da loja: trocar o endereço do botão "Atualizar" pelo do app (`FisgueiApp.swift`, caso `atualizar`).
+**28/12 (tarde):** ramo `nuvem` juntado; telas abrem prontas e suaves; setas no ranking; telas de nome, atualização obrigatória, manutenção e termos feitas (`telas-avisos.js`). **O `visual` terminou:** juntar, subir a versão e enviar (recado na seção 9 de `NUVEM.md`). Antes da loja: trocar o endereço do botão "Atualizar" pelo do app (`FisgueiApp.swift`, caso `atualizar`).
 
 **28/12:** beta externo no ar. No `main`, sem envio ainda: briga presa ao mapa, sem faixa no fim, corrida por porte e caminhada mais lenta. Também feitos: aviso de vibração, três artificiais na água e venda por tipo na loja. **Antes de enviar:** juntar o ramo `nuvem` (estoque das artificiais, revisão das moedas, nomes e avisos; `NUVEM.md` §9) e o Visual. Faltam as telas de nome, atualização obrigatória e manutenção (`NUVEM.md` §14).
 
@@ -23,9 +23,9 @@ Versões anteriores: `historico/VERSOES.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | pronto; espera o `visual` |
+| Jogo | `main` | juntar o `visual`, que terminou |
 | Nuvem | `nuvem` | juntado ao `main` |
-| Visual | `visual` | tudo no `main` (revisão gráfica de 27/12); sem entrega pendente |
+| Visual | `visual` | pronto para juntar: pescador e pescadora novos, fim dos mapas, iscas e cena de Meus itens |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
 
@@ -37,13 +37,13 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.26.0. Os ramo
 |---|---|
 | Partida, câmera, gestos | `main.js`, `isca.js`, `briga.js` |
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
-| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `acessorios.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
+| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `pescador-ossos.js`, `pescador-ela.js`, `pescador-tecido.js`, `palco.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `molduras.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-torneio.js`, `telas-torneio.js`, `nuvem-nome.js`, `nuvem-avisos.js`, `nuvem-repetidos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
 ## Modelos e artes
-- **Pescador:** `arte/pescador.py` grava `web/src/modelos/pescador.bin`. Cabelos, chapéus e estampas ficam em `pescador.js`.
+- **Pescador:** escultura em `arte/pescador-novo/`, gravada em `web/src/modelos/`. Cores e estampas em `pescador-tecido.js`. **Iscas:** `arte/iscas/`. **Quarto de Meus itens:** `arte/meus-itens/`.
 - **Peixes:** `peixe3d.js`. Cada espécie aponta para um formato (`FORMAS`, `DE`).
 - **Marca e ícone aprovados:** em uso em `web/src/logo.svg` e `App/Assets.xcassets/AppIcon.appiconset/icone.png`. Logo em PNG e ícone em vetor em `arte/marca/final/`. O desenho sai de `fina.py` e `icone_final.py`, com a base em `letras.py`, `nova.py` e `icones2.py`.
 - **Carregamento e início:** `arte/telas/`. **Fala e bilhete:** `arte/avisos/`. **Tela do mapa:** `arte/mapa/gerar.py`.

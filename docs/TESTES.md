@@ -14,6 +14,17 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 - [ ] Iscas > Artificial: balão com Stick, Popper e Sapinho; "Ver detalhes"; ritmo de cada uma; ficha do peixe.
 - [ ] Ajustes > Som e vibração: vibra ao ligar e mostra a dica.
 
+## Entrega do Chat Visual (28/12)
+- [ ] Fluidez com o pescador novo: andar, brigar com peixe grande e viajar entre mapas. Se engasgar, dizer onde.
+- [ ] Arremesso, briga, sentado na cadeirinha, atrás de árvore (silhueta) e à noite (lanterna no cinto).
+- [ ] Tocar e arrastar no pescador para vê-lo de perto; andar e lançar continuam iguais.
+- [ ] Meus itens: abre sem engasgar, câmera muda com a aba, girar com o dedo; trocar para a pescadora.
+- [ ] Loja > Pinturas e Vestuário: a mesma cena, com a vara na mão nas pinturas.
+- [ ] Foto da captura com o pescador novo.
+- [ ] Iscas novas na barra, na loja e na ficha do peixe.
+- [ ] Capturar perto do limite do mapa: rio e mata seguem até os morros, sem linha reta.
+- [ ] Calor em 15 minutos.
+
 ## 0. Revisão gráfica e fluidez (ramo `visual`, 27/12): testar primeiro
 1. Tocar na placa "Pescar", com o jogo recém-aberto: engasgou? A música começa logo?
 2. Andar bastante e viajar entre mapas: engasgou?

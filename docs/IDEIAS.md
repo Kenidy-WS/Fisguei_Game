@@ -9,17 +9,10 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 28/12 | Testar o Tripo (conta grátis) com o personagem, só para análise, sem pôr no jogo; se for bom e o consumo razoável, ele assina | em avaliação, só o pescador, fora do jogo; sobram 30 dos 200 créditos. A 1ª versão ele achou péssima ("pequeno, parece uma criança"): quer adulto e com mais detalhes. Versão detalhada (H3.5, geometria e textura altas, 65 créditos; `model_id` 01a2bd61-7ae7-7bad-904b-5efdd4b8da8b): muito mais rica, mas atarracada. H3.5 só exporta em plano pago; o H2.5 (grátis) saiu manchado. Modelos da conta grátis não podem entrar no jogo. Falta provar: esqueleto com a vara, roupas e versão feminina |
-| 28/12 | Pescador mais detalhado por código: prova em `arte/pescador-novo/`, fora do jogo. Tripo em pausa. | aprovado (28/12); falta enxugar e juntar |
-| 28/12 | Pescador com mais movimento: na briga ele acompanha a vara, puxa para trás quando ela enverga, e a mão gira junto com a manivela. Mais interação com a cena | movimento aprovado em 28/12 (vídeo); a força acompanha o peixe; entra com o pescador novo |
-| 28/12 | Tudo que se veste (roupas, chapéus, cabelos, acessórios) e a pescadora no padrão novo de qualidade e silhueta, antes de liberar | onda 4 do pescador novo: roupas, barbas, cabelos, pele, lenço, chapéus e acessórios aprovados em 28/12; rosto da pescadora aprovado (boca 1; a 3 fica como segundo rosto, a oferecer na personalização); copa alta (palha, pantaneiro, arraial) aprovada |
 | 28/12 | Prioridade é a fluidez ao jogar, sem perder qualidade; tamanho do download pesa menos | vale para o pescador novo: medir no iPhone antes do `main` |
-| 28/12 | Pele padrão de quem começa: Canela (`#d99a68`), em `ROUPA_PADRAO`; quem já joga mantém a sua (aprovado por ele) | na entrada do pescador novo |
-| 28/12 | Chat Visual, depois do pescador: 1º o fim dos mapas (recado do Chat Jogo no `NUVEM.md` do `main`), 2º refazer todos os ícones das iscas, que ele achou feios e fora do padrão (tela de iscas, com os modelos novos) | 1º aprovado e aplicado no ramo; 2º aprovado (tom 1, macio) e aplicado no ramo, com a barra colorida (`arte/iscas/`) |
-| 28/12 | Cena de "Meus itens" (trocar roupa): tem pouco detalhe; caprichar no cenário e aproximar a câmera do personagem para mostrar os detalhes da roupa. Visto na foto dele: o poste tapa parte do braço e o chapéu mostra duas cores laranja iguais | Chat Visual: protótipo pronto com duas cenas (quarto do rancho e varanda), aguardando a escolha dele (`arte/meus-itens/`); a cor repetida o Chat Jogo já tirou; miniaturas com o personagem novo, braços caídos e sem a vara (a pose o Chat Jogo já pôs no `main`) |
-| 28/12 | Barba e lenço passam a ser o visual padrão; a loja vende estilos de barba e outros lenços; quem comprou barba, bigode ou lenço ganha um estilo novo no lugar (aprovado por ele) | na entrada do pescador novo; loja com o Chat Jogo |
-| 28/12 | Olhar o pescador de perto no mapa, virar de frente e girar com o dedo, sem brigar com andar e arremessar | pronto na cópia de teste; entra com o pescador novo |
-| 28/12 | Linha do arremesso do pescador novo indo para trás do ombro, num arco só | pronto na cópia de teste |
+| 28/12 | Entrega do Chat Visual: pescador e pescadora novos, fim dos mapas, iscas novas e quarto de Meus itens | aplicado no ramo `visual`; juntar e validar no iPhone |
+| 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |
+| 28/12 | Barba e lenço são o visual padrão; a loja vende estilos de barba (curta, cavanhaque) e outros lenços; quem comprou barba, bigode ou lenço ganha um estilo novo no lugar (aprovado por ele) | visual pronto; falta a loja, com o Chat Jogo. O bigode já funciona |
 | 28/12 | Aceno e comemoração com o punho: **retirados por enquanto** a pedido dele | ideia futura; código em `arte/pescador-novo/gestos-guardados.js` |
 | 28/12 | Telas (loja, itens, menu, perfil) abrindo de uma vez, com atraso, e itens piscando | feito no `main`: fotos prontas antes, entrada e saída suaves; validar no iPhone |
 | 28/12 | Ranking do torneio: setas de subiu e caiu, sem lista grande demais | feito no `main`: 3 na aba Semana, até 20 na classificação; validar no iPhone |
@@ -30,7 +23,6 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Isca artificial de superfície, visível sendo recolhida | protótipo: https://claude.ai/artifact/5pPvq1bv5ZSebSiupzGuJg (A stick, B popper, C sapinho); visual aprovado; três tipos no jogo (stick, popper, sapinho) |
 | 28/12 | Cada predador prefere uma das três iscas; tela de escolha sem poluir | feito no `main` (balão A, com "Ver detalhes" nos cartões B); validar no iPhone |
 | 28/12 | Outros tipos de artificial (meia-água, jig, colher, hélice) | ideia para depois |
-| 28/12 | Fim dos mapas mais bonito, sem o jogador ver a borda | aprovado; aplicado em `mundo.js` no ramo `visual`, falta o Chat Jogo juntar e validar no iPhone |
 | 28/12 | Vibração: aviso em Ajustes para ligar no iPhone | feito no `main` (dica fixa, opção A), vai na próxima versão |
 | 28/12 | Nomes iguais (inclina a proibir) e trocar de nome custando moedas | telas feitas no `main`; validar no iPhone |
 | 28/12 | Atualização obrigatória e aviso de manutenção em X minutos | telas feitas no `main`; validar no iPhone |

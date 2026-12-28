@@ -42,7 +42,7 @@ export function usando(roupa, cat, v) {
   const l = acessoriosDe(roupa), pol = !!roupa.polarizado && !l.includes('oculos');
   return v === 'nenhum' ? !l.length && !pol : v === 'polarizado' ? pol : l.includes(v);
 }
-export const ROUPA_PADRAO = { corpo: 'ele', pele: '#ffcfa8', cabelo: 'curto', corCabelo: '#3d2417', chapeu: 'bone', corChapeu: 'propria', ...pecasDe('original'), acessorio: 'nenhum', vara: 'original', boia: '#e8473f' };
+export const ROUPA_PADRAO = { corpo: 'ele', pele: '#d99a68', cabelo: 'curto', corCabelo: '#3d2417', chapeu: 'bone', corChapeu: 'propria', ...pecasDe('original'), acessorio: 'nenhum', vara: 'original', boia: '#e8473f' };
 export const chaveItem = (cat, valor) => `${cat}:${valor}`;
 export const precoDe = (cat, valor) => CATEGORIAS.find((c) => c[0] === cat)[2].find((i) => i[0] === valor)?.[2] ?? 0;
 /** É do jogador? Quem comprou as peças soltas antes da 0.21.0 fica com a roupa inteira. */

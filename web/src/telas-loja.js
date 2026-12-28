@@ -150,7 +150,7 @@ export function telasDaLoja(kit, telas) {
   /** Meia tela, com o boneco em cima para experimentar. */
   function provador(modo, cat, escolhido = null) {
     const loja_ = modo === 'loja', naVara = cat === 'vara' || cat === 'boia', partes = [];
-    janela.classList.remove('palco'); janela.classList.add('baixa'); acoes.provador(true, naVara && cat === 'vara'); folha.dataset.prova = '1';
+    janela.classList.remove('palco'); janela.classList.add('baixa'); acoes.provador(true, naVara && cat === 'vara', cat); folha.dataset.prova = '1';
     const volta = (e) => provador(modo, cat, e), toque = (i) => { if (!loja_) { usar(i.cat || cat, i[0]); return volta(null); } volta([cat, i]); };
     if (loja_) {
       if (naVara) { abaVaras = cat; partes.push(comVolta(() => loja()), saldo(), abasDeVaras()); } else { naLoja = cat; partes.push(comVolta(() => loja()), saldo(), abas(SUB, cat, (q) => provador(modo, q))); }

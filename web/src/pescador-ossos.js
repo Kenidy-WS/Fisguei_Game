@@ -1,5 +1,5 @@
 // Pescador com ossos. Frente +Z, Y para cima, direita dele = -X.
-import * as THREE from 'three';import {tronco,braco,remodela,MAO_ELA} from './ela.js';
+import * as THREE from 'three';import {tronco,braco,remodela,MAO_ELA} from './pescador-ela.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),lim=THREE.MathUtils.clamp;
 const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),m1=new THREE.Matrix4(),m2=new THREE.Matrix4();
 /** bytes: malha com ossos. mat: material pronto. Tudo é calculado no espaço do próprio boneco, então a escala e o giro de fora não importam. */

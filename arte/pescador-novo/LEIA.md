@@ -33,4 +33,9 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - Conferido no Jauru: parada, andando e na briga (dourado de 9 kg, de 16 a -21 graus, igual a ele). Não conferido com ela: sentada, noite, iPhone.
 - Copa de palha, pantaneiro e arraial mais alta, a pedido dele.
 
-Falta: silhueta atrás das árvores, lanterna da noite, enxugar o peso, medir no iPhone.
+## No jogo (28/12, aplicado no ramo `visual`)
+- `integra.py` levou tudo para `web/src/`: `pescador.js` (chamadas do jogo, movimento, cadeirinha, silhueta e lanterna), `pescador-ossos.js`, `pescador-ela.js`, `pescador-tecido.js` e os `.bin` de `modelos/`. A partir daqui o código vale em `web/src/`; esta pasta guarda a escultura.
+- O pescador antigo saiu (`acessorios.js`, `modelos/pescador.bin`); está no histórico do Git.
+- Texturas em WebP. `jogo.js`: 6,25 MB. Por quadro no Jauru, no computador: cerca de 5% a mais, com 41 chamadas de desenho a menos.
+- Conferido: mapa, briga, captura, foto, sentado, noite, silhueta, abas de Meus itens e pinturas da loja. Falta o iPhone.
+- `acessorio:bigode` troca o estilo da barba; `acessorio:barba` mostra a cheia. Os estilos à venda (curta, cavanhaque) e os lenços ainda precisam da loja.
