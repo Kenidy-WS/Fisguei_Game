@@ -27,7 +27,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Isca artificial de superfície, visível sendo recolhida | protótipo: https://claude.ai/artifact/5pPvq1bv5ZSebSiupzGuJg (A stick, B popper, C sapinho); visual aprovado; três tipos no jogo (stick, popper, sapinho) |
 | 28/12 | Cada predador prefere uma das três iscas; tela de escolha sem poluir | feito no `main` (balão A, com "Ver detalhes" nos cartões B); validar no iPhone |
 | 28/12 | Outros tipos de artificial (meia-água, jig, colher, hélice) | ideia para depois |
-| 28/12 | Fim dos mapas mais bonito, sem o jogador ver a borda | recado ao Chat Visual (protótipo antes) |
+| 28/12 | Fim dos mapas mais bonito, sem o jogador ver a borda | Chat Visual: protótipo pronto nos cinco mapas, aguardando aprovação (`arte/fim-dos-mapas/`) |
 | 28/12 | Vibração: aviso em Ajustes para ligar no iPhone | feito no `main` (dica fixa, opção A), vai na próxima versão |
 | 28/12 | Nomes iguais (inclina a proibir) e trocar de nome custando moedas | decidido: nomes únicos e troca por 3.000 moedas; Chat Nuvem (`NUVEM.md`, 14) |
 | 28/12 | Atualização obrigatória e aviso de manutenção em X minutos | pedir ao Chat Nuvem |
