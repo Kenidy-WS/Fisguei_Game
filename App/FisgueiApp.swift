@@ -187,6 +187,10 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScr
             if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
         case "avisos":
             Avisos.marcar(corpo["lista"] as? [[String: Any]] ?? [])
+        case "atualizar":
+            // versão velha demais: no teste, leva ao TestFlight; na loja, à App Store
+            let teste = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+            if let url = URL(string: teste ? "itms-beta://" : "itms-apps://apps.apple.com") { UIApplication.shared.open(url) }
         case "copiar":
             UIPasteboard.general.string = corpo["dados"] as? String
         case "salvar":

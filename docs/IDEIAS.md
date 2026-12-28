@@ -20,15 +20,15 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Outros tipos de artificial (meia-água, jig, colher, hélice) | ideia para depois |
 | 28/12 | Fim dos mapas mais bonito, sem o jogador ver a borda | recado ao Chat Visual (protótipo antes) |
 | 28/12 | Vibração: aviso em Ajustes para ligar no iPhone | feito no `main` (dica fixa, opção A), vai na próxima versão |
-| 28/12 | Nomes iguais (inclina a proibir) e trocar de nome custando moedas | servidor no ar, cliente no ramo `nuvem`; faltam as telas (`NUVEM.md` §14) |
-| 28/12 | Atualização obrigatória e aviso de manutenção em X minutos | servidor no ar, cliente no ramo `nuvem`; faltam as telas (`NUVEM.md` §14) |
+| 28/12 | Nomes iguais (inclina a proibir) e trocar de nome custando moedas | telas feitas no `main`; validar no iPhone |
+| 28/12 | Atualização obrigatória e aviso de manutenção em X minutos | telas feitas no `main`; validar no iPhone |
 | 28/12 | Juntar tudo (com o Visual) numa versão nova para o beta externo | depois das ondas |
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
 | 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
 | 27/12 | Luz e cor dos mapas, árvores em camadas, jogo mais leve, entrada pela placa e caminhada sem engasgo | enviado ao TestFlight (0.27.0); falta validar no iPhone |
 | 27/12 | Compras dentro do jogo, com validação no servidor | a desenvolver; `ROADMAP.md`, seção 8 |
-| 26/12 | Tela de termos dentro do jogo, com o mesmo texto de `site/` | a fazer |
+| 26/12 | Tela de termos dentro do jogo, com o mesmo texto de `site/` | feito no `main` (termos e privacidade abrem no jogo); validar no iPhone |
 | 26/12 | Barco para pescar embarcado | adiado por ele |
 | 25/12 | Som de moeda melhor | recusou as amostras; só entra com aprovação |
 | 25/12 | Liberar itens por presente | falta provar um |

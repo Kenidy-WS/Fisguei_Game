@@ -2,8 +2,6 @@
 // O e-mail serve a três lugares, com o mesmo formulário: entrar, entrar de novo (sessão vencida) e vincular. Ver "caminhos".
 // Sem nuvem ligada, nada disto aparece e o jogo abre direto na capa.
 import { telasDePresentes } from './telas-presentes.js';
-import { nomeVetado } from './palavrao.js';
-import { abrirSite } from './sistema.js';
 
 const LOGO = {
   apple: `<svg width="20" height="24" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.700 268.700c-.2-36.700 16.400-64.400 50-84.800-18.800-26.900-47.200-41.700-84.700-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z"/></svg>`,
@@ -114,7 +112,13 @@ export function telasDaConta(kit, telas) {
   function pedirNome() {
     const i = campo('Nome ou apelido', { placeholder: 'Nome ou apelido', maxlength: 16, autocomplete: 'nickname', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' }), e = aviso(), b = el('button', 'principal', 'Começar'); i.oninput = () => e.dizer('');
     capa().replaceChildren();
-    const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Como quer ser chamado?', null, quem, e.p, b, el('p', 'detalhe centro', 'Você pode mudar isso depois, no perfil.')).onsubmit = (ev) => { ev.preventDefault(); const n = i.value.trim(); if (!n) { som.toque(); return e.dizer('Digite um nome ou apelido.'); } if (nomeVetado(n)) { som.toque(); return e.dizer('Escolha outro nome.'); } estado.nome = n; acoes.mudou(); pescar(); };
+    const quem = el('div', 'quemEntra'); quem.append(telas.quadroDele(), i); folhaConta('Como quer ser chamado?', null, quem, e.p, b, el('p', 'detalhe centro', 'Você pode mudar isso depois, no perfil.')).onsubmit = async (ev) => {
+      ev.preventDefault(); if (b.disabled) return; const n = i.value.trim(); b.disabled = true; i.blur();
+      const erro = await telas.gravarNome(n); b.disabled = false;
+      // com conta e sem internet, o jogo não trava na entrada: o nome é registrado quando a conexão voltar
+      if (erro && !erro.startsWith('É preciso internet')) { som.toque(); return e.dizer(erro); }
+      if (erro) { estado.nome = n; acoes.mudou(); } pescar();
+    };
     if (!nuvem.precisaEntrar()) return focar(i);
     // quem já joga em outro aparelho entra direto; o teclado só abre quando tocar no campo
     const ja = botao('secundario', 'Já tenho uma conta', () => entrada()); ja.type = 'button'; abertura().querySelector('.folhaConta .corpo').append(ja);
@@ -134,7 +138,7 @@ export function telasDaConta(kit, telas) {
       };
       c.append(b);
     }
-    const docs = el('p', 'detalhe centro'), link = (t_, p) => { const a = el('button', 'textual', t_); a.onclick = () => abrirSite(p); return a; };
+    const docs = el('p', 'detalhe centro'), link = (t_, p) => { const a = el('button', 'textual', t_); a.onclick = () => { som.toque(); telas.documento(p, () => convidar(recado, titulo)); }; return a; };
     docs.append(link('Privacidade', 'privacidade'), ' · ', link('Termos de uso', 'termos'));
     c.append(depois, docs); abrir(titulo, c);
   }
@@ -183,7 +187,7 @@ export function telasDaConta(kit, telas) {
   // ----- Conta > Privacidade e dados -----
   function privacidade() {
     const docs = el('div', 'cartela');
-    docs.append(porta('ajuda', 'Política de privacidade', 'Abre no navegador', () => abrirSite('privacidade')), porta('missoes', 'Termos de uso', 'Abre no navegador', () => abrirSite('termos')));
+    docs.append(porta('ajuda', 'Política de privacidade', '', () => telas.documento('privacidade', () => privacidade())), porta('missoes', 'Termos de uso', '', () => telas.documento('termos', () => privacidade())));
     abrir('Privacidade e dados', comVolta(() => conta()), docs, botao('secundario perigo', 'Excluir conta', () => excluir()));
   }
   /** Fica no fim de Privacidade e dados (a Apple exige no app). Pede a palavra, a confirmação do dono do iPhone e um código no e-mail da conta, contra toque sem querer ou celular emprestado. */

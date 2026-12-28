@@ -8,6 +8,7 @@ import { telasDaLoja } from './telas-loja.js';
 import { telasDoDiario } from './telas-diario.js';
 import { telaDaCaptura } from './telas-captura.js';
 import { telasDaConta } from './telas-conta.js';
+import { telasDeAvisos } from './telas-avisos.js';
 import { telasDosAmigos } from './telas-amigos.js';
 import { telasDoTorneio } from './telas-torneio.js';
 import { som, vibrar, copiar } from './sistema.js';
@@ -351,7 +352,7 @@ export function criarUI(estado, acoes) {
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
     while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } break; }
   }, 450);
-  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas)); telas.regioes = abrirRegioes;
+  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas)); telas.regioes = abrirRegioes;
   telas.fotosDasTelas = () => [() => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
     ...PEIXES.filter((p) => p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)).map((p) => () => acoes.fotoPeixe(p, { silhueta: !estado.album[p.id], dourado: estado.album[p.id]?.dourado })),
     ...VARAS.map((v, i) => () => acoes.fotoVara(i, v.colecao ? 'original' : estado.roupa.vara)), ...telas.fotosDaLoja()]; telas.convite = convite;
@@ -549,7 +550,7 @@ export function criarUI(estado, acoes) {
     truque(l) { dizer({ txt: { salta: 'O peixe saltou: solte o botão', trava: 'O peixe travou no fundo: dê toques rápidos no botão', enrosca: 'Ele foi para a galhada: segure e arraste o botão para o lado da seta' }[l.tipo], ic: { salta: 'solta', trava: 'dedo', enrosca: 'arrasta' }[l.tipo], dura: 3, ja: true }); },
     /** Andamento de verdade do carregamento, de 0 a 1. */
 carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a tela é pronto()
-    convite, contaMudou() { telas.contaMudou(); telas.pintarAmigos(); marcarDiario(); },
+    convite, contaMudou() { telas.contaMudou(); telas.pintarAmigos(); telas.conferirAvisos(); marcarDiario(); },
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() {
       const a = $('#abertura'), arte = a.querySelector('.arte'); if (!a.classList.contains('carregando') || a.dataset.vai) return; a.dataset.vai = 1;

@@ -3,6 +3,9 @@
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
 ## Próxima versão (28/12)
+- [ ] Perfil: trocar o nome (confirma 3.000 moedas), nome já usado e sem internet.
+- [ ] Privacidade e dados: termos e política abrem dentro do jogo, sem internet.
+- [ ] Manutenção e atualização obrigatória: só depois de ligar no painel (`NUVEM.md` §14); conferir o botão "Atualizar".
 - [ ] Abrir e fechar Loja, Itens, Álbum, Diário e Perfil: entrada suave, sem pulo, e figuras já prontas (esperar uns 20 s parado depois de abrir o jogo).
 - [ ] Torneio: seta de subiu ou caiu quando a posição mudar desde a última vez que você olhou.
 - [ ] Pescar no fim de cada mapa: o peixe não sai e não há faixa translúcida.
