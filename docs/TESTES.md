@@ -63,3 +63,4 @@ Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daq
 2. Abrir e fechar Loja, Diário, Itens e Álbum: conferir se o engasgo diminuiu.
 3. Torneio: o mapa da semana igual nas duas contas; conta abaixo do nível 4 vê o torneio bloqueado; seu destaque dentro do cartão.
 - [ ] Artificial: stick, popper e sapinho aparecem na água, nadam ao segurar, soltam bolhas; fluidez e aquecimento.
+- [ ] Loja: comprar popper, sapinho e stick; estoque antigo aparece como popper; arrebentar a linha perde só a isca em uso.

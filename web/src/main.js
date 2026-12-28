@@ -32,7 +32,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
-import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito, modeloDe, MODELOS } from './regras.js';
+import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito, modeloDe, MODELOS, estoque } from './regras.js';
 
 const estado = carregar();
 somLigado(estado.som);
@@ -650,7 +650,7 @@ function arrebentar() {
   let msg = zona === 'fundo' ? 'No fundo a linha não perdoa. Solte assim que o botão ficar vermelho.' : 'Solte assim que o botão ficar vermelho.';
   if (iscaUsada === 'artificial') {
     if (Math.random() < efeito(estado, 'caixa')) msg = 'A caixa de iscas salvou a sua artificial. ' + msg;
-    else { estado.iscas.artificial = Math.max(0, estado.iscas.artificial - 1); if (!estado.iscas.artificial) estado.isca = 'minhoca'; msg = 'A artificial foi junto. ' + msg; }
+    else { estado.iscas[modeloUsado] = Math.max(0, estoque(estado, 'artificial', modeloUsado) - 1); if (!estoque(estado, 'artificial')) estado.isca = 'minhoca'; msg = `O ${MODELOS[modeloUsado].nome} foi junto. ` + msg; }
   }
   falhar(msg, 'A linha arrebentou');
 }

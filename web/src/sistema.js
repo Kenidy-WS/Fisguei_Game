@@ -1,3 +1,4 @@
+import { migrarIscas } from './regras.js';
 // Ponte com o iPhone, salvamento e sons (sintetizados, sem arquivos).
 import { anotar } from './registro.js';
 import { trilha, prepararTrilha } from './trilha.js';
@@ -21,13 +22,13 @@ export function vibracaoLigada(v) { comVibracao = v; }
 export function vibrar(forca = 'leve', intensidade = 1) { if (comVibracao) nativo()?.postMessage({ tipo: 'vibrar', forca, intensidade }); }
 
 const CHAVE = 'fisguei-v1';
-const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', modelo: 'popper', iscas: { massa: 0, fruta: 0, artificial: 0, especial: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', molduraFoto: 'retrato', titulo: '', minimapa: true, temaFesta: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
+const PADRAO = { nivel: 1, xp: 0, moedas: 0, album: {}, vara: 0, varas: [0], isca: 'minhoca', modelo: 'popper', iscas: { massa: 0, fruta: 0, especial: 0, stick: 0, popper: 0, sapo: 0 }, som: true, missoes: null, total: 0, regiao: 'lago', premios: [], dicas: {}, luz: 'auto', volEfeitos: 0.5, volAmbiente: 0.5, volMusica: 0.5, mesa: 2, assistida: false, licao: 0, achados: {}, vibracao: true, fugas: 0, conta: { desde: null, ultimoDia: null, dias: 0, lances: 0, perfeitos: 0, fugiram: 0, moedas: 0 }, nome: '', roupa: {}, guardaRoupa: [], tralha: {}, medalhas: {}, viveiro: { peixes: [], vagas: 3, dia: null }, moldura: 'madeira', molduraFoto: 'retrato', titulo: '', minimapa: true, temaFesta: true, avisos: { ligado: false, convidado: false, brinde: true, peixe: true, torneio: true, festa: true }, semanal: null, carimbos: null, torneio: null, brinde: null, evento: null, relogio: 0, recomeco: 0 };
 export const novoEstado = () => structuredClone(PADRAO);
 
 export function carregar() {
   let bruto = window.fisgueiSalvo;
   if (!bruto) try { bruto = localStorage.getItem(CHAVE); } catch {}
-  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; if (lido.mesa !== 2) { delete lido.volEfeitos; delete lido.volAmbiente; delete lido.mesa; } lido.volMusica ??= lido.volAmbiente ?? 0.5; return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, avisos: { ...p.avisos, ...lido.avisos }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
+  try { const p = structuredClone(PADRAO), lido = JSON.parse(bruto || '{}'); if (lido.total && lido.licao === undefined) lido.licao = 9; delete lido.modo; if (lido.mesa !== 2) { delete lido.volEfeitos; delete lido.volAmbiente; delete lido.mesa; } lido.volMusica ??= lido.volAmbiente ?? 0.5; migrarIscas(lido.iscas); return { ...p, ...lido, conta: { ...p.conta, ...lido.conta }, iscas: { ...p.iscas, ...lido.iscas }, avisos: { ...p.avisos, ...lido.avisos }, viveiro: { ...p.viveiro, ...lido.viveiro } }; } catch { return structuredClone(PADRAO); }
 }
 let avisarNuvem = () => {}, trocando = false;
 export const aoSalvar = (fn) => { avisarNuvem = fn; };

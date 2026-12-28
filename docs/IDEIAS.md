@@ -47,4 +47,4 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 - Opção de 30 quadros por segundo, para economizar bateria, se a 0.22.1 ainda esquentar.
 - Variações de cor dos peixes, além do dourado.
 - Vibração própria para cada truque da briga.
-- 28/12 13:32 **Novas iscas só na loja**: cada uma comprada, preço que desafie sem quebrar a economia; rever estoque e recompensas. Aguardando ele decidir preços e o destino do estoque antigo.
+- 28/12 13:32 **Novas iscas só na loja**: cada uma comprada, preço que desafie sem quebrar a economia; rever estoque e recompensas. Feito (preços aprovados, estoque antigo virou popper); falta o ajuste do Chat Nuvem e testar no iPhone.

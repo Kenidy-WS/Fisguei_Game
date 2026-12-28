@@ -242,6 +242,8 @@ Quanto rodar a cada mudança: tabela na seção 0.
 
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
+
+- **28/12, [Jogo] para [Nuvem]: estoque da artificial agora é por tipo** (`iscas.popper`, `iscas.stick`, `iscas.sapo`; o antigo `iscas.artificial` vira popper). Sem mudança no banco. Ajustar antes do próximo envio, depois de trazer o `main` (`migrarIscas` e `estoque` estão em `regras.js`): (1) em `nuvem-juntar.js`, `migrarIscas` em base, aparelho e servidor dentro de `juntar`; (2) na mesma função, a última conferência usar `estoque(r) > 0` (hoje a artificial escolhida volta para minhoca depois de juntar); ao descontar presente repetido, `artificial` conta como `popper`; (3) em `nuvem-presentes.js`, chamar `migrarIscas(estado.iscas)` depois de `darPremio`. Cobrir com teste de junção (estoque antigo no servidor, novo no aparelho).
 ## 9. Recados entre os chats
 Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
