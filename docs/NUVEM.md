@@ -165,7 +165,7 @@ Baixar troca o progresso e reabre o jogo: fazer só com a linha fora da água e 
 
 - Campo desconhecido: vale o do aparelho se mudou, senão o do servidor. Nunca apagar o que não se conhece (versão antiga do jogo lendo progresso de versão nova).
 - **Compra e prêmio repetidos (28/12, pedido do Kenidy):** a mesma compra nos dois lados devolve o preço, e o mesmo prêmio pago nos dois conta uma vez (`nuvem-repetidos.js`). Iscas compradas nos dois somam e cobram as duas. Limite que fica: compras **diferentes** com o mesmo saldo valem as duas, e o saldo para em zero.
-- **Saiu da conta, jogou sem ela e voltou:** se o aparelho já esteve na conta (`recebidos`), entram os peixes e a experiência; moedas, iscas, compras e prêmios ficam os da conta. Aparelho que nunca esteve soma uma vez, como antes. A lista `recebidos` guarda os últimos 8 aparelhos.
+- **Saiu da conta, jogou sem ela e voltou:** se o aparelho já esteve na conta (`recebidos`), entram os peixes e a experiência; moedas, iscas, compras e prêmios ficam os da conta. Aparelho que nunca esteve soma uma vez, como antes. A lista `recebidos` guarda os últimos 8 aparelhos. O Kenidy decidiu manter assim (28/12); rever junto com as compras com dinheiro de verdade.
 - A junção deve ser uma função pura, `juntar(base, aparelho, servidor)`, em `nuvem-juntar.js`, com testes: repetir não muda nada; a ordem dos aparelhos não muda somas; nenhum peixe do álbum some.
 
 ### Hora (11C)
