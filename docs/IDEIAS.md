@@ -14,6 +14,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Pescador com mais movimento: na briga ele acompanha a vara, puxa para trás quando ela enverga, e a mão gira junto com a manivela. Mais interação com a cena | movimento aprovado em 28/12 (vídeo); a força acompanha o peixe; entra com o pescador novo |
 | 28/12 | Tudo que se veste (roupas, chapéus, cabelos, acessórios) e a pescadora no padrão novo de qualidade e silhueta, antes de liberar | onda 4 do pescador novo |
 | 28/12 | Olhar o pescador de perto no mapa, virar de frente e girar com o dedo, sem brigar com andar e arremessar | pronto na cópia de teste; entra com o pescador novo |
+| 28/12 | Pescador novo: aceno com a palma para a frente, punho fechado ao pegar o peixe, linha do arremesso indo para trás do ombro sem quebrar | refeito na cópia de teste (`liga.sh`), aguarda a aprovação dele |
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
 | 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |

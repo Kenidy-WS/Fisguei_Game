@@ -3,6 +3,7 @@ import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {c
 import malha from './modelos/novo.bin';import textura from './modelos/novo-tex.bin';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{smoothstep:ss,lerp:mix,clamp:lim}=THREE.MathUtils,E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ')),FR=V(0,0,1),TR=V(0,0,-1),AY=.225,AZ=-.03,H=Math.PI;
 const PUNHO={roda:V(.088,0,.07),molinete:V(0,.13,.10),carretilha:V(0,.112,.062)},MAQ=['roda','molinete','molinete',null,'carretilha','carretilha','molinete'];
+const PUNHO_=[[.95,.05,.25],[-.25,0,-1],1.05,1.1,.9];
 export function vestirNovo(cena,velho,lam){
   const tex=new THREE.Texture(),img=new Image();img.onload=()=>{tex.image=img;tex.needsUpdate=true};img.src=URL.createObjectURL(new Blob([textura],{type:'image/jpeg'}));tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.generateMipmaps=true;
   const B=montar(malha,lam({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.34})),G=new THREE.Group(),raiz=velho.raiz;G.rotation.y=H/2;G.add(B.malha);raiz.add(G);B.malha.renderOrder=2;
@@ -12,9 +13,12 @@ export function vestirNovo(cena,velho,lam){
   const S={luta:0,pux:0,arr:0,I:.3,yaw:0,alt:0,ped:0,solta:0,mao:1,festa:0,mostra:0,oi:0}; // valores que nunca pulam
   const vai=(k,alvo,dt,v)=>{S[k]+=(alvo-S[k])*(1-Math.exp(-dt*v));return S[k]};
   const guarda=(l)=>['braco','ante','mao'].map(k=>B.R[k+l].quaternion.clone()),mistura=(l,a,w)=>['braco','ante','mao'].forEach((k,i)=>B.R[k+l].quaternion.slerp(a[i],w));
-  /** Gestos com o braço livre: comemorar e acenar. */
-  function gestos(t,dt){for(const [k,vivo,pose] of [['festa',festa>0,()=>[E(-2.35+.16*Math.sin(t*11),.1,-.42),E(-1.15+.30*Math.sin(t*11),0,.1)]],['oi',oi>0,()=>[E(-.25,0,-1.75),E(-.35,0,-1.05+.42*Math.sin(t*9))]]]){
-    vai(k,vivo?1:0,dt,7);if(S[k]<.01)continue;const a=guarda('D'),[x,y]=pose();B.poe('bracoD',x);B.R.anteD.quaternion.copy(y);B.R.maoD.quaternion.copy(E(0,k==='oi'?1.2:0,0));const f=guarda('D');['braco','ante','mao'].forEach((n,i)=>B.R[n+'D'].quaternion.copy(a[i]).slerp(f[i],S[k]));if(k==='oi')B.fecha('D',.95*(1-S.oi),.1)}
+  /** Gestos com o braço livre: comemorar (dois puxões de punho, de cima para baixo) e acenar (palma para a frente, balança o antebraço). */
+  function gestos(t,dt){for(const [k,vivo] of [['festa',festa>0],['oi',oi>0]]){
+    vai(k,vivo?1:0,dt,k==='oi'?8:10);if(S[k]<.01)continue;const a=guarda('D'),O=B.mundo('bracoD'),aberto=[.95,.8];let P,q,dobra;
+    if(k==='oi'){const b=Math.sin((1.8-oi)*8.5)*ss(1.8-oi,.15,.4);P=O.clone().add(V(-.34-.15*b,.24-.02*Math.abs(b),.17));dobra=V(-1,-.75,-.1);q=B.pega('D',V(Math.cos(b*.38),-Math.sin(b*.38),.12),V(-.08,.10,-1)).q;aberto[0]=.95*(1-S.oi)+.04;aberto[1]=.8*(1-S.oi)-.15*S.oi}
+    else{const u=DUR-festa,g=(x)=>ss(u,x,x+.16)*(1-ss(u,x+.24,x+.52)),b=Math.max(g(.30),g(.86)*.9),sobe=1-b;P=O.clone().add(V(-.13-.05*b,-.14+.40*sobe,.27+.05*b));dobra=V(-.8,-1,-.35);const pv=window.__punho||PUNHO_;q=B.pega('D',V(...pv[0]),V(...pv[1])).q;aberto[0]=pv[2];aberto[1]=pv[3];aberto[2]=pv[4]}
+    B.alcanca('bracoD','anteD','maoD',P,dobra,TR);B.poe('maoD',q);const f=guarda('D');['braco','ante','mao'].forEach((n,i)=>B.R[n+'D'].quaternion.copy(a[i]).slerp(f[i],S[k]));B.fecha('D',...aberto)}
     festa=Math.max(0,festa-dt);oi=Math.max(0,oi-dt)}
   function animar(t,balanco,curva,alvo){
     const dt=lim(t-tA,0,.1);tA=t;some();raiz.position.y=chao;raiz.updateMatrixWorld(true);
@@ -29,8 +33,9 @@ export function vestirNovo(cena,velho,lam){
     const resp=Math.sin(t*1.8),pe_=1-sent,an=anda*pe_;
     // ---- passo: quem anda depressa trota
     const ciclo=2*H/3.6/raiz.scale.x,duty=.44,pas=ciclo*duty/2,c=Math.cos(fase),s=Math.sin(fase);
-    const lean=.13*an+A*mix(.20,-.33,p)+a*.16-.20*lanca-.10*mira+.10*sent+resp*.008;
-    const dx=an*s*.028-S.yaw*.07,dz=A*mix(.10,-.22,p)+a*.05-.07*lanca,dy=an*(-.105+.035*Math.cos(2*fase+.5))-A*(.05+.09*p)-a*.03-.51*sent+resp*.004-.04*Math.abs(lanca)+tr*.004,tz=.10*w-.30*Math.max(0,lanca)+.12*Math.max(0,-lanca);
+    const fu=DUR-festa,soco=festa>0?Math.max(ss(fu,.30,.46)*(1-ss(fu,.54,.82)),ss(fu,.86,1.02)*(1-ss(fu,1.10,1.38))):0;
+    const lean=.07*soco+.13*an+A*mix(.20,-.33,p)+a*.16-.20*lanca-.10*mira+.10*sent+resp*.008;
+    const dx=an*s*.028-S.yaw*.07,dz=A*mix(.10,-.22,p)+a*.05-.07*lanca,dy=an*(-.105+.035*Math.cos(2*fase+.5))-A*(.05+.09*p)-a*.03-.51*sent+resp*.004-.04*Math.abs(lanca)+tr*.004-.045*soco,tz=.10*w-.30*Math.max(0,lanca)+.12*Math.max(0,-lanca);
     const q=B.R.quadril;q.position.copy(B.rep('quadril')).add(V(dx,dy,dz));q.quaternion.copy(E(lean*.5*(1-sent*.8),-.14*c*an+S.yaw*.35+tz*.4,-.035*s*an));
     B.R.coluna.quaternion.copy(E(lean*.5,.10*c*an+S.yaw*.3+tz*.3,.03*s*an));B.R.peito.quaternion.copy(E(lean*.5+tr*.012,.17*c*an+S.yaw*.35+tz*.3,.025*s*an));
     B.R.cabeca.quaternion.copy(E(-lean*1.2+.06*w+.03*Math.sin(t*.9)*.6-.05*an-.10*mostra,-.12*c*an-tz*.8+S.yaw*.25+.05*Math.sin(t*.55)*(1-w),-.02*s*an));B.base0();
@@ -66,11 +71,11 @@ export function vestirNovo(cena,velho,lam){
     const larga=Math.max(an*(1-w),1-m);if(larga>.01)mistura('D',solto.D,larga);
     gestos(t,dt);
   }
-  let festa=0,oi=0;
+  let festa=0,oi=0;const DUR=1.55;
   return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some()},coberto(){},noite(v){velho.noite(v)},
     sentar(v){sent=v;velho.sentar(v)},cadeirinha:(...x)=>velho.cadeirinha(...x),
     aprumar(){for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
-    lancar(x,y,z){gA=x;gV=y;gP=z},recolhendo(v){rec=v},andar(f,k,y){fase=f;anda=k;chao=y;velho.andar(f,k,y)},luta(v){L=v},comemora(s=1.6){festa=s},acena(s=1.7){oi=s},
+    lancar(x,y,z){gA=x;gV=y;gP=z},recolhendo(v){rec=v},andar(f,k,y){fase=f;anda=k;chao=y;velho.andar(f,k,y)},luta(v){L=v},comemora(){festa=DUR},acena(){oi=1.8},
     get aVara(){return vara?.grupo},get cabeca(){return B.R.cabeca},mostrarVara(v){varaVe=v;if(vara)vara.grupo.visible=v},
     vara(i,pin,grau=0){const q=`${i}:${pin}:${grau}`;if(q===qual)return;qual=q;if(vara){cena.remove(vara.grupo);vara.descartar()}vara=criarVara(i,pin,grau);tipo=MAQ[i];if(grau>1&&tipo==='roda')tipo='molinete';vara.grupo.visible=varaVe;cena.add(vara.grupo)},animar};
 }

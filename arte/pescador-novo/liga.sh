@@ -20,6 +20,18 @@ ed('main.js',[("import { criarPescador } from './pescador.js';","import { criarP
  ("const quer = olhando ?","const quer = vendo ? giroVer : olhando ?"),
  ("(fase === 'puxando' ? 3 : rota.length ? 9 : 6)","(fase === 'puxando' ? 3 : vendo ? 14 : rota.length ? 9 : 6)"),
  ("  if (!perto && (naAcao || fase === 'espera')) caberOsDois","  if (vendo && (fase !== 'livre' || rota.length || provando || ui.aberta() || tempo > verAte)) vendo = false;\n  if (vendo) { const d_ = 4.5 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))); olharAlvo.set(pe.x, chaoY + 0.95, pe.z); camAlvo.set(pe.x, chaoY + 0.95 + d_ * 0.16, pe.z + d_); }\n  if (!perto && (naAcao || fase === 'espera')) caberOsDois"),
- ("(naCapa || provando || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS","(naCapa || provando || vendo || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS")])
+ ("(naCapa || provando || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS","(naCapa || provando || vendo || fase === 'puxando' || fase === 'resultado' ? 1 : 0) - pertoS"),
+ ("    if (k < SOLTA) {\n      const v = suave(Math.min(1, k / 0.3));\n      origem.copy(pescador.ponta); origem.y -= 0.6;\n      pos.lerpVectors(saida, origem, v); pos.y += Math.sin(v * Math.PI) * 0.5; origem.copy(pos);\n    } else {\n      const v = 1 - (1 - (k - SOLTA) / (1 - SOLTA)) ** 1.4;\n      pos.lerpVectors(origem, alvo, v); pos.y += Math.sin(v * Math.PI) * (1.6 + origem.distanceTo(alvo) * 0.12);\n    }","""    if (k < SOLTA) { // a isca vai para trás do ombro, atrasada em relação à ponta, com a linha esticada
+
+      const v = suave(Math.min(1, k / 0.34)), ang = -Math.PI / 2 - v * Math.PI * 0.53 - Math.max(0, k - 0.34) * 1.6, comp = THREE.MathUtils.lerp(1.0, 1.95, v);
+      origem.copy(alvo).sub(pe).setY(0).normalize().multiplyScalar(Math.cos(ang) * comp).add(pescador.ponta); origem.y = Math.max(chaoY + 0.35, origem.y + Math.sin(ang) * comp);
+      pos.lerpVectors(saida, origem, suave(Math.min(1, k / 0.16))); origem.copy(pos);
+    } else { // sai com a velocidade que tinha e faz um arco só até a água
+      const x0 = (k - SOLTA) / (1 - SOLTA), g_ = (q) => q - 0.07 * (1 - Math.exp(-q / 0.07)), x = g_(x0) / g_(1), v = 1 - (1 - x) ** 1.75, D = origem.distanceTo(alvo), w = 1 - v;
+      antesIsca.lerpVectors(origem, alvo, 0.30).setY(origem.y + 1.6 + D * 0.10);
+      pos.copy(origem).multiplyScalar(w * w * w).addScaledVector(antesIsca, 3 * w * w * v);
+      antesIsca.lerpVectors(alvo, origem, 0.20).setY(alvo.y + 2.2 + D * 0.18); pos.addScaledVector(antesIsca, 3 * w * v * v).addScaledVector(alvo, v * v * v);
+    }"""),
+ ("const SOLTA = 0.42;","const SOLTA = 0.42, antesIsca = new THREE.Vector3();")])
 X
 cd /tmp/fisguei-novo && npm run build 2>&1 | grep -iE "error|done|✘" ; ls -la dist | head

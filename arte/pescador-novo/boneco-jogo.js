@@ -23,6 +23,6 @@ export function montar(bytes,mat){
   const pega=(l,eixo,dorso)=>{const s=l==='E'?1:-1,E=(v)=>V(v.x*s,v.y,v.z),X0=E(MX[0]),Y0=E(MX[1]),Z0=E(MX[2]);const Z=eixo.clone().normalize(),X=dorso.clone().addScaledVector(Z,-dorso.dot(Z)).normalize(),Y=Z.clone().cross(X).multiplyScalar(s);
     if(s<0){X0.negate();} const Xt=s<0?X.clone().negate():X;const q=new THREE.Quaternion().setFromRotationMatrix(m1.makeBasis(Xt,Y,Z)).multiply(q2.setFromRotationMatrix(m2.makeBasis(X0,Y0,Z0)).invert());
     return{q,punho:(centro,palma=.052)=>centro.clone().addScaledVector(X,palma*EM).addScaledVector(Y,.128*EM)}};
-  const fecha=(l,k,pol=k)=>{const s=l==='E'?1:-1,ez=V(MX[2].x*s,MX[2].y,MX[2].z),ey=V(MX[1].x*s,MX[1].y,MX[1].z);R['dedoA'+l].quaternion.setFromAxisAngle(ez,-s*k*1.35);R['dedoB'+l].quaternion.setFromAxisAngle(ez,-s*k*1.55);R['polegar'+l].quaternion.setFromAxisAngle(ey,-s*pol*.75).multiply(q1.setFromAxisAngle(ez,-s*pol*.45))};
+  const fecha=(l,k,pol=k,kA=k)=>{const s=l==='E'?1:-1,ez=V(MX[2].x*s,MX[2].y,MX[2].z),ey=V(MX[1].x*s,MX[1].y,MX[1].z);R['dedoA'+l].quaternion.setFromAxisAngle(ez,-s*kA*1.35);R['dedoB'+l].quaternion.setFromAxisAngle(ez,-s*k*1.55);R['polegar'+l].quaternion.setFromAxisAngle(ey,-s*pol*.75).multiply(q1.setFromAxisAngle(ez,-s*pol*.45))};
   return{malha:M,base0,paraDentro:(v)=>v.applyMatrix4(inv),R,rep,mundo,poe,alcanca,pega,fecha,tri:H.nt};
 }
