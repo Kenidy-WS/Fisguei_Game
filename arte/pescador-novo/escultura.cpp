@@ -24,7 +24,7 @@ static inline float hs(int x,int y,int z){uint32_t h=x*374761393u+y*668265263u+z
 static float ns(V p){int X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z);float x=p.x-X,y=p.y-Y,z=p.z-Z;x=x*x*(3-2*x);y=y*y*(3-2*y);z=z*z*(3-2*z);
  float a=mix(mix(hs(X,Y,Z),hs(X+1,Y,Z),x),mix(hs(X,Y+1,Z),hs(X+1,Y+1,Z),x),y),b=mix(mix(hs(X,Y,Z+1),hs(X+1,Y,Z+1),x),mix(hs(X,Y+1,Z+1),hs(X+1,Y+1,Z+1),x),y);return mix(a,b,z);}
 static inline float g(float x,float c,float w){x=(x-c)/w;return expf(-x*x);}
-enum{PELE,BARBA,OLHO,BONE,TELA,EMB,LENCO,CAMISA,COLETE,BRONZE,CINTO,CALCA,REMENDO,MEIA,BOTA,SOLA,LINHA,LABIO,RELOGIO,ISCA,VIDRO,NM};
+enum{PELE,BARBA,OLHO,BONE,TELA,EMB,LENCO,CAMISA,COLETE,BRONZE,CINTO,CALCA,REMENDO,MEIA,BOTA,SOLA,LINHA,LABIO,RELOGIO,ISCA,VIDRO,CHN,CHC,NM};
 static float torsoBase(V p){ // p.x já espelhado
  float d=su(el(p,v(0,1.70f,.0f),v(.348f,.32f,.245f)),el(p,v(0,1.44f,.022f),v(.318f,.29f,.255f)),.14f);
  d=su(d,ca(p,v(.0f,1.88f,-.01f),v(.330f,1.862f,-.01f),.145f,.108f),.10f);return su(d,ca(p,v(0,1.95f,-.02f),v(0,2.05f,-.01f),.16f,.13f),.08f);}
@@ -45,7 +45,7 @@ static F MAO;static void prep(){if(pronto)return;FP[0]=frente(.205f,1.735f,0);FP
 // costura: linha tracejada. d2 = distância à linha, s = comprimento ao longo
 static inline float pesp(float d2,float s){return g(d2,0,.0030f)*ss(-.35f,.1f,sinf(s*300));}
 struct S{float d;int m;float a,b;};
-static int GR=63,EB=0,EC=0; // partes ligadas: 1 rosto, 2 boné, 4 barba, 8 cabelo, 16 corpo, 32 braços. EB e EC: estilo de barba e de cabelo
+static int GR=63,EB=0,EC=0,EH=0; // partes ligadas: 1 rosto, 2 boné, 4 barba, 8 cabelo, 16 corpo, 32 braços. EB e EC: estilo de barba e de cabelo
 struct M{V p[6];float r[6];V n[6];V c;float R;float tom,ch;};
 static std::vector<M> BA,BI,CA,SO;static std::vector<M> BB[4],MB[4],HB[9];static bool mp=false;
 static float hh(int i){return hs(i,i*7+3,11);}
@@ -124,6 +124,7 @@ static float peixe(float x,float y,float*de=0){ // corpo arqueado, cabeça à es
  float ven=max(max(Y+.008f,-Y-h-.013f*ss(.034f,.012f,X)),max(.004f-X,X-.036f)),pei=max(max(Y+.008f,-Y-h-.012f),max(-.022f-X,X+.004f));
  float nad=min(min(dor,ven),min(cau,pei));if(de){de[0]=X;de[1]=Y;de[2]=corpo>0?1:0;de[3]=h;}return min(corpo,nad);}
 static float escudo(float x,float y){x=fabsf(x);float d=max(max(y-.070f-.012f*(1-x/.12f),x-.116f+.10f*fabsf(y-.012f)),x*.50f-y*.87f-.086f);return d;}
+#include "chapeus.h"
 static S mapa(V P){prep();faz();const bool corp=GR&16,brac=GR&32;V p=v(fabsf(P.x),P.y,P.z);float lado=P.x<0?-1:1;S r={1e9f,0,0,0};auto pr=[&](float d,int m,float a=0,float b=0){if(d<r.d){r={d,m,a,b};}};
  float y=p.y;
  auto bolso=[&](V k,float w,float h,float e,int mat,int bot){if(fabsf(k.x)>w+.05f||fabsf(k.y)>h+.08f||k.z>.14f||k.z<-.05f)return;
@@ -139,6 +140,7 @@ static S mapa(V P){prep();faz();const bool corp=GR&16,brac=GR&32;V p=v(fabsf(P.x
 // etiqueta
  };
  // ---------- cabeça
+ if((GR&2)&&EH){pr(.05f,CHC,0,0);chapeu(P,EH,pr);}
  if(y>1.70f&&(GR&31)){
   float c=9;if(GR&1){c=su(el(p,v(0,2.44f,-.025f),v(.248f,.30f,.270f)),el(p,v(0,2.245f,.028f),v(.206f,.190f,.205f)),.10f);
   c=su(c,el(p,v(.112f,2.292f,.172f),v(.068f,.052f,.056f)),.055f);                                  // maçã do rosto
@@ -174,7 +176,7 @@ static S mapa(V P){prep();faz();const bool corp=GR&16,brac=GR&32;V p=v(fabsf(P.x
    b=feixe(MB[EB],p,t,.05f);if(b<.05f)pr(b,BARBA,t);}
   // cabelo
   if((GR&8)){float t;float h=cabelo(p,t);pr(h,BARBA,t);}
-  if(GR&2){
+  if((GR&2)&&!EH){
   // boné
   {V C=v(0,2.545f,-.030f);float ab=.10f*(p.z);float d=el(p,C,v(.288f,.280f,.310f));float a=atan2f(p.x,p.z+.022f);float gomo=fabsf(sinf(a*3+1.5708f));float se=g(gomo,0,.035f)*ss(2.85f,2.80f,y);
    d+=.0055f*se;float base=2.543f+ab;float faixa=g(y-base,.036f,.004f);d+=.003f*faixa;d-=.004f*ss(.03f,.02f,y-base);
@@ -300,7 +302,9 @@ static V cor(V p,V n,S s){float a=s.a,b=s.b;V c;float px=fabsf(p.x);float man=ns
   case BARBA:{if(a<-5){c=v(1,1,1);break;}float k=.25f*mix(2.7f,.62f,cl(.40f+a*.80f))*(1+.35f*ss(.15f,.9f,n.y)*(1-cl(a)))*(.95f+.1f*fino);k=min(k,.90f);c=v(k,k,k);break;}
   case OLHO:{ // a,b direção; olhar levemente para o centro
    float gx=a*(p.x<0?-1:1);/*lado*/ float ix=gx-(-.05f),iy=b-.02f;float d=sqrtf(ix*ix+iy*iy);c=hex(0xf6efe4);c=mix(c,hex(0xe6cfc0),ss(.6f,.95f,d)*.5f);if(d<.60f){float an=atan2f(iy,ix);float ir=ns(v(an*6,d*9,1));c=mix(hex(0x5a3315),hex(0xb87a34),ss(.24f,.55f,d)*(.55f+.6f*ir));c=mix(c,hex(0x2a1508),ss(.51f,.60f,d));}if(d<.30f)c=hex(0x0b0706);float hx=a-.15f,hy=b-.22f;if(hx*hx+hy*hy<.017f)c=v(1,1,1);hx=a+.14f;hy=b+.17f;if(hx*hx+hy*hy<.0035f)c=v(.8f,.8f,.8f);break;}
-  case BONE:c=hex(0xd9581f)*(.90f+.2f*man);c=c*(1-.35f*cl(a));if(b>.2f)c=mix(c,hex(0xf4c58a),.8f);if(b<0)c=hex(0xa53c12);c=c*(.95f+.1f*fino);break;
+  case BONE:{float k=.47f*(1+.18f*cl(n.y*.5f+.2f))*(.92f+.16f*man)*(.95f+.1f*fino)*(1-.35f*cl(a));if(b>.2f)k=.95f;if(b<0)k*=.72f;c=v(k,k,k);break;}
+  case CHN:{float k=.47f*(1+.18f*cl(n.y*.5f+.2f))*(.90f+.18f*man)*(.95f+.1f*fino)*(1-.42f*cl(a))*(1+.2f*cl(-a));if(b>.2f)k=.95f;c=v(k,k,k);break;}
+  case CHC:{int i=(int)(b+.5f);c=hex(PAL[i]);if(a<-.9f)c=mix(c,hex(0xf0d9a8),.8f);else c=c*(1-.50f*cl(a))*(1+.30f*cl(-a));c=c*(.92f+.14f*man)*(1+.12f*cl(n.y));if(i==OURO||i==PRATA)c=c*(.86f+.34f*ss(.55f,.95f,ns(p*70)));break;}
   case TELA:c=hex(0xe8dcc2);c=mix(c,hex(0x6e5a44),cl(a)*.85f);if(b>.2f)c=hex(0xffffff);break;
   case EMB:if(a>8){c=hex(0xf2e3c4)*(.8f+.3f*man);break;}{float X=p.x,Y=p.y-2.692f;float q[4];float px=peixe((X+.002f)/1.22f,(Y-.004f)/1.22f,q);c=mix(hex(0xe9a42c),hex(0xffe08a),ss(-.07f,.07f,Y));
     float on=Y+.046f-.006f*sinf(X*75);if(on<0){c=mix(hex(0x1d6b73),hex(0x3aa0a0),.5f+.5f*sinf(on*420));}if(fabsf(on)<.0028f)c=hex(0xfff3cf);
@@ -328,8 +332,8 @@ static V cor(V p,V n,S s){float a=s.a,b=s.b;V c;float px=fabsf(p.x);float man=ns
 extern "C"{
 void material(int n,const float*P,unsigned char*M){prep();faz();
 #pragma omp parallel for schedule(dynamic,512)
- for(int i=0;i<n;i++){V p=v(P[i*3],P[i*3+1],P[i*3+2]);for(int k=0;k<2;k++){V q=normal(p,.0022f);p=p-q*(cl(mapa(p).d,-.02f,.02f)*.8f);}S s=mapa(p-normal(p,.0018f)*.0008f);M[i]=s.m==CAMISA?1:s.m==COLETE?2:s.m==CALCA?3:(s.m==PELE&&s.a<2.5f)||s.m==LABIO?4:s.m==BARBA?5:s.m==LENCO&&s.b!=5?6:0;}}
-static int GS=63;void grupo(int g,int sombra,int b,int c){GR=g;GS=sombra;EB=b;EC=c;}
+ for(int i=0;i<n;i++){V p=v(P[i*3],P[i*3+1],P[i*3+2]);for(int k=0;k<2;k++){V q=normal(p,.0022f);p=p-q*(cl(mapa(p).d,-.02f,.02f)*.8f);}S s=mapa(p-normal(p,.0018f)*.0008f);M[i]=s.m==CAMISA?1:s.m==COLETE?2:s.m==CALCA?3:(s.m==PELE&&s.a<2.5f)||s.m==LABIO?4:s.m==BARBA?5:s.m==LENCO&&s.b!=5?6:s.m==BONE||s.m==CHN?1:0;}}
+static int GS=63;void grupo(int g,int sombra,int b,int c,int h){GR=g;GS=sombra;EB=b;EC=c;EH=h;}
 void campo(float x0,float y0,float z0,float h,int nx,int ny,int nz,float*o){prep();faz();
 #pragma omp parallel for schedule(dynamic,4)
  for(int j=0;j<ny;j++){for(int i=0;i<nx;i++){int k=0;while(k<nz){float d=mapa(v(x0+i*h,y0+j*h,z0+k*h)).d;int pula=(int)(fabsf(d)/h*.35f)-3;o[((size_t)i*ny+j)*nz+k]=d;k++;for(int q=0;q<pula&&k<nz;q++,k++)o[((size_t)i*ny+j)*nz+k]=d;}}}}

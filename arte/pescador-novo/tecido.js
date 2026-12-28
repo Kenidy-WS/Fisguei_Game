@@ -47,4 +47,12 @@ export function pelos(mat,outro){const U={teto:{value:9},cPelo:{value:new THREE.
   mat.customProgramCacheKey=()=>'pelos-novo';return U}
 /** Peças soltas da cabeça, já no lugar em relação ao osso. */
 export function lerPecas(bytes){const b=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const L=(T,k)=>{const a=new T(b,o,k);o+=(k*T.BYTES_PER_ELEMENT+3)&~3;return a};
-  return Object.fromEntries(H.pecas.map(({nome,nv,nt})=>{const g=new THREE.BufferGeometry(),at=(k,a,i,m)=>g.setAttribute(k,new THREE.BufferAttribute(a,i,m));at('position',Float32Array.from(L(Int16Array,nv*3),(v)=>v/10000),3);g.setIndex(new THREE.BufferAttribute(L(Uint16Array,nt*3),1));at('uv',L(Uint16Array,nv*2),2,true);at('normal',L(Int8Array,nv*3),3,true);return[nome,g]}))}
+  return Object.fromEntries(H.pecas.map(({nome,nv,nt,osso})=>{const g=new THREE.BufferGeometry(),at=(k,a,i,m)=>g.setAttribute(k,new THREE.BufferAttribute(a,i,m));at('position',Float32Array.from(L(Int16Array,nv*3),(v)=>v/10000),3);g.setIndex(new THREE.BufferAttribute(L(Uint16Array,nt*3),1));at('uv',L(Uint16Array,nv*2),2,true);at('normal',L(Int8Array,nv*3),3,true);g.userData.osso=osso;return[nome,g]}))}
+
+/** Chapéus: a parte neutra recebe a cor escolhida; o resto já vem pintado. */
+export function chapeus(mat,mascara,outro){const U={pecas:{value:mascara},cor:{value:new THREE.Color()},fio:{value:new THREE.Color()}};
+  mat.onBeforeCompile=(sh)=>{outro?.(sh);Object.assign(sh.uniforms,U);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D pecas; uniform vec3 cor,fio;').replace('#include <map_fragment>',`#include <map_fragment>
+{float m=texture2D(pecas,vMapUv).r;if(m>.03){vec3 x=diffuseColor.rgb;float v=dot(x,vec3(.3333))/max(max(diffuse.r,diffuse.g),.001);diffuseColor.rgb=mix(x,mix(cor*min(v,.60)*2.,fio*min(1.,v*1.12),smoothstep(.62,.78,v))*diffuse,m);}}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance *= diffuseColor.rgb;')};
+  mat.customProgramCacheKey=()=>'chapeu-novo';return(c)=>{U.cor.value.set(c);const k=U.cor.value,l=k.r*.3+k.g*.59+k.b*.11,f=Math.max(0,.055-l)*.75;k.r+=f;k.g+=f;k.b+=f;U.fio.value.copy(l>.52?k.clone().multiplyScalar(.6):k.clone().lerp(new THREE.Color('#fff0cf'),.72))}}
+/** Chapéus que deixam o topo do cabelo à vista. */
+export const ABERTOS=['viseira','flores','ipe','coelho','festa'];

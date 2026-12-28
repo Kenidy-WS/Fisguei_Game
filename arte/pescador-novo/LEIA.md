@@ -21,6 +21,8 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - Em `escultura.cpp`, `GR` liga as partes por soma: 1 rosto, 2 boné, 4 barba, 8 cabelo, 16 corpo, 32 braços; `EB` e `EC` escolhem o estilo de barba e de cabelo.
 - Tudo que muda de cor tem textura neutra: tecido e pele 0,5; cabelo 0,25; costura e estampa do lenço acima de 0,8. `v2-corpo-pecas2.png`: pele (R), sobrancelha (G), lenço (B).
 - Lenço acompanha a roupa: tabela `LENCO` em `tecido.js`. `roupa.barba`: cheia (padrão), curta, cavanhaque, bigode, nenhuma.
-- No pacote: 2,6 MB a mais que hoje, com o pescador antigo ainda junto.
+- `chapeus.h` (`EH`): os 18 chapéus e coroas, as pás da hélice (giram) e os acessórios (óculos, polarizado, colar, mochila, remo). `python3 gera.py v2 chapeus`. A parte que troca de cor sai em `v2-chapeus-pecas.png`; `COR_CHAPEU` continua valendo.
+- `ABERTOS` em `tecido.js`: chapéus que deixam o topo do cabelo à vista. Nos fechados, o cabelo é cortado na linha do chapéu e não faz sombra.
+- No pacote: 4,4 MB a mais que hoje, com o pescador antigo ainda junto. Enxugar antes de ir para o `main`: arquivos fora do `jogo.js` (o texto em base64 custa um terço a mais) e tirar o pescador antigo.
 
 Falta: chapéus, acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.

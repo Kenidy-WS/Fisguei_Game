@@ -1,15 +1,15 @@
 // Pescador novo dentro do jogo (teste). Atende às mesmas chamadas do antigo, mas quem se mexe é o esqueleto.
-import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {criarVara} from './varas3d.js';import {tecido,pelos,lerPecas,corPelo} from './tecido.js';import bPelos from './modelos/novo-pelos.bin';import tPelos from './modelos/novo-pelos-tex.bin';import bBone from './modelos/novo-bone.bin';import tBone from './modelos/novo-bone-tex.bin';import pecas2 from './modelos/novo-pecas2.bin';
+import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {criarVara} from './varas3d.js';import {COR_CHAPEU,acessoriosDe} from './roupas.js';import {tecido,pelos,lerPecas,corPelo,chapeus,ABERTOS} from './tecido.js';import bPelos from './modelos/novo-pelos.bin';import tPelos from './modelos/novo-pelos-tex.bin';import bCh from './modelos/novo-chapeus.bin';import tCh from './modelos/novo-chapeus-tex.bin';import mCh from './modelos/novo-chapeus-pecas.bin';import pecas2 from './modelos/novo-pecas2.bin';
 import malha from './modelos/novo.bin';import textura from './modelos/novo-tex.bin';import pecas from './modelos/novo-pecas.bin';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{smoothstep:ss,lerp:mix,clamp:lim}=THREE.MathUtils,E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ')),FR=V(0,0,1),TR=V(0,0,-1),AY=.225,AZ=-.03,H=Math.PI;
 const PUNHO={roda:V(.088,0,.07),molinete:V(0,.13,.10),carretilha:V(0,.112,.062)},MAQ=['roda','molinete','molinete',null,'carretilha','carretilha','molinete'];
 export function vestirNovo(cena,velho,lam){
   const abre=(b,type)=>{const t=new THREE.Texture(),i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true};i.src=URL.createObjectURL(new Blob([b],{type}));t.flipY=false;t.anisotropy=4;return t},tex=abre(textura,'image/jpeg');tex.colorSpace=THREE.SRGBColorSpace;
   const mat=lam({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveIntensity:.34}),veste=tecido(mat,abre(pecas,'image/png'),abre(pecas2,'image/png'),mat.onBeforeCompile);
-  const corT=(b)=>{const t=abre(b,'image/jpeg');t.colorSpace=THREE.SRGBColorSpace;return t},mPelo=lam({color:'#ffffff',map:corT(tPelos),emissive:'#ffffff',emissiveIntensity:.34}),UP=pelos(mPelo,mPelo.onBeforeCompile),tb=corT(tBone),mBone=lam({color:'#ffffff',map:tb,emissive:'#ffffff',emissiveMap:tb,emissiveIntensity:.34}),PC={...lerPecas(bPelos),...lerPecas(bBone)},postas={};
+  const corT=(b)=>{const t=abre(b,'image/jpeg');t.colorSpace=THREE.SRGBColorSpace;return t},mPelo=lam({color:'#ffffff',map:corT(tPelos),emissive:'#ffffff',emissiveIntensity:.34}),UP=pelos(mPelo,mPelo.onBeforeCompile),mBone=lam({color:'#ffffff',map:corT(tCh),emissive:'#ffffff',emissiveIntensity:.34}),corCh=chapeus(mBone,abre(mCh,'image/png'),mBone.onBeforeCompile),PC={...lerPecas(bPelos),...lerPecas(bCh)},postas={};
   const B=montar(malha,mat),G=new THREE.Group(),raiz=velho.raiz;G.rotation.y=H/2;G.add(B.malha);raiz.add(G);B.malha.renderOrder=2;
   /** Põe ou tira uma peça da cabeça. */
-  const poe=(onde,nome,m)=>{if(postas[onde]){B.R.cabeca.remove(postas[onde]);postas[onde]=null}if(nome&&PC[nome]){const o=new THREE.Mesh(PC[nome],m);o.castShadow=o.receiveShadow=true;o.renderOrder=2;o.userData.nova=true;B.R.cabeca.add(o);postas[onde]=o}};
+  const poe=(onde,nome,m,sombra=true)=>{if(postas[onde]){postas[onde].removeFromParent();postas[onde]=null}if(nome&&PC[nome]){const o=new THREE.Mesh(PC[nome],m);o.castShadow=sombra;o.receiveShadow=true;o.renderOrder=2;o.userData.nova=true;B.R[PC[nome].userData.osso||'cabeca'].add(o);postas[onde]=o;return o}};
   const some=()=>{for(const o of raiz.children)if(o!==G)o.visible=false};some();
   let vara=null,varaVe=true,qual='',tipo=null;const ponta=V();
   let fase=0,anda=0,chao=0,sent=0,gA=.9,gV=0,gP=0,rec=0,recA=0,giro=0,tA=0,L=null;
@@ -44,6 +44,7 @@ export function vestirNovo(cena,velho,lam){
     // ---- braços soltos: balançam ao contrário das pernas
     vai('mao',varaVe?1:0,dt,12);const m=S.mao,solto={};
     for(const l_ of['E','D']){const r=l_==='E'?1:-1,k=Math.cos(fase+(r>0?H:0))*an;B.poe('braco'+l_,E(lean*.6,-.13*c*an,0).multiply(E(-k*.48+.02-sent*.45,0,r*-.02)));B.R['ante'+l_].quaternion.copy(E(-.16-.62*an-.30*Math.max(0,k)-sent*.75,0,-r*(.06+.10*an)));B.R['mao'+l_].quaternion.copy(E(0,0,0));B.fecha(l_,.45,.25);solto[l_]=guarda(l_)}
+    if(postas.pas)postas.pas.rotation.y=t*(3+9*an);
     if(!vara||m<.01)return
     // ---- vara: parada, na briga, no arremesso
     const eixo=(ang,y)=>V(Math.sin(y)*Math.cos(ang),Math.sin(ang),Math.cos(y)*Math.cos(ang));
@@ -65,7 +66,8 @@ export function vestirNovo(cena,velho,lam){
     const pd=B.pega('D',eD,dorso);B.alcanca('bracoD','anteD','maoD',pd.punho(pD,.05),V(-.9,-.75,-.45),TR);B.poe('maoD',pd.q);B.fecha('D',.95,.85);
     const larga=Math.max(an*(1-w),1-m);if(larga>.01)mistura('D',solto.D,larga);
   }
-  return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some();veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const cha=r.chapeu!=='nenhum',bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.507:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo);poe('barba',r.barba==='nenhuma'?null:'barba-'+(r.barba||'cheia'),mPelo);poe('bone',cha?'bone':null,mBone)},coberto(){},noite(v){velho.noite(v);for(const m of[mat,mPelo,mBone]){m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')}},
+  return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some();veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const tem=r.chapeu!=='nenhum',cha=tem&&!ABERTOS.includes(r.chapeu),bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.512:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo,!cha);poe('barba',r.barba==='nenhuma'?null:'barba-'+(r.barba||'cheia'),mPelo);corCh(r.corChapeu?.[0]==='#'?r.corChapeu:COR_CHAPEU[r.chapeu]||'#e9663c');const ch=poe('chapeu',tem?'chapeu-'+r.chapeu:null,mBone);if(ch&&bl&&!cha){if(r.chapeu==='festa'||r.chapeu==='coelho')ch.position.y=.085;else{const e=1.17;ch.scale.set(e,1,e);ch.position.z=.004}}
+      poe('pas',r.chapeu==='helice'?'chapeu-pas':null,mBone);const usa=acessoriosDe(r);for(const a of['oculos','polarizado','colar','mochila','remo'])poe(a,usa.includes(a)||a==='polarizado'&&r.polarizado&&!usa.includes('oculos')?'acess-'+a:null,mBone)},coberto(){},noite(v){velho.noite(v);for(const m of[mat,mPelo,mBone]){m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')}},
     sentar(v){sent=v;velho.sentar(v)},cadeirinha:(...x)=>velho.cadeirinha(...x),
     aprumar(){for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
     lancar(x,y,z){gA=x;gV=y;gP=z},recolhendo(v){rec=v},andar(f,k,y){fase=f;anda=k;chao=y;velho.andar(f,k,y)},luta(v){L=v},

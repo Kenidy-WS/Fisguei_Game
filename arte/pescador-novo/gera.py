@@ -2,13 +2,13 @@
 import sys,json,struct,time,cv2,xatlas,fast_simplification as fs,numba as nb,ossos
 from malha import *
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
-out=sys.argv[1];I=ctypes.c_int;L.grupo.argtypes=[I]*4;L.material.argtypes=[I,fp,np.ctypeslib.ndpointer(np.uint8,flags='C')]
+out=sys.argv[1];I=ctypes.c_int;L.grupo.argtypes=[I]*5;L.material.argtypes=[I,fp,np.ctypeslib.ndpointer(np.uint8,flags='C')]
 CAB=['curto','longo','chanel','rabo','coque','trancas','black','raspado','blackchapeu'];BAR=['cheia','curta','cavanhaque','bigode']
 def limpa(F,n,m=150):
     k,c=connected_components(coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),shape=(n,n)),directed=False);q=np.bincount(c[F[:,0]],minlength=k);return F[q[c[F[:,0]]]>m]
 class Peca:
-    def __init__(s,nome,g,som,b,c,h,lo,hi,alvo,olho=0,peso=1.,corte=None):
-        s.nome,s.g=nome,(g,som,b,c);s.peso=peso;L.grupo(*s.g);P,F=malha(h,lo,hi);F=limpa(F,len(P))
+    def __init__(s,nome,g,som,b,c,h,lo,hi,alvo,olho=0,peso=1.,corte=None,ch=0,mi=150):
+        s.nome,s.g=nome,(g,som,b,c,ch);s.peso=peso;L.grupo(*s.g);P,F=malha(h,lo,hi);F=limpa(F,len(P),mi)
         if corte is not None: F=F[~corte(P[F].mean(1))]
         if olho:
             S,G=fs.simplify(P.astype('f4'),F.astype('i4'),target_count=alvo*3,agg=3);cen=S[G].mean(1);x,y,z=np.abs(cen[:,0]),cen[:,1],cen[:,2]
@@ -61,11 +61,16 @@ if __name__=='__main__':
         w=np.floor(w*255).astype(int);w[:,0]+=255-w.sum(1);grava(out+'-corpo.bin',dict(nv=len(V),nt=len(X),ossos=ossos.OSSOS,mao=ossos.MAO.tolist(),compacto=1),(q16(V),X.astype('<u2'),uv16(np.concatenate([p.uv for p in ps])),n8(np.concatenate([p.n for p in ps])),w.astype('u1'),o.astype('u1')))
         for nm,b in((".jpg",jpg),("-pecas.png",m1),("-pecas2.png",m2)):open(out+'-corpo'+nm,'wb').write(b);print(nm,len(b)//1024,'KB')
     CE=np.array(ossos.OSSOS[3]['pos'],'f4')
-    def solta(nome,ps,T,gray,q=86):
-        jpg,_,_=assa(ps,T,q,gray);H=dict(pecas=[dict(nome=p.nome,nv=len(p.v),nt=len(p.ix)) for p in ps]);A=[]
-        for p in ps:A+=[q16(p.v-CE),p.ix.astype('<u2'),uv16(p.uv),n8(p.n)]
+    def solta(nome,ps,T,gray,q=86,masc=False):
+        jpg,m1,_=assa(ps,T,q,gray)
+        if masc: open(f'{out}-{nome}-pecas.png','wb').write(m1);print('mascara',len(m1)//1024,'KB');H=dict(pecas=[dict(nome=p.nome,nv=len(p.v),nt=len(p.ix),osso=getattr(p,'osso','cabeca')) for p in ps]);A=[]
+        for p in ps:A+=[q16(p.v-np.array(next(o['pos'] for o in ossos.OSSOS if o['nome']==getattr(p,'osso','cabeca')),'f4')),p.ix.astype('<u2'),uv16(p.uv),n8(p.n)]
         grava(f'{out}-{nome}.bin',H,A);open(f'{out}-{nome}.jpg','wb').write(jpg);print(len(jpg)//1024,'KB textura')
     if not so or 'pelos' in so:
         al=[3000,3200,2900,3000,2900,3400,3400,1100,2400];ps=[Peca('cabelo-'+n,8,9,0,k,.0055,(-.46,1.70,-.62),(.46,2.95,.45),al[k],peso=.8 if n in('raspado',) else 1.) for k,n in enumerate(CAB)]
         ps+=[Peca('barba-'+n,4,5,k,0,.0045,(-.34,1.88,-.10),(.34,2.52,.42),[2800,2600,1500,800][k]) for k,n in enumerate(BAR)];solta('pelos',ps,1024,True,82)
-    if not so or 'bone' in so: solta('bone',[Peca('bone',2,3,0,0,.005,(-.36,2.40,-.40),(.36,2.90,.56),3200)],512,False)
+    CH=[('bone',3600),('viseira',1900),('palha',2600),('bandana',1700),('pescador',2700),('gorro',2700),('flores',3600),('pantaneiro',2600),('capitao',2800),('folha',2800),('natal',2200),('junina',3500),('festa',1900),('carnaval',2900),('coelho',2100),('helice',2300),('bruxa',2600),('ipe',3600),('pas',400)]
+    if not so or 'chapeus' in so:
+        AC=[Peca('acess-'+n,2,m,0,0,h,lo,hi,t,ch=20+k,peso=w,mi=30) for k,(n,m,h,lo,hi,t,w) in enumerate([('oculos',3,.004,(-.34,2.28,-.14),(.34,2.47,.34),1100,1.3),('polarizado',3,.004,(-.34,2.28,-.14),(.34,2.47,.34),1000,1.3),('colar',18,.004,(-.20,1.52,-.06),(.20,2.02,.42),1300,1.),('mochila',18,.0055,(-.42,1.24,-.60),(.42,2.10,.32),2600,1.05),('remo',18,.005,(-.46,.82,-.50),(.56,2.46,.40),1100,.9)])]
+        for p in AC[2:]:p.osso='peito'
+        solta('chapeus',[Peca('chapeu-'+n,2,3,0,0,.0045 if n=='bone' else .0055,(-.64,2.28,-.68),(.64,3.30,.68),t,ch=k,peso={'pas':.8,'bone':2.1,'capitao':1.1}.get(n,1.),mi=40) for k,(n,t) in enumerate(CH)]+AC,1024,False,84,True)
