@@ -2,13 +2,13 @@
 import sys,json,struct,time,cv2,xatlas,fast_simplification as fs,numba as nb,ossos
 from malha import *
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
-out=sys.argv[1];I=ctypes.c_int;L.grupo.argtypes=[I]*5;L.material.argtypes=[I,fp,np.ctypeslib.ndpointer(np.uint8,flags='C')]
+out=sys.argv[1];I=ctypes.c_int;L.grupo.argtypes=[I]*6;L.material.argtypes=[I,fp,np.ctypeslib.ndpointer(np.uint8,flags='C')]
 CAB=['curto','longo','chanel','rabo','coque','trancas','black','raspado','blackchapeu'];BAR=['cheia','curta','cavanhaque','bigode']
 def limpa(F,n,m=150):
     k,c=connected_components(coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),shape=(n,n)),directed=False);q=np.bincount(c[F[:,0]],minlength=k);return F[q[c[F[:,0]]]>m]
 class Peca:
-    def __init__(s,nome,g,som,b,c,h,lo,hi,alvo,olho=0,peso=1.,corte=None,ch=0,mi=150):
-        s.nome,s.g=nome,(g,som,b,c,ch);s.peso=peso;L.grupo(*s.g);P,F=malha(h,lo,hi);F=limpa(F,len(P),mi)
+    def __init__(s,nome,g,som,b,c,h,lo,hi,alvo,olho=0,peso=1.,corte=None,ch=0,mi=150,fe=0):
+        s.nome,s.g=nome,(g,som,b,c,ch,fe);s.peso=peso;L.grupo(*s.g);P,F=malha(h,lo,hi);F=limpa(F,len(P),mi)
         if corte is not None: F=F[~corte(P[F].mean(1))]
         if olho:
             S,G=fs.simplify(P.astype('f4'),F.astype('i4'),target_count=alvo*3,agg=3);cen=S[G].mean(1);x,y,z=np.abs(cen[:,0]),cen[:,1],cen[:,2]
@@ -56,14 +56,15 @@ q16=lambda P:(P*10000).round().astype('<i2');uv16=lambda U:(U.clip(0,1)*65535).r
 if __name__=='__main__':
     so=sys.argv[2:] # nomes para gerar só o que mudou
     if not so or 'corpo' in so:
-        ps=[Peca('rosto',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),9500,1,1.9),Peca('corpo',16,21,0,0,.0065,(-.60,-.01,-.42),(.60,2.25,.60),13800),Peca('bracos',32,32,0,0,.0055,(-.80,.70,-.30),(.80,2.10,.40),7400)]
-        jpg,m1,m2=assa(ps,1024);n=np.cumsum([0]+[len(p.v) for p in ps]);V=np.concatenate([p.v for p in ps]);X=np.concatenate([p.ix+n[k] for k,p in enumerate(ps)]);g=np.concatenate([np.full(len(p.v),k+1) for k,p in enumerate(ps)]);o,w=ossos.pesos(V,g)
-        w=np.floor(w*255).astype(int);w[:,0]+=255-w.sum(1);grava(out+'-corpo.bin',dict(nv=len(V),nt=len(X),ossos=ossos.OSSOS,mao=ossos.MAO.tolist(),compacto=1),(q16(V),X.astype('<u2'),uv16(np.concatenate([p.uv for p in ps])),n8(np.concatenate([p.n for p in ps])),w.astype('u1'),o.astype('u1')))
+        ps=[Peca('rosto',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),9500,1,1.9),Peca('corpo',16,21,0,0,.0065,(-.60,-.01,-.42),(.60,2.25,.60),13800),Peca('bracos',32,32,0,0,.0055,(-.80,.70,-.30),(.80,2.10,.40),7400),Peca('rostoela',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),9500,1,1.9,fe=1)]
+        jpg,m1,m2=assa(ps,1152);n=np.cumsum([0]+[len(p.v) for p in ps]);V=np.concatenate([p.v for p in ps]);X=np.concatenate([p.ix+n[k] for k,p in enumerate(ps)]);g=np.concatenate([np.full(len(p.v),k+1) for k,p in enumerate(ps)]);o,w=ossos.pesos(V,np.where(g==4,1,g))
+        w=np.floor(w*255).astype(int);w[:,0]+=255-w.sum(1);grava(out+'-corpo.bin',dict(nv=len(V),nt=len(X),ossos=ossos.OSSOS,mao=ossos.MAO.tolist(),compacto=1,partes=[[p.nome,len(p.v),len(p.ix)] for p in ps]),(q16(V),X.astype('<u2'),uv16(np.concatenate([p.uv for p in ps])),n8(np.concatenate([p.n for p in ps])),w.astype('u1'),o.astype('u1')))
         for nm,b in((".jpg",jpg),("-pecas.png",m1),("-pecas2.png",m2)):open(out+'-corpo'+nm,'wb').write(b);print(nm,len(b)//1024,'KB')
     CE=np.array(ossos.OSSOS[3]['pos'],'f4')
     def solta(nome,ps,T,gray,q=86,masc=False):
         jpg,m1,_=assa(ps,T,q,gray)
-        if masc: open(f'{out}-{nome}-pecas.png','wb').write(m1);print('mascara',len(m1)//1024,'KB');H=dict(pecas=[dict(nome=p.nome,nv=len(p.v),nt=len(p.ix),osso=getattr(p,'osso','cabeca')) for p in ps]);A=[]
+        if masc: open(f'{out}-{nome}-pecas.png','wb').write(m1);print('mascara',len(m1)//1024,'KB')
+        H=dict(pecas=[dict(nome=p.nome,nv=len(p.v),nt=len(p.ix),osso=getattr(p,'osso','cabeca')) for p in ps]);A=[]
         for p in ps:A+=[q16(p.v-np.array(next(o['pos'] for o in ossos.OSSOS if o['nome']==getattr(p,'osso','cabeca')),'f4')),p.ix.astype('<u2'),uv16(p.uv),n8(p.n)]
         grava(f'{out}-{nome}.bin',H,A);open(f'{out}-{nome}.jpg','wb').write(jpg);print(len(jpg)//1024,'KB textura')
     if not so or 'pelos' in so:

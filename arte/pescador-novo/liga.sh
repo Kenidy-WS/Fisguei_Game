@@ -1,6 +1,6 @@
 set -e
 PROVA=/tmp/fisguei-novo bash /home/claude/fisguei_game/ferramentas/visual/preparar.sh >/dev/null
-P=/tmp/fisguei-novo/src; cp boneco-jogo.js corpo.js $P/; cp v2-corpo.bin $P/modelos/novo.bin; cp v2-corpo.jpg $P/modelos/novo-tex.bin; cp v2-corpo-pecas.png $P/modelos/novo-pecas.bin; cp v2-corpo-pecas2.png $P/modelos/novo-pecas2.bin; cp v2-pelos.bin $P/modelos/novo-pelos.bin; cp v2-pelos.jpg $P/modelos/novo-pelos-tex.bin; cp v2-chapeus.bin $P/modelos/novo-chapeus.bin; cp v2-chapeus.jpg $P/modelos/novo-chapeus-tex.bin; cp v2-chapeus-pecas.png $P/modelos/novo-chapeus-pecas.bin; cp tecido.js $P/
+P=/tmp/fisguei-novo/src; cp boneco-jogo.js corpo.js ela.js $P/; cp v2-corpo.bin $P/modelos/novo.bin; cp v2-corpo.jpg $P/modelos/novo-tex.bin; cp v2-corpo-pecas.png $P/modelos/novo-pecas.bin; cp v2-corpo-pecas2.png $P/modelos/novo-pecas2.bin; cp v2-pelos.bin $P/modelos/novo-pelos.bin; cp v2-pelos.jpg $P/modelos/novo-pelos-tex.bin; cp v2-chapeus.bin $P/modelos/novo-chapeus.bin; cp v2-chapeus.jpg $P/modelos/novo-chapeus-tex.bin; cp v2-chapeus-pecas.png $P/modelos/novo-chapeus-pecas.bin; cp tecido.js $P/
 python3 - <<'X'
 import re
 P='/tmp/fisguei-novo/src/'

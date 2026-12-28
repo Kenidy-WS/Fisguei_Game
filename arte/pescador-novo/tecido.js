@@ -8,7 +8,7 @@ export const corPelo=(alvo,cor)=>{alvo.set(cor);const l=alvo.r*.3+alvo.g*.59+alv
 export function tecido(mat,mascara,mascara2,outro){
   const c=()=>({value:new THREE.Color()}),U={pecas:{value:mascara},pecas2:{value:mascara2},cPele:c(),cPelo:c(),cLenco:c(),lLenco:c(),cCamisa:c(),cCamisa2:c(),cColete:c(),cCalca:c(),lCamisa:c(),lColete:c(),lCalca:c(),estampa:{value:0}};
   mat.onBeforeCompile=(sh)=>{outro?.(sh);Object.assign(sh.uniforms,U);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest = position;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest; attribute vec3 repouso;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest = repouso;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vRest; uniform sampler2D pecas,pecas2; uniform vec3 cPele,cPelo,cLenco,lLenco,cCamisa,cCamisa2,cColete,cCalca,lCamisa,lColete,lCalca; uniform float estampa;
 float faixa_(float x,float l){float w=fwidth(x)+1e-4;x=abs(fract(x)-.5);return 1.-smoothstep(l-w,l+w,x);}

@@ -25,4 +25,10 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - `ABERTOS` em `tecido.js`: chapéus que deixam o topo do cabelo à vista. Nos fechados, o cabelo é cortado na linha do chapéu e não faz sombra.
 - No pacote: 4,4 MB a mais que hoje, com o pescador antigo ainda junto. Enxugar antes de ir para o `main`: arquivos fora do `jogo.js` (o texto em base64 custa um terço a mais) e tirar o pescador antigo.
 
-Falta: chapéus, acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.
+## Pescadora (28/12, aguardando aprovação)
+- Rosto próprio na escultura (`FE=1`, peça `rostoela` do `gera.py`). O corpo é a mesma malha, remodelada em `ela.js` na hora de vestir: ombro, cintura, quadril, pernas, braços e mãos. Toda roupa, chapéu e acessório serve nos dois.
+- `B.forma(true)` em `boneco-jogo.js` troca malha e ossos; `corpo.js` chama no `vestir` com `roupa.corpo==='ela'` e muda o andar (mais quadril, pés mais juntos).
+- Conferido no Jauru: parada, andando e na briga (dourado de 9 kg, de 16 a -21 graus, igual a ele). Não conferido com ela: sentada, noite, iPhone.
+- Copa de palha, pantaneiro e arraial mais alta, a pedido dele.
+
+Falta: silhueta atrás das árvores, lanterna da noite, enxugar o peso, medir no iPhone.

@@ -16,7 +16,7 @@ template<class PR> static void chapeu(V P,int H_,PR pr){
   float z=q.z-.215f,ys=.012f-1.05f*q.x*q.x-.10f*z-.55f*z*z,rad=sqrtf((q.x/.285f)*(q.x/.285f)+(max(z,0.f)/.285f)*(max(z,0.f)/.285f)),e=(rad-1)*.26f;if(z<0)e=max(ax-.285f,-z-.09f);float ct=g(fmodf(rad*6.f+.5f,1.f),.5f,.09f)*(rad>.35f&&rad<.95f&&z>.02f);float b=sm(fabsf(y-ys)*.84f-.0125f+.0014f*ct,e,.014f);pr(b,CHN,ct*.4f+.9f*g(rad,.955f,.012f),0);
   V k=v(q.x,y-.040f,0);float px=peixe(q.x/.80f,(y-.040f)/.80f);if(q.z>0)pr(max(r-.327f,px*.80f)*.8f,CHC,0,OURO);
  }else if(H_==2||H_==11){ // palha e arraial
-  float t,H=.215f;V c=q;float am=.030f*g(q.x,0,.055f)*ss(.12f,.22f,y);float d=copa(v(q.x,y+am,q.z),.296f,.252f,H,.055f);float tr=trama(y*38,a*46,t);if(y>H-.03f){tr=trama(r*38,a*30,t);}d-=tr;pr(d*.85f,CHC,t,PALHA);
+  float t,H=.300f;V c=q;float am=.040f*g(q.x,0,.055f)*ss(.19f,.30f,y);float d=copa(v(q.x,y+am,q.z),.296f,.236f,H,.060f);float tr=trama(y*38,a*46,t);if(y>H-.03f){tr=trama(r*38,a*30,t);}d-=tr;pr(d*.85f,CHC,t,PALHA);
   float yb=.004f+.62f*powf(ax,2.4f)-.20f*q.z*q.z*(q.z>0?1.f:.6f)+.006f*sinf(a*5+1);float R=.545f+.008f*sinf(a*9)+(.012f*sinf(a*83)+.008f*sinf(a*131));float b=aba(q,R,yb,.0095f);float t2;float t3=trama(r*36,a*88,t2);b-=t3*ss(.29f,.33f,r);pr(b*.85f,CHC,t2+.35f*ss(R-.02f,R,r),PALHA);
   if(H_==2){fita(.303f,.040f,.034f,CHN,0);V k=v(P.x-.296f,y-.040f,q.z-.05f);pr(el(k,v(0,0,0),v(.020f,.030f,.032f)),CHN,.1f,0);for(int s=-1;s<=1;s+=2){V m=gira(k-v(.012f,-.035f,s*.030f),s*.45f,0);pr(bx(m,v(.006f,.050f,.019f),.005f),CHN,.2f*sinf(m.y*90),0);}}
   else{ // fita de chita, flores e bandeirinhas na aba
@@ -41,7 +41,7 @@ template<class PR> static void chapeu(V P,int H_,PR pr){
   static const int CF[6]={MAGENTA,OURO,BRANCO,ROXO,LARANJA,ROSA};for(int i=0;i<22;i++){float an=i*.2856f;float s=sinf(an),c=cosf(an);if(H_==6){if(i%2==0){int j=i/2;float R=(j%3==0?.080f:j%3==1?.062f:.054f);flor_(q,v(s*.328f,.040f+.012f*(j%2),c*.352f),v(s,.45f+.2f*(j%2),c),R,j%3==1?8:5,CF[j%6],j%6==1?ABOB:OURO,pr);}else{folha_(q,v(s*.318f,.020f,c*.340f),v(s*.5f,i%4==1?-.75f:.85f,c*.5f+.25f),v(s,.3f,c),.085f,.026f,i%4==1?VERDE:CLARO,pr);}}
    else{float yy=.034f+.030f*sinf(i*2.4f);V n=v(s,.35f+.5f*sinf(i*1.7f),c);flor_(q,v(s*(.325f+.012f*sinf(i*3.1f)),yy,c*(.350f+.012f*sinf(i*3.1f))),n,.058f+.012f*sinf(i*5.3f),5,i%3?IPE:IPE2,ABOB,pr,.9f,.10f);if(i%5==0)folha_(q,v(s*.32f,.05f,c*.34f),v(s*.4f,.9f,c*.4f),v(s,.2f,c),.080f,.020f,VERDE,pr);}}
  }else if(H_==7){ // pantaneiro: feltro com vinco, aba virada, fita trançada
-  float H=.235f;float vin=.055f*g(q.x,0,.050f)*ss(.10f,.24f,y)*ss(-.33f,-.10f,-fabsf(q.z));float lad=.030f*g(q.z,.15f,.09f)*g(y,.185f,.05f);V c=v(q.x+(q.x>0?lad:-lad),y+vin,q.z);float d=copa(c,.298f,.232f,H,.050f)+.0016f*(ns(q*30)-.5f);pr(d*.8f,CHN,14*vin*.6f+6*lad,0);
+  float H=.335f;float vin=.070f*g(q.x,0,.052f)*ss(.19f,.335f,y)*ss(-.33f,-.10f,-fabsf(q.z));float lad=.030f*g(q.z,.15f,.09f)*g(y,.265f,.06f);V c=v(q.x+(q.x>0?lad:-lad),y+vin,q.z);float d=copa(c,.298f,.222f,H,.055f)+.0016f*(ns(q*30)-.5f);pr(d*.8f,CHN,14*vin*.6f+6*lad,0);
   float yb=.004f+.95f*powf(ax,2.7f)-.16f*q.z*fabsf(q.z);float R=.565f;float b=aba(q,R,yb,.0125f)+.0012f*(ns(q*30)-.5f);float vi=g(r,R-.010f,.007f);b-=.004f*vi;float pt=pesp(r-R+.028f,a*.55f);pr((b-.0014f*pt)*.78f,CHN,.55f*vi,pt);
   float tr=sinf(a*42+y*120)*.5f+.5f,t2=sinf(a*42-y*120)*.5f+.5f;float f=max(fabsf(r-.304f)-.009f,fabsf(y-.036f)-.026f)-.004f*max(tr,t2);pr(f*.8f,CHC,.8f-.9f*max(tr,t2),COURO);
   {V k=q-v(.300f,.036f,.055f);pr(max(fabsf(r2(k.z,k.y,.032f,.034f,.008f))-.005f,fabsf(k.x)-.020f),CHC,0,PRATA);} // fivela

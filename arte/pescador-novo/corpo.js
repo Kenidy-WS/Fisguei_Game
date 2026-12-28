@@ -1,5 +1,5 @@
 // Pescador novo dentro do jogo (teste). Atende às mesmas chamadas do antigo, mas quem se mexe é o esqueleto.
-import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {criarVara} from './varas3d.js';import {COR_CHAPEU,acessoriosDe} from './roupas.js';import {tecido,pelos,lerPecas,corPelo,chapeus,ABERTOS} from './tecido.js';import bPelos from './modelos/novo-pelos.bin';import tPelos from './modelos/novo-pelos-tex.bin';import bCh from './modelos/novo-chapeus.bin';import tCh from './modelos/novo-chapeus-tex.bin';import mCh from './modelos/novo-chapeus-pecas.bin';import pecas2 from './modelos/novo-pecas2.bin';
+import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {criarVara} from './varas3d.js';import {tronco,remodela} from './ela.js';import {COR_CHAPEU,acessoriosDe} from './roupas.js';import {tecido,pelos,lerPecas,corPelo,chapeus,ABERTOS} from './tecido.js';import bPelos from './modelos/novo-pelos.bin';import tPelos from './modelos/novo-pelos-tex.bin';import bCh from './modelos/novo-chapeus.bin';import tCh from './modelos/novo-chapeus-tex.bin';import mCh from './modelos/novo-chapeus-pecas.bin';import pecas2 from './modelos/novo-pecas2.bin';
 import malha from './modelos/novo.bin';import textura from './modelos/novo-tex.bin';import pecas from './modelos/novo-pecas.bin';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{smoothstep:ss,lerp:mix,clamp:lim}=THREE.MathUtils,E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ')),FR=V(0,0,1),TR=V(0,0,-1),AY=.225,AZ=-.03,H=Math.PI;
 const PUNHO={roda:V(.088,0,.07),molinete:V(0,.13,.10),carretilha:V(0,.112,.062)},MAQ=['roda','molinete','molinete',null,'carretilha','carretilha','molinete'];
@@ -8,11 +8,13 @@ export function vestirNovo(cena,velho,lam){
   const mat=lam({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveIntensity:.34}),veste=tecido(mat,abre(pecas,'image/png'),abre(pecas2,'image/png'),mat.onBeforeCompile);
   const corT=(b)=>{const t=abre(b,'image/jpeg');t.colorSpace=THREE.SRGBColorSpace;return t},mPelo=lam({color:'#ffffff',map:corT(tPelos),emissive:'#ffffff',emissiveIntensity:.34}),UP=pelos(mPelo,mPelo.onBeforeCompile),mBone=lam({color:'#ffffff',map:corT(tCh),emissive:'#ffffff',emissiveIntensity:.34}),corCh=chapeus(mBone,abre(mCh,'image/png'),mBone.onBeforeCompile),PC={...lerPecas(bPelos),...lerPecas(bCh)},postas={};
   const B=montar(malha,mat),G=new THREE.Group(),raiz=velho.raiz;G.rotation.y=H/2;G.add(B.malha);raiz.add(G);B.malha.renderOrder=2;
+  const doPeito={};/** Peça presa ao tronco, no corpo dela, é remodelada uma vez e guardada. */
+  const feitio=(n)=>{const g=PC[n];if(!g||!B.ela||g.userData.osso!=='peito')return g;if(!doPeito[n]){const q=doPeito[n]=g.clone();q.userData={...g.userData};const[p,m]=remodela(g.attributes.position.array,Float32Array.from(g.attributes.normal.array,(x)=>x/127),tronco,[0,1.58,-.03]);q.setAttribute('position',new THREE.BufferAttribute(p,3));q.setAttribute('normal',new THREE.BufferAttribute(m,3))}return doPeito[n]};
   /** Põe ou tira uma peça da cabeça. */
-  const poe=(onde,nome,m,sombra=true)=>{if(postas[onde]){postas[onde].removeFromParent();postas[onde]=null}if(nome&&PC[nome]){const o=new THREE.Mesh(PC[nome],m);o.castShadow=sombra;o.receiveShadow=true;o.renderOrder=2;o.userData.nova=true;B.R[PC[nome].userData.osso||'cabeca'].add(o);postas[onde]=o;return o}};
+  const poe=(onde,nome,m,sombra=true)=>{if(postas[onde]){postas[onde].removeFromParent();postas[onde]=null}if(nome&&PC[nome]){const o=new THREE.Mesh(feitio(nome),m);o.castShadow=sombra;o.receiveShadow=true;o.renderOrder=2;o.userData.nova=true;B.R[PC[nome].userData.osso||'cabeca'].add(o);postas[onde]=o;return o}};
   const some=()=>{for(const o of raiz.children)if(o!==G)o.visible=false};some();
   let vara=null,varaVe=true,qual='',tipo=null;const ponta=V();
-  let fase=0,anda=0,chao=0,sent=0,gA=.9,gV=0,gP=0,rec=0,recA=0,giro=0,tA=0,L=null;
+  let F=0;/* 1: jeito dela */let fase=0,anda=0,chao=0,sent=0,gA=.9,gV=0,gP=0,rec=0,recA=0,giro=0,tA=0,L=null;
   const S={luta:0,pux:0,arr:0,I:.3,yaw:0,alt:0,ped:0,solta:0,mao:1,mostra:0}; // valores que nunca pulam
   const vai=(k,alvo,dt,v)=>{S[k]+=(alvo-S[k])*(1-Math.exp(-dt*v));return S[k]};
   const guarda=(l)=>['braco','ante','mao'].map(k=>B.R[k+l].quaternion.clone()),mistura=(l,a,w)=>['braco','ante','mao'].forEach((k,i)=>B.R[k+l].quaternion.slerp(a[i],w));
@@ -30,16 +32,16 @@ export function vestirNovo(cena,velho,lam){
     // ---- passo: quem anda depressa trota
     const ciclo=2*H/3.6/raiz.scale.x,duty=.44,pas=ciclo*duty/2,c=Math.cos(fase),s=Math.sin(fase);
     const lean=.13*an+A*mix(.20,-.33,p)+a*.16-.20*lanca-.10*mira+.10*sent+resp*.008;
-    const dx=an*s*.028-S.yaw*.07,dz=A*mix(.10,-.22,p)+a*.05-.07*lanca,dy=an*(-.105+.035*Math.cos(2*fase+.5))-A*(.05+.09*p)-a*.03-.51*sent+resp*.004-.04*Math.abs(lanca)+tr*.004,tz=.10*w-.30*Math.max(0,lanca)+.12*Math.max(0,-lanca);
-    const q=B.R.quadril;q.position.copy(B.rep('quadril')).add(V(dx,dy,dz));q.quaternion.copy(E(lean*.5*(1-sent*.8),-.14*c*an+S.yaw*.35+tz*.4,-.035*s*an));
-    B.R.coluna.quaternion.copy(E(lean*.5,.10*c*an+S.yaw*.3+tz*.3,.03*s*an));B.R.peito.quaternion.copy(E(lean*.5+tr*.012,.17*c*an+S.yaw*.35+tz*.3,.025*s*an));
+    const dx=an*s*(.028+.016*F)-S.yaw*.07,dz=A*mix(.10,-.22,p)+a*.05-.07*lanca,dy=an*(-.105+.035*Math.cos(2*fase+.5))-A*(.05+.09*p)-a*.03-.51*sent+resp*.004-.04*Math.abs(lanca)+tr*.004,tz=.10*w-.30*Math.max(0,lanca)+.12*Math.max(0,-lanca);
+    const q=B.R.quadril;q.position.copy(B.rep('quadril')).add(V(dx,dy,dz));q.quaternion.copy(E(lean*.5*(1-sent*.8),-.14*c*an+S.yaw*.35+tz*.4,-(.035+.040*F)*s*an-.035*F*(1-an)*(1-w)*(1-sent)));
+    B.R.coluna.quaternion.copy(E(lean*.5,.10*c*an+S.yaw*.3+tz*.3,.03*s*an+(.035*s*an+.03*F*0)*F+.03*F*(1-an)*(1-w)*(1-sent)));B.R.peito.quaternion.copy(E(lean*.5+tr*.012,.17*c*an+S.yaw*.35+tz*.3,.025*s*an));
     B.R.cabeca.quaternion.copy(E(-lean*1.2+.06*w+.03*Math.sin(t*.9)*.6-.05*an-.10*mostra,-.12*c*an-tz*.8+S.yaw*.25+.05*Math.sin(t*.55)*(1-w),-.02*s*an));B.base0();
     // ---- pernas
     for(const l_ of['E','D']){const r=l_==='E'?1:-1,f=((fase/(2*H)+(r>0?0:.5))%1+1)%1;let z,y=AY,g=0,d=0;
       if(f<duty){const u=f/duty;z=pas*(1-2*u);g=-.22*(1-ss(u,0,.16))+.70*ss(u,.55,1);d=-.55*ss(u,.6,1)}else{const u=(f-duty)/(1-duty),e=u*u*(3-2*u);z=pas*(-1+2*e);y+=.24*Math.sin(H*u)**1.1*(1-.35*u);g=mix(.70,-.22,ss(u,0,.8));d=-.55*(1-ss(u,0,.25))}
       y+=g>0?.17*Math.sin(g):.09*Math.sin(-g);
-      const px=r*mix(mix(.165,.225,A),.19,sent),pz=mix(r*.055,r*(r>0?.34:.30),A)+sent*(.50-r*.055)+(r>0?.16:-.10)*Math.min(1,Math.abs(lanca)),muda=4*w*(1-w)*.04;
-      const X=mix(px,r*.150,an),Y=mix(AY+muda,y,an),Z=mix(pz,z,an),cal=(r<0?.16*(1-p)*A+.35*Math.max(0,-lanca):0)*(1-an);
+      const px=r*mix(mix(.165-.022*F,.225,A),.19-.03*F,sent),pz=mix(r*.055,r*(r>0?.34:.30),A)+sent*(.50-r*.055)+(r>0?.16:-.10)*Math.min(1,Math.abs(lanca)),muda=4*w*(1-w)*.04;
+      const X=mix(px,r*(.150-.045*F),an),Y=mix(AY+muda,y,an),Z=mix(pz,z,an),cal=(r<0?.16*(1-p)*A+.35*Math.max(0,-lanca):0)*(1-an);
       const T=V(X,Y+.17*Math.sin(cal),Z+AZ);B.alcanca('coxa'+l_,'perna'+l_,'pe'+l_,T,V(r*(.10+.25*A),0,1),FR);B.poe('pe'+l_,E(g*an+cal,r*mix(.12,.30,A),0));B.R['ponta'+l_].quaternion.copy(E(d*an-cal,0,0))}
     // ---- braços soltos: balançam ao contrário das pernas
     vai('mao',varaVe?1:0,dt,12);const m=S.mao,solto={};
@@ -66,7 +68,7 @@ export function vestirNovo(cena,velho,lam){
     const pd=B.pega('D',eD,dorso);B.alcanca('bracoD','anteD','maoD',pd.punho(pD,.05),V(-.9,-.75,-.45),TR);B.poe('maoD',pd.q);B.fecha('D',.95,.85);
     const larga=Math.max(an*(1-w),1-m);if(larga>.01)mistura('D',solto.D,larga);
   }
-  return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some();veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const tem=r.chapeu!=='nenhum',cha=tem&&!ABERTOS.includes(r.chapeu),bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.512:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo,!cha);poe('barba',r.barba==='nenhuma'?null:'barba-'+(r.barba||'cheia'),mPelo);corCh(r.corChapeu?.[0]==='#'?r.corChapeu:COR_CHAPEU[r.chapeu]||'#e9663c');const ch=poe('chapeu',tem?'chapeu-'+r.chapeu:null,mBone);if(ch&&bl&&!cha){if(r.chapeu==='festa'||r.chapeu==='coelho')ch.position.y=.085;else{const e=1.17;ch.scale.set(e,1,e);ch.position.z=.004}}
+  return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some();const ela=r.corpo==='ela';B.forma(ela);F=ela?1:0;veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const tem=r.chapeu!=='nenhum',cha=tem&&!ABERTOS.includes(r.chapeu),bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.512:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo,!cha);poe('barba',ela||r.barba==='nenhuma'?null:'barba-'+(r.barba||'cheia'),mPelo);corCh(r.corChapeu?.[0]==='#'?r.corChapeu:COR_CHAPEU[r.chapeu]||'#e9663c');const ch=poe('chapeu',tem?'chapeu-'+r.chapeu:null,mBone);if(ch&&bl&&!cha){if(r.chapeu==='festa'||r.chapeu==='coelho')ch.position.y=.085;else{const e=1.17;ch.scale.set(e,1,e);ch.position.z=.004}}
       poe('pas',r.chapeu==='helice'?'chapeu-pas':null,mBone);const usa=acessoriosDe(r);for(const a of['oculos','polarizado','colar','mochila','remo'])poe(a,usa.includes(a)||a==='polarizado'&&r.polarizado&&!usa.includes('oculos')?'acess-'+a:null,mBone)},coberto(){},noite(v){velho.noite(v);for(const m of[mat,mPelo,mBone]){m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')}},
     sentar(v){sent=v;velho.sentar(v)},cadeirinha:(...x)=>velho.cadeirinha(...x),
     aprumar(){for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
