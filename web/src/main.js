@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { tomDe, pintar, criarFacho } from './tons.js';
 import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { emoldurar } from './molduras.js';
+import { criarIscas3d } from './iscas3d.js';
 import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
@@ -123,6 +124,7 @@ aplicarLuz();
 // boia e linha
 const tralha = criarBoia(), boia = tralha.grupo;
 cena.add(boia, tralha.chicote);
+let iscas3d = null; // as artificiais (criadas quando as partículas já existem)
 let placa = criarPlaca(); placa.grupo.visible = false; cena.add(placa.grupo); // botão da tela de início
 const PONTOS = 24, FINO = 4, TRACOS = (PONTOS - 1) * FINO + 1; // pontos com peso e pontos desenhados: a curva passa pelos primeiros
 // linha com espessura na tela: a de 1 pixel sumia no iPhone
@@ -1357,11 +1359,14 @@ function passo(dt) {
   if (fase !== 'livre') varaGuardada = false;
   const comVara = provando ? varaProvada : naCapa || fase !== 'livre' || !(varaGuardada || emCima || mundo.rancho?.dentro(pe.x, pe.z));
   pescador.mostrarVara(comVara);
-  linha.visible = linhaAtras.visible = tralha.chicote.visible = comVara && !provando;
+  const art = tralha.semBoia(), naAgua = !fisgado && (fase === 'espera' || fase === 'fisgada' || (fase === 'puxando' && pos.y < NIVEL_AGUA + 0.25));
+  (iscas3d ??= criarIscas3d(cena, fx, NIVEL_AGUA)).animar(dt, { visivel: art && comVara && !provando && !naCapa, modelo: fase === 'livre' || fase === 'mirando' ? estado.modelo : modeloUsado, pos, pe, naAgua, apertando: segurando && fase === 'espera', anda: fase === 'espera' ? andaIsca : 0, eixoLinha: rumoLinha, presa: fisgado });
+  if (art && !fisgado && !naCapa && comVara && !provando) fimLinha.copy(iscas3d.ponta);
+  linha.visible = linhaAtras.visible = comVara && !provando; tralha.chicote.visible = linha.visible && !art;
   firme += ((fisgado ? (fase === 'briga' ? Math.min(0.9, tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
   simularLinha(fimLinha, folga, dt);
   if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
-  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = comVara && !provando && !(fisgado && tralha.semBoia());
+  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = comVara && !provando && !art;
   // câmera: visão do jogo ou de perto, no provador
   // olha um pouco à frente: para a água, ou para onde ele anda
   if (rota.length) rumoVista.set(Math.cos(rumoDele), 0, -Math.sin(rumoDele)).multiplyScalar(0.45 * passoV); else rumoVista.copy(praAgua).multiplyScalar(1.6);
