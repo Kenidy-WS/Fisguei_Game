@@ -1,6 +1,6 @@
 set -e
 PROVA=/tmp/fisguei-novo bash /home/claude/fisguei_game/ferramentas/visual/preparar.sh >/dev/null
-P=/tmp/fisguei-novo/src; cp boneco-jogo.js corpo.js $P/; python3 compacta.py leve37.bin $P/modelos/novo.bin; cp leve37.jpg $P/modelos/novo-tex.bin
+P=/tmp/fisguei-novo/src; cp boneco-jogo.js corpo.js $P/; python3 compacta.py leve37.bin $P/modelos/novo.bin; cp leve37.jpg $P/modelos/novo-tex.bin; cp leve37-pecas.png $P/modelos/novo-pecas.bin; cp tecido.js $P/
 python3 - <<'X'
 import re
 P='/tmp/fisguei-novo/src/'

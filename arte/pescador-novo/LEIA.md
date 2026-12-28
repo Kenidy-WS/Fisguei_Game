@@ -13,6 +13,7 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - Portas novas: `luta({segurando, tensao, puxada, forca, tam})`. Olhar de perto: arrastar começando nele gira; tocar fora sai; andar, lançar ou 7 s sem toque também saem.
 - Medido em 28/12 no Jauru (computador, só vale como relação): 4% a mais por quadro, 304 chamadas de desenho contra 385. Inclinação na briga: lambari de 6 a -11 graus, dourado de 9 kg de 16 a -21, jaú de 60 kg de 19 a -24.
 - `compacta.py`: malha de 2.187 para 875 KB; no pacote do jogo são 1,5 MB a mais que hoje, com o pescador antigo ainda junto. Sentado e noite conferidos em 28/12.
+- `tecido.js`: cor e estampa (listra, xadrez, flor) das 15 roupas. A textura traz tecido neutro (0,5 = cor da peça; acima de 0,8 = costura) e `saida-pecas.png` diz o que é camisa (R), colete (G) e calça (B). Usa os mesmos valores de `TRAJES`. `vitrine.js`: fotos das 15.
 - `gestos-guardados.js`: aceno e comemoração, fora por enquanto.
 
-Falta: roupas, chapéus, cabelos e acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.
+Falta: chapéus, cabelos e acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.

@@ -1,11 +1,12 @@
 // Pescador novo dentro do jogo (teste). Atende às mesmas chamadas do antigo, mas quem se mexe é o esqueleto.
-import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {criarVara} from './varas3d.js';
-import malha from './modelos/novo.bin';import textura from './modelos/novo-tex.bin';
+import * as THREE from 'three';import {montar} from './boneco-jogo.js';import {criarVara} from './varas3d.js';import {tecido} from './tecido.js';
+import malha from './modelos/novo.bin';import textura from './modelos/novo-tex.bin';import pecas from './modelos/novo-pecas.bin';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{smoothstep:ss,lerp:mix,clamp:lim}=THREE.MathUtils,E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ')),FR=V(0,0,1),TR=V(0,0,-1),AY=.225,AZ=-.03,H=Math.PI;
 const PUNHO={roda:V(.088,0,.07),molinete:V(0,.13,.10),carretilha:V(0,.112,.062)},MAQ=['roda','molinete','molinete',null,'carretilha','carretilha','molinete'];
 export function vestirNovo(cena,velho,lam){
-  const tex=new THREE.Texture(),img=new Image();img.onload=()=>{tex.image=img;tex.needsUpdate=true};img.src=URL.createObjectURL(new Blob([textura],{type:'image/jpeg'}));tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.generateMipmaps=true;
-  const B=montar(malha,lam({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.34})),G=new THREE.Group(),raiz=velho.raiz;G.rotation.y=H/2;G.add(B.malha);raiz.add(G);B.malha.renderOrder=2;
+  const abre=(b,type)=>{const t=new THREE.Texture(),i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true};i.src=URL.createObjectURL(new Blob([b],{type}));t.flipY=false;t.anisotropy=4;return t},tex=abre(textura,'image/jpeg');tex.colorSpace=THREE.SRGBColorSpace;
+  const mat=lam({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveIntensity:.34}),veste=tecido(mat,abre(pecas,'image/png'),mat.onBeforeCompile);
+  const B=montar(malha,mat),G=new THREE.Group(),raiz=velho.raiz;G.rotation.y=H/2;G.add(B.malha);raiz.add(G);B.malha.renderOrder=2;
   const some=()=>{for(const o of raiz.children)if(o!==G)o.visible=false};some();
   let vara=null,varaVe=true,qual='',tipo=null;const ponta=V();
   let fase=0,anda=0,chao=0,sent=0,gA=.9,gV=0,gP=0,rec=0,recA=0,giro=0,tA=0,L=null;
@@ -61,7 +62,7 @@ export function vestirNovo(cena,velho,lam){
     const pd=B.pega('D',eD,dorso);B.alcanca('bracoD','anteD','maoD',pd.punho(pD,.05),V(-.9,-.75,-.45),TR);B.poe('maoD',pd.q);B.fecha('D',.95,.85);
     const larga=Math.max(an*(1-w),1-m);if(larga>.01)mistura('D',solto.D,larga);
   }
-  return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some()},coberto(){},noite(v){velho.noite(v);const m=B.malha.material;m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')},
+  return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some();veste(r.camisa,r.colete,r.calca)},coberto(){},noite(v){velho.noite(v);const m=B.malha.material;m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')},
     sentar(v){sent=v;velho.sentar(v)},cadeirinha:(...x)=>velho.cadeirinha(...x),
     aprumar(){for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
     lancar(x,y,z){gA=x;gV=y;gP=z},recolhendo(v){rec=v},andar(f,k,y){fase=f;anda=k;chao=y;velho.andar(f,k,y)},luta(v){L=v},

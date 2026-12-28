@@ -47,13 +47,19 @@ def rast(U,ix,V,pos,msk,R,dono,gv):
                     pos[j,i]=u*V[a]+v*V[b]+w*V[c];msk[j,i]=2 if dn else 1;dono[j,i]=gv[a]
 dono=np.zeros((R,R),'u1');rast(uv.astype('f8'),ix.astype('i8'),V.astype('f8'),pos,msk,R,dono,np.where(mp<n1,1,np.where(mp<n2,2,3)).astype('u1'))
 i=msk>0;C=np.zeros((R,R,3),'f4')
+MA=np.zeros((R,R,3),'f4');L.material.argtypes=[ctypes.c_int,fp,np.ctypeslib.ndpointer(np.uint8,flags='C')]
 for g in (1,2,3):
-    q=i&(dono==g);L.grupo(g);C[q]=pinta(pos[q])[2]
+    q=i&(dono==g);L.grupo(g);PP=np.ascontiguousarray(pos[q],np.float32);mm=np.zeros(len(PP),'u1');L.material(len(PP),PP,mm);MA[q]=(mm[:,None]==np.array([1,2,3])).astype('f4');C[q]=pinta(pos[q])[2]
 L.grupo(0)
 W=cv2.resize(i.astype('f4'),(T,T),interpolation=cv2.INTER_AREA);C=cv2.resize(C,(T,T),interpolation=cv2.INTER_AREA)/np.maximum(W,1e-4)[...,None]
+MA=cv2.resize(MA,(T,T),interpolation=cv2.INTER_AREA)/np.maximum(W,1e-4)[...,None]
 srgb=np.where(C<=.0031308,C*12.92,1.055*np.clip(C,1e-6,1)**(1/2.4)-.055);im=(np.clip(srgb,0,1)*255+.5).astype('u1')
 # sangra a borda
 fal=(W<.02).astype('u1');im=cv2.inpaint(im,cv2.dilate(fal,None)*0+fal,3,cv2.INPAINT_TELEA) if T<=1024 else im
+ms=(MA.clip(0,1)*15+.5).astype('u1')*17;fm=(W<.02).astype('u1');k3=np.ones((3,3),'u1')
+for _ in range(4):
+    d=cv2.dilate(ms*(1-fm)[...,None],k3);ms=np.where(fm[...,None]>0,d,ms);fm=(ms.max(-1)==0).astype('u1')&fm
+open(out+'-pecas.png','wb').write(cv2.imencode('.png',ms[...,::-1],[cv2.IMWRITE_PNG_COMPRESSION,9])[1].tobytes())
 jpg=cv2.imencode('.jpg',im[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,86])[1].tobytes()
 cv2.imwrite(out+'.png',im[...,::-1]);grava(out+'.glb',V,VN,ix,UV=uv,img=jpg)
 print(out,'tri',len(ix),'vert',len(V),'textura KB',len(jpg)//1024,'malha KB (compacta)',(len(V)*(6+3+4)+len(ix)*6)//1024)

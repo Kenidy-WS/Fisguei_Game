@@ -162,7 +162,7 @@ static S mapa(V P){prep();faz();const bool cabe=GR==0||GR==1||GR==4,corp=GR==0||
    if(p.z>0){float zz=max(max(fabsf(p.x-ab+.009f)-.0085f,fabsf(tb-.034f)-.012f),max(1.29f-y,y-1.86f));float den=sinf(y*330);zz=max(zz,-(den*.004f+.002f)*1.f);pr(zz,BRONZE,den);}
    // bolsos
    for(int i=0;i<2;i++){V q=loc(FP[i],p);q.z-=.046f;bolso(q,i?.086f:.070f,i?.084f:.064f,i?.034f:.026f,COLETE,i?2:1);}
-   if(p.z<-.08f){float ym=1.700f+.020f*cosf(p.x*9);float pl=sm(sm(fabsf(tb-.054f)-.008f,ym-y,.006f),y-1.835f,.02f);pl=sm(pl,p.x-.262f+.35f*(1.80f-y),.012f);float c1=pesp(y-ym-.013f,p.x);pr(pl-.0015f*c1,COLETE,-.25f,c1);pr(ca(p,v(0,1.880f,-.262f),v(.022f,1.868f,-.262f),.007f,.007f),CINTO,0);}
+   if(p.z<-.08f){float ym=1.700f+.020f*cosf(p.x*9);float pl=sm(sm(fabsf(tb-.054f)-.008f,ym-y,.006f),y-1.835f,.02f);pl=sm(pl,p.x-.262f+.35f*(1.80f-y),.012f);float c1=pesp(y-ym-.013f,p.x);pr(pl-.0015f*c1,COLETE,-.25f,c1);}
    // porta-ferramentas: fita com passadores
    if(p.z>0&&p.x>ab+.03f&&p.x<.315f){float yy=y-1.612f;float pas=fabsf(sinf((p.x-.135f)*100));float f=max(fabsf(tb-.049f-.0075f*pas)-.0045f,fabsf(yy)-.0135f);pr(f,CINTO,0,pesp(fabsf(yy)-.0095f,p.x)*(pas>.35f));}
    // argola e alça no peito
@@ -259,11 +259,11 @@ static V cor(V p,V n,S s){float a=s.a,b=s.b;V c;float px=fabsf(p.x);float man=ns
     if(b>-.0215f)c=hex(0x5a3218);if(b>-.0145f)c=mix(hex(0xb87a1e),hex(0xffd568),.5f+.5f*sinf((X+Y)*560));if(b>-.0025f)c=hex(0x5a3218);}
    break;
   case LENCO:{if(b==5){c=mix(hex(0x7a3b1c),hex(0xe0b04a),.5f+.5f*(a>0));break;}c=hex(0xb3261f)*(.88f+.24f*man);float an=atan2f(px,p.z);float u=(p.y>1.965f?an*8.5f:px*42),w=p.y*42;float fu=u-floorf(u)-.5f,fw=w-floorf(w)-.5f;float d=sqrtf(fu*fu+fw*fw);if(d<.17f)c=hex(0xf7e6c6);else if(d>.27f&&d<.33f)c=mix(c,hex(0xf0cfa6),.75f);c=c*(1-.25f*cl(a));break;}
-  case CAMISA:c=hex(0x1f6673);{float u=p.x>.0f||p.x<0?px:0,w=p.y;float A=g(fabsf(fmodf(u*1.f+w*.42f*(px>.36f)+4,.056f)-.028f),0,.0050f),B=g(fabsf(fmodf(w-px*.40f*(px>.36f)+4,.056f)-.028f),0,.0050f);c=c*(1-.20f*max(A,B)-.12f*A*B);}c=mix(c,hex(0x2f8590),cl(n.y*.6f+.15f));c=c*(.88f+.2f*man)*(.95f+.1f*(sinf(p.x*900)*sinf(p.y*900)>0));c=c*(1-.28f*cl(a));if(b>.2f)c=mix(c,hex(0x7fc0c4),.7f);break;
-  case COLETE:c=hex(0xc2611f);c=mix(c,hex(0xdd8434),cl(n.y*.55f+.12f));c=c*(.84f+.28f*man)*(.95f+.1f*fino);c=c*(1-.32f*cl(a))*(1+.10f*cl(-a));if(b>.2f)c=mix(c,hex(0xf2c07c),.75f);break;
+  case CAMISA:{float k=.47f*(1+.24f*cl(n.y*.6f+.15f))*(.90f+.18f*man)*(.95f+.1f*(sinf(p.x*900)*sinf(p.y*900)>0))*(1-.30f*cl(a));if(b>.2f)k=.95f;c=v(k,k,k);break;}
+  case COLETE:{float k=.47f*(1+.26f*cl(n.y*.55f+.12f))*(.86f+.24f*man)*(.95f+.1f*fino)*(1-.36f*cl(a))*(1+.10f*cl(-a));if(b>.2f)k=.95f;c=v(k,k,k);break;}
   case BRONZE:c=mix(hex(0x8a5a1c),hex(0xf0c65a),cl(.45f+n.y*.5f+.25f*(man-.5f)));if(a<-.1f)c=c*.45f;break;
   case CINTO:c=hex(0x4d2a18)*(.8f+.45f*man);if(b>.2f)c=hex(0xa8743f);break;
-  case CALCA:c=hex(0xa98f61);c=mix(c,hex(0xc4ab7a),cl(n.y*.5f+.15f));c=c*(.84f+.26f*man)*(.95f+.1f*(sinf((p.x+p.y)*800)>0));c=mix(c,hex(0x6d5334),.45f*ss(.62f,.36f,p.y)*(.5f+man*.8f));c=c*(1-.26f*cl(a));if(b>.2f)c=mix(c,hex(0xe2cd9a),.6f);break;
+  case CALCA:{float k=.47f*(1+.22f*cl(n.y*.5f+.15f))*(.86f+.22f*man)*(.95f+.1f*(sinf((p.x+p.y)*800)>0))*(1-.30f*cl(a));k*=1-.24f*ss(.62f,.36f,p.y)*(.5f+man*.8f);if(b>.2f)k=.95f;c=v(k,k,k);break;}
   case REMENDO:c=hex(0x7d623c)*(.85f+.3f*man)*(.95f+.1f*fino);if(b>.2f)c=hex(0xdcc690);break;
   case MEIA:c=mix(hex(0x9c8c74),hex(0xf0e6cf),a);if(fabsf(b+.05f)<.009f)c=mix(hex(0x7a1c16),hex(0xc0392b),a);break;
   case BOTA:c=hex(0x6a3a1e);c=mix(c,hex(0x9a5c32),.6f*ss(.45f,.8f,man)+.25f*cl(n.y));c=c*(.9f+.2f*fino);if(a<-.7f)c=c*.6f;c=c*(1-.36f*cl(a*.6f))*(1-.22f*cl(-a*1.5f)*(a>-.7f));if(b>.2f)c=mix(c,hex(0xe6bd84),.8f);c=mix(c,hex(0x8a7353),.45f*ss(.12f,.05f,p.y));break;
@@ -276,6 +276,9 @@ static V cor(V p,V n,S s){float a=s.a,b=s.b;V c;float px=fabsf(p.x);float man=ns
   default:c=v(.5,.5,.5);}
  return c;}
 extern "C"{
+void material(int n,const float*P,unsigned char*M){prep();faz();
+#pragma omp parallel for schedule(dynamic,512)
+ for(int i=0;i<n;i++){V p=v(P[i*3],P[i*3+1],P[i*3+2]);for(int k=0;k<2;k++){V q=normal(p,.0022f);p=p-q*(cl(mapa(p).d,-.02f,.02f)*.8f);}S s=mapa(p-normal(p,.0018f)*.0008f);M[i]=s.m==CAMISA?1:s.m==COLETE?2:s.m==CALCA?3:0;}}
 void grupo(int g){GR=g;}
 void campo(float x0,float y0,float z0,float h,int nx,int ny,int nz,float*o){prep();faz();
 #pragma omp parallel for schedule(dynamic,4)
