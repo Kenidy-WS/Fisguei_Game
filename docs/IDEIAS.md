@@ -9,7 +9,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 28/12 | Testar o Tripo (conta grátis) com o personagem, só para análise, sem pôr no jogo; se for bom e o consumo razoável, ele assina | testado só com o pescador, fora do jogo: 65 créditos (sobram 135). H3.5 por texto: salto claro de qualidade, mas só exporta em plano pago. H2.5: volume melhor que o nosso, textura manchada (dedos cinza, botas); 39.990 triângulos, 0,56 MB. Na câmera do jogo quase não muda; de perto muda muito. Falta provar: esqueleto com a vara, troca de roupas e versão feminina. Modelos da conta grátis não podem entrar no jogo. Aguarda a decisão dele |
+| 28/12 | Testar o Tripo (conta grátis) com o personagem, só para análise, sem pôr no jogo; se for bom e o consumo razoável, ele assina | em avaliação, só o pescador, fora do jogo; sobram 30 dos 200 créditos. A 1ª versão ele achou péssima ("pequeno, parece uma criança"): quer adulto e com mais detalhes. Versão detalhada (H3.5, geometria e textura altas, 65 créditos; `model_id` 01a2bd61-7ae7-7bad-904b-5efdd4b8da8b): muito mais rica, mas atarracada. H3.5 só exporta em plano pago; o H2.5 (grátis) saiu manchado. Modelos da conta grátis não podem entrar no jogo. Falta provar: esqueleto com a vara, roupas e versão feminina |
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
 | 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
