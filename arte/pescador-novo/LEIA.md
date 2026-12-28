@@ -25,9 +25,9 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - `ABERTOS` em `tecido.js`: chapéus que deixam o topo do cabelo à vista. Nos fechados, o cabelo é cortado na linha do chapéu e não faz sombra.
 - No pacote: 4,4 MB a mais que hoje, com o pescador antigo ainda junto. Enxugar antes de ir para o `main`: arquivos fora do `jogo.js` (o texto em base64 custa um terço a mais) e tirar o pescador antigo.
 
-## Pescadora (28/12, aguardando aprovação)
+## Pescadora (28/12, rosto aprovado)
 - Rosto próprio na escultura (`FE=1`, peça `rostoela` do `gera.py`). O corpo é a mesma malha, remodelada em `ela.js` na hora de vestir: ombro, cintura, quadril, pernas, braços e mãos. Toda roupa, chapéu e acessório serve nos dois.
-- Rosto refeito em 28/12 a pedido dele: olhos menores, nariz pequeno, queixo afinado e boca fechada (ele não gostou do sorriso com dentes). Três formatos em teste: `BOCA=0`, `1` ou `2` antes do `gera.py`. Relevo suave na pele e lábios desenhados na textura (`if(FE)` em `escultura.cpp`). Sobrancelha pintada. Cabelo comprido com ondas, atrás da orelha; chanel sem pontas finas.
+- Rosto refeito em 28/12 a pedido dele: olhos menores, nariz pequeno, queixo afinado e boca fechada (ele não gostou do sorriso com dentes). Aprovadas em 28/12 a 1 (`BOCA=0`, padrão) e a 3 (`BOCA=2`, guardada como segundo rosto). Relevo suave na pele e lábios desenhados na textura (`if(FE)` em `escultura.cpp`). Sobrancelha pintada. Cabelo comprido com ondas, atrás da orelha; chanel sem pontas finas.
 - `relaxar()` em `corpo.js`: pose das miniaturas (braços caídos), a mesma chamada que o Chat Jogo criou em `pescador.js`.
 - `B.forma(true)` em `boneco-jogo.js` troca malha e ossos; `corpo.js` chama no `vestir` com `roupa.corpo==='ela'` e muda o andar (mais quadril, pés mais juntos).
 - Conferido no Jauru: parada, andando e na briga (dourado de 9 kg, de 16 a -21 graus, igual a ele). Não conferido com ela: sentada, noite, iPhone.
