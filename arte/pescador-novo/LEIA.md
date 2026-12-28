@@ -10,7 +10,9 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - `boneco.js`: carrega o boneco e resolve braços e pernas até um alvo. `anima.js`: teste do andar e da briga, com a vara do jogo.
 
 - `corpo.js` + `boneco-jogo.js`: o pescador novo atendendo às chamadas do antigo (`criarPescador`). `liga.sh` monta a cópia de teste em `/tmp/fisguei-novo` (precisa de `leve37.bin` e `leve37.jpg`, saída do `leve.py`) e traz os trechos exatos que mudam em `main.js` e `pescador.js`.
-- Portas novas: `luta({segurando, tensao, puxada, forca, tam})`, `comemora()`, `acena()`. Olhar de perto: arrastar começando nele gira; tocar nele acena; tocar fora sai; andar, lançar ou 7 s sem toque também saem.
+- Portas novas: `luta({segurando, tensao, puxada, forca, tam})`. Olhar de perto: arrastar começando nele gira; tocar fora sai; andar, lançar ou 7 s sem toque também saem.
 - Medido em 28/12 no Jauru (computador, só vale como relação): 4% a mais por quadro, 304 chamadas de desenho contra 385. Inclinação na briga: lambari de 6 a -11 graus, dourado de 9 kg de 16 a -21, jaú de 60 kg de 19 a -24.
+- `compacta.py`: malha de 2.187 para 875 KB; no pacote do jogo são 1,5 MB a mais que hoje, com o pescador antigo ainda junto. Sentado e noite conferidos em 28/12.
+- `gestos-guardados.js`: aceno e comemoração, fora por enquanto.
 
-Falta: compactar o arquivo da malha (hoje pesa 3,4 MB no pacote), roupas, chapéus, cabelos e acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, sentar conferido, medir no iPhone.
+Falta: roupas, chapéus, cabelos e acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.

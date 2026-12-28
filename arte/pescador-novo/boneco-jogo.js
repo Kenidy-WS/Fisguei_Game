@@ -4,8 +4,9 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z),lim=THREE.MathUtils.clamp;
 const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),m1=new THREE.Matrix4(),m2=new THREE.Matrix4();
 /** bytes: malha com ossos. mat: material pronto. Tudo é calculado no espaço do próprio boneco, então a escala e o giro de fora não importam. */
 export function montar(bytes,mat){
-  const b=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const L=(T,k)=>{const a=new T(b.slice(o,o+k*T.BYTES_PER_ELEMENT));o+=k*T.BYTES_PER_ELEMENT;return a};
-  const g=new THREE.BufferGeometry(),N=H.nv;g.setAttribute('position',new THREE.BufferAttribute(L(Float32Array,N*3),3));g.setAttribute('normal',new THREE.BufferAttribute(L(Float32Array,N*3),3));g.setAttribute('uv',new THREE.BufferAttribute(L(Float32Array,N*2),2));g.setAttribute('skinWeight',new THREE.BufferAttribute(L(Float32Array,N*4),4));g.setAttribute('skinIndex',new THREE.BufferAttribute(L(Uint16Array,N*4),4));g.setIndex(new THREE.BufferAttribute(L(Uint32Array,H.nt*3),1));
+  const b=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const L=(T,k)=>{const a=new T(b,o,k);o+=(k*T.BYTES_PER_ELEMENT+3)&~3;return a};
+  const g=new THREE.BufferGeometry(),N=H.nv,at=(k,a,i,norma)=>g.setAttribute(k,new THREE.BufferAttribute(a,i,norma));
+  at('position',Float32Array.from(L(Int16Array,N*3),(v)=>v/10000),3);g.setIndex(new THREE.BufferAttribute(L(Uint16Array,H.nt*3),1));at('uv',L(Uint16Array,N*2),2,true);at('normal',L(Int8Array,N*3),3,true);at('skinWeight',L(Uint8Array,N*4),4,true);at('skinIndex',L(Uint8Array,N*4),4);
   const O=H.ossos.map(x=>{const k=new THREE.Bone();k.name=x.nome;k.userData.r=V(...x.pos);return k});H.ossos.forEach((x,i)=>{if(x.pai>=0){O[x.pai].add(O[i]);O[i].position.copy(O[i].userData.r).sub(O[x.pai].userData.r)}else O[i].position.copy(O[i].userData.r)});
   const M=new THREE.SkinnedMesh(g,mat);M.add(O[0]);M.updateMatrixWorld(true);M.bind(new THREE.Skeleton(O));M.castShadow=M.receiveShadow=true;M.frustumCulled=false;
   const R=Object.fromEntries(O.map(k=>[k.name,k])),rep=(k)=>R[k].userData.r,inv=new THREE.Matrix4(),iq=new THREE.Quaternion(),
