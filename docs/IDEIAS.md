@@ -17,7 +17,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Boia e todas as iscas menores (na vara e na água) | aprovado; 0.28.1, validar no iPhone |
 | 28/12 | Perfil: maior peixe piscando ao abrir | corrigido, falta validar no iPhone |
 | 28/12 | Logo piscando nas telas de carregamento | marca virou imagem pronta; falta validar no iPhone |
-| 28/12 | Telas de carregamento ainda com o pescador antigo | feito, em avaliação no artefato "Fisguei: telas de início" |
+| 28/12 | Telas de carregamento ainda com o pescador antigo | aprovado por ele; 0.28.2 |
 | 28/12 | Ver como fica o aviso de atualização na tela inicial | aprovado sem a frase "Seu progresso continua salvo"; 0.28.1 |
 | 28/12 | Prioridade é a fluidez ao jogar, sem perder qualidade; tamanho do download pesa menos | vale para o pescador novo: medir no iPhone antes do `main` |
 | 28/12 | Entrega do Chat Visual: pescador e pescadora novos, fim dos mapas, iscas novas e quarto de Meus itens | aplicado no ramo `visual`; juntar e validar no iPhone |

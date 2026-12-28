@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
 ## Próxima versão (28/12)
+- [ ] 0.28.2: carregamento e entrada com o pescador novo; artificiais menores; peixe correndo mais na briga (dizer se ficou bom, muito ou pouco).
 - [ ] 0.28.1: Meus itens (boneco sem encostar na borda, cartões em 4 colunas); boia e iscas na vara e na água; maior peixe do Perfil sem piscar; marca sem piscar no carregamento e na entrada.
 - [ ] Vestuário > Barba: tirar e pôr a barba; bigode e cavanhaque; lenço comprado devolve 110 moedas; a pescadora não mostra a aba.
 - [ ] Perfil: trocar o nome (confirma 3.000 moedas), nome já usado e sem internet.

@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.1.
+Atualizado em 28/12/2026. Última versão enviada: 0.28.2.
 
 ## Onde paramos
 **0.27.0.** Torneio semanal com jogadores reais (aba Semana: primeiros colocados, classificação completa, denunciar e bloquear; `telas-torneio.js`), ritmo do beta em meio-termo e status online só em Amigos. Validado por ele no iPhone em 27/12: conta nova do zero, vínculo com conta existente (dados recuperados), troca de contas e torneio com duas contas.
@@ -8,7 +8,7 @@ Atualizado em 28/12/2026. Última versão enviada: 0.28.1.
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
-**28/12 (noite):** 0.28.1 (provador, boia e iscas menores, peixe do perfil e marca sem piscar, aviso sem a frase do progresso). **Onda 2:** refazer as telas de carregamento e de entrada com o pescador novo (`web/src/img/abertura.webp` e `entrada.webp`, `App/Assets.xcassets/Abertura.imageset`, `arte/entrada/`; como fazer em `VISUAL.md`), com protótipo em artefato antes de entrar.
+**28/12 (noite):** 0.28.2 enviada: carregamento e entrada com o pescador novo (aprovados), artificiais menores e corrida na briga cerca de 80% maior (`main.js`, `corrida`). Falta ele validar no iPhone.
 
 **28/12 (tarde):** 0.28.0 enviada ao TestFlight: `nuvem` e `visual` juntados, telas prontas e suaves, setas no ranking, telas de nome, atualização, manutenção e termos, barba. Falta: ele validar no iPhone (`TESTES.md`) e mandar ao beta externo. Antes da loja: trocar o endereço do botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`).
 
@@ -25,7 +25,7 @@ Versões anteriores: `historico/VERSOES.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.28.1 enviada; falta a onda 2 do teste dele |
+| Jogo | `main` | 0.28.2 enviada; ele valida no iPhone |
 | Nuvem | `nuvem` | juntado ao `main` |
 | Visual | `visual` | entrega juntada e enviada na 0.28.0 |
 
