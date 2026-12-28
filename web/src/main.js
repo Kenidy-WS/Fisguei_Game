@@ -504,7 +504,7 @@ function aguaAlem() {
   for (const desvio of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.5, -1.5, 1.85, -1.85, 2.2, -2.2]) {
     const sx = Math.sin(frente + desvio), cz = Math.cos(frente + desvio);
     let r = 0;
-    while (r < 14) { const x = alvo.x + sx * (r + 0.6), z = alvo.z + cz * (r + 0.6); if (mapa.d(x, z) <= 0.5 || Math.abs(x) > E.x - 1 || z < E.z0 + 1 || z > E.z1 - 1) break; r += 0.25; }
+    while (r < 22) { const x = alvo.x + sx * (r + 0.6), z = alvo.z + cz * (r + 0.6); if (mapa.d(x, z) <= 0.5 || Math.abs(x) > E.x - 1 || z < E.z0 + 1 || z > E.z1 - 1) break; r += 0.25; }
     const longe = Math.hypot(alvo.x + sx * r - pe.x, alvo.z + cz * r - pe.z) - Math.abs(desvio) * 0.8;
     if (longe > melhor) { melhor = longe; sobrou = r; ang = frente + desvio; }
   }
@@ -1285,7 +1285,7 @@ function passo(dt) {
     const perto = chegada;
     trazido += (Math.max(0, progresso) - trazido) * (1 - Math.exp(-dt * 4)); // a distância na tela nunca pula
     // vem até o trapiche ou corre rio adentro, além de onde a isca caiu
-    corrida += (puxada * (0.35 + 0.65 * vigor) * (1.6 + peixe.forca * 3) * porte - corrida) * (1 - Math.exp(-dt * (puxando ? 2.4 : 0.9 / porte))); // dispara rápido, volta devagar; o grande demora mais a voltar
+    corrida += (puxada * (0.35 + 0.65 * vigor) * (3 + peixe.forca * 5) * porte - corrida) * (1 - Math.exp(-dt * (puxando ? 3 : 0.9 / porte))); // dispara rápido, volta devagar; o grande demora mais a voltar
     const total = Math.max(0.8, alvo.distanceTo(perto)), quanto = Math.max(-sobra / total, (trazido - INICIO) * 1.2 - corrida / total);
     if (quanto < 0) pos.copy(alvo).addScaledVector(fuga, -quanto * total); else pos.lerpVectors(alvo, perto, quanto);
     pos.setY(NIVEL_AGUA);

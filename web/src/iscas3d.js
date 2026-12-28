@@ -80,7 +80,7 @@ function sapo() {
   return g;
 }
 
-const ESCALA = 1.1, BOLHAS = 70, suave = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+const ESCALA = 0.8, BOLHAS = 70, suave = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 
 export function criarIscas3d(cena, fx, nivel) {
   const FAZ = { stick, popper, sapo }, prontas = {};

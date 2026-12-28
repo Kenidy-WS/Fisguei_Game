@@ -9,12 +9,15 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 28/12 (17:55) | Artificiais ainda um pouco grandes | reduzidas de 1.1 para 0.8; próxima versão |
+| 28/12 (17:57) | Peixes ainda correndo pouco na briga | corrida cerca de 80% maior; próxima versão, validar no iPhone |
+| 28/12 (17:54) | Terminar tudo antes de enviar (inclui arte de carregamento e entrada com o pescador novo) | em andamento |
 | 28/12 | Protótipos sempre em artefato, como se fosse o jogo (imagem não dá a dimensão da tela) | regra em `CLAUDE.md` |
 | 28/12 | Meus itens: boneco e cartões de roupa menores, sem o boneco encostar na borda | aprovado por ele; 0.28.1, validar no iPhone |
 | 28/12 | Boia e todas as iscas menores (na vara e na água) | aprovado; 0.28.1, validar no iPhone |
 | 28/12 | Perfil: maior peixe piscando ao abrir | corrigido, falta validar no iPhone |
 | 28/12 | Logo piscando nas telas de carregamento | marca virou imagem pronta; falta validar no iPhone |
-| 28/12 | Telas de carregamento ainda com o pescador antigo | próxima onda |
+| 28/12 | Telas de carregamento ainda com o pescador antigo | feito, em avaliação no artefato "Fisguei: telas de início" |
 | 28/12 | Ver como fica o aviso de atualização na tela inicial | aprovado sem a frase "Seu progresso continua salvo"; 0.28.1 |
 | 28/12 | Prioridade é a fluidez ao jogar, sem perder qualidade; tamanho do download pesa menos | vale para o pescador novo: medir no iPhone antes do `main` |
 | 28/12 | Entrega do Chat Visual: pescador e pescadora novos, fim dos mapas, iscas novas e quarto de Meus itens | aplicado no ramo `visual`; juntar e validar no iPhone |

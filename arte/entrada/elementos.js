@@ -28,7 +28,7 @@
    t.linha.visible=t.linhaAtras.visible=t.chicote.visible=t.boia.visible=false;
    const meio=ponta.clone().lerp(boca,.5); meio.y-=.05;
    const curva=new T.QuadraticBezierCurve3(ponta,meio,boca);
-   const fio=malha(new T.TubeGeometry(curva,60,.0055,6),B('#fbfdff',{transparent:true,opacity:.9}),null); fio.castShadow=false;
+   const fio=malha(new T.TubeGeometry(curva,60,.009,6),B('#fbfdff',{transparent:true,opacity:.9}),null); fio.castShadow=false;
    const agua=B('#f4fdff',{transparent:true,opacity:.9}); const pe=V(base.x,0.03,base.z);
    for(let i=0;i<46;i++){const a=i*2.4, w=Math.sin(i*37.3)*.5+.5, h=.03+(1-w)*.3*Math.abs(Math.sin(i*5.1))*esc*1.5, rr=(.05+.24*w)*esc*1.4; const gt=malha(new T.SphereGeometry((.007+.012*(1-w))*esc*1.5,8,6),agua,V(pe.x+Math.cos(a)*rr,h,pe.z+Math.sin(a)*rr)); gt.scale.y=2.2; gt.castShadow=false;}
    for(const [rr,op] of [[.3,.8],[.52,.5],[.78,.28]]){const an=malha(new T.TorusGeometry(rr*esc*1.4,.008,6,64),B('#ffffff',{transparent:true,opacity:op}),pe); an.rotation.x=1.5708; an.castShadow=false;}

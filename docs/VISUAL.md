@@ -234,4 +234,4 @@ Ficam na seção 9 de `NUVEM.md`.
 - Recusado: textura por material e sombra de contato (ficou borrado).
 - Recusado: cena montada à parte com sol, tuiuiú e outros elementos sobre o render.
 - Aprovado (27/12 11:14): carregamento de dia (`img/abertura.webp`) e login no fim de tarde (`img/entrada.webp`), a partir da tela inicial do jogo, com o dourado fisgado. Marca menor no login; cartão com cabeçalho de madeira e botões de 55 px; em tela baixa o cartão encolhe.
-- Para refazer as imagens: elementos em arte/entrada/elementos.js sobre a tela inicial sem placa, balde e poste, em 1179x2556.
+- Para refazer as imagens: `python3 ferramentas/visual/entrada.py` (pantanal, sem placa, balde, poste e mato da frente).
