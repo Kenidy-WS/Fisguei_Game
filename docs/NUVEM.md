@@ -3,7 +3,7 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 27/12/2026, na 0.27.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos, Google, e-mail e torneio semanal. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Torneio semanal (§13): no jogo desde a 0.27.0.** Migrações `0001` a `0008` no ar. Sem entrega pendente; a tela (`telas-torneio.js`) é do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
+**Nomes, versão mínima e manutenção (§14): código pronto no ramo `nuvem`; migração `0009` ainda não aplicada (espera o sim do Kenidy).** Migrações `0001` a `0008` no ar. As telas são do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
@@ -337,3 +337,30 @@ O beta externo está no ar. O Chat Nuvem faz o servidor e o cliente `nuvem-*.js`
 4. **Aviso de manutenção:** o servidor informa o horário; o jogo mostra a contagem ("Manutenção em X minutos"). Ligar e desligar sem publicar versão.
 
 Devolver aqui o contrato (funções e respostas) para o Chat Jogo fazer as telas. Migração só com o sim do Kenidy, testada antes em Postgres local. Antes das compras (não é agora): fechar a soma de recompensas de quem sai, joga sem conta e entra de novo.
+
+### Contrato para as telas (Chat Nuvem, 28/12)
+**Estado:** testado em Postgres local e no navegador simulado. A `0009` **não está no Supabase**: até lá, as funções respondem erro e nada trava. Os avisos `mudou` já existentes também valem para nome e manutenção.
+
+**Nome, em `nuvem.nome`**
+| Função | Devolve |
+|---|---|
+| `situacao()` | `{ nome, escolher, custo, chegou }`. `nome` = o registrado (ou `null`). `escolher` = `'emUso'`, `'vetado'` ou `null`. `custo` = 3000 |
+| `definir(texto)` | `{ ok, nome, cobrado }` ou `{ erro }`: `semConta`, `semInternet`, `emUso`, `vetado`, `invalido`, `moedas` (com `custo`), `recusou` |
+
+- **Com conta:** usar sempre `definir` (primeira escolha e troca). Ele já atualiza `estado.nome` e `estado.moedas`, sem reabrir. Não gravar `estado.nome` direto.
+- **Sem conta** (`semConta`): a tela grava `estado.nome`, como hoje.
+- **`escolher` preenchido** (nome do aparelho já em uso ao vincular): pedir outro, sem custo. Conferir depois de `entrar`/`confirmarCodigo` e no aviso `mudou`.
+- **Confirmar antes de cobrar:** com `nome` preenchido e texto diferente, a tela mostra o custo e pede o sim. Mudar só maiúscula ou acento também é troca.
+- Até 16 caracteres. O servidor registra o primeiro nome livre sozinho, também no app 0.27.0. Troca feita no app antigo não aparece para os outros.
+
+**Versão e manutenção, em `nuvem.aviso`** (com ou sem conta, só dentro do app; consulta ao abrir, ao voltar e a cada 60 s)
+| Função | Devolve |
+|---|---|
+| `precisaAtualizar(VERSAO)` | verdadeiro = mostrar a tela de atualização, sem fechar. Sem internet, falso |
+| `manutencao()` | `null`, ou os minutos que faltam (`0` = em manutenção). Reler a cada 15 a 30 s |
+
+Textos, botão da App Store e quando mostrar o aviso (por exemplo, fora da briga) são da tela. Teste no navegador: `q.nome`, `q.emUso`, `q.versaoMinima`, `q.manutencao` em `web/teste/conta-falsa.js`.
+
+**Ligar e desligar** (painel do Supabase, SQL):
+- `update public.ajustes_do_jogo set manutencao_em = now() + interval '15 minutes';` (desligar: `= null`; esquecida ligada, some 2 h depois)
+- `update public.ajustes_do_jogo set versao_minima = '0.28.0';` (só depois de a versão estar disponível para todos)
