@@ -9,4 +9,8 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - `ossos.py`: 24 ossos e o peso de cada ponto. `leve.py` grava também `saida.bin` e `saida.jpg` (malha com ossos e textura).
 - `boneco.js`: carrega o boneco e resolve braços e pernas até um alvo. `anima.js`: teste do andar e da briga, com a vara do jogo.
 
-Falta: levar para o jogo (andar, arremesso, briga ligada ao peixe, sentar, comemorar), roupas e acessórios, versão feminina, medir no iPhone.
+- `corpo.js` + `boneco-jogo.js`: o pescador novo atendendo às chamadas do antigo (`criarPescador`). `liga.sh` monta a cópia de teste em `/tmp/fisguei-novo` (precisa de `leve37.bin` e `leve37.jpg`, saída do `leve.py`) e traz os trechos exatos que mudam em `main.js` e `pescador.js`.
+- Portas novas: `luta({segurando, tensao, puxada, forca, tam})`, `comemora()`, `acena()`. Olhar de perto: arrastar começando nele gira; tocar nele acena; tocar fora sai; andar, lançar ou 7 s sem toque também saem.
+- Medido em 28/12 no Jauru (computador, só vale como relação): 4% a mais por quadro, 304 chamadas de desenho contra 385. Inclinação na briga: lambari de 6 a -11 graus, dourado de 9 kg de 16 a -21, jaú de 60 kg de 19 a -24.
+
+Falta: compactar o arquivo da malha (hoje pesa 3,4 MB no pacote), roupas, chapéus, cabelos e acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, sentar conferido, medir no iPhone.
