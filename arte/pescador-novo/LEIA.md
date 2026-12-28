@@ -6,4 +6,7 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - `leve.py 37000 1024 saida`: versão de jogo, 37 mil triângulos e textura de 1024 (256 KB), malha de uns 620 KB.
 - Dependências: numpy, scipy, scikit-image, numba, opencv, fast-simplification, xatlas.
 
-Falta: separar em peças que se mexem, braços na vara, roupas e acessórios, versão feminina, medir no iPhone.
+- `ossos.py`: 24 ossos e o peso de cada ponto. `leve.py` grava também `saida.bin` e `saida.jpg` (malha com ossos e textura).
+- `boneco.js`: carrega o boneco e resolve braços e pernas até um alvo. `anima.js`: teste do andar e da briga, com a vara do jogo.
+
+Falta: levar para o jogo (andar, arremesso, briga ligada ao peixe, sentar, comemorar), roupas e acessórios, versão feminina, medir no iPhone.

@@ -22,8 +22,8 @@ def parte(g,h,lo,hi,alvo,olho):
     S=np.array(S,'f4');Q,N,_=pinta(S)
     if fix is not None: Q[fix]=S[fix]
     return Q,N,np.array(G)
-cab=int(alvo*.46);A1=parte(1,.0045,(-.40,1.92,-.38),(.40,2.90,.58),cab,1);A2=parte(2,.0065,(-1.0,-.01,-.42),(1.0,2.25,.60),alvo-cab,0);L.grupo(0)
-S=np.r_[A1[0],A2[0]];N=np.r_[A1[1],A2[1]];G=np.r_[A1[2],A2[2]+len(A1[0])];SE=S.copy();n1=len(A1[0]);SE[:n1]=S[:n1]*1.75+np.array([0,5,0]);ro=(np.abs(S[:,0])<.2)&(S[:,1]>2.28)&(S[:,1]<2.46)&(S[:,2]>.1)
+A1=parte(1,.0045,(-.40,1.92,-.38),(.40,2.90,.58),int(alvo*.42),1);A2=parte(2,.0065,(-.60,-.01,-.42),(.60,2.25,.60),int(alvo*.38),0);A3=parte(3,.0055,(-.80,.70,-.30),(.80,2.10,.40),int(alvo*.20),0);L.grupo(0)
+S=np.r_[A1[0],A2[0],A3[0]];N=np.r_[A1[1],A2[1],A3[1]];n1,n2=len(A1[0]),len(A1[0])+len(A2[0]);G=np.r_[A1[2],A2[2]+n1,A3[2]+n2];SE=S.copy();SE[:n1]=S[:n1]*1.75+np.array([0,5,0]);SE[n2:,2]+=3
 t=time.time()
 mp,ix,uv=xatlas.parametrize(SE.astype('f4'),G.astype('u4'));print('tri',len(ix),'vert',len(mp),'uv',round(time.time()-t),'s',flush=True)
 A=xatlas.Atlas();A.add_mesh(SE.astype('f4'),G.astype('u4'));po=xatlas.PackOptions();po.resolution=T;po.padding=3;po.bilinear=True;A.generate(pack_options=po);mp,ix,uv=A[0]
@@ -45,9 +45,9 @@ def rast(U,ix,V,pos,msk,R,dono,gv):
                     if not dn:
                         u=max(u,0);v=max(v,0);w=max(w,0);s=u+v+w;u/=s;v/=s;w/=s
                     pos[j,i]=u*V[a]+v*V[b]+w*V[c];msk[j,i]=2 if dn else 1;dono[j,i]=gv[a]
-dono=np.zeros((R,R),'u1');rast(uv.astype('f8'),ix.astype('i8'),V.astype('f8'),pos,msk,R,dono,np.where(mp<n1,1,2).astype('u1'))
+dono=np.zeros((R,R),'u1');rast(uv.astype('f8'),ix.astype('i8'),V.astype('f8'),pos,msk,R,dono,np.where(mp<n1,1,np.where(mp<n2,2,3)).astype('u1'))
 i=msk>0;C=np.zeros((R,R,3),'f4')
-for g in (1,2):
+for g in (1,2,3):
     q=i&(dono==g);L.grupo(g);C[q]=pinta(pos[q])[2]
 L.grupo(0)
 W=cv2.resize(i.astype('f4'),(T,T),interpolation=cv2.INTER_AREA);C=cv2.resize(C,(T,T),interpolation=cv2.INTER_AREA)/np.maximum(W,1e-4)[...,None]
@@ -57,3 +57,7 @@ fal=(W<.02).astype('u1');im=cv2.inpaint(im,cv2.dilate(fal,None)*0+fal,3,cv2.INPA
 jpg=cv2.imencode('.jpg',im[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,86])[1].tobytes()
 cv2.imwrite(out+'.png',im[...,::-1]);grava(out+'.glb',V,VN,ix,UV=uv,img=jpg)
 print(out,'tri',len(ix),'vert',len(V),'textura KB',len(jpg)//1024,'malha KB (compacta)',(len(V)*(6+3+4)+len(ix)*6)//1024)
+
+import ossos;si,sw=ossos.pesos(V,np.where(mp<n1,1,np.where(mp<n2,2,3)));import json,struct
+cab=json.dumps(dict(nv=len(V),nt=len(ix),ossos=ossos.OSSOS,mao=ossos.MAO.tolist())).encode();cab+=b' '*(-len(cab)%4)
+open(out+'.bin','wb').write(struct.pack('<I',len(cab))+cab+V.astype('<f4').tobytes()+VN.astype('<f4').tobytes()+uv.astype('<f4').tobytes()+sw.astype('<f4').tobytes()+si.astype('<u2').tobytes()+ix.astype('<u4').tobytes());open(out+'.jpg','wb').write(jpg)
