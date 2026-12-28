@@ -51,6 +51,7 @@ class H(BaseHTTPRequestHandler):
             banco('insert into auth.users values (%s) on conflict do nothing', (u,)); return self.sessao(u)
         if self.path == '/auth/v1/settings': return self.manda(200, {'external': S['externas']})
         if 'hora_do_servidor' in self.path: return self.manda(200, int(time.time() * 1000) + S['hora'])
+        if 'situacao_do_jogo' in self.path: return self.manda(200, banco('select public.situacao_do_jogo()')[0][0])
         if self.path == '/auth/v1/otp':
             if corpo['email'].startswith('cheio'): return self.manda(429, {'error_code': 'over_email_send_rate_limit', 'msg': 'For security purposes, you can only request this after 37 seconds.'})
             S['correio'].append((corpo['email'], '123456', None)); return self.manda(200, {})
@@ -74,7 +75,7 @@ class H(BaseHTTPRequestHandler):
                     if any(corpo['email'] in I.values() for I in S['ident'].values()): return self.manda(422, {'error_code': 'email_exists'})
                     S['correio'].append((corpo['email'], '654321', u))
                 return self.manda(200, self.pessoa(u))
-            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('enviar_marca', ('p_regiao', 'p_peixe', 'p_kg', 'p_semana')), ('classificacao', ('p_regiao',)), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',)), ('marcar_presenca', ()), ('definir_mostrar_online', ('p',))):
+            for f, a in (('meus_presentes', ()), ('receber_presente', ('p_id',)), ('resgatar_codigo', ('p_codigo',)), ('meus_amigos', ()), ('pedir_amizade', ('p_codigo',)), ('responder_amizade', ('p_id', 'p_aceita')), ('enviar_marca', ('p_regiao', 'p_peixe', 'p_kg', 'p_semana')), ('classificacao', ('p_regiao',)), ('remover_amigo', ('p_id',)), ('bloquear_jogador', ('p_id',)), ('desbloquear_jogador', ('p_id',)), ('denunciar_jogador', ('p_id', 'p_motivo')), ('perfil_do_amigo', ('p_id',)), ('meu_nome', ()), ('definir_nome', ('p_nome',)), ('marcar_presenca', ()), ('definir_mostrar_online', ('p',))):
                 if S.get('semAmigos') and f in self.path and 'ami' in f: return self.manda(404, {'code': 'PGRST202'})
                 if f in self.path:
                     v = banco(f"select public.{f}({','.join(['%s' + ('::uuid' if x == 'p_id' else '') for x in a])})", [corpo[x] for x in a], u)[0][0]
@@ -164,7 +165,7 @@ def testador(d): d.update(licao=9, total=5, nivel=3, moedas=200, nome='Kenidy', 
 soma = lambda d: (d['total'], d['moedas'], sum(q['qtd'] for q in d['album'].values()))
 def parte1(nav):
     # testador antigo, com progresso só no celular
-    A = Aparelho(nav); A.foto('1-entrada'); vale(A.p.locator('.forma').count() == 1 and not A.p.locator('.naPlaca').count(), 'sem conta: só a entrada, com a Apple'); vale(all('hora_do_servidor' in q or q.endswith('/settings') for q in S['pedidos']), 'antes de entrar, só pergunta a hora e as formas de entrar')
+    A = Aparelho(nav); A.foto('1-entrada'); vale(A.p.locator('.forma').count() == 1 and not A.p.locator('.naPlaca').count(), 'sem conta: só a entrada, com a Apple'); vale(all('hora_do_servidor' in q or 'situacao_do_jogo' in q or q.endswith('/settings') for q in S['pedidos']), 'antes de entrar, só pergunta a hora e as formas de entrar')
     A.mexe(testador); A.abrir(); A.entrar('cancela'); A.p.wait_for_timeout(700); vale(not A.p.locator('.erroConta:visible').count(), 'cancelar não mostra erro')
     S['fora'] = True; A.entrar(); espera(lambda: A.p.locator('.erroConta:visible').count(), 'servidor fora na primeira entrada: avisa'); vale(A.ud()['nivel'] == 3 and not (A.nuv() or {}).get('usuario'), 'e o progresso do celular fica'); S['fora'] = False
     S['perde'] = 2; A.entrar(); espera(lambda: linha()[0] >= 1 and A.p.locator('.erroConta:visible').count(), 'primeira gravação feita, resposta perdida'); S['perde'] = 0
@@ -198,8 +199,32 @@ def parte1(nav):
     # apagar não tem botão (decisão do Kenidy, volta antes da loja): testa a função
     A.p.wait_for_timeout(500); vale(A.p.get_by_text('Apagar').count() == 0, 'nenhuma opção de apagar à vista'); S['fora'] = True; vale(A.p.evaluate('__fisguei.nuvem.apagar()') is False and A.ud()['nome'] == 'Bia', 'apagar sem servidor: nada muda'); S['fora'] = False
     A.p.evaluate('void __fisguei.nuvem.apagar()'); espera(lambda: linha('bia')[0] == 0 and not A.nuv(), 'apagar remove tudo'); A.pronto(); vale(A.p.locator('.forma.apple').count() == 1, 'volta à entrada')
-    A.entrar('ana'); espera(lambda: A.ud()['total'] == antes + 1, 'e dá para voltar com a primeira conta')
+    # este aparelho saiu da conta: o que ganhar jogando sem ela não soma moedas de novo, o peixe soma
+    moedas = linha()[1]['moedas']; A.mexe(lambda d: (d.update(licao=9), pesca('tilapia', 1, 999)(d))); A.abrir()
+    A.entrar('ana'); espera(lambda: A.ud()['total'] == antes + 2 and linha()[1]['total'] == antes + 2, 'e dá para voltar com a primeira conta'); vale(linha()[1]['moedas'] == moedas == A.ud()['moedas'], 'sem somar as moedas do jogo sem conta')
+    nomes_e_avisos(A)
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
+
+def nomes_e_avisos(A):
+    nv = lambda e: A.p.evaluate(f'async () => await window.__fisguei.nuvem.{e}')
+    estado = lambda k: A.p.evaluate(f'window.__fisguei.estado.{k}')
+    A.abrir(); espera(lambda: nv('nome.situacao()')['nome'] == 'Kenidy' and nv('situacao()') == 'salvo', 'nome registrado chega ao aparelho')
+    r = nv("nome.definir('Remanso')"); vale(r == {'erro': 'moedas', 'custo': 3000} and estado('nome') == 'Kenidy', f'sem moedas não troca {r}')
+    A.mexe(pesca('pacu', 2, 5000)); A.abrir(); espera(lambda: nv('situacao()') == 'salvo' and linha()[1]['moedas'] == A.ud()['moedas'], 'moedas no servidor')
+    antes, vezes = estado('moedas'), A.p.evaluate('localStorage.reabriu || 0')
+    r = nv("nome.definir('Remanso')"); A.p.wait_for_timeout(1500)
+    vale(r == {'ok': True, 'nome': 'Remanso', 'cobrado': 3000} and estado('nome') == 'Remanso' and estado('moedas') == antes - 3000, f'troca paga aparece na hora {r}')
+    vale(linha()[1]['moedas'] == antes - 3000 and linha()[1]['nome'] == 'Remanso' and A.p.evaluate('localStorage.reabriu || 0') == vezes and A.nuv()['versao'] == linha()[0], 'igual no servidor, sem reabrir')
+    A.mexe(pesca('piau', 1, 4000)); A.abrir(); espera(lambda: nv('situacao()') == 'salvo' and linha()[1]['moedas'] == A.ud()['moedas'], 'ganha mais moedas')
+    antes = estado('moedas'); S['perde'] = 1; r = nv("nome.definir('Cacique')"); vale(r == {'erro': 'semInternet'}, f'resposta perdida {r}'); S['perde'] = 0
+    nv('agora()'); A.p.wait_for_timeout(4000); A.pronto()
+    espera(lambda: A.ud()['nome'] == 'Cacique' and A.ud()['moedas'] == antes - 3000 == linha()[1]['moedas'], 'o acerto seguinte traz nome e cobrança, uma vez só')
+    r = nv("nome.definir('Cacique')"); vale(r['ok'] and r['cobrado'] == 0 and linha()[1]['moedas'] == antes - 3000, 'repetir não cobra')
+    vale(nv("aviso.precisaAtualizar('0.27.0')") is False and nv('aviso.manutencao()') is None, 'sem aviso')
+    banco("update public.ajustes_do_jogo set versao_minima='0.28.0', manutencao_em=now() + interval '15 minutes'")
+    nv('aviso.consultar()'); vale(nv("aviso.precisaAtualizar('0.27.0')") and not nv("aviso.precisaAtualizar('0.28.0')") and nv('aviso.manutencao()') == 15, 'versão mínima e manutenção chegam')
+    S['fora'] = True; nv('aviso.consultar()'); vale(nv('aviso.manutencao()') == 15, 'sem resposta, mantém o aviso'); S['fora'] = False
+    banco('update public.ajustes_do_jogo set versao_minima=null, manutencao_em=null'); nv('aviso.consultar()'); vale(nv('aviso.manutencao()') is None and not nv("aviso.precisaAtualizar('0.27.0')"), 'desligado pelo painel')
 
 def parte2(nav):
     # e-mail e Google aparecem sozinhos quando são ligados no servidor

@@ -7,7 +7,7 @@
 //   envios           [{ num, aparelho, dados }] sem resposta ainda. Qualquer um pode ter chegado: o servidor diz qual em dados.recebidos.
 //                    Só saem da lista quando a versão do servidor muda, porque aí nenhum dos velhos entra mais
 import { URL_NUVEM, CHAVE_NUVEM, ID_GOOGLE } from './nuvem-config.js';
-import { nativo, aoSalvar, trocarProgresso, novoEstado } from './sistema.js';
+import { nativo, aoSalvar, salvar, trocarProgresso, novoEstado } from './sistema.js';
 import { juntar, retrato, DAQUI } from './nuvem-juntar.js';
 import { anotar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
@@ -15,6 +15,8 @@ import { acertarHora, semHora, sairDoRelogio, voltarAoRelogio, hoje } from './re
 import { criarPresentes } from './nuvem-presentes.js';
 import { criarTorneio } from './nuvem-torneio.js';
 import { criarAmigos } from './nuvem-amigos.js';
+import { criarNome } from './nuvem-nome.js';
+import { criarAvisos } from './nuvem-avisos.js';
 
 const ESPERA = 8e3, copia = (v) => JSON.parse(JSON.stringify(v));
 /** Mudanças que valem o aviso ao sair da conta. Passo dado, relógio e missão nova do dia não contam. */
@@ -124,7 +126,8 @@ export function criarNuvem(estado, jogo) {
       const chegou = guarda.envios?.find((e) => recebidos[e.aparelho] === e.num); // a resposta se perdeu, mas ele tinha contado
       if (guarda.envios?.length) guardar({ ...guarda, base: chegou ? chegou.dados : guarda.base, envios: [] });
       if (JSON.stringify(guarda.recebidos) !== JSON.stringify(recebidos)) guardar({ ...guarda, recebidos });
-      const foto = daqui(), junto = juntar(partida(foto), foto, la);
+      const jaEsteve = !guarda.base && !!recebidos[aparelho]; // saiu da conta e voltou depois de jogar sem ela
+      const foto = daqui(), junto = juntar(partida(foto), foto, la, { jaEsteve });
       let versao = linha.versao;
       if (retrato(junto) !== retrato(la)) { // há algo daqui que ele não tem
         versao = await gravar(junto, foto, linha.versao, recebidos, { juntou: true }); if (!versao) continue;
@@ -171,7 +174,7 @@ export function criarNuvem(estado, jogo) {
     if (guarda?.usuario && !voltou) { chamar('/auth/v1/logout?scope=local', { metodo: 'POST', acesso: s.acesso }).catch(() => {}); return { erro: 'emUso' }; } // o progresso daqui é de outra conta: não mistura
     abrirSessao(s); if (!voltou) guardar({ versao: 0, base: null, envios: [], ...(guarda?.tentou === s.usuario ? guarda : {}), usuario: s.usuario, formas: s.formas }); por('conferindo');
     const acerto = acertar(); ocupado = acerto.catch(() => {}).finally(() => { ocupado = null; });
-    try { const nova = await acerto; if (parado) await new Promise(() => {}); pegarHora(); presentes.buscar(); amigos.buscar(true).then(presenca); return { ok: true, nova }; }
+    try { const nova = await acerto; if (parado) await new Promise(() => {}); pegarHora(); await nomes.buscar(); presentes.buscar(); amigos.buscar(true).then(presenca); return { ok: true, nova }; }
     catch (e) { // sem o progresso resolvido a conta não entra neste aparelho; o que há nele fica como estava
       falhou(e); if (!voltou) { clearTimeout(relogio); relogio = 0; sessao = null; guardarChave(''); guardar({ ...guarda, usuario: '', tentou: s.usuario }); por('fora'); } return voltou ? { ok: true, nova: false } : { erro: e.status ? 'recusou' : 'semInternet' };
     }
@@ -191,10 +194,29 @@ export function criarNuvem(estado, jogo) {
   const presentes = criarPresentes(estado, { pedir: async (nome, corpo = {}) => { const r = await comSessao(`/rest/v1/rpc/${nome}`, { corpo }); if (['semInternet', 'erro'].includes(situacao)) conferir(); return r; }, pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
   const amigos = criarAmigos({ pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base, mudou: () => jogo.mudou?.() });
   const disputa = criarTorneio(estado, { pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', mudou: () => jogo.mudou?.() });
+  // ----- nome e avisos do jogo -----
+  /** Troca de nome no servidor, na mesma fila dos acertos. Espelha aqui a cobrança, sem reabrir o jogo. */
+  async function trocarNome(texto) {
+    while (ocupado) await ocupado;
+    const pedido = (async () => {
+      const r = await comSessao('/rest/v1/rpc/definir_nome', { corpo: { p_nome: texto } });
+      if (r?.ok && r.versao === guarda.versao + 1) { // só a nossa gravação entrou desde o último acerto
+        const tira = (v) => Math.max(0, (v || 0) - r.cobrado);
+        guardar({ ...guarda, versao: r.versao, base: { ...guarda.base, nome: r.nome, moedas: tira(guarda.base.moedas) }, envios: [] });
+        estado.nome = r.nome; estado.moedas = tira(estado.moedas); salvar(estado);
+      }
+      return r;
+    })();
+    ocupado = pedido.catch(() => {}).finally(() => { ocupado = null; });
+    const r = await pedido; await ocupado; if (r?.ok && r.versao > guarda.versao) conferir(); return r; // outro aparelho gravou no meio: traz
+  }
+  const nomes = criarNome(estado, { pedir: (nome, corpo = {}) => comSessao(`/rest/v1/rpc/${nome}`, { corpo }), pronto: () => !!sessao && !parado && !saindo && !!guarda?.base && situacao === 'salvo', comConta: () => !!guarda?.usuario, acertar: () => conferir(), trocar: trocarNome, mudou: () => jogo.mudou?.() });
+  const avisos = criarAvisos({ pedir: (nome) => chamar(`/rest/v1/rpc/${nome}`, { corpo: {} }), mudou: () => jogo.mudou?.() });
   // ----- status online: ao abrir, ao voltar e a cada 60 s, só com o jogo na frente e sem insistir sem internet -----
   let naFrente = true;
   const presenca = () => { if (naFrente && navigator.onLine !== false && !['semInternet', 'expirou', 'fora'].includes(situacao)) amigos.presenca(); };
   setInterval(presenca, 60e3);
+  setInterval(() => { if (naFrente && disponivel() && navigator.onLine !== false) avisos.consultar(); }, 60e3);
   return {
     disponivel, precisaEntrar: () => disponivel() && !guarda?.usuario, formasDisponiveis: () => [...aceitas],
     situacao: () => (situacao === 'salvo' && importa(estado) !== importa(guarda.base) ? 'conferindo' : situacao), ultimo: () => ultimo,
@@ -203,13 +225,13 @@ export function criarNuvem(estado, jogo) {
     agora: () => conferir(),
     /** Ao abrir o jogo: retoma a sessão guardada, sem perguntar nada. */
     async iniciar() {
-      if (!disponivel()) return; pegarHora(); pegarFormas(); const r = await lerAparelho();
+      if (!disponivel()) return; pegarHora(); pegarFormas(); avisos.consultar(); const r = await lerAparelho();
       if (!guarda?.usuario) { if (r.chave) guardarChave(''); return; } // jogo reinstalado: as Chaves do iPhone sobrevivem, a conta entra de novo
       if (!aparelho) { anotar('nuvem: o iPhone não respondeu', r.erro || ''); return por('erro'); }
       if (!r.chave) return por('expirou');
-      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); presentes.buscar(); amigos.buscar().then(presenca);
+      if (!sessao) sessao = { chave: r.chave, acesso: '', vence: 0, usuario: guarda.usuario, formas: [] }; await conferir(); nomes.buscar(); presentes.buscar(); amigos.buscar().then(presenca);
     },
-    presentes, amigos, torneio: disputa,
+    presentes, amigos, torneio: disputa, nome: nomes, aviso: avisos,
     /** { ok, nova } ou { erro }. Só responde com o progresso resolvido. */
     async entrar(forma) {
       const p = await provar(forma); if (p.erro) return p;
@@ -270,6 +292,6 @@ export function criarNuvem(estado, jogo) {
       limpar(); return true;
     },
     /** Saiu da tela: manda já, antes de o iPhone congelar o app. Voltou: vê se outro aparelho jogou. */
-    tela(fora) { if (!disponivel()) return; naFrente = !fora; if (!fora) { voltarAoRelogio(); pegarHora(); conferir().then(() => { presentes.buscar(); amigos.buscar(); presenca(); }); return; } sairDoRelogio(); if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
+    tela(fora) { if (!disponivel()) return; naFrente = !fora; if (!fora) { voltarAoRelogio(); pegarHora(); avisos.consultar(); conferir().then(() => { nomes.buscar(); presentes.buscar(); amigos.buscar(); presenca(); }); return; } sairDoRelogio(); if (situacao !== 'pendente' && guarda?.base && andou()) conferir(true); },
   };
 }

@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 27/12/2026, na 0.27.0.
+Atualizado em 28/12/2026. Última versão enviada: 0.27.0.
 
 ## Onde paramos
 **0.27.0.** Torneio semanal com jogadores reais (aba Semana: primeiros colocados, classificação completa, denunciar e bloquear; `telas-torneio.js`), ritmo do beta em meio-termo e status online só em Amigos. Validado por ele no iPhone em 27/12: conta nova do zero, vínculo com conta existente (dados recuperados), troca de contas e torneio com duas contas.
@@ -8,10 +8,9 @@ Atualizado em 27/12/2026, na 0.27.0.
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
-**28/12:** beta externo no ar. No `main`, sem envio ainda: briga presa ao mapa, sem faixa no fim, corrida por porte e caminhada mais lenta. Também feitos: aviso de vibração, três artificiais na água e venda por tipo na loja. **Antes de enviar:** ajuste do Chat Nuvem no estoque (NUVEM.md, seção 9). Falta: nomes e atualização obrigatória (contrato da Nuvem). Juntar o Visual antes da versão nova.
+**28/12:** beta externo no ar. No `main`, sem envio ainda: briga presa ao mapa, sem faixa no fim, corrida por porte e caminhada mais lenta. Também feitos: aviso de vibração, três artificiais na água e venda por tipo na loja. **Antes de enviar:** juntar o ramo `nuvem` (estoque das artificiais, revisão das moedas, nomes e avisos; `NUVEM.md` §9) e o Visual. Faltam as telas de nome, atualização obrigatória e manutenção (`NUVEM.md` §14).
 
-1. Kenidy envia a 0.27.0 para a análise do teste externo (`PUBLICACAO.md`, "Beta externo").
-2. Revisão gráfica e fluidez juntada ao `main` e enviada: ele testa a seção 0 de `TESTES.md`.
+1. Revisão gráfica e fluidez juntada ao `main` e enviada: ele testa a seção 0 de `TESTES.md`.
 
 **Torneio:** libera no Pantanal; sorteio semanal entre os três primeiros mapas, igual para todos (decidido em 27/12).
 
@@ -23,7 +22,7 @@ Versões anteriores: `historico/VERSOES.md`.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | correções do teste dele |
-| Nuvem | `nuvem` | torneio junto na 0.27.0; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
+| Nuvem | `nuvem` | moedas, artificiais, nomes e avisos: pronto para juntar; `NUVEM.md` §9 |
 | Visual | `visual` | tudo no `main` (revisão gráfica de 27/12); sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
@@ -38,7 +37,7 @@ Ramos `estavel-` seguidos da versão: 0.8.0, 0.9.3 e de 0.10.0 a 0.26.0. Os ramo
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
 | Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `acessorios.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `molduras.js`, `telas-conta.js`, `icones.js`, `desenhos.js`, `estilo.css`, `visual.css` |
-| Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
+| Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-torneio.js`, `telas-torneio.js`, `nuvem-nome.js`, `nuvem-avisos.js`, `nuvem-repetidos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
 
 ## Modelos e artes

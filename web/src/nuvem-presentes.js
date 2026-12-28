@@ -1,7 +1,7 @@
 // Presentes e códigos. O servidor diz o que cada conta pode receber e marca o resgate, uma vez por conta (supabase/migrations/0004).
 // Entregar é aqui: soma o prêmio ao progresso e anota em estado.presentes = { id: premio }. Se a resposta se perder ou o jogo fechar no meio,
 // o presente continua na lista de resgatados do servidor e é entregue na próxima vez. Dois aparelhos entregando o mesmo: nuvem-juntar.js desconta.
-import { ISCAS } from './regras.js';
+import { ISCAS, migrarIscas } from './regras.js';
 import { CATEGORIAS } from './roupas.js';
 import { darPremio } from './progresso.js';
 import { salvar } from './sistema.js';
@@ -18,7 +18,7 @@ export function criarPresentes(estado, rede) {
   let abertos = [], visto = 0, buscando = null;
   function entregar(p) {
     if (estado.presentes?.[p.id] || !cabe(p.premio)) return false;
-    darPremio(estado, p.premio); estado.presentes = { ...estado.presentes, [p.id]: p.premio }; anotar('presente:', p.titulo); salvar(estado); return true;
+    darPremio(estado, p.premio); migrarIscas(estado.iscas); estado.presentes = { ...estado.presentes, [p.id]: p.premio }; anotar('presente:', p.titulo); salvar(estado); return true;
   }
   const falha = (e) => { anotar('presentes: falhou', e.status || 0, e.message); return { erro: e.status ? 'recusou' : 'semInternet' }; };
   /** Resposta de um resgate. "ja" também passa por aqui: se a entrega anterior se perdeu, acontece agora. */

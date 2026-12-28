@@ -1,6 +1,6 @@
 // Tudo que acontece na pescaria passa por aqui e vira missão, conquista, torneio, brinde.
 import { PEIXES } from './peixes.js';
-import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, lugarPorPeso, eventoDeHoje, hoje } from './regras.js';
+import { MISSOES, SEMANAIS, missoesDoDia, missaoDaSemana, PREMIO_SEMANAL, BRINDES, CARIMBO, CONQUISTAS, PREMIO_MEDALHA, grauDe, torneio, PREMIO_TORNEIO, lugarPorPeso, eventoDeHoje, premioDoEvento, META_EVENTO, hoje } from './regras.js';
 import { numeroDoDia, numeroDaSemana } from './relogio.js';
 
 /** Dá um prêmio: { moedas, isca e qtd, item: [categoria, valor] }. Usado pelas regras do jogo e pelos presentes do servidor. */
@@ -21,6 +21,7 @@ export function criarProgresso(estado, salvar) {
     }
     if (!estado.semanal || estado.semanal.semana !== numeroDaSemana()) {
       if (estado.semanal && estado.semanal.feito >= estado.semanal.total && !estado.semanal.pago) { dar(PREMIO_SEMANAL); avisos.push('Prêmio da semana passada recebido.'); }
+      const c = estado.carimbos; if (c && !c.pago && c.dias.length >= CARIMBO.dias) { dar(CARIMBO); avisos.push('Prêmio de presença da semana passada recebido.'); }
       estado.semanal = missaoDaSemana(); estado.carimbos = { semana: numeroDaSemana(), dias: [], pago: false };
     }
     if (sobrou) { pagar(sobrou); avisos.push(`Prêmios de ontem: +${sobrou} moedas.`); }
@@ -32,10 +33,13 @@ export function criarProgresso(estado, salvar) {
     }
     if (!estado.torneio) { estado.torneio = { semana: numeroDaSemana(), nivel: estado.nivel, kg: 0, peixe: null, lugar: 0 }; }
     estado.brinde ||= { inicio: numeroDoDia(), pegos: [] };
-    const ev = eventoDeHoje(); if (estado.evento?.chave !== ev.chave) estado.evento = { chave: ev.chave, feito: 0, pago: false };
+    const ev = eventoDeHoje(), q = estado.evento;
+    if (q && q.chave !== ev.chave && !q.pago && q.feito >= META_EVENTO) { darEvento(q.chave); avisos.push('Prêmio do evento anterior recebido.'); }
+    if (q?.chave !== ev.chave) estado.evento = { chave: ev.chave, feito: 0, pago: false };
     salvar();
     return avisos.join(' ');
   }
+  function darEvento(chave) { const p = premioDoEvento(chave); pagar(p.moedas); dar(p.item ? { item: p.item } : { isca: p.isca, qtd: p.qtd }); }
   const contaMissao = (m, regra, e) => {
     if (m.feito >= m.total) return false;
     if (regra.zera?.(e)) { m.feito = 0; return false; }
@@ -73,13 +77,13 @@ export function criarProgresso(estado, salvar) {
     carimbo() { const c = estado.carimbos; if (c.pago || c.dias.length < CARIMBO.dias) return; c.pago = true; dar(CARIMBO); salvar(); },
     conquista(c) { const g = estado.medalhas[c.id] || 0; if (grauDe(c, estado) <= g) return 0; estado.medalhas[c.id] = g + 1; pagar(PREMIO_MEDALHA[g]); salvar(); return PREMIO_MEDALHA[g]; },
     brinde() { const d = diaDoBrinde(); if (d === null || estado.brinde.pegos.includes(d)) return null; estado.brinde.pegos.push(d); dar(BRINDES[d]); salvar(); return BRINDES[d]; },
-    evento() { const ev = eventoDeHoje(), q = estado.evento; if (q.pago || q.feito < META_EVENTO) return; q.pago = true; pagar(ev.festa ? 300 : 200); if (ev.brinde) dar({ item: ev.brinde }); else dar({ isca: 'especial', qtd: 3 }); salvar(); },
+    evento() { const q = estado.evento; if (q.pago || q.feito < META_EVENTO) return; q.pago = true; darEvento(q.chave); salvar(); },
     viveiro() { const v = estado.viveiro; if (v.dia === hoje()) return 0; const n = visitas(); if (!n) return 0; v.dia = hoje(); pagar(n); salvar(); return n; },
   };
   /** 0 a 6 nos sete primeiros dias; depois disso, null. */
   const diaDoBrinde = () => { const d = numeroDoDia() - estado.brinde.inicio; return d >= 0 && d < 7 ? d : null; };
   const temBrinde = () => { const d = diaDoBrinde(); return d !== null && !estado.brinde.pegos.includes(d); };
-  const visitas = () => estado.viveiro.peixes.reduce((n, id) => n + (PEIXES.find((p) => p.id === id)?.raridade || 0) * 2 + (estado.album[id]?.dourado ? 2 : 0), 0);
+  const visitas = () => visitasDe(estado);
   /** Quantas coisas esperam ser recebidas, por aba. */
   function pendentes() {
     return { hoje: estado.missoes.lista.filter((m) => m.feito >= m.total && !m.pago).length + (temBrinde() ? 1 : 0),
@@ -88,5 +92,7 @@ export function criarProgresso(estado, salvar) {
   }
   return { virar, registrar, medalhasAntes, receber, diaDoBrinde, temBrinde, visitas, pendentes, lugarNoTorneio };
 }
-export const META_EVENTO = 15;
+/** Moedas que o viveiro rende por dia. */
+export const visitasDe = (p) => (p.viveiro?.peixes || []).reduce((n, id) => n + (PEIXES.find((q) => q.id === id)?.raridade || 0) * 2 + (p.album?.[id]?.dourado ? 2 : 0), 0);
+export { META_EVENTO };
 export const totalMedalhas = (estado) => CONQUISTAS.reduce((n, c) => n + grauDe(c, estado), 0);

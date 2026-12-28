@@ -1,9 +1,10 @@
 // Junta o progresso de dois aparelhos sem perguntar nada. Regras por campo: seção 5 de docs/NUVEM.md.
 // base = a última cópia que os dois lados tinham em comum. O que este aparelho fez = aparelho - base; isso se soma ao servidor.
-import { xpNecessario } from './regras.js';
+import { xpNecessario, migrarIscas, estoque } from './regras.js';
+import { repetidos, DO_SERVIDOR } from './nuvem-repetidos.js';
 
 /** Ajustes de cada aparelho: não sobem nem descem. */
-export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'temaFesta', 'avisos', 'assistida', 'molduraFoto', 'conviteConta'];
+export const DAQUI = ['som', 'volEfeitos', 'volAmbiente', 'volMusica', 'mesa', 'vibracao', 'luz', 'minimapa', 'temaFesta', 'avisos', 'assistida', 'molduraFoto', 'conviteConta', 'iscaNaAgua'];
 const ordenado = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? v.map(ordenado) : Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] != null).map((k) => [k, ordenado(v[k])]))) : v);
 /** Texto que só muda se o progresso mudou: não liga para ordem dos campos, relógio nem ajustes do aparelho. */
 export const retrato = (p) => { const d = { ...p }; for (const k of [...DAQUI, 'relogio', 'relogioDia', 'recebidos']) delete d[k]; return JSON.stringify(ordenado(d)); };
@@ -23,6 +24,7 @@ function peixe(b, a, s) {
   if (!a) return s; if (!s) return a; // capturado de um lado só
   const r = { ...s, ...a, qtd: soma(b?.qtd, a.qtd, s.qtd), recorde: Math.max(n(a.recorde), n(s.recorde)), dourado: !!(a.dourado || s.dourado) };
   if (a.trofeu || s.trofeu) r.trofeu = true;
+  if (a.premiado || s.premiado) r.premiado = maior(a.premiado, s.premiado); // maestria já paga
   if (a.top || s.top) r.top = une(a.top, s.top).sort((x, y) => y.kg - x.kg).slice(0, 5);
   return r;
 }
@@ -49,8 +51,8 @@ const REGRA = {
 };
 
 /** Função pura. Devolve o progresso junto, sem os ajustes do aparelho. */
-export function juntar(base, aparelho, servidor) {
-  const limpo = (p) => { const d = structuredClone(p || {}); for (const k of [...DAQUI, 'recebidos']) delete d[k]; return d; }, b = limpo(base), a = limpo(aparelho), s = limpo(servidor);
+export function juntar(base, aparelho, servidor, { jaEsteve = false } = {}) {
+  const limpo = (p) => { const d = structuredClone(p || {}); for (const k of [...DAQUI, 'recebidos']) delete d[k]; migrarIscas(d.iscas); return d; }, b = limpo(base), a = limpo(aparelho), s = limpo(servidor);
   // "Começar do zero" vale mais que qualquer soma: quem recomeçou por último fica inteiro
   if (n(a.recomeco) !== n(s.recomeco)) return n(a.recomeco) > n(s.recomeco) ? a : s;
   if (retrato(a) === retrato(b)) return { ...s, relogio: maior(a.relogio, s.relogio) };
@@ -59,12 +61,25 @@ export function juntar(base, aparelho, servidor) {
   let xp = Math.max(0, xpTotal(s) + xpTotal(a) - xpTotal(b)), nivel = 1; while (xp >= xpNecessario(nivel)) xp -= xpNecessario(nivel++);
   r.nivel = nivel; r.xp = xp;
   // jogou sem conta e entrou numa que já existia: o nome e a aparência dela ficam
-  if (!n(b.total) && !n(b.conta?.lances) && n(s.total)) { if (s.nome) r.nome = s.nome; if (s.roupa) r.roupa = s.roupa; }
+  const semConta = !n(b.total) && !n(b.conta?.lances) && !!n(s.total);
+  if (semConta) { if (s.nome) r.nome = s.nome; if (s.roupa) r.roupa = s.roupa; }
+  // este aparelho já esteve na conta, saiu e jogou sem ela: moedas e prêmios desse jogo novo não somam de novo (peixes e experiência somam)
+  if (semConta && jaEsteve) {
+    for (const k of DO_SERVIDOR) if (s[k] === undefined) delete r[k]; else r[k] = s[k];
+    r.conta.moedas = n(s.conta?.moedas);
+  } else {
+    // a mesma compra ou o mesmo prêmio nos dois lados conta uma vez
+    const d = repetidos(b, a, s);
+    r.moedas = Math.max(0, n(s.moedas) + n(a.moedas) - n(b.moedas) + d.moedas);
+    if (r.conta) r.conta.moedas = Math.max(0, n(r.conta.moedas) - d.ganhas);
+    for (const [k, q] of Object.entries(d.iscas)) if (r.iscas) r.iscas[k] = Math.max(0, n(r.iscas[k]) - q);
+  }
   // o mesmo presente entregue nos dois aparelhos: a soma contou duas vezes, desconta uma
   for (const [id, p] of Object.entries(a.presentes || {})) if (s.presentes?.[id] && !b.presentes?.[id]) {
     if (p.moedas) { r.moedas = Math.max(0, n(r.moedas) - p.moedas); r.conta.moedas = Math.max(0, n(r.conta.moedas) - p.moedas); }
-    if (p.isca && r.iscas) r.iscas[p.isca] = Math.max(0, n(r.iscas[p.isca]) - p.qtd);
+    const isca = p.isca === 'artificial' ? 'popper' : p.isca; // estoque antigo, um só
+    if (isca && r.iscas) r.iscas[isca] = Math.max(0, n(r.iscas[isca]) - p.qtd);
   }
-  if (r.isca && r.isca !== 'minhoca' && !(r.iscas?.[r.isca] > 0)) r.isca = 'minhoca';
+  if (r.isca && r.isca !== 'minhoca' && !(r.iscas && estoque(r) > 0)) r.isca = 'minhoca';
   return r;
 }

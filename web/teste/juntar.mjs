@@ -58,3 +58,42 @@ console.log('ok   400 sorteios com 2 e 3 aparelhos: nenhum peixe, moeda, XP ou i
   assert.equal(j.nome, 'Ana'); assert.deepEqual(j.roupa, { chapeu: 'palha' }); assert.equal(j.moedas, 580); assert.equal(j.total, 42);
   console.log('ok   jogou sem conta e entrou numa conta antiga');
 }
+
+// a mesma compra ou o mesmo prêmio nos dois lados conta uma vez
+{
+  const b = { ...novo(), moedas: 1000, total: 10, equip: {} }; b.conta.lances = 10; b.conta.moedas = 1000;
+  const dois = (fa, fs = fa) => { const x = c(b), y = c(b); fa(x); fs(y); return juntar(b, x, y); };
+  const gasta = (v, f) => (p) => { p.moedas -= v; f(p); }, ganha = (v, f) => (p) => { p.moedas += v; p.conta.moedas += v; f(p); };
+  let j = dois(gasta(600, (p) => p.varas.push(1))); assert.equal(j.moedas, 400);
+  assert.equal(dois(gasta(390, (p) => { p.tralha.linha = 2; })).moedas, 610);
+  assert.equal(dois(gasta(390, (p) => { p.tralha.linha = 2; }), gasta(90, (p) => { p.tralha.linha = 1; })).moedas, 610);
+  assert.equal(dois(gasta(650, (p) => { p.equip.polarizado = true; })).moedas, 350);
+  assert.equal(dois(gasta(200, (p) => { p.viveiro.vagas = 4; })).moedas, 800);
+  assert.equal(dois(gasta(160, (p) => p.guardaRoupa.push('chapeu:palha'))).moedas, 840);
+  j = dois(ganha(300, (p) => p.premios.push('lago'))); assert.equal(j.moedas, 1300); assert.equal(j.conta.moedas, 1300);
+  assert.equal(dois(ganha(60, (p) => { p.medalhas.x = 1; })).moedas, 1060);
+  assert.equal(dois(ganha(40, (p) => { p.viveiro = { peixes: [PEIXES[0].id], vagas: 3, dia: 'd' }; })).moedas, 1000 + 80 - PEIXES[0].raridade * 2);
+  j = dois(ganha(200, (p) => { p.carimbos = { semana: 5, dias: [1, 2, 3, 4, 5], pago: true }; p.iscas.especial += 3; })); assert.equal(j.moedas, 1200); assert.equal(j.iscas.especial, 3);
+  assert.equal(dois(ganha(50, (p) => { p.brinde = { inicio: 9, pegos: [0] }; })).moedas, 1050);
+  assert.equal(dois(ganha(90, (p) => { p.missoes = { dia: 'd', lista: [{ tipo: 'q', feito: 6, total: 6, pago: true, premio: 90 }] }; })).moedas, 1090);
+  const antes = { ...c(b), missoes: { dia: 'd', lista: [{ tipo: 'q', feito: 6, total: 6, pago: false, premio: 90 }] } }, virou = c(antes); virou.moedas += 90; virou.missoes = { dia: 'e', lista: [] };
+  assert.equal(juntar(antes, virou, c(virou)).moedas, 1090);
+  assert.equal(dois(ganha(40, (p) => { p.album[PEIXES[0].id] = { qtd: 9, recorde: 1, premiado: 1 }; })).moedas, 1040);
+  assert.equal(dois(gasta(600, (p) => p.varas.push(1)), gasta(160, (p) => p.guardaRoupa.push('chapeu:palha'))).moedas, 240); // compras diferentes: as duas valem
+  console.log('ok   mesma compra ou mesmo prêmio nos dois lados conta uma vez');
+}
+// saiu da conta, jogou sem ela e voltou: peixes somam, moedas e prêmios não
+{
+  const conta = { ...novo(), moedas: 500, total: 40, nivel: 3, iscas: { massa: 4, especial: 0 } }; conta.conta.lances = 60; conta.conta.moedas = 900;
+  const visita = { ...novo(), moedas: 800, total: 2, varas: [0, 1], iscas: { massa: 9, especial: 5 }, premios: ['lago'] }; visita.conta.lances = 3; visita.conta.moedas = 800;
+  const j = juntar(novo(), visita, conta, { jaEsteve: true });
+  assert.equal(j.moedas, 500); assert.equal(j.conta.moedas, 900); assert.deepEqual(j.iscas, conta.iscas); assert.deepEqual(j.varas, [0]); assert.deepEqual(j.premios, []); assert.equal(j.total, 42); assert.equal(j.conta.lances, 63);
+  console.log('ok   voltou à conta depois de jogar sem ela: moedas não somam de novo');
+}
+// artificial por tipo: estoque antigo no servidor, novo no aparelho
+{
+  const velho = { ...novo(), total: 10, iscas: { massa: 0, especial: 0, artificial: 2 } }, aqui = { ...c(velho), iscas: { massa: 0, especial: 0, popper: 3, stick: 1 }, isca: 'artificial', modelo: 'stick' };
+  const j = juntar(velho, aqui, c(velho)); assert.equal(j.iscas.popper, 3); assert.equal(j.iscas.stick, 1); assert(!('artificial' in j.iscas)); assert.equal(j.isca, 'artificial');
+  const k = juntar(velho, aqui, { ...c(velho), total: 11 }); assert.equal(k.iscas.popper, 3); assert.equal(k.iscas.stick, 1); assert.equal(k.isca, 'artificial');
+  console.log('ok   artificial por tipo: estoque antigo e novo se juntam');
+}

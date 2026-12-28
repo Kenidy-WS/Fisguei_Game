@@ -2,7 +2,7 @@ import { nomeVetado } from './palavrao.js';
 import { jeitoDe } from './briga.js';
 import { TECNICAS, tecnicaDe } from './isca.js';
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora } from './peixes.js';
-import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS, temMoldura, maestriaDe, maestrias, METAS_MAESTRIA, TITULOS_MAESTRIA, MEDALHA, CONQUISTAS, grauDe, modeloDe, MODELOS } from './regras.js';
+import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS, temMoldura, maestriaDe, maestrias, METAS_MAESTRIA, TITULOS_MAESTRIA, MEDALHA, CONQUISTAS, grauDe, modeloDe, MODELOS, VAGAS } from './regras.js';
 import { totalMedalhas } from './progresso.js';
 import { ISCA } from './desenhos.js';
 import { ACHADOS } from './achados.js';
@@ -14,7 +14,6 @@ const GRUPO = { 'Coleção': ['#5fae5a', '#2f7a3a'], Habilidade: ['#e8624a', '#a
 const ICONE_DE = { especies: 'album', regioes: 'mapa', raros: 'estrela', lendas: 'trofeu', dourados: 'estrela', maestria: 'medalha', trofeus: 'trofeu', perfeitos: 'vara', seguidos: 'anzol', fundo: 'linha', maior: 'peixe', isca: 'iscas', torneio: 'trofeu', abertas: 'mapa', passos: 'mapa', achados: 'caixa', chuva: 'chuva', noite: 'lua', total: 'peixe', dias: 'missoes', missoes: 'missoes', nivel: 'vara', tralha: 'molinete' };
 const onde = (p) => (p.zona === 'fundo' ? 'Água funda' : p.zona === 'raso' ? 'Água rasa' : 'Qualquer água');
 const TITULOS = [[1, 'Aprendiz'], [3, 'Pescador iniciante'], [6, 'Pescador'], [10, 'Pescador experiente'], [15, 'Mestre pescador'], [22, 'Lenda do rio']];
-const VAGAS = [0, 0, 0, 0, 200, 350, 600, 1000, 1600]; // preço da 4ª à 8ª vaga do viveiro
 const dataCurta = (d) => (d ? d.split('-').reverse().slice(0, 2).join('/') : '');
 
 export function telasDoAlbum(kit, telas) {
