@@ -22,6 +22,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - **Limite de tempo (27/12):** passou de uns 30 minutos, avisar onde está, o que falta e por quê.
 - **Documentos curtos (27/12):** item concluído sai de `IDEIAS.md` e `RETOMADA.md` e vai para `docs/historico/`. Não copiar histórico para os documentos ativos.
 - Antes de cada envio, criar o ramo `estavel-<versão que está no ar>`. Quem sobe o número da versão é quem envia.
+- Protótipo para ele avaliar vai em artefato, funcionando como no jogo, não em imagem solta (28/12).
 - Som ou música nova só entra com a aprovação dele.
 - Avisos de ensino aparecem uma vez: usar `dica()` de `ui.js`.
 - Ao fim de cada onda, atualizar `docs/RETOMADA.md`.

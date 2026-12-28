@@ -64,7 +64,7 @@ export function telasDeAvisos(kit, telas) {
   }
 
   // ----- atualização obrigatória e manutenção -----
-  const bloqueio = html('div', '', `<div>${icone('loja', 40)}<h2>Atualize o jogo</h2><p>Há uma versão nova do Fisguei. Atualize para continuar jogando.</p><button class="principal">Atualizar</button><small>Seu progresso continua salvo.</small></div>`);
+  const bloqueio = html('div', '', `<div>${icone('loja', 40)}<h2>Atualize o jogo</h2><p>Há uma versão nova do Fisguei. Atualize para continuar jogando.</p><button class="principal">Atualizar</button></div>`);
   bloqueio.id = 'bloqueio'; bloqueio.hidden = true;
   bloqueio.querySelector('button').onclick = () => { som.toque(); nativo()?.postMessage({ tipo: 'atualizar' }); };
   const faixa = el('div'); faixa.id = 'manutencao'; faixa.hidden = true; faixa.setAttribute('role', 'status');
