@@ -21,6 +21,17 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Olhar o pescador de perto no mapa, virar de frente e girar com o dedo, sem brigar com andar e arremessar | pronto na cópia de teste; entra com o pescador novo |
 | 28/12 | Linha do arremesso do pescador novo indo para trás do ombro, num arco só | pronto na cópia de teste |
 | 28/12 | Aceno e comemoração com o punho: **retirados por enquanto** a pedido dele | ideia futura; código em `arte/pescador-novo/gestos-guardados.js` |
+| 28/12 | Briga nunca sai do mapa; tirar a faixa translúcida do fim | feito no `main`, vai na próxima versão |
+| 28/12 | Peixe grande corre mais longe; miúdo perto | feito no `main`; validar no iPhone |
+| 28/12 | Caminhada um pouco mais lenta | feito no `main` (cerca de 12%); validar no iPhone |
+| 28/12 | Isca artificial de superfície, visível sendo recolhida | protótipo: https://claude.ai/artifact/5pPvq1bv5ZSebSiupzGuJg (A stick, B popper, C sapinho); visual aprovado; três tipos no jogo (stick, popper, sapinho) |
+| 28/12 | Cada predador prefere uma das três iscas; tela de escolha sem poluir | feito no `main` (balão A, com "Ver detalhes" nos cartões B); validar no iPhone |
+| 28/12 | Outros tipos de artificial (meia-água, jig, colher, hélice) | ideia para depois |
+| 28/12 | Fim dos mapas mais bonito, sem o jogador ver a borda | recado ao Chat Visual (protótipo antes) |
+| 28/12 | Vibração: aviso em Ajustes para ligar no iPhone | feito no `main` (dica fixa, opção A), vai na próxima versão |
+| 28/12 | Nomes iguais (inclina a proibir) e trocar de nome custando moedas | decidido: nomes únicos e troca por 3.000 moedas; Chat Nuvem (`NUVEM.md`, 14) |
+| 28/12 | Atualização obrigatória e aviso de manutenção em X minutos | pedir ao Chat Nuvem |
+| 28/12 | Juntar tudo (com o Visual) numa versão nova para o beta externo | depois das ondas |
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
 | 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
@@ -48,3 +59,6 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 - Opção de 30 quadros por segundo, para economizar bateria, se a 0.22.1 ainda esquentar.
 - Variações de cor dos peixes, além do dourado.
 - Vibração própria para cada truque da briga.
+- 28/12 13:32 **Novas iscas só na loja**: cada uma comprada, preço que desafie sem quebrar a economia; rever estoque e recompensas. Feito (preços aprovados, estoque antigo virou popper); falta o ajuste do Chat Nuvem e testar no iPhone.
+- 28/12 14:26: miniaturas de roupa com os braços relaxados e sem a cor do chapéu repetida. Feito no `main`; testar no iPhone.
+- 28/12 14:52: proteger o repositório público (licença e aviso de direitos; avaliar INPI, marca e repositório privado). Aguardando ele aprovar e definir o nome do titular.

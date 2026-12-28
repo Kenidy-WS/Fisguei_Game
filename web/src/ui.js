@@ -1,5 +1,7 @@
+import { ISCA } from './desenhos.js';
 import { PEIXES, REGIOES } from './peixes.js';
-import { ISCAS, xpNecessario } from './regras.js';
+import { ISCAS, xpNecessario, MODELOS, modeloDe, iscaDe, estoque } from './regras.js';
+import { TECNICAS } from './isca.js';
 import { telasDoAlbum } from './telas-album.js';
 import { telasDaLoja } from './telas-loja.js';
 import { telasDoDiario } from './telas-diario.js';
@@ -93,7 +95,8 @@ export function criarUI(estado, acoes) {
   };
   /** Dica na fala do pescador. r: { txt, titulo, ic, dura, ja }. */
   const dizer = (r) => { aviso.classList.add('fora'); recados.dizer(r); };
-  const IC_DICA = { toque: 'dedo', segure: 'molinete', mira: 'arrasta', andar: 'dedo', ouro: 'molinete', corrida: 'molinete', belisca: 'boia', guardou: 'cadeira', pressa: 'relogio', cedo_: 'relogio', curto: 'vara', zona: 'linha', artificial: 'artificial', capricho: 'estrela', c_chuva: 'chuva', c_neblina: 'neblina', v_roubo: 'iscas' };
+  const JEITO_CURTO = { toques: 'toques', pausado: 'puxa e para', continuo: 'contínua' };
+  const IC_DICA = { toque: 'dedo', segure: 'molinete', mira: 'arrasta', andar: 'dedo', ouro: 'molinete', corrida: 'molinete', belisca: 'boia', guardou: 'cadeira', pressa: 'relogio', cedo_: 'relogio', curto: 'vara', zona: 'linha', artificial: 'artificial', art_stick: 'artificial', art_popper: 'artificial', art_sapo: 'artificial', capricho: 'estrela', c_chuva: 'chuva', c_neblina: 'neblina', v_roubo: 'iscas' };
 
   function livre() {
     topo(); mostrar('#menu'); isca(); falar('');
@@ -102,16 +105,41 @@ export function criarUI(estado, acoes) {
   // ----- iscas: um botão; tocar abre as três -----
   function fecharIscas() { $('#iscas').classList.add('fora'); }
   function isca() {
-    const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estado.iscas[id]}</em>`);
+    const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estoque(estado, id)}</em>`);
+    const nenhuma = (id) => (id === 'artificial' ? !Object.keys(MODELOS).some((m) => estado.iscas[m] > 0) : id !== 'minhoca' && !estoque(estado, id));
     $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i], n) => {
-      const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 52, n)}${qtd(id)}<span>${i.nome.replace('Isca ', '').replace(/^./, (q) => q.toUpperCase())}</span>${estado.isca === id ? '<i>em uso</i>' : ''}`);
+      const art = id === 'artificial', nome = art ? `${MODELOS[estado.modelo]?.nome || 'Popper'} ▾` : i.nome.replace('Isca ', '').replace(/^./, (q) => q.toUpperCase());
+      const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 52, n)}${qtd(id)}<span>${nome}</span>${estado.isca === id ? '<i>em uso</i>' : ''}`);
       o.onclick = () => {
         som.toque();
-        if (estado.iscas[id] === 0) return telas.loja('iscas');
+        if (nenhuma(id)) return telas.loja('iscas');
+        if (art) return modelos();
         estado.isca = id; acoes.mudou(); const n = estado.dicas[`i_${id}`] || 0; estado.dicas[`i_${id}`] = Math.min(1, n + 1); livre(n ? '' : i.texto);
       };
       return o;
     }));
+  }
+  /** Os três tipos de artificial, num balão acima do botão (opção A, 28/12). Tocar de novo fecha. */
+  function modelos() {
+    const aberto = $('#modelos'); if (aberto) return aberto.remove();
+    const b = el('div'); b.id = 'modelos';
+    b.append(...Object.entries(MODELOS).map(([id, m]) => {
+      const tem = estado.iscas[id] || 0, o = html('button', `${estado.modelo === id ? 'sel' : ''}${tem ? '' : ' falta'}`, `<em class="bola">${ISCA[id]}</em><span>${m.nome}</span><small>${tem ? `${JEITO_CURTO[m.tecnica]} · ${tem}` : 'Na loja'}</small>`);
+      o.onclick = () => { som.toque(); if (!tem) return telas.loja('iscas'); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); isca(); };
+      return o;
+    }));
+    const mais = html('button', 'mais', 'Ver detalhes'); mais.onclick = () => { som.toque(); detalhesDasIscas(); };
+    b.append(mais); $('#iscas').append(b);
+  }
+  /** Os cartões (a opção B, dentro do balão): o que cada tipo faz e quem ele pega neste mapa. */
+  function detalhesDasIscas() {
+    const daqui = PEIXES.filter((p) => (p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)) && iscaDe(p) === 'artificial');
+    abrir('Isca artificial', ...Object.entries(MODELOS).map(([id, m]) => {
+      const tem = estado.iscas[id] || 0, quem = daqui.filter((p) => modeloDe(p) === id).map((p) => p.nome).join(', ');
+      const o = html('button', `modelo${estado.modelo === id ? ' sel' : ''}`, `${ISCA[id]}<span><b>${m.nome}</b>${TECNICAS[m.tecnica].texto}<small>${quem ? `Neste mapa: ${quem}` : 'Nenhum peixe deste mapa prefere esta'}</small><small>${tem ? `Você tem ${tem}` : 'Comprar na loja'}</small></span>${estado.modelo === id && tem ? '<i>em uso</i>' : ''}`);
+      o.onclick = () => { som.toque(); if (!tem) return telas.loja('iscas'); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); fechar(); };
+      return o;
+    }), el('p', 'detalhe centro', 'Cada uma é comprada separada, na loja. Só se perde se a linha arrebentar.'));
   }
 
   // ----- janelas -----
@@ -258,7 +286,9 @@ export function criarUI(estado, acoes) {
         escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.'))));
   }
   function ajustesSom() {
-    abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))));
+    abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))),
+      // o app não consegue ler se o iPhone deixa vibrar: ensina onde ligar (28/12)
+      ...(estado.vibracao ? [html('p', 'detalhe centro', 'Não sentiu vibrar? No iPhone, abra <b>Ajustes &gt; Acessibilidade &gt; Toque</b> e ative <b>Vibração</b>.')] : []));
   }
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
@@ -287,7 +317,7 @@ export function criarUI(estado, acoes) {
   }
   const GUIA = {
     lancar: ['Lançar', [['anzol', 'Lançar a linha', 'Toque na água, no ponto onde a isca deve cair.'], ['peixe', 'Sombras', 'As sombras na água são peixes. Lance ao lado delas: em cima, o peixe foge. Sombra maior, peixe maior.'], ['anzol', 'Lançamento perfeito', 'Toque e arraste para mirar. Solte quando os círculos se encontrarem para aumentar a chance de peixes raros.'], ['peixe', 'Cardume', 'Onde a água borbulha, os peixes mordem mais rápido e há mais peixes raros.'], ['ajuda', 'Raso e fundo', 'Água clara é rasa e mais fácil. Água escura é funda: peixes maiores e 25% a mais de moedas.']]],
-    fisgar: ['Fisgar', [['peixe', 'Espere o sinal', 'Quando a boia afundar e o ! aparecer, toque em Fisgar antes que o tempo acabe.'], ['boia', 'Mexer a isca', 'Um toque a cada dois segundos chama o peixe. Muitos seguidos assustam.'], ['molinete', 'Recolher a linha', 'Segure o mesmo botão e a linha volta aos poucos. Solte para parar. A isca não se perde.'], ['relogio', 'Beliscou', 'A boia treme quando o peixe prova a isca. Não mexa até ela afundar.'], ['iscas', 'Isca certa', 'Longe das sombras, a isca e o horário decidem se o peixe vem. A preferida de cada um está na ficha, no álbum.'], ['artificial', 'Artificial', 'Vai sem boia, para peixes predadores. Recolha segurando, com toques curtos ou puxando e parando: cada peixe prefere um jeito. Ela só se perde se a linha arrebentar.'], ['ajuda', 'Horário', 'Cada peixe morde mais em certos horários, também indicados na ficha.']]],
+    fisgar: ['Fisgar', [['peixe', 'Espere o sinal', 'Quando a boia afundar e o ! aparecer, toque em Fisgar antes que o tempo acabe.'], ['boia', 'Mexer a isca', 'Um toque a cada dois segundos chama o peixe. Muitos seguidos assustam.'], ['molinete', 'Recolher a linha', 'Segure o mesmo botão e a linha volta aos poucos. Solte para parar. A isca não se perde.'], ['relogio', 'Beliscou', 'A boia treme quando o peixe prova a isca. Não mexa até ela afundar.'], ['iscas', 'Isca certa', 'Longe das sombras, a isca e o horário decidem se o peixe vem. A preferida de cada um está na ficha, no álbum.'], ['artificial', 'Artificial', 'Vai sem boia, para peixes predadores. Escolha entre Stick (toques curtos), Popper (puxa e para) e Sapinho (recolhida contínua): cada peixe prefere um. Ela só se perde se a linha arrebentar.'], ['ajuda', 'Horário', 'Cada peixe morde mais em certos horários, também indicados na ficha.']]],
     brigar: ['Brigar', [['molinete', 'Encha o anel', 'Segure o botão para puxar. Quando o anel em volta dele se completa, o peixe é seu.'], ['linha', 'Cuide da linha', 'O arco acima do botão mostra a tensão. No amarelo você puxa mais forte. No vermelho, solte, ou a linha arrebenta.'], ['raio', 'Corridas', 'Quando o peixe corre, solte e deixe levar linha. Perto da margem, os maiores dão uma última arrancada.'], ['peixe', 'Não solte por muito tempo', 'Sem puxar, o anzol afrouxa e o peixe escapa.'], ['raio', 'Saltos', 'Quando o peixe saltar, solte o botão até ele cair.'], ['raio', 'Travou no fundo', 'Toque várias vezes no botão para soltar o peixe do fundo.'], ['raio', 'Galhada', 'Segure e arraste o botão para o lado da seta, para a linha não enroscar.'], ['trofeu', 'Lendários', 'São os mais difíceis: a briga tem três etapas.']]],
     explorar: ['Explorar', [['mapa', 'Andar', 'Toque no chão para o pescador ir até lá. Se tocar numa água distante, ele anda até a margem e lança.'], ['mapa', 'Mover a câmera', 'Arraste a partir do chão, ou com dois dedos. Aproxime e afaste com dois dedos.'], ['loja', 'Armazém', 'Visite o armazém no mapa para ver a oferta do dia.'], ['chuva', 'Clima', 'Na chuva os peixes mordem mais rápido. Na neblina aparecem peixes maiores.'], ['estrela', 'Eventos', 'Nas datas festivas o mapa ganha decoração, e há uma peça de roupa exclusiva para conquistar.']]],
   };
@@ -316,7 +346,7 @@ export function criarUI(estado, acoes) {
     return b;
   }));
   const btIsca = html('button', null, `${placa('iscas', 66, 1)}<span>Iscas</span>`); btIsca.dataset.menu = 'isca';
-  btIsca.onclick = () => { som.toque(); $('#iscas').classList.toggle('fora'); };
+  btIsca.onclick = () => { som.toque(); $('#modelos')?.remove(); $('#iscas').classList.toggle('fora'); };
   $('#menu').append(btIsca);
   $('#btAchar').innerHTML = placa('lupa', 46, 1); $('#btAchar').onclick = () => { som.toque(); acoes.acharPescador(); };
   $('#btSentar').onclick = () => { som.toque(); acoes.sentar(); };

@@ -39,7 +39,7 @@ export const ISCAS = {
   minhoca: { nome: 'Minhoca', preco: 0, pacote: 0, nivel: 1, texto: 'Ilimitada. Boa para bagres e peixes pequenos.' },
   massa: { nome: 'Massa', preco: 40, pacote: 5, nivel: 1, texto: 'Preferida de tilápia, carpa e piau.' },
   fruta: { nome: 'Frutinha', preco: 60, pacote: 5, nivel: 3, texto: 'Preferida de pacu e tambaqui.' },
-  artificial: { nome: 'Isca artificial', preco: 120, pacote: 1, nivel: 4, dura: true, texto: 'Sem boia, para predadores. Não gasta: só se perde se a linha arrebentar.' },
+  artificial: { nome: 'Isca artificial', preco: 300, pacote: 1, nivel: 4, dura: true, texto: 'Sem boia, para predadores. Não gasta: só se perde se a linha arrebentar.' },
   especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Atrai peixes raros e afasta os comuns. A boia ganha um brilho dourado.' },
 };
 const GOSTA = {
@@ -49,6 +49,19 @@ const GOSTA = {
 };
 /** A isca que cada peixe prefere. */
 export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').includes(p.id)) || 'minhoca';
+
+/** Os três tipos de artificial (28/12): o estoque é um só, cada tipo tem seu jeito de recolher e seus peixes. */
+export const MODELOS = {
+  stick: { nome: 'Stick', tecnica: 'toques', preco: 600, nivel: 6 },
+  popper: { nome: 'Popper', tecnica: 'pausado', preco: 300, nivel: 4 },
+  sapo: { nome: 'Sapinho', tecnica: 'continuo', preco: 450, nivel: 5 },
+};
+const PEGA = {
+  stick: 'dourado robalo bicuda cachorra cachorralarga saicanga apapa pirarucu joaninha espada cavala camurupim',
+  sapo: 'traira trairao jeju blackbass aruana piranha piranhapreta pirambeba',
+};
+/** O tipo de artificial que o predador prefere; quem não está nas listas é do popper. */
+export const modeloDe = (p) => Object.keys(PEGA).find((m) => PEGA[m].split(' ').includes(p.id)) || 'popper';
 
 /** Risco da briga. As chances da mordida estão em isca.js. A Pesca tranquila (campo "assistida") só alivia, não tira conteúdo. */
 export const RISCO = {
@@ -243,3 +256,8 @@ export function torneio(estado) {
 }
 /** 1 ouro, 2 prata, 3 bronze, 4 participou, 0 ainda não pescou. */
 export function lugarPorPeso(T, kg) { if (!kg) return 0; const i = T.marcas.findIndex((m) => kg >= m.kg); return i < 0 ? 4 : i + 1; }
+
+/** O estoque da artificial é por tipo (28/12). O estoque antigo, um só, vira popper. */
+export function migrarIscas(iscas) { if (iscas && 'artificial' in iscas) { if (iscas.artificial > 0) iscas.popper = (iscas.popper || 0) + iscas.artificial; delete iscas.artificial; } return iscas; }
+/** Quantas o jogador tem da isca em uso; na artificial, do tipo escolhido. */
+export const estoque = (estado, id = estado.isca, modelo = estado.modelo) => estado.iscas[id === 'artificial' ? modelo : id] || 0;

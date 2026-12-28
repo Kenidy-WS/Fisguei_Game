@@ -1,7 +1,7 @@
 // A espera: o que o peixe acha da isca. Função pura, usada pelo jogo e por ferramentas/pesca.js.
 // Com boia: calma e um toque de vez em quando. Beliscou, mãos paradas. Afundou, fisgar.
 // Artificial: sem boia, a mordida vem de como se recolhe. Cada predador prefere um jeito.
-import { iscaDe } from './regras.js';
+import { iscaDe, modeloDe, MODELOS } from './regras.js';
 import { naHora } from './peixes.js';
 
 export const TECNICAS = {
@@ -9,9 +9,8 @@ export const TECNICAS = {
   continuo: { nome: 'Recolhida contínua', texto: 'Segure o botão sem parar.' },
   pausado: { nome: 'Puxa e para', texto: 'Segure por um segundo, solte e repita.' },
 };
-const JEITO = { toques: 'tucunare blackbass traira jeju aruana tucunareazul borboleta trairao', continuo: 'dourado cachorra bicuda anchova xareu saicanga pirarucu apapa cachorralarga cavala douradomar atum marlim' };
-/** Como cada predador gosta de ver a artificial passar. */
-export const tecnicaDe = (p) => Object.keys(JEITO).find((t) => JEITO[t].split(' ').includes(p.id)) || 'pausado';
+/** O ritmo vem do tipo de isca: o do predador é o da artificial que ele prefere. */
+export const tecnicaDe = (p) => MODELOS[modeloDe(p)].tecnica;
 
 /** Chances do arremesso. Lugar pesa mais; longe das sombras, a isca e a hora decidem. */
 export const CHANCE = { sombra: 0.86, cardume: 0.92, base: 0.36, isca: 0.2, hora: 0.12, achado: 0.1, roubo: 0.35, vazios: 2, tranquila: 0.93 };

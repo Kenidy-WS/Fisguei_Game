@@ -8,6 +8,8 @@ Atualizado em 27/12/2026, na 0.27.0.
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
+**28/12:** beta externo no ar. No `main`, sem envio ainda: briga presa ao mapa, sem faixa no fim, corrida por porte e caminhada mais lenta. Também feitos: aviso de vibração, três artificiais na água e venda por tipo na loja. **Antes de enviar:** ajuste do Chat Nuvem no estoque (NUVEM.md, seção 9). Falta: nomes e atualização obrigatória (contrato da Nuvem). Juntar o Visual antes da versão nova.
+
 1. Kenidy envia a 0.27.0 para a análise do teste externo (`PUBLICACAO.md`, "Beta externo").
 2. Revisão gráfica e fluidez juntada ao `main` e enviada: ele testa a seção 0 de `TESTES.md`.
 
