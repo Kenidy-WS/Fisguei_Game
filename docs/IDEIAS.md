@@ -14,7 +14,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Caminhada um pouco mais lenta | feito no `main` (cerca de 12%); validar no iPhone |
 | 28/12 | Isca artificial de superfície, visível sendo recolhida | próxima onda |
 | 28/12 | Fim dos mapas mais bonito, sem o jogador ver a borda | recado ao Chat Visual (protótipo antes) |
-| 28/12 | Vibração: aviso em Ajustes para ligar no iPhone | protótipo enviado (A fixa, B janela); aguarda a escolha |
+| 28/12 | Vibração: aviso em Ajustes para ligar no iPhone | feito no `main` (dica fixa, opção A), vai na próxima versão |
 | 28/12 | Nomes iguais (inclina a proibir) e trocar de nome custando moedas | decidido: nomes únicos e troca por 3.000 moedas; Chat Nuvem (`NUVEM.md`, 14) |
 | 28/12 | Atualização obrigatória e aviso de manutenção em X minutos | pedir ao Chat Nuvem |
 | 28/12 | Juntar tudo (com o Visual) numa versão nova para o beta externo | depois das ondas |

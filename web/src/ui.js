@@ -258,7 +258,9 @@ export function criarUI(estado, acoes) {
         escolha('Iluminação', [['auto', 'Automática'], ['dia', 'Dia'], ['noite', 'Noite']], estado.luz || 'auto', (id) => { estado.luz = id; acoes.mudou(); ajustesJogo(); }, 'Automática segue o horário do celular.'))));
   }
   function ajustesSom() {
-    abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))));
+    abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))),
+      // o app não consegue ler se o iPhone deixa vibrar: ensina onde ligar (28/12)
+      ...(estado.vibracao ? [html('p', 'detalhe centro', 'Não sentiu vibrar? No iPhone, abra <b>Ajustes &gt; Acessibilidade &gt; Toque</b> e ative <b>Vibração</b>.')] : []));
   }
   // ----- avisos no celular: poucos, escolhidos um a um -----
   async function ligarAvisos(v) {
