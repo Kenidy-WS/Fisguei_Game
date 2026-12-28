@@ -223,6 +223,8 @@ export function criarPescador(cena) {
     /** Passo: fase da passada (radianos), força de 0 a 1 e altura do chão. */
     andar(fase, forca, y) { passada = fase; andando = forca; altura = y; },
     get aVara() { return vara?.grupo; }, get cabeca() { return cabeca; },
+    /** Braços caídos, para as fotos de roupa (depois do aprumar). O próximo quadro devolve os da vara. */
+    relaxar() { for (const o of naVara) o.visible = false; for (const q of soltos) { q.visible = true; q.rotation.set(0, 0, 0); } },
     mostrarVara(v) { varaVe = v; if (vara) vara.grupo.visible = v; },
     /** Troca a vara da mão: modelo e pintura. */
     vara(indice, pintura, grau = 0) {

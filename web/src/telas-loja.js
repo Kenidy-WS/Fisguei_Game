@@ -109,6 +109,8 @@ export function telasDaLoja(kit, telas) {
   /** O óculos polarizado é equipamento no progresso, mas na tela é um acessório como os outros. */
   function itensDe(cat, loja_) {
     const todos = todosDe(cat), l = loja_ ? todos.filter((i) => i[2] > 0) : todos.filter((i) => temItem(estado, cat, i[0]));
+    // uma cor igual à original do chapéu seria a mesma bolinha duas vezes
+    if (cat === 'corChapeu') return l.filter((i) => i[0] !== COR_CHAPEU[estado.roupa.chapeu]);
     if (cat === 'acessorio' && (loja_ || 'polarizado' in estado.equip)) l.push(['polarizado', POLARIZADO.nome, loja_ ? POLARIZADO.preco : 0, loja_ ? POLARIZADO.nivel : 1]);
     return l;
   }
@@ -116,7 +118,7 @@ export function telasDaLoja(kit, telas) {
   const foto = (cat, v, base) => (cat === 'vara' ? acoes.fotoVara(estado.vara, v) : acoes.retratoDele(com(base, cat, v), ['chapeu', 'cabelo', 'corpo'].includes(cat) ? false : v === 'mochila' || v === 'remo' ? 'costas' : !['bigode', 'barba', 'oculos', 'polarizado', 'nenhum'].includes(v)));
   /** Peças (com foto) ou cores (bolinhas). "toque" recebe o item escolhido. */
   function opcoes(cat, loja_, escolhido, toque) {
-    const cores = COR.includes(cat), acess = cat === 'acessorio', usa = (v) => usando(estado.roupa, cat, v), sozinho = acess ? com(estado.roupa, cat, 'nenhum') : estado.roupa;
+    const cores = COR.includes(cat), acess = cat === 'acessorio', usa = (v) => usando(estado.roupa, cat, v) || (cat === 'corChapeu' && v === 'propria' && estado.roupa.corChapeu === COR_CHAPEU[estado.roupa.chapeu]), sozinho = acess ? com(estado.roupa, cat, 'nenhum') : estado.roupa;
     const grade = el('div', cores ? 'paleta' : 'roupas');
     for (const i of itensDe(cat, loja_)) {
       const [v, nome, preco, nivel] = i, meu = meuItem(cat, v), marcado = loja_ ? escolhido?.[1][0] === v && escolhido[0] === cat : usa(v);
@@ -162,7 +164,7 @@ export function telasDaLoja(kit, telas) {
     } else {
       if (cat === 'chapeu') {
         const cores = itensDe('corChapeu', loja_);
-        if (cores.length && COR_CHAPEU[estado.roupa.chapeu]) partes.push(titulo('Cor do chapéu'), opcoes('corChapeu', loja_, escolhido, (i) => { if (loja_) return volta(['corChapeu', i]); usar('corChapeu', i[0]); volta(null); }));
+        if (cores.length > (loja_ ? 0 : 1) && COR_CHAPEU[estado.roupa.chapeu]) partes.push(titulo('Cor do chapéu'), opcoes('corChapeu', loja_, escolhido, (i) => { if (loja_) return volta(['corChapeu', i]); usar('corChapeu', i[0]); volta(null); }));
       }
       const n = itensDe(cat, loja_).length;
       partes.push(titulo(cat === 'vara' ? 'Pinturas' : cat === 'boia' ? 'Boias' : SUB.find((q) => q[0] === cat)[1], cat === 'acessorio' && !loja_ ? 'toque para pôr ou tirar' : `${n} ${n === 1 ? 'item' : 'itens'}`), opcoes(cat, loja_, escolhido, toque));

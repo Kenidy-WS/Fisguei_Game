@@ -986,7 +986,7 @@ function irNoMapa(x, z) {
 /** Foto dele com uma roupa: só o rosto, ou de corpo inteiro. */
 function retratoDele(roupa = estado.roupa, corpo = false) {
   const r = pescador.raiz, antes_ = r.rotation.y, y_ = r.position.clone(), e_ = r.scale.x; let nova = false;
-  const f = retrato(renderer, `ele:${corpo}:${JSON.stringify(roupa)}`, () => { nova = true; pescador.vestir(roupa); pescador.aprumar(); r.rotation.y = corpo === 'costas' ? 0.9 : -1.2; r.position.set(0, corpo ? -1.56 : -2.42, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); return r; }, corpo ? 150 : 110, corpo ? 160 : 110, corpo ? 1.72 : 0.96, '#a5dad4', true);
+  const f = retrato(renderer, `ele:${corpo}:${JSON.stringify(roupa)}`, () => { nova = true; pescador.vestir(roupa); pescador.aprumar(); pescador.relaxar(); r.rotation.y = corpo === 'costas' ? 0.9 : -1.2; r.position.set(0, corpo ? -1.56 : -2.42, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); return r; }, corpo ? 150 : 110, corpo ? 160 : 110, corpo ? 1.72 : 0.96, '#a5dad4', true);
   if (nova) { cena.add(r); pescador.vestir(vestido); } r.rotation.y = antes_; r.position.copy(y_); r.scale.setScalar(e_); return f;
 }
 function toque(e) {
