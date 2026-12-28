@@ -169,7 +169,7 @@ const ui = criarUI(estado, {
   fecharVitrine: () => vitrine.fechar(),
   fotografar: (moldura) => fotografar(moldura), soltarFoto: () => soltarFoto(),
   fotoAchado: (id) => fotoAchado(renderer, id),
-  fotoVara: (i, pintura) => fotoVara(renderer, i, pintura), parado: () => fase === 'livre' && andando < 0.05 && !preparando && desenhados > 120,
+  fotoVara: (i, pintura) => fotoVara(renderer, i, pintura), ocioso: () => naCapa || fase === 'livre', parado: () => fase === 'livre' && andando < 0.05 && !preparando && desenhados > 120,
   segurar: (v) => { segurando = v; },
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z), irAoArmazem: () => irALoja(),
