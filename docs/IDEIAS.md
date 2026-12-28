@@ -49,3 +49,4 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 - Vibração própria para cada truque da briga.
 - 28/12 13:32 **Novas iscas só na loja**: cada uma comprada, preço que desafie sem quebrar a economia; rever estoque e recompensas. Feito (preços aprovados, estoque antigo virou popper); falta o ajuste do Chat Nuvem e testar no iPhone.
 - 28/12 14:26: miniaturas de roupa com os braços relaxados e sem a cor do chapéu repetida. Feito no `main`; testar no iPhone.
+- 28/12 14:52: proteger o repositório público (licença e aviso de direitos; avaliar INPI, marca e repositório privado). Aguardando ele aprovar e definir o nome do titular.
