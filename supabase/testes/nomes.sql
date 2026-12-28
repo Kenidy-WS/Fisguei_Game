@@ -39,3 +39,5 @@ select vale(visto(305) = 'cacique' and visto(301) = 'Cacique', 'repetido antigo 
 update public.ajustes_do_jogo set versao_minima = '0.28.0', manutencao_em = now() + interval '15 minutes';
 select vale(public.situacao_do_jogo() ->> 'versao_minima' = '0.28.0' and (public.situacao_do_jogo() ->> 'manutencao_em')::bigint - (public.situacao_do_jogo() ->> 'agora')::bigint between 895000 and 900000, 'aviso ligado pelo painel');
 update public.ajustes_do_jogo set versao_minima = null, manutencao_em = null;
+select vale(bool_and(public.nome_vetado(n)), 'grafias novas e número no fim') from unnest(array['karalho', 'caraio', 'poha', 'kuzao', 'fuder', 'vtmnc', 'babaca', 'otario', 'corno', 'porn', 'xvideos', 'puta123', 'Zé Puta7', 'p0rr4']) n;
+select vale(not bool_or(public.nome_vetado(n)), 'nomes normais continuam') from unnest(array['Araputanga', 'Deputado', 'Traíra 7', 'Carvalho', 'Piranha', 'Ana 2000', 'Otávio', 'Porto Seguro', 'Cornélio', 'Kenidy 13']) n;

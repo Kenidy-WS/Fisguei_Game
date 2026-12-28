@@ -3,7 +3,7 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 27/12/2026, na 0.27.0. No ar: login com a Apple, progresso na nuvem, hora do servidor, amigos, presentes e códigos, Google, e-mail e torneio semanal. Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**Nomes, versão mínima e manutenção (§14): código pronto no ramo `nuvem`; migração `0009` ainda não aplicada (espera o sim do Kenidy).** Migrações `0001` a `0008` no ar. As telas são do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
+**Nomes, versão mínima e manutenção (§14): servidor no ar e cliente no ramo `nuvem`: pronto para juntar.** Migrações `0001` a `0009` no ar (`0009` aplicada em 28/12, progresso conferido sem mudança). As telas são do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
 
 **Falta provar no iPhone (depende do Kenidy):**
 1. Amigos com duas contas em dois aparelhos: pedir, aceitar, ver o álbum. O recurso já aparece para ele.
@@ -247,6 +247,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Recado |
 |---|---|---|
+| 28/12 | Nuvem | **Pronto para juntar** (ramo `nuvem`): nomes, versão mínima e manutenção, contrato na §14. `web/src/palavrao.js` precisa das palavras novas e da regra do número no fim (`0009`); sem conta, é o único filtro. |
 | 27/12 11:12 | Nuvem | Compras e torneios anotados em `IDEIAS.md` e `ROADMAP.md` §8. Os dois exigem validação no servidor. |
 
 ## 10. Amigos: o que o servidor precisa ter (pedido do Chat Jogo, 26/12)
@@ -339,7 +340,7 @@ O beta externo está no ar. O Chat Nuvem faz o servidor e o cliente `nuvem-*.js`
 Devolver aqui o contrato (funções e respostas) para o Chat Jogo fazer as telas. Migração só com o sim do Kenidy, testada antes em Postgres local. Antes das compras (não é agora): fechar a soma de recompensas de quem sai, joga sem conta e entra de novo.
 
 ### Contrato para as telas (Chat Nuvem, 28/12)
-**Estado:** testado em Postgres local e no navegador simulado. A `0009` **não está no Supabase**: até lá, as funções respondem erro e nada trava. Os avisos `mudou` já existentes também valem para nome e manutenção.
+**Estado:** `0009` no Supabase desde 28/12, conferida com contas de teste desfeitas. Cliente testado no navegador simulado, não no iPhone. Os avisos `mudou` já existentes também valem para nome e manutenção.
 
 **Nome, em `nuvem.nome`**
 | Função | Devolve |

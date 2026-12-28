@@ -23,6 +23,21 @@ alter table public.nomes enable row level security;
 alter table public.ajustes_do_jogo enable row level security;
 revoke all on public.nomes, public.ajustes_do_jogo from public, anon, authenticated;
 
+-- Filtro de nomes: grafias e palavras que passavam (pedido do Kenidy, 28/12), e número no fim não disfarça.
+insert into public.palavras_vetadas (palavra, solta) values
+  ('karalh', false), ('kuzao', false), ('xvideos', false), ('vtmnc', false), ('pornhub', false),
+  ('caraio', true), ('poha', true), ('fuder', true), ('babaca', true), ('otario', true), ('corno', true), ('porn', true), ('porno', true)
+on conflict do nothing;
+
+create or replace function public.nome_vetado(p text) returns boolean language sql stable set search_path = '' as $$
+  -- minúsculas, sem acento, e os disfarces comuns de volta em letra: p0rr4, @, $. A segunda leitura tira o número do fim: puta123
+  with s as (select translate(x, 'áàâãäéèêëíìîïóòôõöúùûüçñ013457@$!', 'aaaaaeeeeiiiiooooouuuucnoieastasi') t
+    from (values (lower(p)), (regexp_replace(lower(p), '[0-9]+($|[[:space:]])', '\1', 'g'))) v(x)),
+  palavras as (select unnest(regexp_split_to_array(t, '[^a-z]+') || regexp_replace(t, '[^a-z]', '', 'g')) q from s), -- cada palavra, e o nome todo junto ("p u t a")
+  formas as (select regexp_replace(q, '(.)\1{2,}', '\1\1', 'g') q from palavras union select regexp_replace(q, '(.)\1+', '\1', 'g') from palavras) -- letras esticadas
+  select exists (select 1 from formas f join public.palavras_vetadas v on case when v.solta then f.q = v.palavra else strpos(f.q, v.palavra) > 0 end)
+$$;
+
 -- Como o nome é guardado: sem invisíveis, um espaço só, até 16.
 create function public.nome_arrumado(p text) returns text language sql immutable set search_path = '' as $$
   select btrim(left(btrim(regexp_replace(regexp_replace(left(coalesce(p, ''), 200), '[\u0001-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]', '', 'g'), '\s+', ' ', 'g')), 16))
