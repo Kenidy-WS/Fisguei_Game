@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Pescador: campo de distância com material. Frente = +Z, Y para cima, altura 2.8
 #include <cmath>
 #include <algorithm>
@@ -165,17 +166,18 @@ static S mapa(V P){prep();faz();const bool corp=GR&16,brac=GR&32;V p=v(fabsf(P.x
   c=sb(c,len(p-v(.094f,2.374f,.286f))-.036f,.07f);                    // órbita
   c=su(c,ca(p,v(0,2.392f,.216f),v(0,2.312f,.254f),.0085f,.0145f),.040f);
   c=su(c,el(p,v(0,2.299f,.259f),v(.0205f,.0165f,.0210f)),.018f);      // ponta
-  c=su(c,el(p,v(.0175f,2.293f,.246f),v(.0105f,.0098f,.0140f)),.010f); // asa
+  c=su(c,el(p,v(.0165f,2.294f,.244f),v(.0110f,.0105f,.0150f)),.016f); // asa
   c=sb(c,el(p,v(.0085f,2.2815f,.257f),v(.0048f,.0048f,.0070f)),.005f);
   if(p.z>.1f){ // boca: relevo da própria pele, sorriso fechado
-   const float W=.079f;float x=p.x,tt=fabsf(x)/W,t=min(1.f,tt),e=1-t*t,x2=min(x*x,W*W);
-   float ya=2.1975f+2.5f*x2-.0012f*g(x,0,.014f),ab=.0235f*powf(e,.80f),yb=ya-ab;            // abertura: arco de cima e de baixo
-   float hs=.0112f*powf(e,.50f)+.0016f*g(x,.015f,.010f)-.0016f*g(x,0,.007f),hi=.0150f*powf(e,.50f);
-   float den=ss(1.0f,.93f,tt);
-   if(y<ya&&y>yb&&tt<1){float w=min(ya-y,y-yb);c+=.0036f*ss(0,.0060f,w)*den;bocT=(ya-y)<.0150f*powf(max(0.f,1-powf(tt/.90f,4.f)),.5f)&&tt<.90f?2:3;bocA=-1;}
-   else if(tt<1){float u=y>=ya?(y-ya)/max(hs,.0012f):(yb-y)/max(hi,.0012f);if(u<1){float b=powf(max(0.f,sinf(3.1416f*mix(.18f,1.f,u))),.7f);c-=(y>=ya?.0036f:.0050f)*b*den*powf(e,.3f);bocA=u-1;bocT=1;}}
-   c+=.0040f*g(x,W+.007f,.008f)*g(y,2.219f,.013f);                                         // canto do sorriso
-   c+=.0016f*g(x,0,.006f)*g(y,2.232f,.012f)+.0030f*g(y,2.140f,.010f)*g(x,0,.034f);}
+   static const int BO=getenv("BOCA")?atoi(getenv("BOCA")):0;static const float PB[3][4]={{.066f,.0085f,.0145f,.0190f},{.073f,.0150f,.0135f,.0180f},{.058f,.0095f,.0165f,.0225f}}; // largura, canto, lábio de cima, de baixo
+   const float*q=PB[BO];const float W=q[0];float x=p.x,tt=fabsf(x)/W,t=min(1.f,tt),e=1-t*t,t2=min(tt,1.10f);
+   float ym=2.1965f+q[1]*t2*t2-.0022f*g(x,0,.014f),dy=y-ym;                                    // linha entre os lábios
+   float hs=q[2]*powf(e,.62f)*(1+.10f*g(x,.018f,.013f)-.17f*g(x,0,.009f)),hi=q[3]*powf(e,.60f);
+   // relevo largo e macio: volume dos lábios, sem sulco fino
+   float larg=ss(1.35f,.45f,tt);c-=(.0050f*g(dy,.0075f,.0100f)+.0068f*g(dy,-.0100f,.0125f))*larg;c+=.0016f*g(dy,0,.0042f)*larg;
+   c+=.0022f*g(y,2.152f,.013f)*g(x,0,.036f)+.0012f*g(x,0,.008f)*g(y,2.236f,.014f);
+   if(tt<1){if(dy>=0&&dy<hs){bocA=-1;bocT=1.3f;}else if(dy<0&&-dy<hi){bocA=-1;bocT=1.0f-.25f*g(-dy/max(hi,.001f),.48f,.22f)*(1-.8f*t);}}
+   if(fabsf(dy)<.0023f*(1-.50f*t*t)&&tt<1.10f){bocA=-1;bocT=2;}}
   }
   c=su(c,ca(p,v(0,1.98f,-.03f),v(0,2.2f,-.02f),FE?.098f:.13f,FE?.098f:.125f),.06f);                                 // pescoço
   {V q=p-v(.272f,2.350f,-.040f);float ci=.978f,si=.208f;q=v(q.x,q.y*ci+q.z*si,q.z*ci-q.y*si);q.x-=-.30f*(q.z+.0f);float yy=q.y+.004f,zz=q.z*(1+.0f)+.0f;float ry=.060f,rz=.040f*(1+.18f*cl(yy/.06f,-1,1));float e=sqrtf(yy*yy/(ry*ry)+zz*zz/(rz*rz));float R=(e-1)*.042f;
@@ -191,7 +193,7 @@ static S mapa(V P){prep();faz();const bool corp=GR&16,brac=GR&32;V p=v(fabsf(P.x
   if(FE){pr(to(p,v(.283f,2.262f,-.036f),v(1,0,.35f),.0215f,.0052f),BRONZE);}
   // sobrancelha
   if(!FE){float t;float s=feixe(SO,p,t,.05f);if(s<.05f)pr(s,BARBA,t);}
-  else if(r.m==PELE&&r.a<2.5f){if(bocA<0){if(bocT>1.5f){r.m=VIDRO;r.a=bocT;}else{r.m=LABIO;r.a=1;}}
+  else if(r.m==PELE&&r.a<2.5f){if(bocA<0){r.m=LABIO;r.a=bocT;}
    if(p.z>.05f){float k=(p.x-.044f)/.092f,kc=cl(k),yc=2.4650f+.0100f*sinf(kc*2.75f)-.0060f*kc,th=.0078f*(1-.72f*kc*kc)*(.80f+.20f*ss(0,.15f,kc)),dx=(k-kc)*.092f,q=sqrtf(dx*dx+(y-yc)*(y-yc))-th;if(q<0){r.d-=.0022f*ss(0,-.004f,q);r.m=BARBA;r.a=.25f+.18f*sinf(p.x*900+p.y*500);}}}
   {float dy=p.x*p.x*4.8f;V q=v(p.x,p.y-dy,p.z);if(!FE&&p.z>.1f){pr(el(q,v(0,2.190f,.236f-1.2f*p.x*p.x),FE?v(.066f,.020f,.020f):v(.092f,.034f,.020f)),VIDRO,3);
    pr(sm(el(q,v(0,2.2015f,.2405f-1.45f*p.x*p.x),v(FE?.058f:.082f,FE?.0110f:.0130f,.016f)),2.1905f-q.y,.003f),VIDRO,2);
@@ -353,7 +355,7 @@ static V cor(V p,V n,S s){float a=s.a,b=s.b;V c;float px=fabsf(p.x);float man=ns
   case BOTA:c=hex(0x6a3a1e);c=mix(c,hex(0x9a5c32),.6f*ss(.45f,.8f,man)+.25f*cl(n.y));c=c*(.9f+.2f*fino);if(a<-.7f)c=c*.6f;c=c*(1-.36f*cl(a*.6f))*(1-.22f*cl(-a*1.5f)*(a>-.7f));if(b>.2f)c=mix(c,hex(0xe6bd84),.8f);c=mix(c,hex(0x8a7353),.45f*ss(.12f,.05f,p.y));break;
   case SOLA:c=a>.5f?hex(0x2b2f36):a>.3f?hex(0x5b3a22):hex(0x2c211b);c=c*(.85f+.35f*man);break;
   case LINHA:c=mix(hex(0xb79a6a),hex(0xf3e2b8),.5f+.5f*a);break;
-  case LABIO:{V b=hex(0xd99a6c);c=hex(a>1.5f?0x7d3530:a>.5f?0xc9655a:0xc27a5a);c=v(c.x/b.x*.5f,c.y/b.y*.5f,c.z/b.z*.5f);break;}
+  case LABIO:{V b=hex(0xd99a6c);if(a>1.5f)c=hex(0x6e2a26);else if(a>1.001f)c=hex(0xb8504a);else if(a>.5f)c=mix(hex(0xc95f56),hex(0xe08c7c),cl((1-a)*4));else c=hex(0xc27a5a);c=v(c.x/b.x*.5f,c.y/b.y*.5f,c.z/b.z*.5f);break;}
   case RELOGIO:{float d=sqrtf(a*a+b*b);c=hex(0x15323a);if(d>.0235f)c=hex(0xf2e6c8);float an=atan2f(a,b);if(d>.017f&&d<.0225f&&cosf(an*12)>.75f)c=hex(0xf7eccf);if(d<.017f&&(fabsf(a)<.0018f&&b>0||fabsf(a-b)<.0024f&&a<0))c=hex(0xf7eccf);break;}
   case ISCA:if(a>4.5f){float an=atan2f(p.y-1.85f,px);c=a>5.5f?hex(0x3f9a3c):hex(0xe2a21f);c=mix(c,a>5.5f?hex(0xf4e04a):hex(0xd63a24),ss(.018f,.006f,b));c=c*(.8f+.4f*fino);}else{c=b>.002f?hex(0xd8291f):hex(0xf8f2e2);if(len(v(a+.036f,b-.004f,0))<.0065f)c=hex(0x101010);if(a>.034f)c=hex(0xf0a020);if(fabsf(a-.008f)<.003f||fabsf(a+.008f)<.003f)c=c*.55f;}break;
   case VIDRO:if(a>2.5f){c=hex(0x4a1712);break;}c=a>1.5f?hex(0xfbf4e6):hex(0xb9c2c8);break;
