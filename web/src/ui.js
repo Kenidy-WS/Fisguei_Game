@@ -111,7 +111,7 @@ export function criarUI(estado, acoes) {
     const nenhuma = (id) => (id === 'artificial' ? !Object.keys(MODELOS).some((m) => estado.iscas[m] > 0) : id !== 'minhoca' && !estoque(estado, id));
     $('#iscas').replaceChildren(...Object.entries(ISCAS).map(([id, i], n) => {
       const art = id === 'artificial', nome = art ? `${MODELOS[estado.modelo]?.nome || 'Popper'} ▾` : i.nome.replace('Isca ', '').replace(/^./, (q) => q.toUpperCase());
-      const o = html('button', estado.isca === id ? 'sel' : '', `${placa(id, 52, n)}${qtd(id)}<span>${nome}</span>${estado.isca === id ? '<i>em uso</i>' : ''}`);
+      const o = html('button', estado.isca === id ? 'sel' : '', `<b class="medalha">${ISCA[art ? estado.modelo || 'popper' : id]}</b>${qtd(id)}<span>${nome}</span>${estado.isca === id ? '<i>em uso</i>' : ''}`);
       o.onclick = () => {
         som.toque();
         if (nenhuma(id)) return telas.loja('iscas');

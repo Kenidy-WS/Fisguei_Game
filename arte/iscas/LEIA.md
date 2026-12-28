@@ -1,4 +1,4 @@
-# Ícones das iscas (28/12, em aprovação)
+# Ícones das iscas (28/12, tom 1 aprovado e aplicado em `desenhos.js`, `ui.js` e `estilo.css`)
 Sete iscas esculpidas fora do jogo e gravadas como imagem: minhoca, massa, frutinha, especial, stick, popper e sapinho.
 
 - `isca.cpp`: forma, cor e luz. Compilar: `g++ -O3 -march=native -ffast-math -fopenmp isca.cpp -o isca`. `faz.py 480` gera os PNG.
