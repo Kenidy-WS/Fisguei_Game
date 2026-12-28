@@ -71,6 +71,8 @@ export function vestirNovo(cena,velho,lam){
   return {raiz,ponta,boneco:B,vestir(r){velho.vestir(r);some();const ela=r.corpo==='ela';B.forma(ela);F=ela?1:0;veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const tem=r.chapeu!=='nenhum',cha=tem&&!ABERTOS.includes(r.chapeu),bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.512:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo,!cha);poe('barba',ela||r.barba==='nenhuma'?null:'barba-'+(r.barba||'cheia'),mPelo);corCh(r.corChapeu?.[0]==='#'?r.corChapeu:COR_CHAPEU[r.chapeu]||'#e9663c');const ch=poe('chapeu',tem?'chapeu-'+r.chapeu:null,mBone);if(ch&&bl&&!cha){if(r.chapeu==='festa'||r.chapeu==='coelho')ch.position.y=.085;else{const e=1.17;ch.scale.set(e,1,e);ch.position.z=.004}}
       poe('pas',r.chapeu==='helice'?'chapeu-pas':null,mBone);const usa=acessoriosDe(r);for(const a of['oculos','polarizado','colar','mochila','remo'])poe(a,usa.includes(a)||a==='polarizado'&&r.polarizado&&!usa.includes('oculos')?'acess-'+a:null,mBone)},coberto(){},noite(v){velho.noite(v);for(const m of[mat,mPelo,mBone]){m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')}},
     sentar(v){sent=v;velho.sentar(v)},cadeirinha:(...x)=>velho.cadeirinha(...x),
+    /** Foto de roupa: braços caídos, mãos soltas. Chamado depois de aprumar(). */
+    relaxar(){for(const l of['E','D'])B.fecha(l,.35,.2)},
     aprumar(){for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
     lancar(x,y,z){gA=x;gV=y;gP=z},recolhendo(v){rec=v},andar(f,k,y){fase=f;anda=k;chao=y;velho.andar(f,k,y)},luta(v){L=v},
     get aVara(){return vara?.grupo},get cabeca(){return B.R.cabeca},mostrarVara(v){varaVe=v;if(vara)vara.grupo.visible=v},

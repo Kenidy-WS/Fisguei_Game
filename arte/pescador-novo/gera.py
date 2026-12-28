@@ -56,7 +56,7 @@ q16=lambda P:(P*10000).round().astype('<i2');uv16=lambda U:(U.clip(0,1)*65535).r
 if __name__=='__main__':
     so=sys.argv[2:] # nomes para gerar só o que mudou
     if not so or 'corpo' in so:
-        ps=[Peca('rosto',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),9500,1,1.9),Peca('corpo',16,21,0,0,.0065,(-.60,-.01,-.42),(.60,2.25,.60),13800),Peca('bracos',32,32,0,0,.0055,(-.80,.70,-.30),(.80,2.10,.40),7400),Peca('rostoela',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),9500,1,1.9,fe=1)]
+        ps=[Peca('rosto',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),9500,1,1.9),Peca('corpo',16,21,0,0,.0065,(-.60,-.01,-.42),(.60,2.25,.60),13800),Peca('bracos',32,32,0,0,.0055,(-.80,.70,-.30),(.80,2.10,.40),7400),Peca('rostoela',1,17,0,0,.0045,(-.40,1.92,-.38),(.40,2.80,.45),11500,1,2.2,fe=1)]
         jpg,m1,m2=assa(ps,1152);n=np.cumsum([0]+[len(p.v) for p in ps]);V=np.concatenate([p.v for p in ps]);X=np.concatenate([p.ix+n[k] for k,p in enumerate(ps)]);g=np.concatenate([np.full(len(p.v),k+1) for k,p in enumerate(ps)]);o,w=ossos.pesos(V,np.where(g==4,1,g))
         w=np.floor(w*255).astype(int);w[:,0]+=255-w.sum(1);grava(out+'-corpo.bin',dict(nv=len(V),nt=len(X),ossos=ossos.OSSOS,mao=ossos.MAO.tolist(),compacto=1,partes=[[p.nome,len(p.v),len(p.ix)] for p in ps]),(q16(V),X.astype('<u2'),uv16(np.concatenate([p.uv for p in ps])),n8(np.concatenate([p.n for p in ps])),w.astype('u1'),o.astype('u1')))
         for nm,b in((".jpg",jpg),("-pecas.png",m1),("-pecas2.png",m2)):open(out+'-corpo'+nm,'wb').write(b);print(nm,len(b)//1024,'KB')

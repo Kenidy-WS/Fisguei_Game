@@ -27,6 +27,8 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 
 ## Pescadora (28/12, aguardando aprovação)
 - Rosto próprio na escultura (`FE=1`, peça `rostoela` do `gera.py`). O corpo é a mesma malha, remodelada em `ela.js` na hora de vestir: ombro, cintura, quadril, pernas, braços e mãos. Toda roupa, chapéu e acessório serve nos dois.
+- Rosto refeito em 28/12 a pedido dele: olhos menores, nariz pequeno, queixo afinado e sorriso aberto leve, tudo no relevo da própria pele (`if(FE)` em `escultura.cpp`). Sobrancelha pintada. Cabelo comprido com ondas, atrás da orelha; chanel sem pontas finas.
+- `relaxar()` em `corpo.js`: pose das miniaturas (braços caídos), a mesma chamada que o Chat Jogo criou em `pescador.js`.
 - `B.forma(true)` em `boneco-jogo.js` troca malha e ossos; `corpo.js` chama no `vestir` com `roupa.corpo==='ela'` e muda o andar (mais quadril, pés mais juntos).
 - Conferido no Jauru: parada, andando e na briga (dourado de 9 kg, de 16 a -21 graus, igual a ele). Não conferido com ela: sentada, noite, iPhone.
 - Copa de palha, pantaneiro e arraial mais alta, a pedido dele.
