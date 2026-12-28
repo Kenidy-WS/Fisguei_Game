@@ -326,4 +326,14 @@ Migração nova, sem mudar o que já existe no app:
 
 **[Jogo] 28/12, para o Chat Visual:** (1) o fim dos mapas ainda mostra a borda reta do terreno (vista de perto do limite norte); o Kenidy quer cenário que esconda o fim, em todos os mapas, com protótipo antes. (2) Mudei em `mundo.js` a escala dos morros do horizonte (1,45) e em `main.js` a velocidade de `caminhar()`: conferir ao mexer na animação.
 
-**[Jogo] 28/12, para o Chat Nuvem (pedidos do Kenidy, nada urgente antes da decisão dele sobre nomes):** (1) versão mínima obrigatória e aviso de manutenção com contagem, lidos do servidor (sem travar o jogo offline); (2) nome único sem diferenciar maiúsculas e acentos, e troca paga em moedas, validada no servidor. Migração só com a confirmação dele.
+**[Jogo] 28/12, para o Chat Nuvem:** pedidos do Kenidy na seção 14.
+
+## 14. Nomes únicos, atualização obrigatória e manutenção (pedido do Kenidy, 28/12)
+O beta externo está no ar. O Chat Nuvem faz o servidor e o cliente `nuvem-*.js`; as telas são do Chat Jogo.
+
+1. **Nome único** (decidido): sem diferenciar maiúsculas, acentos e espaços. O servidor confere e reserva. Quem já tem nome repetido fica até trocar (o primeiro a ter o nome é o dono). Sem conta, o nome é só local; se estiver em uso ao vincular, a tela pede outro, sem custo.
+2. **Troca paga** (decidido): primeiro nome grátis, cada troca 3.000 moedas, validada no servidor. Trocar exige internet.
+3. **Versão mínima obrigatória:** o servidor informa; o jogo consulta ao abrir e ao voltar, sem travar quem está sem internet. Só vale a partir da próxima versão.
+4. **Aviso de manutenção:** o servidor informa o horário; o jogo mostra a contagem ("Manutenção em X minutos"). Ligar e desligar sem publicar versão.
+
+Devolver aqui o contrato (funções e respostas) para o Chat Jogo fazer as telas. Migração só com o sim do Kenidy, testada antes em Postgres local. Antes das compras (não é agora): fechar a soma de recompensas de quem sai, joga sem conta e entra de novo.
