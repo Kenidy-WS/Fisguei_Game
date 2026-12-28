@@ -8,7 +8,7 @@ const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda
 const REGIONAL = { lago: ['massa', 8, 50], jauru: ['fruta', 7, 65], pantanal: ['artificial', 1, 90], amazonia: ['fruta', 9, 75], litoral: ['artificial', 1, 90] };
 
 export function telasDaLoja(kit, telas) {
-  const { el, html, icone, placa, moedaTxt, estado, acoes, abrir, abas, comVolta, topo, fechar, som, vibrar, folha, janela, figura } = kit;
+  const { el, html, icone, placa, moedaTxt, estado, acoes, abrir, abas, comVolta, topo, fechar, som, vibrar, folha, janela, figura, perguntar } = kit;
   const pagar = (n) => { estado.moedas -= n; som.moeda(); vibrar('leve'); };
   function cartao({ desenho, titulo, texto, extra = '', rotulo, ativo, usando, fn, selo }) {
     const c = el('div', 'oferta' + (usando ? ' sel' : '')), v = el('div', 'vitrine'); typeof desenho === 'string' ? (v.innerHTML = desenho) : v.append(desenho);
@@ -49,7 +49,7 @@ export function telasDaLoja(kit, telas) {
   }
   function doBalcao() {
     const s = (q) => sorte(`${q} ${hoje()}`), fala = html('div', 'fala', `<p>${FALAS[Math.floor(s('fala') * FALAS.length)]}</p>`), linha = el('div', 'ofertas');
-    const itens = CATEGORIAS.flatMap(([cat, , l]) => l.filter((i) => i[2] > 0 && i[3] <= estado.nivel + 1 && !temItem(estado, cat, i[0])).map((i) => [cat, i]));
+    const itens = CATEGORIAS.flatMap(([cat, , l]) => l.filter((i) => i[2] > 0 && i[3] <= estado.nivel && !temItem(estado, cat, i[0])).map((i) => [cat, i]));
     if (itens.length && estado.ofertaDia !== hoje()) {
       const [cat, i] = itens[Math.floor(s('oferta') * itens.length)], preco = Math.round(i[2] * 0.6);
       linha.append(cartao({ desenho: cat === 'vara' ? figura(() => acoes.fotoVara(estado.vara, i[0])) : COR.includes(cat) ? `<i class="bolaCor" style="background:${i[0]}"></i>` : figura(() => acoes.retratoDele(com(estado.roupa, cat, i[0]), !['chapeu', 'cabelo'].includes(cat)), 'pessoa'), selo: 'Só hoje, -40%', titulo: i[1], texto: `${CATEGORIAS.find((c) => c[0] === cat)[1]}. De <s>${i[2]}</s> por ${preco}.`, rotulo: moedaTxt(preco), ativo: estado.moedas >= preco,
@@ -65,7 +65,7 @@ export function telasDaLoja(kit, telas) {
       const g = estado.tralha[t.id] || 0, cheio = g >= 5, preco = GRAUS.preco[g + 1], niv = GRAUS.nivel[g + 1], pode = !cheio && estado.nivel >= niv;
       const c = html('div', 'peca', `<div class="selo">${icone(t.icone, 34)}</div><div class="meio"><b>${t.nomes[g]}</b><span>${t.faz}: <u>${g ? `${t.sinal}${g * t.por}%` : 'básico'}</u></span><div class="degraus">${[1, 2, 3, 4, 5].map((q) => `<i class="${q <= g ? 'on' : ''}"></i>`).join('')}</div>${cheio ? '' : `<small>${pode ? 'Próxima' : `No nível ${niv}`}: ${t.nomes[g + 1]}, ${t.sinal}${(g + 1) * t.por}%</small>`}</div>`);
       const b = html('button', 'menor', cheio ? 'No máximo' : moedaTxt(preco)); b.disabled = cheio || !pode || estado.moedas < preco;
-      b.onclick = () => { const m = acoes.diario.medalhasAntes(); pagar(preco); estado.tralha[t.id] = g + 1; vibrar('forte'); acoes.mudou(); acoes.conferirMedalhas(m); topo(); loja('tralha'); };
+      b.onclick = () => { som.toque(); perguntar(`Melhorar para ${t.nomes[g + 1]}?`, [[`Comprar por ${preco} moedas`, () => { const m = acoes.diario.medalhasAntes(); pagar(preco); estado.tralha[t.id] = g + 1; vibrar('forte'); acoes.mudou(); acoes.conferirMedalhas(m); topo(); loja('tralha'); }]]); };
       c.append(b); l.append(c);
     }
     const q = el('div', 'tralhas');

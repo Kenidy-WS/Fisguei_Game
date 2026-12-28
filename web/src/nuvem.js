@@ -126,7 +126,8 @@ export function criarNuvem(estado, jogo) {
       const chegou = guarda.envios?.find((e) => recebidos[e.aparelho] === e.num); // a resposta se perdeu, mas ele tinha contado
       if (guarda.envios?.length) guardar({ ...guarda, base: chegou ? chegou.dados : guarda.base, envios: [] });
       if (JSON.stringify(guarda.recebidos) !== JSON.stringify(recebidos)) guardar({ ...guarda, recebidos });
-      const foto = daqui(), junto = juntar(partida(foto), foto, la);
+      const jaEsteve = !guarda.base && !!recebidos[aparelho]; // saiu da conta e voltou depois de jogar sem ela
+      const foto = daqui(), junto = juntar(partida(foto), foto, la, { jaEsteve });
       let versao = linha.versao;
       if (retrato(junto) !== retrato(la)) { // há algo daqui que ele não tem
         versao = await gravar(junto, foto, linha.versao, recebidos, { juntou: true }); if (!versao) continue;

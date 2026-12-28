@@ -199,7 +199,9 @@ def parte1(nav):
     # apagar não tem botão (decisão do Kenidy, volta antes da loja): testa a função
     A.p.wait_for_timeout(500); vale(A.p.get_by_text('Apagar').count() == 0, 'nenhuma opção de apagar à vista'); S['fora'] = True; vale(A.p.evaluate('__fisguei.nuvem.apagar()') is False and A.ud()['nome'] == 'Bia', 'apagar sem servidor: nada muda'); S['fora'] = False
     A.p.evaluate('void __fisguei.nuvem.apagar()'); espera(lambda: linha('bia')[0] == 0 and not A.nuv(), 'apagar remove tudo'); A.pronto(); vale(A.p.locator('.forma.apple').count() == 1, 'volta à entrada')
-    A.entrar('ana'); espera(lambda: A.ud()['total'] == antes + 1, 'e dá para voltar com a primeira conta')
+    # este aparelho saiu da conta: o que ganhar jogando sem ela não soma moedas de novo, o peixe soma
+    moedas = linha()[1]['moedas']; A.mexe(lambda d: (d.update(licao=9), pesca('tilapia', 1, 999)(d))); A.abrir()
+    A.entrar('ana'); espera(lambda: A.ud()['total'] == antes + 2 and linha()[1]['total'] == antes + 2, 'e dá para voltar com a primeira conta'); vale(linha()[1]['moedas'] == moedas == A.ud()['moedas'], 'sem somar as moedas do jogo sem conta')
     nomes_e_avisos(A)
     vale(not A.erros and not B.erros, f'sem erros na página {A.erros + B.erros}')
 
