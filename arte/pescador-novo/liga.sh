@@ -1,6 +1,6 @@
 set -e
 PROVA=/tmp/fisguei-novo bash /home/claude/fisguei_game/ferramentas/visual/preparar.sh >/dev/null
-P=/tmp/fisguei-novo/src; cp boneco-jogo.js corpo.js $P/; python3 compacta.py leve37.bin $P/modelos/novo.bin; cp leve37.jpg $P/modelos/novo-tex.bin; cp leve37-pecas.png $P/modelos/novo-pecas.bin; cp tecido.js $P/
+P=/tmp/fisguei-novo/src; cp boneco-jogo.js corpo.js $P/; cp v2-corpo.bin $P/modelos/novo.bin; cp v2-corpo.jpg $P/modelos/novo-tex.bin; cp v2-corpo-pecas.png $P/modelos/novo-pecas.bin; cp v2-corpo-pecas2.png $P/modelos/novo-pecas2.bin; cp v2-pelos.bin $P/modelos/novo-pelos.bin; cp v2-pelos.jpg $P/modelos/novo-pelos-tex.bin; cp v2-bone.bin $P/modelos/novo-bone.bin; cp v2-bone.jpg $P/modelos/novo-bone-tex.bin; cp tecido.js $P/
 python3 - <<'X'
 import re
 P='/tmp/fisguei-novo/src/'
@@ -9,7 +9,7 @@ def ed(f,L):
     for a,b in L:
         assert a in s,(f,a);s=s.replace(a,b,1)
     open(P+f,'w').write(s)
-ed('pescador.js',[("const lam = (o)","export const lam = (o)"),("if (o.isMesh) { o.renderOrder = 2;","if (o.isMesh && !o.isSkinnedMesh) { o.renderOrder = 2;")])
+ed('pescador.js',[("const lam = (o)","export const lam = (o)"),("if (o.isMesh) { o.renderOrder = 2;","if (o.isMesh && !o.isSkinnedMesh && !o.userData.nova) { o.renderOrder = 2;")])
 ed('main.js',[("import { criarPescador } from './pescador.js';","import { criarPescador, lam as lamP } from './pescador.js'; import { vestirNovo } from './corpo.js';"),("const pescador = criarPescador(cena);","const pescador = vestirNovo(cena, criarPescador(cena), lamP);"),("passo_ * (3.1 - passoV * 0.17)","passo_ * 3.6"),
  ("  pescador.animar(tempo, balancoS, curvaS, pos);","  pescador.luta(fase === 'briga' && br ? { segurando, tensao, puxada, forca: peixe.forca, tam: Math.min(1, Math.max(0, (tam() - 0.4) / 1.5)) } : null);\n  pescador.animar(tempo, balancoS, curvaS, pos);"),
  ("let giro = null, giroY = 0;","let giro = null, giroY = 0, vendo = false, giroVer = 0, verAte = 0; const parar_ = () => { vendo = false; };"),

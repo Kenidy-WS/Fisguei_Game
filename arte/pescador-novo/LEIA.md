@@ -16,4 +16,11 @@ Não está no jogo. Desenho próprio, sem usar nada do Tripo.
 - `tecido.js`: cor e estampa (listra, xadrez, flor) das 15 roupas. A textura traz tecido neutro (0,5 = cor da peça; acima de 0,8 = costura) e `saida-pecas.png` diz o que é camisa (R), colete (G) e calça (B). Usa os mesmos valores de `TRAJES`. `vitrine.js`: fotos das 15.
 - `gestos-guardados.js`: aceno e comemoração, fora por enquanto.
 
-Falta: chapéus, cabelos e acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.
+## Peças da cabeça (28/12, substitui `leve.py` e `compacta.py`)
+- `python3 gera.py v2 [corpo] [pelos] [bone]`: gera o corpo com ossos (rosto limpo), 8 cabelos (mais o black com chapéu), 4 barbas e o boné, já compactos. `liga.sh` leva os `v2-*` para a cópia de teste.
+- Em `escultura.cpp`, `GR` liga as partes por soma: 1 rosto, 2 boné, 4 barba, 8 cabelo, 16 corpo, 32 braços; `EB` e `EC` escolhem o estilo de barba e de cabelo.
+- Tudo que muda de cor tem textura neutra: tecido e pele 0,5; cabelo 0,25; costura e estampa do lenço acima de 0,8. `v2-corpo-pecas2.png`: pele (R), sobrancelha (G), lenço (B).
+- Lenço acompanha a roupa: tabela `LENCO` em `tecido.js`. `roupa.barba`: cheia (padrão), curta, cavanhaque, bigode, nenhuma.
+- No pacote: 2,6 MB a mais que hoje, com o pescador antigo ainda junto.
+
+Falta: chapéus, acessórios na silhueta nova, versão feminina, silhueta atrás das árvores, lanterna da noite, medir no iPhone.
