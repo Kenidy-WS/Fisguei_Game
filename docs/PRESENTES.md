@@ -25,7 +25,7 @@ Com `para_todos` em `false` e `usuario` vazio, o presente só sai por código.
 {"item": ["chapeu", "gorro"]}
 {"moedas": 300, "isca": "especial", "qtd": 5, "item": ["chapeu", "gorro"]}
 ```
-- Moedas: 1 a 99999. Iscas: 1 a 999, com o nome de `ISCAS` em `regras.js`.
+- Moedas: 1 a 99999. Iscas: 1 a 999, com o nome de `ISCAS` em `regras.js`. `artificial` entrega **popper**; stick e sapinho ainda não podem ser dados como presente.
 - Item: categoria e valor, iguais aos de `CATEGORIAS` em `roupas.js`.
 - O painel recusa formato errado, mas não sabe se o item existe: confira o nome.
 

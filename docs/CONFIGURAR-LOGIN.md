@@ -1,6 +1,6 @@
 # Ligar o Google e o e-mail
 
-**Feito em 26/12:** os dois estão ligados. Falta provar no iPhone. O texto abaixo fica como referência.
+**Feito em 26/12:** os dois estão ligados, e o Kenidy confirmou que os logins funcionam. O texto abaixo fica como referência.
 
 O jogo pergunta ao servidor quais formas estão ligadas: o botão aparece sozinho, sem nova versão. O Google precisa também do identificador no código.
 
