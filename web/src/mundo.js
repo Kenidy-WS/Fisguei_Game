@@ -853,7 +853,7 @@ function criarHorizonte(cena) {
     const N = 420, pos = [], idx = [];
     for (let i = 0; i <= N; i++) { const a = (i / N) * 6.2832, h = alto * (0.45 + 0.25 * Math.sin(a * seme) + 0.18 * Math.sin(a * (seme * 2 + 1) + 1) + 0.1 * Math.sin(a * 23 + seme)) + (Math.abs(Math.sin(a * 61 + seme)) * 0.6 + Math.abs(Math.sin(a * 97 + seme * 2)) * 0.45) * (raio < 80 ? 1 : 0.6); pos.push(Math.cos(a) * raio, -1, Math.sin(a) * raio, Math.cos(a) * raio, h, Math.sin(a) * raio); if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); g.add(m); return m;
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.scale.setScalar(1.45); g.add(m); return m; // além do fim dos mapas: mais perto, cortavam o rio
   });
   g.visible = false; cena.add(g);
   const LUZ = { dia: ['#4aa6e0', '#d6eef0', 1], tarde: ['#7a7fc0', '#ffcf9a', 0.84], noite: ['#0f1f48', '#34527f', 0.3] };

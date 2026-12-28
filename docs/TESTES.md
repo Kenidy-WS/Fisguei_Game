@@ -2,6 +2,11 @@
 
 Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daqui.
 
+## Próxima versão (28/12)
+- [ ] Pescar no fim de cada mapa: o peixe não sai e não há faixa translúcida.
+- [ ] Peixe grande no meio do mapa corre mais longe que o miúdo.
+- [ ] Velocidade da caminhada.
+
 ## 0. Revisão gráfica e fluidez (ramo `visual`, 27/12): testar primeiro
 1. Tocar na placa "Pescar", com o jogo recém-aberto: engasgou? A música começa logo?
 2. Andar bastante e viajar entre mapas: engasgou?

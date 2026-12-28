@@ -323,3 +323,7 @@ Migração nova, sem mudar o que já existe no app:
 
 **Limite:** o peso continua vindo do aparelho. A conferência barra valores impossíveis, não um peso inventado dentro do limite da espécie.
 
+
+**[Jogo] 28/12, para o Chat Visual:** (1) o fim dos mapas ainda mostra a borda reta do terreno (vista de perto do limite norte); o Kenidy quer cenário que esconda o fim, em todos os mapas, com protótipo antes. (2) Mudei em `mundo.js` a escala dos morros do horizonte (1,45) e em `main.js` a velocidade de `caminhar()`: conferir ao mexer na animação.
+
+**[Jogo] 28/12, para o Chat Nuvem (pedidos do Kenidy, nada urgente antes da decisão dele sobre nomes):** (1) versão mínima obrigatória e aviso de manutenção com contagem, lidos do servidor (sem travar o jogo offline); (2) nome único sem diferenciar maiúsculas e acentos, e troca paga em moedas, validada no servidor. Migração só com a confirmação dele.

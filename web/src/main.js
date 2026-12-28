@@ -294,7 +294,7 @@ function caminhar(dt) {
     for (let i = 1; i < rota.length; i++) resta += Math.hypot(rota[i][0] - rota[i - 1][0], rota[i][1] - rota[i - 1][1]);
     // ganha velocidade, alivia na curva fechada e freia antes de chegar
     const vira = Math.abs(Math.atan2(Math.sin(praOnde - rumoDele), Math.cos(praOnde - rumoDele)));
-    const quer = Math.min(emCima ? 2.6 : THREE.MathUtils.clamp(4.2 + resta * 0.24, 4.2, 7.8), Math.sqrt(2 * 13 * resta) + 0.6) * (1 - 0.5 * Math.min(1, vira / 1.6));
+    const quer = Math.min(emCima ? 2.4 : THREE.MathUtils.clamp(3.7 + resta * 0.21, 3.7, 6.8), Math.sqrt(2 * 13 * resta) + 0.6) * (1 - 0.5 * Math.min(1, vira / 1.6));
     passoV += THREE.MathUtils.clamp(quer - passoV, -24 * dt, 20 * dt);
     let passo_ = dt * passoV;
     const antes_ = passada;
@@ -492,11 +492,19 @@ function sortear() {
   return ok.find((_, i) => (r -= pesos[i]) <= 0) || ok[0];
 }
 /** Quanto de água há depois da isca, na linha que sai do trapiche: até onde o peixe pode correr. */
+/** Para onde o peixe corre: em frente ou em diagonal, rio acima ou abaixo, o que render mais distância com água e dentro do mapa. */
 function aguaAlem() {
-  const d = alvo.clone().sub(pe).setY(0).normalize();
-  let r = 0;
-  while (r < 7 && mapa.d(alvo.x + d.x * (r + 0.6), alvo.z + d.z * (r + 0.6)) > 0.5) r += 0.25;
-  return r;
+  const d = fuga.subVectors(alvo, pe).setY(0).normalize(), frente = Math.atan2(d.x, d.z), E = extensao(mapa); // sem passar do fim do mapa, onde não há margem nem cenário (28/12)
+  let melhor = 0, sobrou = 0, ang = frente;
+  for (const desvio of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.5, -1.5, 1.85, -1.85, 2.2, -2.2]) {
+    const sx = Math.sin(frente + desvio), cz = Math.cos(frente + desvio);
+    let r = 0;
+    while (r < 14) { const x = alvo.x + sx * (r + 0.6), z = alvo.z + cz * (r + 0.6); if (mapa.d(x, z) <= 0.5 || Math.abs(x) > E.x - 1 || z < E.z0 + 1 || z > E.z1 - 1) break; r += 0.25; }
+    const longe = Math.hypot(alvo.x + sx * r - pe.x, alvo.z + cz * r - pe.z) - Math.abs(desvio) * 0.8;
+    if (longe > melhor) { melhor = longe; sobrou = r; ang = frente + desvio; }
+  }
+  fuga.set(Math.sin(ang), 0, Math.cos(ang));
+  return sobrou;
 }
 /** Até onde o peixe vem: a primeira água boa entre a isca e o pescador. */
 function acharChegada() {
@@ -513,7 +521,9 @@ function fisgar() {
   acharChegada();
   som.fisgou(); vibrar('fisguei');
   fx.respingo(alvo, 10, 0.8); fx.onda(alvo, 1.6);
-  br = abrirBriga({ peixe, kg: peso, rel: THREE.MathUtils.clamp((peso - peixe.min) / (peixe.max - peixe.min), 0, 1), zona, vara: VARAS[estado.vara], linha: efeito(estado, 'linha'), molinete: efeito(estado, 'molinete'), anzol: efeito(estado, 'anzol'), dureza: DUREZA[estado.regiao], calmo: estado.assistida || !estado.licao, licao: !!estado.licao, ajuda: ajuda(), risco: RISCO });
+  const rel = THREE.MathUtils.clamp((peso - peixe.min) / (peixe.max - peixe.min), 0, 1);
+  porte = 0.7 + Math.min(1, peso / 8) * 0.8 + rel * 0.4; // miúdo corre curto; grande e pesado vai longe
+  br = abrirBriga({ peixe, kg: peso, rel, zona, vara: VARAS[estado.vara], linha: efeito(estado, 'linha'), molinete: efeito(estado, 'molinete'), anzol: efeito(estado, 'anzol'), dureza: DUREZA[estado.regiao], calmo: estado.assistida || !estado.licao, licao: !!estado.licao, ajuda: ajuda(), risco: RISCO });
   tensao = tensaoVista = br.tensao; progresso = progressoVisto = trazido = INICIO; sobra = aguaAlem(); salto = 0; saltoEm = 0; escorregou = sobraAviso = cheio = 0; puxada = rumo = corrida = 0; naFlor = false; inclina = 0;
   metros = metrosAte(alvo); lento = estado.licao ? 0.45 : 0; tremor = 0.12 + peixe.forca * 0.12;
   const lenda = br.jeito.etapas;
@@ -686,7 +696,7 @@ function capturar() {
 
 // ---------- peixe na cena, mira e toque na isca ----------
 let sorte = 'mordida', sombra = null, vazios = 0, motivo = '', arrasto = 1, achado = null;
-let peixe3d = null, proximo = null, tensaoVista = 0, sobra = 0, corrida = 0, puxada = 0, rumo = 0, nado = 0, trazido = 0, naFlor = false;
+let peixe3d = null, proximo = null, tensaoVista = 0, sobra = 0, corrida = 0, puxada = 0, rumo = 0, nado = 0, trazido = 0, naFlor = false, porte = 1; const fuga = new THREE.Vector3(); // porte: o quanto o tamanho dele estica a corrida
 const guia = Array.from({ length: 11 }, () => {
   const m = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false }));
   m.visible = false; cena.add(m); return m;
@@ -1265,11 +1275,13 @@ function passo(dt) {
     const perto = chegada;
     trazido += (Math.max(0, progresso) - trazido) * (1 - Math.exp(-dt * 4)); // a distância na tela nunca pula
     // vem até o trapiche ou corre rio adentro, além de onde a isca caiu
-    corrida += (puxada * vigor * (1.4 + peixe.forca * 2.2) - corrida) * (1 - Math.exp(-dt * (puxando ? 2.4 : 0.9))); // dispara rápido, volta devagar
+    corrida += (puxada * (0.35 + 0.65 * vigor) * (1.6 + peixe.forca * 3) * porte - corrida) * (1 - Math.exp(-dt * (puxando ? 2.4 : 0.9 / porte))); // dispara rápido, volta devagar; o grande demora mais a voltar
     const total = Math.max(0.8, alvo.distanceTo(perto)), quanto = Math.max(-sobra / total, (trazido - INICIO) * 1.2 - corrida / total);
-    pos.lerpVectors(alvo, perto, quanto).setY(NIVEL_AGUA);
+    if (quanto < 0) pos.copy(alvo).addScaledVector(fuga, -quanto * total); else pos.lerpVectors(alvo, perto, quanto);
+    pos.setY(NIVEL_AGUA);
     pos.x += rumo + Math.sin(nado) * 0.22;
     pos.z += Math.cos(nado * 0.8) * (0.15 + puxada * 0.15);
+    { const E = extensao(mapa); pos.x = THREE.MathUtils.clamp(pos.x, 1 - E.x, E.x - 1); pos.z = THREE.MathUtils.clamp(pos.z, E.z0 + 1, E.z1 - 1); }
     pos.y -= 0.12 + (preso ? 0.35 : 0);
     if (Math.random() < dt * (puxando ? 14 : 4)) fx.onda(pos, 0.6, 0.6);
     if (saltoEm > 0) { saltoEm -= dt; if (saltoEm <= 0) { salto = SALTO; fx.respingo(pos, 8, 0.8); som.salto(); } }
