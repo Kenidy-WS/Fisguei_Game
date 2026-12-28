@@ -12,7 +12,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 | 28/12 | Prioridade é a fluidez ao jogar, sem perder qualidade; tamanho do download pesa menos | vale para o pescador novo: medir no iPhone antes do `main` |
 | 28/12 | Entrega do Chat Visual: pescador e pescadora novos, fim dos mapas, iscas novas e quarto de Meus itens | aplicado no ramo `visual`; juntar e validar no iPhone |
 | 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |
-| 28/12 | Barba e lenço são o visual padrão; a loja vende estilos de barba (curta, cavanhaque) e outros lenços; quem comprou barba, bigode ou lenço ganha um estilo novo no lugar (aprovado por ele) | visual pronto; falta a loja, com o Chat Jogo. O bigode já funciona |
+| 28/12 | Barba e lenço são o visual padrão; a loja vende estilos de barba (curta, cavanhaque) e outros lenços; quem comprou barba, bigode ou lenço ganha um estilo novo no lugar (aprovado por ele) | feito no `main` (0.28.0): bigode 120, cavanhaque 150, curta fora, lenço devolve 110; validar no iPhone |
 | 28/12 | Aceno e comemoração com o punho: **retirados por enquanto** a pedido dele | ideia futura; código em `arte/pescador-novo/gestos-guardados.js` |
 | 28/12 | Telas (loja, itens, menu, perfil) abrindo de uma vez, com atraso, e itens piscando | feito no `main`: fotos prontas antes, entrada e saída suaves; validar no iPhone |
 | 28/12 | Ranking do torneio: setas de subiu e caiu, sem lista grande demais | feito no `main`: 3 na aba Semana, até 20 na classificação; validar no iPhone |

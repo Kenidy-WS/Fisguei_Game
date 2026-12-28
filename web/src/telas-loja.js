@@ -115,7 +115,7 @@ export function telasDaLoja(kit, telas) {
     return l;
   }
   const meuItem = (cat, v) => (v === 'polarizado' ? 'polarizado' in estado.equip : temItem(estado, cat, v));
-  const foto = (cat, v, base) => (cat === 'vara' ? acoes.fotoVara(estado.vara, v) : acoes.retratoDele(com(base, cat, v), ['chapeu', 'cabelo', 'corpo'].includes(cat) ? false : v === 'mochila' || v === 'remo' ? 'costas' : !['bigode', 'barba', 'oculos', 'polarizado', 'nenhum'].includes(v)));
+  const foto = (cat, v, base) => (cat === 'vara' ? acoes.fotoVara(estado.vara, v) : acoes.retratoDele(com(base, cat, v), ['chapeu', 'cabelo', 'corpo', 'barba'].includes(cat) ? false : v === 'mochila' || v === 'remo' ? 'costas' : !['oculos', 'polarizado', 'nenhum'].includes(v)));
   /** Peças (com foto) ou cores (bolinhas). "toque" recebe o item escolhido. */
   function opcoes(cat, loja_, escolhido, toque) {
     const cores = COR.includes(cat), acess = cat === 'acessorio', usa = (v) => usando(estado.roupa, cat, v) || (cat === 'corChapeu' && v === 'propria' && estado.roupa.corChapeu === COR_CHAPEU[estado.roupa.chapeu]), sozinho = acess ? com(estado.roupa, cat, 'nenhum') : estado.roupa;
@@ -145,17 +145,19 @@ export function telasDaLoja(kit, telas) {
     };
     return b;
   }
-  const SUB = [['traje', 'Roupas'], ['chapeu', 'Chapéus'], ['acessorio', 'Acessórios']];
+  const SUB = [['traje', 'Roupas'], ['chapeu', 'Chapéus'], ['barba', 'Barba'], ['acessorio', 'Acessórios']];
+  const subs = () => SUB.filter(([c]) => c !== 'barba' || estado.roupa.corpo !== 'ela'); // a pescadora não usa barba
   let naLoja = 'traje', noArmario = 'traje';
   /** Meia tela, com o boneco em cima para experimentar. */
   function provador(modo, cat, escolhido = null) {
+    if (cat === 'barba' && estado.roupa.corpo === 'ela') cat = 'traje';
     const loja_ = modo === 'loja', naVara = cat === 'vara' || cat === 'boia', partes = [];
     janela.classList.remove('palco'); janela.classList.add('baixa'); acoes.provador(true, naVara && cat === 'vara', cat); folha.dataset.prova = '1';
     const volta = (e) => provador(modo, cat, e), toque = (i) => { if (!loja_) { usar(i.cat || cat, i[0]); return volta(null); } volta([cat, i]); };
     if (loja_) {
-      if (naVara) { abaVaras = cat; partes.push(comVolta(() => loja()), saldo(), abasDeVaras()); } else { naLoja = cat; partes.push(comVolta(() => loja()), saldo(), abas(SUB, cat, (q) => provador(modo, q))); }
+      if (naVara) { abaVaras = cat; partes.push(comVolta(() => loja()), saldo(), abasDeVaras()); } else { naLoja = cat; partes.push(comVolta(() => loja()), saldo(), abas(subs(), cat, (q) => provador(modo, q))); }
     } else if (cat === 'pessoa') partes.push(abasDeItens('pessoa'));
-    else { noArmario = cat; partes.push(abasDeItens('vest'), abas(SUB, cat, (q) => provador(modo, q))); }
+    else { noArmario = cat; partes.push(abasDeItens('vest'), abas(subs(), cat, (q) => provador(modo, q))); }
     acoes.vestir(loja_ && escolhido ? com(estado.roupa, escolhido[0], escolhido[1][0]) : estado.roupa);
     if (cat === 'pessoa') {
       const jeito = el('div', 'abas'); for (const [v, nome] of todosDe('corpo')) { const b = el('button', usando(estado.roupa, 'corpo', v) ? 'sel' : '', nome); b.onclick = () => { som.toque(); usar('corpo', v); volta(null); }; jeito.append(b); }
@@ -214,6 +216,6 @@ export function telasDaLoja(kit, telas) {
     folhaDe('Meus itens', [abasDeItens(q), ...(q === 'varas' ? suasVaras() : seuEquipamento())], { loja_: false });
   }
   /** As fotos do vestiário (loja e Meus itens), para desenhar antes de abrir. */
-  const fotosDaLoja = () => SUB.flatMap(([cat]) => [...new Set([...itensDe(cat, true), ...itensDe(cat, false)])].map((i) => () => foto(cat, i[0], cat === 'acessorio' ? com(estado.roupa, cat, 'nenhum') : estado.roupa)));
+  const fotosDaLoja = () => subs().flatMap(([cat]) => [...new Set([...itensDe(cat, true), ...itensDe(cat, false)])].map((i) => () => foto(cat, i[0], cat === 'acessorio' ? com(estado.roupa, cat, 'nenhum') : estado.roupa)));
   return { loja, armario, fotosDaLoja, ROUPA_PADRAO };
 }

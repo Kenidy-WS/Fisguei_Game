@@ -5,7 +5,7 @@ import QUARTO from './img/quarto.jpg';
 
 /** Quanto aproxima em cada aba e a altura do que interessa (0 no alto, 1 embaixo). */
 const QUADRO = { corpo: [1.06, 0.50], meio: [1.42, 0.39], rosto: [1.85, 0.27] };
-const DA_ABA = { chapeu: 'rosto', pessoa: 'rosto', acessorio: 'meio' };
+const DA_ABA = { barba: 'rosto', chapeu: 'rosto', pessoa: 'rosto', acessorio: 'meio' };
 const LONGE = 12, ABERTURA = 24, FORMATO = 1.4; // a mesma câmera com que o quarto foi gravado
 
 export function criarPalco() {

@@ -2,6 +2,8 @@
 
 Regras em vigor. Atualizado em 27/12/2026, versão 0.27.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
 
+**Barba e lenço (28/12):** barba cheia e lenço vêm com o personagem, e a barba pode ser tirada. A loja vende Bigode (120) e Cavanhaque (150). A barba curta saiu (idêntica à cheia). Quem comprou barba ganha o cavanhaque; bigode, o bigode; lenço recebe 110 moedas de volta (`migrarBarba`).
+
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 

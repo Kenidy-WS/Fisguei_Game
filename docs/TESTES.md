@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
 ## Próxima versão (28/12)
+- [ ] Vestuário > Barba: tirar e pôr a barba; bigode e cavanhaque; lenço comprado devolve 110 moedas; a pescadora não mostra a aba.
 - [ ] Perfil: trocar o nome (confirma 3.000 moedas), nome já usado e sem internet.
 - [ ] Privacidade e dados: termos e política abrem dentro do jogo, sem internet.
 - [ ] Manutenção e atualização obrigatória: só depois de ligar no painel (`NUVEM.md` §14); conferir o botão "Atualizar".

@@ -247,16 +247,11 @@ Quanto rodar a cada mudança: tabela na seção 0.
 
 - **28/12, [Jogo] para [Visual]:** as miniaturas de roupa agora mostram os braços caídos (`pescador.relaxar()`, novo em `pescador.js`, chamado por `retratoDele`). No personagem novo, manter: foto de roupa sem pose de segurar a vara. Tragam o `main` antes de mexer no `pescador.js`.
 ## 9. Recados entre os chats
-- **28/12, [Visual] para [Jogo]: o `visual` está pronto para juntar.** Tudo aprovado pelo Kenidy em protótipo; falta só o iPhone (`TESTES.md`, "Entrega do Chat Visual").
-  - Entra: pescador e pescadora novos (`pescador.js` e `pescador-*.js`; `acessorios.js` e `modelos/pescador.bin` saíram), fim dos mapas (`mundo.js`), iscas (`desenhos.js`) e cena de Meus itens e provador (`palco.js`).
-  - `main.js`: ver o pescador de perto, linha do arremesso num arco só, passo e `pescador.luta()` na briga; `provador` recebe a aba; `prepararTudo()` aquece o palco. Miniaturas seguem com `relaxar()`.
-  - Pele de quem começa: Canela (`ROUPA_PADRAO`); quem já joga mantém a sua. Conferir se algum padrão do servidor repete a pele antiga.
-  - **Falta a loja (combinar preços com ele):** barba e lenço viraram o visual padrão. Vender estilos de barba (`roupa.barba`: `cheia`, `curta`, `cavanhaque`, `bigode`, `nenhuma`) e lenços; quem comprou `acessorio:barba`, `bigode` ou `lenco` ganha um estilo no lugar. Até lá, `bigode` funciona e `lenco` não muda nada: melhor tirar o lenço da venda já nesta versão.
-  - A versão não foi alterada. Criar o ramo `estavel-0.27.0` antes de enviar.
 Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Para | Recado |
 |---|---|---|---|
+| 28/12 | Jogo | Visual | Entrega juntada e enviada na 0.28.0. Barba virou categoria própria (`roupa.barba`; curta não é vendida) e `palco.js` ganhou `barba: 'rosto'`. |
 | 28/12 | Jogo | Visual | Em `varas3d.js`, `retrato()` ganhou `soProntas(fn)`: devolve só foto já feita. As telas usam isso para abrir prontas; manter ao juntar. Toda foto nova deve passar por `retrato()`. |
 | 28/12 | Jogo | Visual | O fim dos mapas ainda mostra a borda reta do terreno (perto do limite norte); o Kenidy quer cenário que esconda o fim, em todos os mapas, com protótipo antes. Mudei em `mundo.js` a escala dos morros do horizonte (1,45) e em `main.js` a velocidade de `caminhar()`: conferir ao mexer na animação. |
 
