@@ -9,6 +9,12 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 28/12 | Meus itens: boneco e cartões de roupa menores, sem o boneco encostar na borda | feito, aguarda aprovação dele (antes e depois) |
+| 28/12 | Boia e todas as iscas menores (na vara e na água) | feito, aguarda aprovação dele |
+| 28/12 | Perfil: maior peixe piscando ao abrir | corrigido, falta validar no iPhone |
+| 28/12 | Logo piscando nas telas de carregamento | marca virou imagem pronta; falta validar no iPhone |
+| 28/12 | Telas de carregamento ainda com o pescador antigo | próxima onda |
+| 28/12 | Ver como fica o aviso de atualização na tela inicial | enviado o protótipo; aguarda a avaliação dele |
 | 28/12 | Prioridade é a fluidez ao jogar, sem perder qualidade; tamanho do download pesa menos | vale para o pescador novo: medir no iPhone antes do `main` |
 | 28/12 | Entrega do Chat Visual: pescador e pescadora novos, fim dos mapas, iscas novas e quarto de Meus itens | aplicado no ramo `visual`; juntar e validar no iPhone |
 | 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |

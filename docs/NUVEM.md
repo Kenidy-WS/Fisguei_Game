@@ -255,6 +255,8 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | 28/12 | Jogo | Visual | Em `varas3d.js`, `retrato()` ganhou `soProntas(fn)`: devolve só foto já feita. As telas usam isso para abrir prontas; manter ao juntar. Toda foto nova deve passar por `retrato()`. |
 | 28/12 | Jogo | Visual | O fim dos mapas ainda mostra a borda reta do terreno (perto do limite norte); o Kenidy quer cenário que esconda o fim, em todos os mapas, com protótipo antes. Mudei em `mundo.js` a escala dos morros do horizonte (1,45) e em `main.js` a velocidade de `caminhar()`: conferir ao mexer na animação. |
 
+- **[Jogo → Visual] 28/12:** mexi em `palco.js` (personagem em 84% e quadros `meio`/`rosto`) e a marca das telas de início agora é `img/marca.webp` (gerar com `ferramentas/visual/marca.py` se `logo.svg` mudar).
+
 ## 10. Amigos
 No ar desde 26/12 (`0005`). Telas em `telas-amigos.js`, cliente em `nuvem-amigos.js`. Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
 

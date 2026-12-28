@@ -224,7 +224,7 @@ button.linha:active:not(:disabled){transform:none;background:#f6e8c9}
 .leito{position:absolute;left:0;bottom:0;width:100%;height:36%}.alga{animation:balancaAlga 3.400s ease-in-out infinite alternate}@keyframes balancaAlga{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 .bolha{position:absolute;bottom:18%;left:22%;width:13px;height:13px;border-radius:50%;border:2px solid rgba(234,252,255,.8);background:rgba(234,252,255,.18);animation:sobeBolha 4.500s linear infinite}@keyframes sobeBolha{from{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:.9}50%{transform:translate(12px,-32vh) scale(.85)}90%{opacity:.8}to{transform:translate(-6px,-66vh) scale(1.15);opacity:0}}
 .bolha+.bolha{left:26%;width:8px;height:8px;animation-delay:-1.100s;animation-duration:3.800s}.bolha+.bolha+.bolha{left:70%;width:17px;height:17px;animation-delay:-2.300s;animation-duration:5.200s}.bolha+.bolha+.bolha+.bolha{left:74%;width:9px;height:9px;animation-delay:-3s}.bolha+.bolha+.bolha+.bolha+.bolha{left:48%;width:7px;height:7px;animation-delay:-.4s;animation-duration:4s}
-.marca{z-index:2;width:80%;max-width:350px;transition:transform .8s cubic-bezier(.3,1.1,.4,1)}.marca svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 4px 6px rgba(8,38,46,.25))}
+.marca{z-index:2;width:80%;max-width:350px;transition:transform .8s cubic-bezier(.3,1.1,.4,1)}.marca img{display:block;width:108%;height:auto;margin:-4%} /* a marca vai pronta, com a sombra: sem filtro ao vivo ela não pisca no iPhone (refazer: ferramentas/visual/marca.py) */
 .carregando .marca{transform:translateY(3vh)}
 .barraCarga{z-index:2;position:absolute!important;left:30px;right:30px;bottom:calc(var(--base) + 6vh);opacity:0;pointer-events:none;transition:opacity .3s;color:#fff;text-shadow:0 2px 6px rgba(4,24,34,.65)}.carregando .barraCarga{opacity:1}
 #capa{z-index:2;width:100%;max-width:360px;transition:opacity .5s .25s,transform .6s .25s ease-out}.carregando #capa{opacity:0;transform:translateY(30px);pointer-events:none}
@@ -588,3 +588,5 @@ button.modelo .isca3{width:78px;height:78px;flex:none}
 #iscas .medalha{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff6dd,#f0d9aa 75%);border:4px solid #8a5a30;box-shadow:0 0 0 1.5px #5a3518,0 4px 5px rgba(16,40,30,.4)}
 #iscas .medalha .isca3{width:47px;height:47px}#iscas .sel .medalha{border-color:#ffd34d}#iscas button span{margin-top:3px}
 .iscaDele .isca3{width:34px;height:34px;filter:none}
+/* no provador, cartões menores: mais itens à vista */
+#janela.baixa #folha .roupas{grid-template-columns:repeat(4,1fr);gap:7px}#janela.baixa #folha .roupa{padding:4px 4px 6px}#janela.baixa #folha .roupa b{font-size:11.5px}#janela.baixa #folha .roupa span{font-size:11px}

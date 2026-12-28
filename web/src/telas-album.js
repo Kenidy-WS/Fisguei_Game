@@ -121,9 +121,10 @@ export function telasDoAlbum(kit, telas) {
     const d = html('span', 'selo3', `<svg viewBox="0 0 60 71" width="${tam}" height="${tam * 1.18}"><path d="M14 38l-7 30 12-6 8 9 5-30zM46 38l7 30-12-6-8 9-5-30z" fill="${grau ? fita : '#bfae8c'}"/><circle cx="30" cy="29" r="27" fill="${aro[1]}"/><circle cx="30" cy="29" r="23" fill="${aro[0]}"/><circle cx="30" cy="29" r="18" fill="${grau ? miolo : '#cdbd9a'}"/><path d="M17 24a15 15 0 0 1 18-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".65"/></svg><i style="top:${tam * 0.27}px;--furo:${grau ? miolo : '#cdbd9a'}">${icone(ICONE_DE[c.id] || 'medalha', Math.round(tam * 0.42))}</i>`);
     d.style.width = `${tam}px`; return d;
   }
+  const maiorPeixe = () => Object.entries(estado.album).map(([id, r]) => ({ p: PEIXES.find((q) => q.id === id), ...r })).filter((r) => r.p).reduce((a, b) => (!a || b.recorde > a.recorde ? b : a), null);
   function perfil() {
     const c = estado.conta, pegos = Object.entries(estado.album).map(([id, r]) => ({ p: PEIXES.find((q) => q.id === id), ...r })).filter((r) => r.p);
-    const maior = pegos.reduce((a, b) => (!a || b.recorde > a.recorde ? b : a), null), total = pegos.reduce((n, r) => n + r.qtd, 0), falta = xpNecessario(estado.nivel), med = totalMedalhas(estado);
+    const maior = maiorPeixe(), total = pegos.reduce((n, r) => n + r.qtd, 0), falta = xpNecessario(estado.nivel), med = totalMedalhas(estado);
     const alto = el('div', 'quemSou'), meio = html('div', 'meio', `<label><input maxlength="16" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false">${icone('lapis', 18)}</label><button class="tituloDele">${titulo()}</button><div class="trilho"><i style="width:${(100 * estado.xp) / falta}%"></i></div><span>${estado.xp} de ${falta} XP</span>`);
     const r_ = el('button', 'semfundo'); r_.setAttribute('aria-label', 'Mudar a moldura'); r_.append(quadroDele()); r_.onclick = () => { som.toque(); molduras(); }; alto.append(r_, meio);
     meio.querySelector('.tituloDele').onclick = () => { som.toque(); titulos(); };
@@ -171,5 +172,5 @@ export function telasDoAlbum(kit, telas) {
     for (const t of [{ id: '', nome: doNivel, pede: 'Do seu nível', tem: () => true }, ...TITULOS_MAESTRIA]) { const tem = t.tem(estado), b = html('button', `linha${valendo === t.nome ? ' sel' : ''}`, `${icone('medalha', 22)}<b>${t.nome}</b><span>${valendo === t.nome ? 'Em uso' : t.pede}</span>`); b.disabled = !tem; b.onclick = () => { som.toque(); estado.titulo = t.id; acoes.mudou(); titulos(); }; l.append(b); }
     const [b, p, o] = maestrias(estado); abrir('Títulos', el('p', 'detalhe centro', `Maestria: ${b} em bronze, ${p} em prata e ${o} em ouro, de ${PEIXES.length} peixes.`), l, voltarPerfil());
   }
-  return { album, ficha, recordes, viveiro, perfil, quadroDele, titulo };
+  return { maiorPeixe, album, ficha, recordes, viveiro, perfil, quadroDele, titulo };
 }

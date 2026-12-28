@@ -64,7 +64,7 @@ export function criarBoia() {
     /** A artificial vai direto na linha. */
     semBoia: () => semBoia,
     /** Na água: o chicote pende da boia. */
-    solta(em) { chicote.position.copy(em); chicote.quaternion.identity(); chicote.scale.setScalar(1); fio.visible = !semBoia; },
+    solta(em) { chicote.position.copy(em); chicote.quaternion.identity(); chicote.scale.setScalar(0.65); fio.visible = !semBoia; },
     /** Fisgado: a curva do anzol na boca, a haste no rumo da linha e a ponta para o lado do dorso. Devolve em `fim` onde a linha amarra. */
     prende(boca, rumo, dorso, comp, fim) {
       eixoX.copy(dorso).addScaledVector(rumo, -dorso.dot(rumo)); if (eixoX.lengthSq() < 1e-4) eixoX.set(1, 0, 0).addScaledVector(rumo, -rumo.x); eixoX.normalize(); eixoZ.crossVectors(eixoX, rumo);

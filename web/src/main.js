@@ -123,7 +123,7 @@ function aplicarLuz() {
 aplicarLuz();
 
 // boia e linha
-const tralha = criarBoia(), boia = tralha.grupo;
+const tralha = criarBoia(), boia = tralha.grupo, BOIA = 0.65; // tamanho da boia e da isca no anzol, na proporção dos peixes
 cena.add(boia, tralha.chicote);
 let iscas3d = null; // as artificiais (criadas quando as partículas já existem)
 let placa = criarPlaca(); placa.grupo.visible = false; cena.add(placa.grupo); // botão da tela de início
@@ -1363,7 +1363,7 @@ function passo(dt) {
   // a linha termina na argola do anzol, na boca do peixe; sem peixe, na haste da boia
   rumoLinha.subVectors(pescador.ponta, pos).normalize();
   if (fisgado) { rumoLinha.lerp(noFio.subVectors(fio[PONTOS - 5].p, pos).normalize(), folga * 6).normalize(); tralha.prende(pos, rumoLinha, dorsoP.set(0, 1, 0).applyQuaternion(peixe3d.grupo.quaternion), tam(), fimLinha); }
-  else { fimLinha.copy(pos); fimLinha.y += tralha.semBoia() ? 0.06 : 0.33; tralha.solta(pos); }
+  else { fimLinha.copy(pos); fimLinha.y += tralha.semBoia() ? 0.06 : 0.33 * BOIA; tralha.solta(pos); }
   // a vara: ele guarda ou pega com um toque; dentro de casa fica guardada; para pescar, sempre volta
   if (fase !== 'livre') varaGuardada = false;
   const comVara = provando ? varaProvada : naCapa || fase !== 'livre' || !(varaGuardada || emCima || mundo.rancho?.dentro(pe.x, pe.z));
@@ -1375,7 +1375,7 @@ function passo(dt) {
   firme += ((fisgado ? (fase === 'briga' ? Math.min(0.9, tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
   simularLinha(fimLinha, folga, dt);
   if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
-  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.5 : 1); boia.visible = comVara && !provando && !art;
+  tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.4 : BOIA); boia.visible = comVara && !provando && !art;
   // câmera: visão do jogo ou de perto, no provador
   // olha um pouco à frente: para a água, ou para onde ele anda
   if (rota.length) rumoVista.set(Math.cos(rumoDele), 0, -Math.sin(rumoDele)).multiplyScalar(0.45 * passoV); else rumoVista.copy(praAgua).multiplyScalar(1.6);

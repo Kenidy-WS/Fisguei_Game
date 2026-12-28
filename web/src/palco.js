@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import QUARTO from './img/quarto.jpg';
 
 /** Quanto aproxima em cada aba e a altura do que interessa (0 no alto, 1 embaixo). */
-const QUADRO = { corpo: [1.06, 0.50], meio: [1.42, 0.39], rosto: [1.85, 0.27] };
+const QUADRO = { corpo: [1.06, 0.50], meio: [1.5, 0.47], rosto: [1.95, 0.37] };
+const PORTE = 0.84; // o personagem com folga em cima, sem encostar na borda do iPhone
 const DA_ABA = { barba: 'rosto', chapeu: 'rosto', pessoa: 'rosto', acessorio: 'meio' };
 const LONGE = 12, ABERTURA = 24, FORMATO = 1.4; // a mesma câmera com que o quarto foi gravado
 
@@ -23,9 +24,9 @@ export function criarPalco() {
   let z = 1, y = 0.5; const era = new THREE.Vector3();
   /** Traz o personagem (e a vara, se ela aparece) para o palco, faz o que foi pedido e devolve ao mapa. */
   const comEle = (pescador, fn) => {
-    const { raiz } = pescador, vara = pescador.aVara?.visible ? pescador.aVara : null, pai = raiz.parent; era.copy(raiz.position);
-    const d = new THREE.Vector3(0, 0.03, 0).sub(era); raiz.position.add(d); cena.add(raiz); if (vara) { vara.position.add(d); cena.add(vara); }
-    try { fn(); } finally { raiz.position.copy(era); pai.add(raiz); if (vara) { vara.position.sub(d); pai.add(vara); } raiz.updateMatrixWorld(true); }
+    const { raiz } = pescador, escala = raiz.scale.x, vara = pescador.aVara?.visible ? pescador.aVara : null, pai = raiz.parent; era.copy(raiz.position);
+    const d = new THREE.Vector3(0, 0.03, 0).sub(era); raiz.position.add(d); raiz.scale.setScalar(escala * PORTE); cena.add(raiz); if (vara) { vara.position.add(d); cena.add(vara); }
+    try { fn(); } finally { raiz.position.copy(era); raiz.scale.setScalar(escala); pai.add(raiz); if (vara) { vara.position.sub(d); pai.add(vara); } raiz.updateMatrixWorld(true); }
   };
   return {
     entrar() { [z, y] = QUADRO.corpo; },

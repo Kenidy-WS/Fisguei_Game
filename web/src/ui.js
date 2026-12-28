@@ -340,7 +340,7 @@ export function criarUI(estado, acoes) {
     /** Desenha a foto quando houver folga, uma por quadro: abrir a tela não espera por elas. */
     figura(fn, cls = '') {
       const i = el('img', cls); i.alt = ''; const pronta = soProntas(fn);
-      if (pronta) i.src = pronta; else { fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); } return i;
+      if (pronta) { i.decoding = 'sync'; i.src = pronta; } else { fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); } return i;
     } };
   const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.classList.add('chegou'); i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
   // ----- fotos feitas antes: com o jogo parado, uma de cada vez, para as telas abrirem prontas -----
@@ -348,12 +348,12 @@ export function criarUI(estado, acoes) {
   addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true);
   setInterval(() => {
     if (!janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
-    const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}`;
+    const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}:${telas.maiorPeixe()?.p.id}`;
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
     while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } break; }
   }, 450);
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas)); telas.regioes = abrirRegioes;
-  telas.fotosDasTelas = () => [() => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
+  telas.fotosDasTelas = () => [...[telas.maiorPeixe()].filter(Boolean).map((m) => () => acoes.fotoPeixe(m.p, { dourado: m.dourado, solto: true })), () => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
     ...PEIXES.filter((p) => p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)).map((p) => () => acoes.fotoPeixe(p, { silhueta: !estado.album[p.id], dourado: estado.album[p.id]?.dourado })),
     ...VARAS.map((v, i) => () => acoes.fotoVara(i, v.colecao ? 'original' : estado.roupa.vara)), ...telas.fotosDaLoja()]; telas.convite = convite;
 
