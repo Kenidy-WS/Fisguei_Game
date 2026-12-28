@@ -9,18 +9,31 @@ export function telasDoTorneio(kit, telas) {
   const premio = (lugar) => PREMIO_TORNEIO[Math.min(lugar, 4) - 1];
   const nomeDoPeixe = (id) => PEIXES.find((p) => p.id === id)?.nome || 'Peixe';
 
-  function linha(p, eu) {
+  // Setinhas: guarda no aparelho a última classificação vista e a anterior a ela, por região.
+  function variacao(r) {
+    const chave = `fisguei.posicoes.${r.regiao}`, agora = {};
+    for (const p of r.primeiros) agora[p.id] = p.lugar;
+    if (r.eu) agora.eu = r.eu.lugar;
+    let g = null; try { g = JSON.parse(localStorage.getItem(chave)); } catch { /* sem memória local: sem setas */ }
+    if (!g || g.semana !== r.semana) g = { semana: r.semana, antes: {}, agora };
+    else if (JSON.stringify(g.agora) !== JSON.stringify(agora)) g = { semana: r.semana, antes: g.agora, agora };
+    try { localStorage.setItem(chave, JSON.stringify(g)); } catch { /* idem */ }
+    return g.antes;
+  }
+  const seta = (antes, lugar) => (!antes || antes === lugar ? '' : `<em class="${antes > lugar ? 'subiu' : 'desceu'}">${antes > lugar ? '▲' : '▼'}${Math.abs(antes - lugar)}</em>`);
+
+  function linha(p, eu, antes) {
     const m = MOLDURAS.find((q) => q.id === p.moldura) || MOLDURAS[0], l = el(eu || !p.id ? 'div' : 'button', `posto${eu ? ' eu' : ''}${p.lugar <= 3 ? ` t${p.lugar}` : ''}`);
     l.style.setProperty('--m1', m.cor[0]); l.style.setProperty('--m2', m.cor[1]);
     const n = el('b', null, eu ? 'Você' : p.nome), sub = el('span', null, `${nomeDoPeixe(p.peixe)} · ${kg(p.kg)}`), meio = el('div'); meio.append(n, sub);
-    l.append(el('i', null, `${p.lugar}º`), meio, html('small', '', moedaTxt(premio(p.lugar))));
+    const posicao = html('div', 'colocacao', seta(antes, p.lugar)); posicao.prepend(el('i', null, `${p.lugar}º`)); l.append(posicao, meio, html('small', '', moedaTxt(premio(p.lugar))));
     return l;
   }
   /** Primeiros colocados e, se estiver fora deles, a sua linha. */
   function tabela(r, quantos, tocar) {
-    const t = el('div', 'postos'), lista = r.primeiros.slice(0, quantos);
-    for (const p of lista) { const l = linha(p, p.eu); if (tocar && !p.eu) l.onclick = () => { som.toque(); tocar(p); }; else if (!p.eu) l.disabled = true; t.append(l); }
-    if (r.eu && !lista.some((p) => p.eu)) t.append(linha(r.eu, true));
+    const t = el('div', 'postos'), lista = r.primeiros.slice(0, quantos), antes = variacao(r);
+    for (const p of lista) { const l = linha(p, p.eu, antes[p.eu ? 'eu' : p.id]); if (tocar && !p.eu) l.onclick = () => { som.toque(); tocar(p); }; else if (!p.eu) l.disabled = true; t.append(l); }
+    if (r.eu && !lista.some((p) => p.eu)) t.append(linha(r.eu, true, antes.eu));
     if (!t.children.length) t.append(el('p', 'detalhe centro', 'Ninguém pontuou ainda nesta semana.'));
     return t;
   }

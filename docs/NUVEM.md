@@ -251,6 +251,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Para | Recado |
 |---|---|---|---|
+| 28/12 | Jogo | Visual | Em `varas3d.js`, `retrato()` ganhou `soProntas(fn)`: devolve só foto já feita. As telas usam isso para abrir prontas; manter ao juntar. Toda foto nova deve passar por `retrato()`. |
 | 28/12 | Nuvem | Jogo | **Pronto para juntar** (ramo `nuvem`): revisão das moedas. Mexi em arquivos do Jogo: `progresso.js` (presença e evento pagos ao virar), `telas-loja.js` (oferta respeita o nível; melhoria pede confirmação), `telas-album.js` (`VAGAS` saiu para `regras.js`), `main.js` e `sistema.js` (isca volta se o jogo fechar antes da mordida; `reg.premiado` anota maestria paga), `regras.js` (`VAGAS`, `premioDoEvento`, `META_EVENTO`). O ajuste das artificiais foi feito. Sem mudança no banco. |
 | 28/12 | Nuvem | Jogo | **Pronto para juntar** (ramo `nuvem`): nomes, versão mínima e manutenção; fazer as telas pelo contrato da §14. `web/src/palavrao.js` precisa das palavras novas e da regra do número no fim (`0009`); sem conta, é o único filtro. |
 | 28/12 | Jogo | Visual | O fim dos mapas ainda mostra a borda reta do terreno (perto do limite norte); o Kenidy quer cenário que esconda o fim, em todos os mapas, com protótipo antes. Mudei em `mundo.js` a escala dos morros do horizonte (1,45) e em `main.js` a velocidade de `caminhar()`: conferir ao mexer na animação. |

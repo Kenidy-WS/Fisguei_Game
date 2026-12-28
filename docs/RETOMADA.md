@@ -8,6 +8,8 @@ Atualizado em 28/12/2026. Última versão enviada: 0.27.0.
 Versões anteriores: `historico/VERSOES.md`.
 
 ## Próximo passo
+**28/12 (tarde):** ramo `nuvem` juntado; telas abrem com fotos prontas e transição suave; setas no ranking. Falta: telas de nome, atualização obrigatória e manutenção (`NUVEM.md` §14); juntar o `visual` quando terminar; depois subir a versão e enviar.
+
 **28/12:** beta externo no ar. No `main`, sem envio ainda: briga presa ao mapa, sem faixa no fim, corrida por porte e caminhada mais lenta. Também feitos: aviso de vibração, três artificiais na água e venda por tipo na loja. **Antes de enviar:** juntar o ramo `nuvem` (estoque das artificiais, revisão das moedas, nomes e avisos; `NUVEM.md` §9) e o Visual. Faltam as telas de nome, atualização obrigatória e manutenção (`NUVEM.md` §14).
 
 1. Revisão gráfica e fluidez juntada ao `main` e enviada: ele testa a seção 0 de `TESTES.md`.

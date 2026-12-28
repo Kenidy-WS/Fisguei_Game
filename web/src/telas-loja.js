@@ -213,5 +213,7 @@ export function telasDaLoja(kit, telas) {
     if (janela.classList.contains('baixa')) { janela.classList.remove('baixa'); acoes.provador(false); }
     folhaDe('Meus itens', [abasDeItens(q), ...(q === 'varas' ? suasVaras() : seuEquipamento())], { loja_: false });
   }
-  return { loja, armario, ROUPA_PADRAO };
+  /** As fotos do vestiário (loja e Meus itens), para desenhar antes de abrir. */
+  const fotosDaLoja = () => SUB.flatMap(([cat]) => [...new Set([...itensDe(cat, true), ...itensDe(cat, false)])].map((i) => () => foto(cat, i[0], cat === 'acessorio' ? com(estado.roupa, cat, 'nenhum') : estado.roupa)));
+  return { loja, armario, fotosDaLoja, ROUPA_PADRAO };
 }

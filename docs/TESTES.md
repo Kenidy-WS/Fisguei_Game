@@ -3,6 +3,8 @@
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
 ## Próxima versão (28/12)
+- [ ] Abrir e fechar Loja, Itens, Álbum, Diário e Perfil: entrada suave, sem pulo, e figuras já prontas (esperar uns 20 s parado depois de abrir o jogo).
+- [ ] Torneio: seta de subiu ou caiu quando a posição mudar desde a última vez que você olhou.
 - [ ] Pescar no fim de cada mapa: o peixe não sai e não há faixa translúcida.
 - [ ] Peixe grande no meio do mapa corre mais longe que o miúdo.
 - [ ] Velocidade da caminhada.

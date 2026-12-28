@@ -9,6 +9,8 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 28/12 | Telas (loja, itens, menu, perfil) abrindo de uma vez, com atraso, e itens piscando | feito no `main`: fotos prontas antes, entrada e saída suaves; validar no iPhone |
+| 28/12 | Ranking do torneio: setas de subiu e caiu, sem lista grande demais | feito no `main`: 3 na aba Semana, até 20 na classificação; validar no iPhone |
 | 28/12 | Conferir gastos e prêmios em moedas e corrigir as falhas | feito no ramo `nuvem`; validar no iPhone |
 | 28/12 | Briga nunca sai do mapa; tirar a faixa translúcida do fim | feito no `main`, vai na próxima versão |
 | 28/12 | Peixe grande corre mais longe; miúdo perto | feito no `main`; validar no iPhone |
