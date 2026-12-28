@@ -6,6 +6,7 @@ Atualizado em 27/12/2026, na 0.27.0. Lista única: ao validar, apague o item daq
 - [ ] Pescar no fim de cada mapa: o peixe não sai e não há faixa translúcida.
 - [ ] Peixe grande no meio do mapa corre mais longe que o miúdo.
 - [ ] Velocidade da caminhada.
+- [ ] Iscas > Artificial: balão com Stick, Popper e Sapinho; "Ver detalhes"; ritmo de cada uma; ficha do peixe.
 - [ ] Ajustes > Som e vibração: vibra ao ligar e mostra a dica.
 
 ## 0. Revisão gráfica e fluidez (ramo `visual`, 27/12): testar primeiro

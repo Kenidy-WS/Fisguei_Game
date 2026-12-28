@@ -558,3 +558,15 @@ body,body *{-webkit-touch-callout:none}body input{-webkit-touch-callout:default}
 .posto div{min-width:0}.posto b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.posto div span{font-size:12.5px;color:var(--suave)}
 .posto small{display:flex;align-items:center;gap:3px;color:var(--suave)}
 .posto.eu{margin:2px -7px;width:calc(100% + 14px);padding:7px;border-radius:13px;border-color:transparent;background:#ffe9a6}
+
+/* tipos de artificial: balão acima da barra de iscas */
+#modelos{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;gap:8px;padding:10px 8px;background:rgba(32,62,64,.96);border-radius:22px}
+#iscas #modelos button{width:78px;opacity:1;transform:none}
+#modelos .bola{position:static;display:grid;place-items:center;width:58px;height:58px;min-width:0;padding:0;border-radius:50%;background:#f3e2c0;border:4px solid #8a5a30}#modelos .sel .bola{border-color:#ffd34d}
+#modelos .bola svg{width:42px;height:42px}
+#iscas #modelos span{margin-top:2px}#modelos small{font:600 10px system-ui;color:#cfe3e8}
+#modelos{flex-wrap:wrap;justify-content:center;width:270px}
+#iscas #modelos button.mais{width:100%;font:700 13px system-ui;color:#ffd34d;padding:4px 0 0}
+button.modelo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:18px;background:#fdf6e6;border:3px solid transparent;color:#4a2e18}
+button.modelo.sel{border-color:#5a9e3a}button.modelo svg{width:62px;height:62px;flex:none}
+button.modelo span{flex:1;font:600 13px/1.35 system-ui}button.modelo b{display:block;font-size:17px}button.modelo small{display:block;color:#8a6a45;font-size:12px}button.modelo i{font:700 12px system-ui;color:#5a9e3a}
