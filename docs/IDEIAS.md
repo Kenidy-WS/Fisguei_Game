@@ -9,7 +9,7 @@ A lista única do que falta. A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 28/12 | Testar o Tripo (conta grátis) com o personagem, só para análise, sem pôr no jogo; se for bom e o consumo razoável, ele assina | em teste, primeiro só o pescador. Conector "Tripo 3D MCP" ligado; saldo de 160 dos 200 créditos. Já gerado por texto no H3.5 (`model_id` 01a2bd49-8e12-72ce-a78a-528dc496fd5c), ainda não visto. Próximo: enviar `arte/tripo/referencia-pescador.png` e gerar no H2.5 (o único que a conta grátis exporta), comparar numa cópia de teste. Exige liberar `tripo-data.s3.us-west-2.amazonaws.com` e `*.tripo3d.com` nas configurações do Claude |
+| 28/12 | Testar o Tripo (conta grátis) com o personagem, só para análise, sem pôr no jogo; se for bom e o consumo razoável, ele assina | testado só com o pescador, fora do jogo: 65 créditos (sobram 135). H3.5 por texto: salto claro de qualidade, mas só exporta em plano pago. H2.5: volume melhor que o nosso, textura manchada (dedos cinza, botas); 39.990 triângulos, 0,56 MB. Na câmera do jogo quase não muda; de perto muda muito. Falta provar: esqueleto com a vara, troca de roupas e versão feminina. Modelos da conta grátis não podem entrar no jogo. Aguarda a decisão dele |
 | 27/12 | Voltar com o gesto nas subtelas; faixa do torneio sem quinas; código de amigo só em Amigos; lag ao abrir e fechar telas | 0.27.0 (build nova), falta validar no iPhone |
 | 27/12 | Torneio libera no 3º mapa, com sorteio semanal entre os três primeiros | 0.27.0, falta validar no iPhone |
 | 27/12 | Liberar o beta externo (TestFlight) agora | enviar para análise; `PUBLICACAO.md` |
