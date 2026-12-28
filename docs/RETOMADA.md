@@ -23,7 +23,7 @@ Versões anteriores: `historico/VERSOES.md`.
 | Chat | Ramo | Agora |
 |---|---|---|
 | Jogo | `main` | correções do teste dele |
-| Nuvem | `nuvem` | torneio junto na 0.27.0; Google e e-mail ligados; site em `site/`; o site publica sozinho a partir do `main` |
+| Nuvem | `nuvem` | nomes, versão mínima e manutenção: servidor no ar (`0009`), pronto para juntar; contrato em `NUVEM.md` §14 |
 | Visual | `visual` | tudo no `main` (revisão gráfica de 27/12); sem entrega pendente |
 
 Recados entre eles: seção 9 de `NUVEM.md`.
