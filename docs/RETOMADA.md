@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.3 (build 53).
+Atualizado em 28/12/2026. Última versão enviada: 0.28.4 (build 54).
 
 ## Onde paramos
 **0.28.4: revisão da 0.28.3** (iluminação da noite refeita, linha e isca contornando objetos, corrida e saltos, abas, ponta das passarelas). Também voltaram as lâmpadas das festas (a linha que as criava estava dentro de um comentário). Falta ele validar no iPhone (`TESTES.md`). Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho.

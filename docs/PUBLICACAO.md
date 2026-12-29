@@ -15,7 +15,7 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
-Última versão enviada: 0.28.3, build 53 (28/12/2026, run 52421316807, sucesso). Ramo `estavel-0.28.2` criado no commit 7d9dc4b, a versão anterior no ar.
+Última versão enviada: 0.28.4, build 54 (28/12/2026, run 52431169654, sucesso). Ramo `estavel-0.28.3` criado no commit f2ca917, a versão anterior no ar.
 
 As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 
