@@ -9,6 +9,7 @@ A ordem de fazer está em `ROADMAP.md`.
 |---|---|---|
 | 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |
 | 28/12 | Ficou mais lento depois da 0.28.3 e o primeiro carregamento após atualizar demorou mais | o registro (30 quadros fixos) foi gravado com a bateria quase no fim; 29/12: travada no começo corrigida na 0.28.8; medir o resto no aparelho, com bateria carregada |
+| 29/12 | Desempenho: revisar auditoria externa e montar plano antes de mexer | plano entregue, à espera dele. Achado: `caminho.js` recalcula `noCorrimao` a cada toque (120 a 190 ms no navegador; 6 a 12 ms guardando os vizinhos) e pesa na montagem |
 | 28/12 (pendente) | Juntar tudo numa versão para o beta externo | o beta está na 0.28.2; mandar a próxima depois de ele validar |
 | 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |
 | 28/12 | Aceno e comemoração com o punho: retirados a pedido dele | ideia futura; `arte/pescador-novo/gestos-guardados.js` |
