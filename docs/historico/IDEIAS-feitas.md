@@ -502,3 +502,5 @@ Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estoura
 | 28/12 | Pescador andando rápido demais, pernas aceleradas | feito; validar |
 | 28/12 | Linguado com olhos dos dois lados | feito; validar |
 | 28/12 | Matrinxã no jogo, se não houvesse | já existia (Amazônia) e salta bastante |
+
+**28/12, 0.28.7:** isca e peixe contornando objetos e animais; corrimão das pontes; linha por baixo da ponte; foto sem objetos atravessando; stick menos exagerada.

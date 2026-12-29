@@ -19,7 +19,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 
 ## Pescar
 - **Lançar:** tocar na água lança ali. Manter o dedo, ou arrastar a partir da água, mostra o alvo: soltar com os círculos juntos é lançamento perfeito; soltar no chão cancela.
-- Alcance de 15, por cima de ponte e de até 7 de terra. Lançar tem prioridade sobre andar.
+- Alcance de 15, por cima de até 7 de terra; a isca cai antes da ponte, nunca do outro lado dela. Lançar tem prioridade sobre andar.
 - **Mapa:** anda arrastando a partir do chão, com dois dedos ou pelo minimapa. Dois dedos aproximam.
 - **Andar:** tocar no chão leva o pescador; tocar numa água distante faz ele ir à melhor margem e lançar. O caminho desvia do que é sólido (`caminho.js`).
 - **Espera** (`isca.js`): cada lançamento tem um interesse do peixe, visto na sombra que rodeia e encosta.
@@ -109,7 +109,7 @@ Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o con
 ## Regras técnicas
 - **Noite (0.28.4):** pontos de luz são pintados num mapa de luz por região (`luzes.js`), somados sem estourar; o pescador tem um halo próprio. Sem luzes dinâmicas, para não pesar. A iluminação é a mesma para todos.
 - **Forma da linha (0.28.6):** esperando e na briga é uma curva só, reta quando esticada; o peixe mergulhado não muda isso.
-- **Linha e isca:** não atravessam objetos (`obstaculos.js`): a linha passa por cima, a isca contorna e, sem saída, é recolhida. de fluidez e cena
+- **Nada se atravessa (28/12):** isca (todas) e peixe dão a volta em barco, pedra, vitória-régia e bicho; sem volta, a linha é recolhida. O corrimão barra o personagem. Peixe que vai para baixo da ponte leva a linha por baixo e não salta ali. Na foto, pescador, vara e peixe são desenhados por cima do cenário. Código: `obstaculos.js`, `mapas.js` (`mergulho`, `noCorrimao`).
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
 - **Calor (0.22.1):** o cenário é cortado em blocos de 4 x 4 (`LADO`, em `mundo.js`); bloco maior desenha à toa fora da tela. A sombra do cenário fica guardada e só a do que se mexe é refeita, a cada 2 quadros (`guardarSombras`, `leveza.js`, 27/12). **Nada pesado no toque da placa:** o que ele usa fica pronto em `prepararTudo` (`prepararSom`, `ui.adiantar`). Atrás de janela, ou sem toque há 25 s, 30 quadros por segundo; com a pescaria em pausa, 4. Medir com `ferramentas/robo/calor.py`.
 - Se o aparelho não acompanhar, a nitidez baixa sozinha (`NITIDEZ`). O relatório registra "quadros lentos" e a fase.

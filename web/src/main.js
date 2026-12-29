@@ -4,7 +4,7 @@ import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { emoldurar } from './molduras.js';
 import { criarIscas3d } from './iscas3d.js';
 import { NL } from './luzes.js';
-import { MAPAS, doca, naDoca, sobreTabua, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
+import { MAPAS, doca, naDoca, sobreTabua, naPonte, mergulho, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
@@ -18,6 +18,7 @@ import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, moraEm } from './peixe
 import './estilo.css';
 import './visual.css';
 import { jeitoDe, abrirBriga, passoDaBriga, BRIGA } from './briga.js';
+import { rodear } from './obstaculos.js';
 import { carregar, salvar, vibrar, vibracaoLigada, som, iniciarSom, prepararSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
 import { criarUI } from './ui.js';
 import { criarNuvem } from './nuvem.js';
@@ -212,10 +213,11 @@ const SOBRE_TERRA = 7;
 function pontoDeLance(h, de = pe) {
   const dx = h.x - de.x, dz = h.z - de.z, real = Math.hypot(dx, dz), d = Math.max(2.2, real); // colado no pé: cai um pouco à frente
   const ate = Math.min(d, ALCANCE), ux = dx / (real || 1), uz = dz / (real || 1), Q_ = 0.2;
-  let bom = 0, terra = 0;
+  let bom = 0, terra = 0, foraDaPonte = false; // a linha não passa por cima de ponte: cai antes dela
   for (let r = Math.min(ate, 0.6); ; r = Math.min(ate, r + Q_)) {
     const x = de.x + ux * r, z = de.z + uz * r, agua = mapa.d(x, z), doca_ = naDoca(mapa, x, z);
-    if (agua > 0.35 && !doca_ && mundo.obstaculo(x, z) < 0.12) bom = r; else if (agua < 0.1 && !doca_ && r > 1.5) terra += Q_;
+    if (!naPonte(mapa, x, z)) foraDaPonte = true; else if (foraDaPonte) break;
+    if (agua > 0.35 && !doca_ && !barra(x, z)) bom = r; else if (agua < 0.1 && !doca_ && r > 1.5) terra += Q_;
     if (terra > SOBRE_TERRA || r >= ate) break;
   }
   if (bom < 1.2) return null;
@@ -537,7 +539,7 @@ function fisgar() {
   const rel = THREE.MathUtils.clamp((peso - peixe.min) / (peixe.max - peixe.min), 0, 1);
   porte = 0.7 + Math.min(1, peso / 8) * 0.8 + rel * 0.4; // miúdo corre curto; grande e pesado vai longe
   br = abrirBriga({ peixe, kg: peso, rel, zona, vara: VARAS[estado.vara], linha: efeito(estado, 'linha'), molinete: efeito(estado, 'molinete'), anzol: efeito(estado, 'anzol'), dureza: DUREZA[estado.regiao], calmo: estado.assistida || !estado.licao, licao: !!estado.licao, ajuda: ajuda(), risco: RISCO });
-  tensao = tensaoVista = br.tensao; progresso = progressoVisto = trazido = INICIO; sobra = aguaAlem(); salto = 0; saltoEm = 0; escorregou = sobraAviso = cheio = 0; puxada = rumo = corrida = 0; naFlor = false; inclina = 0;
+  tensao = tensaoVista = br.tensao; progresso = progressoVisto = trazido = INICIO; sobra = aguaAlem(); salto = 0; saltoEm = 0; desvioPeixe.set(0, 0, 0); escorregou = sobraAviso = cheio = 0; puxada = rumo = corrida = 0; naFlor = false; inclina = 0;
   metros = metrosAte(alvo); lento = estado.licao ? 0.45 : 0; tremor = 0.12 + peixe.forca * 0.12;
   const lenda = br.jeito.etapas;
   mudar('briga'); ui.briga(lenda ? lenda.length : 0); if (lenda) ui.etapa(0, lenda[0][0]); else if (!estado.licao) ui.ensinar('Encha o anel amarelo para pegar o peixe'); else if (!ui.dica('ouro', 'Arco no amarelo: você puxa mais forte. No vermelho, solte.')) ui.dica('corrida', 'Ele vai correr: solte e deixe levar linha.');
@@ -783,10 +785,14 @@ function cenaDaFoto(caixa, ponta_ = false) {
     for (const o of cena.children) if (o === linhaAtras || o.isPoints || (o.isInstancedMesh && !o.frustumCulled) || o.geometry?.type === 'RingGeometry') o.visible = false;
     mundo.vidro.visible = facho.visible = false; mundo.vista(true); v.copy(P).setY(chaoY + 0.9).applyMatrix4(camera.matrixWorldInverse); furo.value.set(v.x, v.y, v.z, 1); v.copy(noCorpo(0.5)).applyMatrix4(camera.matrixWorldInverse); naFoto.value.set(v.x, v.y, v.z, 1);
     bruma.faixa.value.set(foco * 1.15, foco * 4, noite ? 0.24 : 0.5); sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 11).addScaledVector(lado, -9).setY(c.y + 13); sol.intensity = era.forca * (noite ? 1.4 : 1.12); hemi.intensity = era.geral * (noite ? 1.25 : 0.97);
-    renderer.setPixelRatio(1); renderer.setSize(W, H, false); escolherSombras(mundo.fazSombra, camera, v.copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; NL.nlForca.value = periodo === 'noite' ? 1 : 0; renderer.render(cena, camera); NL.nlForca.value = 0;
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); escolherSombras(mundo.fazSombra, camera, v.copy(sol.position).sub(sol.target.position)); renderer.shadowMap.needsUpdate = true; NL.nlForca.value = periodo === 'noite' ? 1 : 0; renderer.render(cena, camera);
+    // ele, a vara, a linha e o peixe são redesenhados por cima: poste, bicho ou balão nenhum atravessa a foto
+    const dois = [pescador.raiz, pescador.aVara, gP, linha, boia, tralha.chicote], fundo_ = cena.background;
+    for (const o of cena.children) if (!o.isLight && o !== sol.target && !dois.includes(o)) o.visible = false;
+    cena.background = null; renderer.autoClear = false; renderer.clearDepth(); renderer.render(cena, camera); renderer.autoClear = true; cena.background = fundo_; NL.nlForca.value = 0;
     const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0); const g = x.createRadialGradient(W / 2, H * 0.45, W * 0.55, W / 2, H * 0.45, H * 0.72); g.addColorStop(0, 'rgba(10,20,30,0)'); g.addColorStop(1, 'rgba(10,20,30,.3)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   } finally { // devolve tudo, mesmo se algo falhar
-    for (const [o, q] of era.vis) o.visible = q; mundo.vidro.visible = era.vidro; naFoto.value.w = 0; furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.intensity = era.forca; hemi.intensity = era.geral; cab.rotation.copy(era.rot); gP.position.copy(era.pP); gP.quaternion.copy(era.qP);
+    for (const [o, q] of era.vis) o.visible = q; mundo.vidro.visible = era.vidro; renderer.autoClear = true; naFoto.value.w = 0; furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.intensity = era.forca; hemi.intensity = era.geral; cab.rotation.copy(era.rot); gP.position.copy(era.pP); gP.quaternion.copy(era.qP);
     camera.aspect = era.asp; camera.fov = era.fov; camera.near = era.near; camera.far = era.far; camera.position.copy(era.olho); camera.quaternion.copy(era.quat); renderer.setPixelRatio(NITIDEZ[nivelN]); ajustar(); camera.updateMatrixWorld(true); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
   }
   return t;
@@ -873,8 +879,8 @@ const noPonto = () => forca > 0.78 && forca < 0.97;
 function toquinho() {
   if (fase !== 'espera' || !vez || vez.artificial) return;
   boiaV = Math.max(-2.2, boiaV - 0.9); fx.onda(alvo, 0.75, 0.8); vibrar('leve'); som.beliscou();
-  const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(0.3));
-  if (podeAndar(novo)) iscaVai.copy(novo);
+  const novo = passoIsca(0.3, 2.2); // o toquinho também dá a volta no que estiver no caminho
+  if (novo) iscaVai.copy(novo);
   if (!estado.licao) return;
   const q = tocar(vez);
   if (q === 'pressa' && !ui.dica('pressa', 'Devagar: muito movimento assusta o peixe')) ui.breve('Devagar!');
@@ -885,20 +891,41 @@ function toquinho() {
 const podeAndar = (p, margem = 2.2) => mapa.d(p.x, p.z) > 0.35 && !naDoca(mapa, p.x, p.z) && Math.hypot(p.x - pe.x, p.z - pe.z) > margem;
 let plocou = 0;
 /** Artificial: anda enquanto se recolhe. Chegou à margem sem mordida, acabou. */
-/** Se o próximo passo da isca bate em algo, desvia para o lado; sem saída, devolve false (e a linha é recolhida). Altera "novo". */
-function contornar(novo) {
-  const bate = (p) => mundo.obstaculo(p.x, p.z) > 0.12;
-  if (!bate(novo) || bate(iscaVai)) return true;
-  const passo_ = novo.clone().sub(iscaVai);
-  for (const a of [0.6, -0.6, 1.2, -1.2, 1.7, -1.7]) { const p = passo_.clone().applyAxisAngle(CIMA, a).add(iscaVai); if (!bate(p)) { novo.copy(p); return true; } }
-  return false;
+// A isca recolhida dá a volta no que tem volta; no que não tem (ponte, passagem fechada), a linha é recolhida de uma vez.
+const barra = (x, z) => mundo.obstaculo(x, z) > 0.12 || mundo.naAgua(x, z);
+const aguaLivre = (x, z) => mapa.d(x, z) > 0.3 && !naDoca(mapa, x, z) && ![[0, 0], [0.18, 0], [-0.18, 0], [0, 0.18], [0, -0.18]].some(([a, b]) => barra(x + a, z + b));
+let volta = null; // caminho calculado para este recolhimento
+/** Próxima posição da isca ao andar "dist" rumo a ele, ou null se acabou o caminho. */
+function passoIsca(dist, margem) {
+  if (!volta || volta.em.distanceTo(iscaVai) > 0.4) {
+    const rumo_ = pe.clone().sub(iscaVai).setY(0).normalize(), fim = iscaVai.clone();
+    for (let k = 0; k < 90 && Math.hypot(fim.x - pe.x, fim.z - pe.z) > margem + 0.2; k++) { const p = fim.clone().addScaledVector(rumo_, 0.2); if (mapa.d(p.x, p.z) <= 0.35) break; fim.copy(p); }
+    while (fim.distanceTo(iscaVai) > 0.3 && !aguaLivre(fim.x, fim.z)) fim.addScaledVector(rumo_, -0.2); // o destino não pode cair em cima de nada
+    volta = { em: iscaVai.clone(), pts: rodear(aguaLivre, iscaVai, fim) };
+  }
+  const novo = iscaVai.clone();
+  if (!volta.pts) novo.add(pe.clone().sub(iscaVai).setY(0).setLength(dist)); // sem volta: segue reto até encostar
+  else for (let resta = dist; resta > 0 && volta.pts.length;) {
+    const [x, z] = volta.pts[0], d = Math.hypot(x - novo.x, z - novo.z);
+    if (d <= resta) { novo.x = x; novo.z = z; resta -= d; volta.pts.shift(); } else { novo.x += ((x - novo.x) / d) * resta; novo.z += ((z - novo.z) / d) * resta; resta = 0; }
+  }
+  if (!podeAndar(novo, margem) || (barra(novo.x, novo.z) && !barra(iscaVai.x, iscaVai.z)) || novo.distanceTo(iscaVai) < dist * 0.2) return null;
+  volta.em.copy(novo);
+  return novo;
+}
+/** Peixe fisgado não atravessa barco nem pedra: passa pelo lado (folha e ponte, ele passa por baixo). */
+const desvioPeixe = new THREE.Vector3(), alvoDesvio = new THREE.Vector3();
+function contornarPeixe(p, dt) {
+  alvoDesvio.set(0, 0, 0);
+  if (mundo.naAgua(p.x, p.z, true)) busca: for (let r = 0.2; r <= 2; r += 0.2) for (let a = 0; a < 6.28; a += 0.4) { const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (mapa.d(x, z) > 0.2 && !mundo.naAgua(x, z, true)) { alvoDesvio.set(x - p.x, 0, z - p.z); break busca; } }
+  desvioPeixe.lerp(alvoDesvio, 1 - Math.exp(-dt * 9)); p.add(desvioPeixe);
 }
 function puxarArtificial(dt) {
   const quer = segurando ? arrasto : 0; andaIsca += (quer - andaIsca) * (1 - Math.exp(-dt * (segurando ? 12 : 5)));
   if (andaIsca > 0.05) {
-    const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(andaIsca * dt));
-    if (!contornar(novo) || !podeAndar(novo, 1.7)) return false;
-    iscaVai.copy(novo); if ((rastro -= dt * andaIsca) < 0) { rastro = 0.34; fx.onda(alvo, 0.5, 0.8); if (tempo - plocou > 0.45) { plocou = tempo; som.artificial(); } }
+    const prox = passoIsca(andaIsca * dt, 1.7);
+    if (!prox) return false;
+    iscaVai.copy(prox); if ((rastro -= dt * andaIsca) < 0) { rastro = 0.34; fx.onda(alvo, 0.5, 0.8); if (tempo - plocou > 0.45) { plocou = tempo; som.artificial(); } }
   }
   return true;
 }
@@ -907,8 +934,8 @@ function recolherBoia(dt) {
   if (!segurando || !estado.licao) { if (puxaHa > 0.3) ui.recolhendo(null); puxaHa = 0; return false; }
   const antes_ = puxaHa; puxaHa += dt; if (puxaHa <= 0.3) return false;
   if (antes_ <= 0.3) { recolheV = Math.max(2.6, alvo.distanceTo(pe) / 2.6); if (vez.belisca > 0) { vez.belisca = 0; vez.interesse = Math.max(0.1, vez.interesse - 0.3); ui.breve('Cedo demais!'); } }
-  const novo = iscaVai.clone().add(pe.clone().sub(iscaVai).setY(0).setLength(recolheV * Math.min(1, (puxaHa - 0.3) * 4) * dt)); vez.interesse = Math.max(0, vez.interesse - dt * 0.12);
-  if (!contornar(novo) || !podeAndar(novo, 1.9)) { puxaHa = 0; segurando = false; fx.onda(alvo, 0.9); vibrar('leve'); recolherLinha(); return true; }
+  const novo = passoIsca(recolheV * Math.min(1, (puxaHa - 0.3) * 4) * dt + 1e-4, 1.9); vez.interesse = Math.max(0, vez.interesse - dt * 0.12);
+  if (!novo) { puxaHa = 0; segurando = false; fx.onda(alvo, 0.9); vibrar('leve'); recolherLinha(); return true; }
   iscaVai.copy(novo); ui.recolhendo(metrosAte(novo)); boiaV -= dt * 2;
   if ((rastro -= dt * recolheV) < 0) { rastro = 0.5; fx.onda(alvo, 0.5, 0.7); }
   return true;
@@ -1231,7 +1258,7 @@ function passo(dt) {
       if (sorte !== 'achado') sombras.atrair(alvo);
       peixe = sortear(); peso = sortearPeso();
       vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, tranquila: estado.assistida, ritmo: (perfeito ? 1.3 : 1) * (noCardume() ? 1.35 : 1) * (clima === 'chuva' ? 1.2 : 1) / (1 - efeito(estado, 'boia')) });
-      arrasto = Math.max(0.45, (alvo.distanceTo(pe) - 1.7) / 6.5); andaIsca = 0; segurando = false; // o trajeto dura uns 6,5 s segurando, perto ou longe
+      arrasto = Math.max(0.45, (alvo.distanceTo(pe) - 1.7) / 6.5); andaIsca = 0; segurando = false; volta = null; // o trajeto dura uns 6,5 s segurando, perto ou longe
       if (estado.licao === 0) { peixe = PEIXES.find((p) => p.id === 'tilapia'); peso = 0.8; vez = abrirEspera({ sorte: 'mordida', tranquila: true, ritmo: 2 }); }
       dourado = estado.licao > 0 && Math.random() < 0.04; largarPeixe();
       mudar('espera');
@@ -1310,8 +1337,10 @@ function passo(dt) {
     pos.setY(NIVEL_AGUA);
     pos.x += rumo + Math.sin(nado) * 0.22;
     pos.z += Math.cos(nado * 0.8) * (0.15 + puxada * 0.15);
+    contornarPeixe(pos, dt);
     { const E = extensao(mapa); pos.x = THREE.MathUtils.clamp(pos.x, 1 - E.x, E.x - 1); pos.z = THREE.MathUtils.clamp(pos.z, E.z0 + 1, E.z1 - 1); }
-    pos.y -= 0.12 + (preso ? 0.35 : 0);
+    const embaixo = naPonte(mapa, pos.x, pos.z, 0.5); // debaixo da ponte ele fica fundo e não salta
+    pos.y -= embaixo ? 0.4 : 0.12 + (preso ? 0.35 : 0); if (embaixo) salto = saltoEm = 0;
     if (Math.random() < dt * (puxando ? 14 : 4)) fx.onda(pos, 0.6, 0.6);
     if (saltoEm > 0) { saltoEm -= dt; if (saltoEm <= 0 && salto <= 0) { salto = SALTO; ultimoSalto = tempo; fx.respingo(pos, 8, 0.8); som.salto(); } } // no ar, não recomeça o pulo (era o engasgo)
     if (salto > 0) { // o peixe pula fora d'água
@@ -1320,7 +1349,7 @@ function passo(dt) {
       pos.y += Math.sin(k * Math.PI) * (saltoDe(peixe).altura + 0.35 * peixe.forca); // os saltadores sobem mais; no máximo 1,2
       { const y_ = lado > 0 ? 0.25 : Math.PI - 0.25, e_ = Math.cos(k * Math.PI) * 0.9; eixoP.set(Math.cos(y_) * Math.cos(e_), Math.sin(e_), -Math.sin(y_) * Math.cos(e_)); porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 20, aumento: 1.45, pressa: 14 }); }
       if (salto <= 0) { fx.respingo(pos, 12, 0.9); fx.onda(pos, 1.5); som.salto(); }
-    } else if (naFlor = progresso > (naFlor ? 0.36 : 0.46)) { // cansado, aparece na flor d'água
+    } else if (naFlor = !embaixo && progresso > (naFlor ? 0.36 : 0.46)) { // cansado, aparece na flor d'água
       // vem de focinho para a linha; na corrida, vira de lado e leva
       pos.y = NIVEL_AGUA + 0.02 + Math.sin(tempo * 8) * 0.06; eixoP.subVectors(pescador.ponta, pos).setY(0).normalize().applyAxisAngle(CIMA, lado * puxada * 1.9 + Math.sin(nado * 0.7) * 0.3); eixoP.y = 0.3 * (1 - puxada) + Math.sin(tempo * 7) * 0.12;
       porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 16, aumento: 1.45, pressa: 6 });
@@ -1490,6 +1519,15 @@ let fioPronto = false, firme = 0, frouxidao = 0, arco = 0; const sobeFio = new F
 const fioP = []; const SINO = Array.from({ length: 7 }, (_, i) => Math.cos((i / 7) * Math.PI / 2) ** 2);
 /** Tira as dobras: cada ponto cede para o meio dos vizinhos. */
 function alisar(pts, vezes, k) { for (let v = 0; v < vezes; v++) for (let i = 1; i < pts.length - 1; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1]; b.x += ((a.x + c.x) / 2 - b.x) * k; b.y += ((a.y + c.y) / 2 - b.y) * k; b.z += ((a.z + c.z) / 2 - b.z) * k; } }
+const meio = new THREE.Vector3();
+/** Distribui os pontos da linha por um caminho dobrado, pelo comprimento. */
+function dobrar(destino, pts) {
+  const partes = pts.slice(1).map((p, i) => p.distanceTo(pts[i])), total = partes.reduce((a, b) => a + b, 0) || 1;
+  for (let i = 0; i < destino.length; i++) {
+    let r = (i / (destino.length - 1)) * total, j = 0; while (j < partes.length - 1 && r > partes[j]) r -= partes[j++];
+    destino[i].lerpVectors(pts[j], pts[j + 1], Math.min(1, r / (partes[j] || 1)));
+  }
+}
 function simularLinha(fim, folga, dt) {
   const ini = pescador.ponta, ate = fim;
   if (!fioPronto) { fio.forEach((n, i) => { n.p.lerpVectors(ini, ate, i / (PONTOS - 1)); n.a.copy(n.p); }); fioPronto = true; }
@@ -1517,10 +1555,13 @@ function simularLinha(fim, folga, dt) {
   }
   // o que se desenha é uma cópia alisada: o cálculo dos pontos não herda os empurrões do terreno
   for (let i = 0; i < PONTOS; i++) traco[i].copy(fio[i].p); alisar(traco, fase === 'arremesso' || fase === 'livre' ? 22 : 6, 0.6); // no ar ela chicoteia: precisa de mais
-  // por cima de barranco, ponte, deck e objetos, nunca por baixo
-  const precisa = (i) => { const h = Math.max(alturaDe(mapa, traco[i].x, traco[i].z, NIVEL_AGUA), mundo.obstaculo(traco[i].x, traco[i].z)); return h > 0.12 ? h + 0.05 - traco[i].y : -1; }; // a água não empurra a linha: era o degrau perto da ponta
-  if (firme > 0.5) { // um arco só, do tamanho do que for preciso: nunca um calombo que vira segunda curva
-    let h = 0; for (let i = 2; i < PONTOS - 2; i++) h = Math.max(h, precisa(i) / Math.max(0.4, Math.sin((i / (PONTOS - 1)) * Math.PI)));
+  const desce = firme > 0.5 ? mergulho(mapa, pe, ate) : null;
+  if (desce) dobrar(traco, [ini, desce.corrimao && meio.set(desce.corrimao[0], 1.08, desce.corrimao[1]).clone(), new THREE.Vector3(desce.agua[0], NIVEL_AGUA, desce.agua[1]), ate].filter(Boolean));
+  // por cima de barranco, deck e objetos; na ponte com o peixe embaixo, ela segue por baixo
+  const sobra_ = (p) => { const h = Math.max(alturaDe(mapa, p.x, p.z, NIVEL_AGUA), mundo.obstaculo(p.x, p.z)); return h > 0.12 ? h + 0.05 - p.y : -1; }, precisa = (i) => sobra_(traco[i]); // // a água não empurra a linha: era o degrau perto da ponta
+  if (desce) arco = 0;
+  else if (firme > 0.5) { // um arco só, do tamanho do que for preciso: nunca um calombo que vira segunda curva
+    let h = 0; for (let i = 1.5; i <= PONTOS - 2.5; i += 0.25) { const a = Math.floor(i), f = i - a; meio.lerpVectors(traco[a], traco[a + 1], f); h = Math.max(h, sobra_(meio) / Math.max(0.4, Math.sin((i / (PONTOS - 1)) * Math.PI))); }
     arco += (Math.min(h, 1.5) - arco) * (1 - Math.exp(-dt * 8));
     for (let i = 1; i < PONTOS - 1; i++) traco[i].y += Math.sin((i / (PONTOS - 1)) * Math.PI) * arco;
   } else { // no ar ou pendurada: sobe só onde encosta, com a subida espalhada em sino, sem degrau

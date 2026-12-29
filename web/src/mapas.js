@@ -131,3 +131,26 @@ export function pontoNaAgua(m, minimo = 0.6, perto = null) {
   }
   return new THREE.Vector3(-1, 0, -3);
 }
+
+const nasPontes = (m) => passarelas(m).filter((t) => t.tipo === 'ponte').map((t) => { const dx = t.bx - t.ax, dz = t.bz - t.az, L = Math.hypot(dx, dz); return { t, L, ux: dx / L, uz: dz / L }; });
+/** Coordenadas de um ponto em relação à ponte: ao longo (k) e para o lado (s, com sinal). */
+const naRegua = ({ t, ux, uz }, x, z) => [(x - t.ax) * ux + (z - t.az) * uz, (z - t.az) * ux - (x - t.ax) * uz];
+export const naPonte = (m, x, z, folga = 0.25) => nasPontes(m).some((p) => { const [k, s] = naRegua(p, x, z); return k > -0.3 && k < p.L + 0.3 && Math.abs(s) < 0.85 + folga; });
+/** A faixa do corrimão: não se atravessa; na ponte só se entra pelas pontas. */
+export const noCorrimao = (m, x, z) => {
+  const l = nasPontes(m).map((p) => [p, ...naRegua(p, x, z)]).filter(([p, k]) => k > 0.15 && k < p.L - 0.1);
+  return !l.some(([, , s]) => Math.abs(s) <= 0.55) && l.some(([, , s]) => Math.abs(s) < 1.1); // onde duas pontes se cruzam, a tábua de uma vale
+};
+/** A linha que iria atravessar uma ponte mergulha do lado de quem pesca e segue por baixo. Devolve os pontos do desvio, ou null. */
+export function mergulho(m, de, ate) {
+  for (const q of nasPontes(m)) {
+    const [k0, s0] = naRegua(q, de.x, de.z), [k1, s1] = naRegua(q, ate.x, ate.z), emCima = k0 > -0.3 && k0 < q.L + 0.3 && Math.abs(s0) < 1.1;
+    const lado = Math.sign(s0) || Math.sign(s1) || 1;
+    if (emCima ? Math.abs(s1) >= 1.15 : s1 * lado >= 1.15) continue; // o peixe está à vista, do lado de cá (ou, de cima dela, do outro)
+    const t = emCima ? 0 : (s0 - 1.15 * lado) / (s0 - s1), k = emCima ? k1 : k0 + (k1 - k0) * t;
+    if (k < 0 || k > q.L || (!emCima && (t < 0 || t > 1))) continue;
+    const em = (s) => [q.t.ax + q.ux * k - q.uz * s, q.t.az + q.uz * k + q.ux * s];
+    return { agua: em(1.15 * lado), corrimao: emCima ? em(0.88 * lado) : null };
+  }
+  return null;
+}

@@ -9,7 +9,7 @@ import { criarPlacaRancho } from './placa-rancho.js';
 import { decorar } from './festas.js';
 import { criarCaminho } from './caminho.js';
 import { NL, assarLuz, criarLampioes } from './luzes.js';
-import { mapearObstaculos } from './obstaculos.js';
+import { mapearObstaculos, pegadas } from './obstaculos.js';
 import { SOMBRA } from './tons.js';
 import { criarAnimais, criarAve, criarBorboleta } from './animais.js';
 
@@ -121,6 +121,7 @@ function montar(id, festa) {
   const firme = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   abrirVista(material); abrirVista(firme, false);
   /** O que é sólido: o pescador desvia. */
+  const boiam = []; // [x, z, raio, é folha]: o que a isca contorna na água
   const solidos = [], bate = (x, z, r) => { if (!mudo) solidos.push([x, z, r]); };
   /** Árvore que nasceria bem na frente do armazém ou do trapiche, tapando os dois, não é plantada. */
   let mudo = false; const tapa = (x, z) => [armazem(mapa).porta, { x: doca(mapa).ponta.x, z: doca(mapa).ponta.z }].some((q) => Math.abs(x - q.x) < 3.1 && z > q.z - 0.6 && z < q.z + 6);
@@ -276,7 +277,7 @@ function montar(id, festa) {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); add(g, hex);
   };
   const FRUTA = { lago: ['#e2432f', '#f2a02c', '#e2432f'], pantanal: ['#f2c52c'], amazonia: ['#5a2f6e', '#e2742c'] }[id];
-  const pedra = (x, z, s, y = 0.04) => elipse(um(['#a3a9a6', '#878f8c', '#b4b1a4']), V(x, y, z), s * rnd(0.8, 1.3), s * 0.65, s * rnd(0.8, 1.1), G.pedra);
+  const pedra = (x, z, s, y = 0.04) => (!mudo && mapa.d(x, z) > 0 && boiam.push([x, z, s * 1.05]), elipse)(um(['#a3a9a6', '#878f8c', '#b4b1a4']), V(x, y, z), s * rnd(0.8, 1.3), s * 0.65, s * rnd(0.8, 1.1), G.pedra);
   const redonda = inteira(2.3, 1.5, (x, z, s, folhas) => {
     bate(x, z, 0.26 * s);
     // tronco com curva, galho e raízes
@@ -341,6 +342,7 @@ function montar(id, festa) {
   // ----- objetos que flutuam ou se mexem -----
   const flutuam = [], giram = [], aves = [];
   const regia = (x, z, s, comFlor, borda) => {
+    if (!mudo) boiam.push([x, z, s * 1.05, true]);
     const m = solto((a) => {
       a(new THREE.CircleGeometry(s, 28, 0.3, 5.9), '#4f9a48', V(0, 0, 0), E(-Math.PI / 2, 0, 0));
       a(new THREE.CircleGeometry(s * 0.72, 28, 0.3, 5.9), '#66b257', V(0, 0.006, 0), E(-Math.PI / 2, 0, 0));
@@ -352,6 +354,7 @@ function montar(id, festa) {
   };
   const regias = (n, s0, s1, borda) => { let c = 0; for (let t = 0; t < 3000 && c < n; t++) { const x = rnd(-5.5, 5.5), z = rnd(-10, 5), d = mapa.d(x, z), s = rnd(s0, s1); if (d > s && d < s + 0.9 && !naDoca(mapa, x, z) && Math.hypot(x, z + 2) > 3) { regia(x, z, s, c % 3 === 0, borda); c++; } } };
   const barco = (x, z, ang, casco, borda, extra) => {
+    if (!mudo) for (const [u, r] of [[-1.3, 0.45], [-0.7, 0.62], [0, 0.66], [0.7, 0.62], [1.3, 0.45]]) boiam.push([x + Math.cos(ang) * u, z - Math.sin(ang) * u, r]);
     const m = solto((a) => {
       const forma = new THREE.LatheGeometry([[0.01, -0.3], [0.5, -0.22], [0.72, 0], [0.8, 0.22], [0.7, 0.22], [0.6, 0], [0.01, -0.1]].map(([i, j]) => new THREE.Vector2(i, j)), 26);
       a(forma, casco, V(0, 0, 0), null, V(2.0, 1, 0.68));
@@ -374,7 +377,7 @@ function montar(id, festa) {
       b.bater(t + f);
     });
   };
-  const animais = criarAnimais({ solto, giram, bate, G, V, E, caixa, cil, rnd });
+  const animais = criarAnimais({ solto, giram, bate: (x, z, r) => { bate(x, z, r); if (!mudo && mapa.d(x, z) > -0.3) boiam.push([x, z, r * 0.9]); }, G, V, E, caixa, cil, rnd });
   /** O ponto mais próximo em que a distância até a margem é a pedida: garça com o pé na água rasa, tartaruga na areia. */
   const naMargem = (x, z, quer) => { let m = [x, z], n = 1e9; for (let r = 0; r < 5; r += 0.2) for (let i = 0; i < 24; i++) { const a = x + Math.cos(i * 0.2618) * r, b = z + Math.sin(i * 0.2618) * r, e = Math.abs(mapa.d(a, b) - quer) * 4 + r; if (e < n && !naDoca(mapa, a, b, 0.6) && !solidos.some((q) => Math.hypot(q[0] - a, q[1] - b) < q[2] + 0.4)) { n = e; m = [a, b]; } } return m; };
   for (const [nome, quer] of [['garca', 0.12], ['tartaruga', -0.75], ['caranguejo', -1.1]]) { const fn = animais[nome]; animais[nome] = (x, z, ...r) => fn(...naMargem(x, z, quer), ...r); }
@@ -551,6 +554,7 @@ function montar(id, festa) {
       a(cil(0.07, 0.1, 2.3), '#5d3f2a', V(0.1, 1.5, 0), E(0.12, 0, 0.28)); a(cil(0.04, 0.04, 1.3), '#5d3f2a', V(-0.15, 2.2, 0.08), E(1.57, 0, 0.2));
       a(caixa(0.7, 0.45, 0.04, 0.02), '#e8dcc0', V(-0.2, 1.93, 0.1), E(0.1, 0, 0.3));
     });
+    if (!mudo) for (const u of [-1.2, 0, 1.2]) boiam.push([-6.5 + Math.cos(0.55) * u, -27 - Math.sin(0.55) * u, 0.85]); // o casco encalhado
     casco.position.set(-6.5, NIVEL_AGUA + 0.1, -27); casco.rotation.set(0.1, 0.55, -0.16); flutuam.push({ m: casco, y: NIVEL_AGUA + 0.1, amp: 0.02 });
     // jangada com vela
     const j = solto((a) => {
@@ -561,6 +565,7 @@ function montar(id, festa) {
       v.computeVertexNormals();
       a(v, '#fbf4e4', V(0, 0, 0)); a(cil(0.025, 0.025, 1.35), '#6f4c30', V(0.48, 0.5, 0.07), E(0, -0.11, Math.PI / 2 - 0.07));
     });
+    if (!mudo) for (const u of [-0.6, 0.6]) boiam.push([3.8 + Math.cos(0.5) * u, -5.6 - Math.sin(0.5) * u, 0.75]); // a jangada
     j.position.set(3.8, NIVEL_AGUA + 0.1, -5.6); j.rotation.y = 0.5; flutuam.push({ m: j, y: NIVEL_AGUA + 0.1, amp: 0.05 });
     // guarda-sol, toalha, conchas e estrelas
     const g = V(-4.2, 0, 8);
@@ -761,7 +766,7 @@ function montar(id, festa) {
   const obstaculo = mapearObstaculos(grupo, extensao(mapa));
 
   return {
-    grupo, vidro, poste, caminho, trilhas, rancho, soltos, luzes, obstaculo,
+    grupo, vidro, poste, caminho, trilhas, rancho, soltos, luzes, obstaculo, pegada: pegadas(boiam),
     /** Distância até a margem, já calculada na montagem (vale também na mata em volta). */
     dist(x, z) { const fora_ = (q) => { const k = RECUOS.findIndex((r) => r >= q); return k < 0 ? FAIXA : k + 1; }, f = (v, l, ini, n) => (v < ini ? FAIXA - fora_(ini - v) : v > ini + n * 0.25 ? FAIXA + n + fora_(v - ini - n * 0.25) : FAIXA + (v - ini) * 4), i = Math.max(0, Math.min(LX - 1, Math.round(f(x, xs, -larg / 2, nx)))), j = Math.max(0, Math.min(zs.length - 1, Math.round(f(z, zs, meioZ - comp / 2, nz)))); return dist[j * LX + i]; },
     vista(tudo) { for (const b of partes) b.m.material = tudo ? material : firme; },
@@ -980,6 +985,8 @@ export function criarMundo(cena) {
     get grupo() { return atual.grupo; }, get lampiao() { return atual.vidro.position; }, get vidro() { return atual.vidro; },
     get caminho() { return atual.caminho; }, get fazSombra() { return atual.fazSombra; }, get soltos() { return atual.soltos; },
     obstaculo(x, z) { return atual?.obstaculo(x, z) || 0; },
+    /** Há barco, pedra ou (se não for só o maciço) folha neste ponto da água? */
+    naAgua(x, z, sohMacico) { return !!atual?.pegada(x, z, sohMacico); },
     get trilhas() { return atual.trilhas; }, get rancho() { return atual.rancho; }, dist(x, z) { return atual.dist(x, z); },
     regiao(id, festa) {
       if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;

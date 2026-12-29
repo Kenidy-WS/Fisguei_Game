@@ -1,3 +1,4 @@
+import { hoje as dataDeHoje } from './relogio.js';
 import { PEIXES, naHora, moraEm } from './peixes.js';
 import { peixeDoDia, BRINDES, CARIMBO, PREMIO_SEMANAL, CONQUISTAS, PREMIO_MEDALHA, MEDALHA, grauDe, torneio, ENTRADA_TORNEIO, lugarPorPeso, PREMIO_TORNEIO, climaDe, CLIMA, luaCheia } from './regras.js';
 import { META_EVENTO, totalMedalhas } from './progresso.js';
@@ -24,7 +25,8 @@ export function telasDoDiario(kit, telas) {
     const c = html('button', 'peixeDia', ''); c.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] })), html('div', '', `<span>Peixe do dia: moedas em dobro</span><b>${dia.nome}</b><small>${agora.length ? `No horário: ${agora.map((p) => p.nome).join(', ')}` : 'Nenhum peixe no horário preferido agora'}</small>`)); c.onclick = () => { som.toque(); telas.ficha(dia, () => diario('hoje')); };
     partes.push(c, el('h3', null, 'Missões de hoje'), ...estado.missoes.lista.map((m) => missao({ titulo: m.texto, feito: m.feito, total: m.total, premio: moedaTxt(m.premio), pago: m.pago, fn: () => { D.receber.missao(m); diario(); } })));
     // previsão do tempo da região
-    const blocos = [0, 1, 2, 3].map((k) => { const q = ((Math.floor(h / 3) + k) * 3) % 24, cl = climaDe(estado.regiao, q); return `<div class="${k ? '' : 'agora'}"><span>${k ? `${q}h` : 'Agora'}</span>${icone(cl === 'limpo' ? (q >= 19 || q < 5 ? 'lua' : 'sol') : cl, 30)}<b>${CLIMA[cl].nome}</b></div>`; });
+    const hoje_ = dataDeHoje(), amanha = new Date(Date.parse(hoje_) + 864e5).toISOString().slice(0, 10); // depois da meia-noite, o tempo é o de amanhã
+    const blocos = [0, 1, 2, 3].map((k) => { const q = ((Math.floor(h / 3) + k) * 3) % 24, cl = climaDe(estado.regiao, q, (Math.floor(h / 3) + k) * 3 < 24 ? hoje_ : amanha); return `<div class="${k ? '' : 'agora'}"><span>${k ? `${q}h` : 'Agora'}</span>${icone(cl === 'limpo' ? (q >= 19 || q < 5 ? 'lua' : 'sol') : cl, 30)}<b>${CLIMA[cl].nome}</b></div>`; });
     partes.push(el('h3', null, 'Previsão do tempo'), html('div', 'tempoDia', blocos.join('')), el('p', 'detalhe centro', luaCheia() ? 'Lua cheia: peixes noturnos aparecem mais à noite.' : CLIMA[acoes.clima()].texto));
     return partes;
   }

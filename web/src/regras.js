@@ -99,8 +99,8 @@ export const CLIMA = {
   neblina: { nome: 'Neblina', icone: 'neblina', texto: 'Peixes grandes aparecem mais.' },
 };
 /** Muda a cada 3 horas, em cada região. Neblina só de manhã cedo ou à noite. */
-export function climaDe(regiao, h = horaCerta()) {
-  const r = sorte(`clima ${hoje()} ${Math.floor(h / 3)} ${regiao}`);
+export function climaDe(regiao, h = horaCerta(), dia = hoje()) {
+  const r = sorte(`clima ${dia} ${Math.floor(h / 3)} ${regiao}`);
   if ((h < 9 || h >= 21) && r > 0.74) return 'neblina';
   return r < { lago: 0.16, jauru: 0.18, pantanal: 0.2, amazonia: 0.34, litoral: 0.16 }[regiao] ? 'chuva' : 'limpo';
 }

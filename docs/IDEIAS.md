@@ -7,6 +7,7 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |
 | 28/12 | Ficou mais lento depois da 0.28.3 e o primeiro carregamento após atualizar demorou mais | o registro (30 quadros fixos) foi gravado com a bateria quase no fim; medir na 0.28.5 com bateria carregada |
 | 28/12 (pendente) | Juntar tudo numa versão para o beta externo | o beta está na 0.28.2; mandar a próxima depois de ele validar |
 | 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |

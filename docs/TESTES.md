@@ -2,14 +2,22 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.28.6
+## Primeiro: 0.28.7
+- [ ] Recolher (artificial e boia) e dar toquinho atrás de barco, pedra, vitória-régia e bicho: a isca dá a volta.
+- [ ] Peixe fisgado perto desses objetos: passa pelo lado.
+- [ ] Peixe correndo para baixo da ponte: a linha vai por baixo, sem salto de animação. Também pescando de cima dela.
+- [ ] Arremessar além da ponte: a isca cai antes.
+- [ ] Andar na ponte e nas cabeceiras: não passa pelo corrimão.
+- [ ] Foto de um peixe grande em vários lugares: nada na frente dele nem de você.
+- [ ] Stick: zigue-zague mais contido.
+
+## 0.28.6
 - [ ] Linha: uma curva só, esperando e na briga (inclusive com o peixe mergulhado).
 - [ ] Andar em trajeto longo: pernas e velocidade no ponto?
 - [ ] Linguado: dois olhos de um lado, o outro liso.
 - [ ] Noite: rancho sem estourar; quintal, varanda, ilhas e pontes visíveis; pescador bem visível.
 - [ ] Fluidez à noite, com Pouca Energia desligado; primeiro carregamento depois de atualizar.
 - [ ] Sair e voltar ao jogo: ver se ainda engasga.
-- [ ] Recolher perto de barco, tronco e ponte: a isca desvia ou a linha é recolhida.
 - [ ] Corrida do peixe no ponto? Saltos: dourado e tucunaré saltam bastante, peixe de fundo quase não salta.
 - [ ] Ponta das passarelas: ele para na borda, sem flutuar.
 - [ ] Toque no pescador recolhe a linha (há um aviso na primeira vez).

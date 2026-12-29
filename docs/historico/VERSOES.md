@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.28.7 (28/12):** isca (todas), toquinho e peixe dão a volta em barcos, pedras, vitórias-régias e bichos; corrimão barra o personagem; linha passa por baixo da ponte; arremesso cai antes da ponte; foto sem nada atravessando; stick mais contida; previsão do tempo certa depois da meia-noite.
+
 **0.28.6 (28/12):** linha com uma curva só; andar mais calmo; linguado sem o terceiro olho.
 
 **0.28.5 (28/12):** saltos por espécie.

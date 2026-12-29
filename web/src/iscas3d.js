@@ -129,8 +129,8 @@ export function criarIscas3d(cena, fx, nivel) {
         let y = 0.03 + Math.sin(tempo * 2.6) * 0.008, arfa = 0, rola = Math.sin(tempo * 2.3) * 0.06;
         if (modelo === 'stick') { // cada toque vira a cabeça para um lado; ela passa do ponto e volta
           if (apertando && golpe > 0.48) { lado = -lado; golpe = 0; }
-          giro += ((lado * 0.95 * Math.min(1, forte * 2) - rumo) * 46 - giro * 7.5) * dt; rumo += giro * dt;
-          x += Math.sin(rumo) * forte * dt * 0.9; x -= x * dt * 1.4; rola -= giro * 0.11; arfa = -0.05 * forte;
+          giro += ((lado * 0.55 * Math.min(1, forte * 2) - rumo) * 46 - giro * 7.5) * dt; rumo += giro * dt;
+          x += Math.sin(rumo) * forte * dt * 0.6; x -= x * dt * 1.4; rola -= giro * 0.07; arfa = -0.05 * forte;
         } else if (modelo === 'popper') { // o tranco: mergulha o nariz, cospe água e solta bolhas
           if (apertando && golpe > 1.15) golpe = 0;
           const k = golpe < 0.36 ? Math.sin((golpe / 0.36) * Math.PI) : 0;

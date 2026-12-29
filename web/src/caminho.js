@@ -1,4 +1,4 @@
-import { sobreTabua, naDoca, extensao } from './mapas.js';
+import { sobreTabua, naDoca, noCorrimao, extensao } from './mapas.js';
 
 // Caminhada: grade de meio metro sobre a terra e as passarelas, desviando do que é sólido.
 const P = 0.5;
@@ -7,6 +7,7 @@ export function criarCaminho(mapa, solidos) {
   const E = extensao(mapa), X0 = 0.5 - E.x, Z0 = E.z0 + 0.5, NX = (E.x - 0.5) * 4 + 1, NZ = (E.z1 - E.z0 - 1) * 2 + 1;
   const livreEm = (x, z) => {
     if (x < X0 || x > -X0 || z < Z0 || z > E.z1 - 0.5) return false;
+    if (noCorrimao(mapa, x, z)) return false;
     if (sobreTabua(mapa, x, z, -0.3)) return true; // sem a sobra redonda da ponta: ele não passa do fim da tábua
     return mapa.d(x, z) < -0.4 && !solidos.some(([a, b, r]) => (a - x) ** 2 + (b - z) ** 2 < (r + 0.25) ** 2);
   };
@@ -33,7 +34,7 @@ export function criarCaminho(mapa, solidos) {
     while (fila.length) { const c = fila.pop(); for (const v of vizinhos(c)) if (!ilha[v]) { ilha[v] = n; fila.push(v); } }
   }
   function vizinhos(c) {
-    const i = c % NX, r = [], pode = (di, dj) => { const a = i + di, b = Math.floor(c / NX) + dj; return a >= 0 && b >= 0 && a < NX && b < NZ && grade[b * NX + a]; };
+    const i = c % NX, r = [], pode = (di, dj) => { const a = i + di, b = Math.floor(c / NX) + dj; return a >= 0 && b >= 0 && a < NX && b < NZ && grade[b * NX + a] && ![0.25, 0.5, 0.75].some((f) => noCorrimao(mapa, X0 + (i + di * f) * P, Z0 + (Math.floor(c / NX) + dj * f) * P)); }; // nem o passo corta o corrimão
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (pode(di, dj)) r.push(c + di + dj * NX);
     for (const [di, dj] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (pode(di, dj) && pode(di, 0) && pode(0, dj)) r.push(c + di + dj * NX);
     return r;
@@ -49,7 +50,7 @@ export function criarCaminho(mapa, solidos) {
   }
   const reto = (a, b) => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.ceil(d / 0.2);
-    for (let i = 1; i < q; i++) { const c = celula(a[0] + ((b[0] - a[0]) * i) / q, a[1] + ((b[1] - a[1]) * i) / q); if (c < 0 || !grade[c]) return false; }
+    for (let i = 1; i < q; i++) { const x = a[0] + ((b[0] - a[0]) * i) / q, z = a[1] + ((b[1] - a[1]) * i) / q, c = celula(x, z); if (c < 0 || !grade[c] || noCorrimao(mapa, x, z)) return false; }
     return true;
   };
   return {
