@@ -109,7 +109,7 @@ export function criarPescador(cena){
   return {raiz,ponta,boneco:B,vestir(r){const ela=r.corpo==='ela',usa=acessoriosDe(r);B.forma(ela);F=ela?1:0;veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const tem=r.chapeu!=='nenhum',cha=tem&&!ABERTOS.includes(r.chapeu),bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.512:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo,!cha);poe('barba',ela||r.barba==='nenhuma'?null:'barba-'+(usa.includes('bigode')?'bigode':r.barba||'cheia'),mPelo);corCh(r.corChapeu?.[0]==='#'?r.corChapeu:COR_CHAPEU[r.chapeu]||'#e9663c');const ch=poe('chapeu',tem?'chapeu-'+r.chapeu:null,mBone);if(ch&&bl&&!cha){if(r.chapeu==='festa'||r.chapeu==='coelho')ch.position.y=.085;else{const e=1.17;ch.scale.set(e,1,e);ch.position.z=.004}}
       poe('pas',r.chapeu==='helice'?'chapeu-pas':null,mBone);for(const a of['oculos','polarizado','colar','mochila','remo'])poe(a,usa.includes(a)||a==='polarizado'&&r.polarizado&&!usa.includes('oculos')?'acess-'+a:null,mBone);fazerVultos()},
     /** Atrás de árvore ou telhado, aparece só a silhueta dele por cima. */
-    coberto(v){if(v===cobertoV)return;cobertoV=v;for(const o of vultos)o.visible=v},noite(v){lanterna.visible=v;for(const m of[mat,mPelo,mBone]){m.emissiveIntensity=v?.05:.34;m.color.set(v?'#b9b4b0':'#ffffff')}},
+    coberto(v){if(v===cobertoV)return;cobertoV=v;for(const o of vultos)o.visible=v},noite(v){lanterna.visible=v;for(const m of[mat,mPelo,mBone]){m.emissiveIntensity=v?.2:.34;m.color.set(v?'#e6e0da':'#ffffff')}},
     sentar(v){sent=sentado=v},
     /** aberta: existe no cenário. junto: ele está no lugar dela, então ela acompanha a direção dele. nova: acabou de mudar de lugar. */
     cadeirinha(aberta, junto, nova, dt) {

@@ -105,7 +105,9 @@ Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o con
 
 **Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Status online, com a chave só na tela de Amigos (27/12).
 
-## Regras técnicas de fluidez e cena
+## Regras técnicas
+- **Noite (0.28.4):** pontos de luz são pintados num mapa de luz por região (`luzes.js`), somados sem estourar; o pescador tem um halo próprio. Sem luzes dinâmicas, para não pesar. A iluminação é a mesma para todos.
+- **Linha e isca:** não atravessam objetos (`obstaculos.js`): a linha passa por cima, a isca contorna e, sem saída, é recolhida. de fluidez e cena
 - **Durante a pesca nada é montado.** Peixes, materiais e texturas da região ficam prontos no carregamento e na viagem (`prepararTudo`); os que abrem ao subir de nível, durante a tela da captura. Não criar objetos 3D com o jogo rodando.
 - **Calor (0.22.1):** o cenário é cortado em blocos de 4 x 4 (`LADO`, em `mundo.js`); bloco maior desenha à toa fora da tela. A sombra do cenário fica guardada e só a do que se mexe é refeita, a cada 2 quadros (`guardarSombras`, `leveza.js`, 27/12). **Nada pesado no toque da placa:** o que ele usa fica pronto em `prepararTudo` (`prepararSom`, `ui.adiantar`). Atrás de janela, ou sem toque há 25 s, 30 quadros por segundo; com a pescaria em pausa, 4. Medir com `ferramentas/robo/calor.py`.
 - Se o aparelho não acompanhar, a nitidez baixa sozinha (`NITIDEZ`). O relatório registra "quadros lentos" e a fase.

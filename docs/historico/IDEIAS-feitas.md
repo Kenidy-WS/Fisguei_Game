@@ -472,3 +472,24 @@ Situação: itens de 20:41 a 21:02 entregues na 0.24.1, menos o barco (0.25.0) e
 - 28/12 13:32 **Novas iscas só na loja**: cada uma comprada, preço que desafie sem quebrar a economia; rever estoque e recompensas. Feito (preços aprovados, estoque antigo virou popper); ajuste da Nuvem juntado; testar no iPhone.
 - 28/12 14:26: miniaturas de roupa com os braços relaxados e sem a cor do chapéu repetida. Feito no `main`; testar no iPhone.
 - 28/12 14:52: proteger o repositório público (licença e aviso de direitos; avaliar INPI, marca e repositório privado). Feito: LICENSE, aviso no README e TERCEIROS.md. Marca: deixar para depois. Fechar o repositório quando houver menos versões por dia.
+
+## Feitas na 0.28.4 (28/12, revisão da 0.28.3)
+Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estourada; título "Tema das festas" mantido.
+
+| Data | Pedido | Situação na época |
+|---|---|---|
+| 28/12 | Linha e iscas atravessando objetos: devem contornar; se não der (ex.: pontes), recolher (hoje já é assim) ou outra sugestão | ajuste; ele pediu análise |
+| 28/12 | Lanterna do pescador muito fraca à noite (`pescador.js`, `lanterna`) | ajuste |
+| 28/12 | Faltam pontos de iluminação nos mapas à noite (rancho e outros pontos também) | ajuste |
+| 28/12 | Opção "Iluminação" diz que segue o celular, mas hoje usa o servidor: remover a opção e manter a mesma para todos (`ui.js`, `relogio.js`) | ajuste; verificar antes |
+| 28/12 | Texto do botão "Tema das festas" a melhorar (`ui.js`) | ajuste |
+| 28/12 | Tema de ano novo: fogos exagerados, piscam o tempo todo e são o único enfeite. Opções: repensar, reduzir, mostrar só ao entrar no jogo, ou remover (`festas.js`) | a decidir com ele |
+| 28/12 | Peixe corre rápido demais: ir um pouco mais devagar, sem perder distância (`main.js`, `corrida`) | ajuste da briga |
+| 28/12 | Peixe salta demais; alguns saltam muito alto e engasgam. Ver se é todo peixe ou só alguns (`peixes.js`, briga) | ajuste da briga; não é prioridade |
+| 28/12 | Linha que sai da vara após a mordida fica reta para baixo e depois faz curva, e essa parte segue. Revisar | baixa prioridade, ele pediu |
+| 28/12 | Diário, aba Semana: aparece o texto "Semana&lt;i&gt;1&lt;/i&gt;" em vez do título (erro na escrita) | bug |
+| 28/12 | Meus itens: abas (Roupas, Chapéus, Barbas, Acessórios) passam por baixo da placa do título e o X cobre a aba | bug |
+| 28/12 | Barra de carregamento: afinar o traço da borda | ajuste |
+| 28/12 | Cadeira bugou: colocada num ponto de um mapa, ao trocar de mapa continuou ativa e apareceu no meio do rio do novo mapa | bug |
+| 28/12 | Personagem flutuando na beira da ponte; recolher de uma vez com toque difícil, compete com o lançamento | bug |
+| 28/12 | Jogo engasga de leve ao voltar do segundo plano (`main.js`, `visibilitychange`) | bug |

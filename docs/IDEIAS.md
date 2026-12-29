@@ -7,25 +7,11 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 28/12 | Ficou mais lento depois da 0.28.3 e o primeiro carregamento após atualizar demorou mais | o registro mostra 30 quadros fixos à noite; confirmar se o iPhone estava em Pouca Energia ou quente e medir na 0.28.4 |
 | 28/12 (pendente) | Juntar tudo numa versão para o beta externo | 0.28.2 pronta; falta ele mandar ao beta |
 | 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |
 | 28/12 | Aceno e comemoração com o punho: retirados a pedido dele | ideia futura; `arte/pescador-novo/gestos-guardados.js` |
 | 28/12 | Outros tipos de artificial (meia-água, jig, colher, hélice) | ideia para depois |
-| 28/12 | Linha e iscas atravessando objetos: devem contornar; se não der (ex.: pontes), recolher (hoje já é assim) ou outra sugestão | ajuste; ele pediu análise |
-| 28/12 | Lanterna do pescador muito fraca à noite (`pescador.js`, `lanterna`) | ajuste |
-| 28/12 | Faltam pontos de iluminação nos mapas à noite (rancho e outros pontos também) | ajuste |
-| 28/12 | Opção "Iluminação" diz que segue o celular, mas hoje usa o servidor: remover a opção e manter a mesma para todos (`ui.js`, `relogio.js`) | ajuste; verificar antes |
-| 28/12 | Texto do botão "Tema das festas" a melhorar (`ui.js`) | ajuste |
-| 28/12 | Tema de ano novo: fogos exagerados, piscam o tempo todo e são o único enfeite. Opções: repensar, reduzir, mostrar só ao entrar no jogo, ou remover (`festas.js`) | a decidir com ele |
-| 28/12 | Peixe corre rápido demais: ir um pouco mais devagar, sem perder distância (`main.js`, `corrida`) | ajuste da briga |
-| 28/12 | Peixe salta demais; alguns saltam muito alto e engasgam. Ver se é todo peixe ou só alguns (`peixes.js`, briga) | ajuste da briga; não é prioridade |
-| 28/12 | Linha que sai da vara após a mordida fica reta para baixo e depois faz curva, e essa parte segue. Revisar | baixa prioridade, ele pediu |
-| 28/12 | Diário, aba Semana: aparece o texto "Semana&lt;i&gt;1&lt;/i&gt;" em vez do título (erro na escrita) | bug |
-| 28/12 | Meus itens: abas (Roupas, Chapéus, Barbas, Acessórios) passam por baixo da placa do título e o X cobre a aba | bug |
-| 28/12 | Barra de carregamento: afinar o traço da borda | ajuste |
-| 28/12 | Cadeira bugou: colocada num ponto de um mapa, ao trocar de mapa continuou ativa e apareceu no meio do rio do novo mapa | bug |
-| 28/12 | Personagem flutuando na beira da ponte; recolher de uma vez com toque difícil, compete com o lançamento | bug |
-| 28/12 | Jogo engasga de leve ao voltar do segundo plano (`main.js`, `visibilitychange`) | bug |
 | 27/12 | Compras dentro do jogo, com validação no servidor | a desenvolver; `ROADMAP.md` §7 |
 | 26/12 | Barco para pescar embarcado | adiado por ele |
 | 25/12 | Som de moeda melhor | recusou as amostras; só entra com aprovação |

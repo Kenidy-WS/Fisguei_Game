@@ -83,7 +83,7 @@ export function decorar({ add, solto, V, E, caixa, cil, G, giram, marcar, bate }
       const ano = String(new Date().getMonth() > 5 ? new Date().getFullYear() + 1 : new Date().getFullYear()), SEG = ['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011'], q = meioPraca[0]; // letreiro do ano, em lâmpadas
       if (q) { postos.push([q.x, q.z]); bate(q.x, q.z, 0.9); add(caixa(2.2, 0.16, 0.3, 0.03), '#7a5433', V(q.x, 0.08, q.z));
         const estrela_ = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.11 : 0.26, a = i * Math.PI / 5 + Math.PI / 2; if (i) estrela_.lineTo(Math.cos(a) * r, Math.sin(a) * r); else estrela_.moveTo(Math.cos(a) * r, Math.sin(a) * r); } // estrela de Ano Novo, em cima do letreiro
-        add(new THREE.ExtrudeGeometry(estrela_, { depth: 0.04, bevelEnabled: false }), '#ffd34d', V(q.x, 1.5, q.z)); [...ano].forEach((d, i) => { const X = q.x - 0.78 + i * 0.52, L = [[0, 1.06, 1], [-0.17, 0.85, 0], [0.17, 0.85, 0], [0, 0.63, 1], [-0.17, 0.42, 0], [0.17, 0.42, 0], [0, 0.2, 1]]; [...SEG[+d]].forEach((on, k) => { if (on === '1') { const [x, y, h] = L[k]; for (const w of [-0.12, 0, 0.12]) lampada(V(X + x + (h ? w : 0), y + (h ? 0 : w), q.z + 0.03), 0.062, '#ffdf6a'); } }); add(caixa(0.46, 1.1, 0.06, 0.02), '#2a3a5c', V(X, 0.7, q.z - 0.05)); }); }
+        add(cil(0.025, 0.025, 0.3, 6), '#7a5433', V(q.x, 1.33, q.z - 0.02)); add(new THREE.ExtrudeGeometry(estrela_, { depth: 0.04, bevelEnabled: false }), '#ffd34d', V(q.x, 1.5, q.z)); [...ano].forEach((d, i) => { const X = q.x - 0.78 + i * 0.52, L = [[0, 1.06, 1], [-0.17, 0.85, 0], [0.17, 0.85, 0], [0, 0.63, 1], [-0.17, 0.42, 0], [0.17, 0.42, 0], [0, 0.2, 1]]; [...SEG[+d]].forEach((on, k) => { if (on === '1') { const [x, y, h] = L[k]; for (const w of [-0.12, 0, 0.12]) lampada(V(X + x + (h ? w : 0), y + (h ? 0 : w), q.z + 0.03), 0.062, '#ffdf6a'); } }); add(caixa(0.46, 1.1, 0.06, 0.02), '#2a3a5c', V(X, 0.7, q.z - 0.05)); }); }
       espalhar(20, 0.4, (x, z, i) => balao(x, z, rnd(1.4, 1.9), i % 2 ? ['#ffd34d', '#fff6da', '#e8c04a'] : ['#fff6da', '#ffd34d'])); espalhar(44, 0.2, (x, z) => { add(cil(0.09, 0.11, 0.2, 10), '#f4efe0', V(x, 0.1, z)); lampada(V(x, 0.26, z), 0.09, '#ffcf6a'); }, 1.8, 1.2); iluminar(34, 23);
     },
     carnaval() {
@@ -122,7 +122,8 @@ export function decorar({ add, solto, V, E, caixa, cil, G, giram, marcar, bate }
   };
   faz[festa]?.();
 
-  const lamp = new THREE.IcosahedronGeometry(1); lamp.setAttribute('normal', lamp.attributes.position.clone()); // redonda, sem facetas turmas.forEach((l, g) => { if (l.length) acender(solto((ad) => { for (const [p, r, c] of l) ad(lamp, c, p, null, V(r, r * 1.2, r)); }), 0.5, 1.2, 2, g * 2.1); });
+  const lamp = new THREE.IcosahedronGeometry(1); lamp.setAttribute('normal', lamp.attributes.position.clone()); // redonda, sem facetas
+  turmas.forEach((l, g) => { if (l.length) acender(solto((ad) => { for (const [p, r, c] of l) ad(lamp, c, p, null, V(r, r * 1.2, r)); }), ...(festa === 'anonovo' ? [0.9, 0, 0] : [0.5, 1.2, 2]), g * 2.1); }); // na virada, luz parada
   if (rostos.length) acender(solto((ad) => { for (const [p, e, g, r] of rostos) ad(gota, '#ffc23a', p, new THREE.Quaternion().setFromEuler(E(0, 0, r)).premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), g)), e); }), 0.8, 0.35, 5, 0);
 }
 

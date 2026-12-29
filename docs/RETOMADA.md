@@ -3,14 +3,12 @@
 Atualizado em 28/12/2026. Última versão enviada: 0.28.3 (build 53).
 
 ## Onde paramos
-**0.28.3 enviada ao TestFlight (build 53, 28/12, run sucesso). Aguardando ele avaliar no jogo.** Itens e estado: ver o histórico do commit f2ca917. Pendências: engasgo ao voltar do segundo plano (só diagnóstico); linha antes da mordida; confirmar estrela, barra, lampiões do rancho e briga no iPhone.
-
-Pendências: engasgo; linha antes da mordida; checar no iPhone a estrela, a barra, os lampiões do rancho e a briga.
+**0.28.4: revisão da 0.28.3** (iluminação da noite refeita, linha e isca contornando objetos, corrida e saltos, abas, ponta das passarelas). Também voltaram as lâmpadas das festas (a linha que as criava estava dentro de um comentário). Falta ele validar no iPhone (`TESTES.md`). Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho.
 
 **0.28.2 no TestFlight** (build 52, 28/12), beta externo no ar. Entrou desde a 0.27.0: `nuvem` e `visual` juntados (pescador novo, fim dos mapas, quarto de Meus itens), telas de nome, atualização e manutenção, três iscas artificiais, barba, provador, carregamento e entrada com o pescador novo e peixe correndo mais na briga. Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. **Ele valida no iPhone** (`TESTES.md`). Perguntar primeiro se a corrida do peixe ficou pouca, boa ou exagerada (`main.js`, variável `corrida`) e se a marca parou de piscar.
+1. **Ele valida no iPhone** (`TESTES.md`), à noite: rancho, ilhas, pescador e fluidez.
 2. Mandar a versão ao beta externo (App Store Connect; ele faz).
 3. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
 
@@ -33,7 +31,7 @@ Recados: `NUVEM.md` §9.
 |---|---|
 | Partida, câmera, gestos | `main.js`, `isca.js`, `briga.js` |
 | Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
-| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `pescador-ossos.js`, `pescador-ela.js`, `pescador-tecido.js`, `palco.js`, `rancho.js`, `placa-rancho.js`, `lugares.js`, `tons.js`, `iscas3d.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
+| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `pescador-ossos.js`, `pescador-ela.js`, `pescador-tecido.js`, `palco.js`, `rancho.js`, `luzes.js`, `obstaculos.js`, `placa-rancho.js`, `lugares.js`, `tons.js`, `iscas3d.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `molduras.js`, `telas-conta.js`, `telas-avisos.js`, `palavrao.js`, `icones.js`, `desenhos.js`, `presentes.css`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-torneio.js`, `telas-torneio.js`, `nuvem-nome.js`, `nuvem-avisos.js`, `nuvem-repetidos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `sons-arquivos.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |
@@ -51,6 +49,8 @@ Recados: `NUVEM.md` §9.
 - **Clone raso:** `git fetch` sozinho não atualiza os outros ramos, nem `origin/testflight`. Usar `git fetch origin +refs/heads/*:refs/remotes/origin/*`. Em 28/12 isso criou dois ramos `estavel-` no código errado.
 - **Tela de abertura do iPhone:** `App/LaunchScreen.storyboard` e `Abertura` em `Assets.xcassets` usam a mesma imagem de `web/src/img/abertura.webp`. Trocar sempre juntas (o `entrada.py` faz isso), senão pisca. A página avisa com a mensagem `capa` e o app tira a imagem de cima.
 - **Linha:** `fio` são os pontos com peso; `traco` é a cópia alisada, que é a desenhada. Boia e rumo seguem `traco`.
+- **Luz da noite:** não se cria luz do Three.js; é um mapa de luz pintado por região (`luzes.js`). Quem muda `onBeforeCompile` não pode injetar duas vezes (o pescador sumiu assim).
+- **Obstáculos:** `obstaculos.js` lê as peças com `vertexColors`; o que se mexe fica marcado onde nasceu.
 - **Nada montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()`. Era a causa das quedas de fluidez.
 - **O que tapa a câmera some inteiro** (`solto` em `mundo.js`). Cortar pela metade fez o tuiuiú perder o corpo.
 - **Letreiros e objetos grandes** podem tapar o peixe na captura: conferir com foto.

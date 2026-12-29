@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { criarHalos, criarLampioes } from './luzes.js';
 
 // O rancho do Jauru, feito a partir do rancho de verdade dele. Planta:
 //  frente (+z): parede baixa com dois panos de ripado; em cima, a varanda (só na frente) com as portas dos dois quartos.
 //  lateral esquerda (-x): porta de entrada perto da quina, pergolado com rede e mesas, janela do andar de cima.
 //  lateral direita (+x): a outra janela. O conjunto é girado para a câmera ver a quina, como na foto.
-// Não usa nada do jogo além do three: o protótipo mostra este mesmo arquivo.
+// Do jogo, usa só o three e as luzes da noite (luzes.js): o protótipo mostra este mesmo arquivo.
 
 /** Onde fica no mapa (margem leste, longe do começo). */
 export const RANCHO = { x: 19, z: -4.6 };
@@ -317,10 +318,43 @@ export function criarRancho() {
   const EM_CIMA = (PISO + 0.09) * K, CHAO = 0.02, ponto = (x, z, y) => [...noMapa(x, z), y];
   const PE = [1.9, 1.4], VARANDA = [ponto(1.9, -1.15, EM_CIMA), ponto(1.15, -1.15, EM_CIMA), ponto(1.15, 1.4, EM_CIMA)];
 
-  // lampiões da varanda da frente: acesos à noite, sem luz própria
-  const lamposNoturnos = [-2.6, 2.6].map((x) => { const g = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); g.position.set(x, 2.1, 2.9); g.visible = false; grupo.add(g); return g; });
+  // ----- à noite: sala, porta, varanda, janelas, pergolado e quintal acesos -----
+  const acesos = [], luzes = [], vidros = [];
+  const mundoDe = (g) => g.scale(K, K, K).rotateY(GIRO).translate(RANCHO.x, 0, RANCHO.z);
+  const ponto3 = (x, y, z) => { const [a, b] = noMapa(x, z); return V(a, y * K, b); };
+  /** Peças que brilham, presas na malha que as esconde junto (telhado, parede da frente...). */
+  const acender = (dono, geos, hex, halos = [], tam = 1.3) => {
+    const g = new THREE.Group();
+    if (geos.length) g.add(new THREE.Mesh(mundoDe(mergeGeometries(geos)), new THREE.MeshBasicMaterial({ color: hex })));
+    if (halos.length) g.add(criarHalos(halos.map(([x, y, z]) => ponto3(x, y, z)), tam * 0.65));
+    dono.add(g); acesos.push(g);
+  };
+  const lamp = (x, y, z, r = 0.055) => new THREE.SphereGeometry(r, 8, 6).translate(x, y, z);
+  const luz = (x, z, r, f = 0.8) => { const [a, b] = noMapa(x, z); luzes.push({ x: a, z: b, r: r * K, f: f * 0.5 }); }; // várias lâmpadas juntas: cada uma fraca
+  // sala: as duas luminárias que já existiam agora acendem, e uma arandela sobre a cozinha
+  acender(mBaixo, [lamp(-0.9, 1.83, 0.35, 0.09), lamp(0.9, 1.83, -0.6, 0.09), lamp(-0.95, 2.05, -1.93, 0.075)], '#ffe9ad', [[-0.9, 1.83, 0.35], [0.9, 1.83, -0.6]], 1.5);
+  luz(-0.9, 0.35, 2.4, 0.7); luz(0.9, -0.6, 2.4, 0.7); luz(-0.95, -1.4, 1.8, 0.5);
+  // arandela ao lado da porta
+  acender(mFrente, [lamp(-2.56, 1.66, 0.58, 0.085), lamp(-2.56, 1.66, 1.88, 0.085)], '#ffd98a', [[-2.62, 1.66, 0.58], [-2.62, 1.66, 1.88]], 1.1);
+  luz(-3.6, 1.2, 2.6, 0.75);
+  // varanda: o fio de luzinhas e o refletor do canto
+  const fio = []; for (let i = 0; i <= 14; i++) { const x = -2.3 + i * 0.329; fio.push(lamp(x, teto(2.42) - 0.24 - 0.13 * Math.abs(Math.sin((x / 2.4) * Math.PI * 2)), 2.34, 0.045)); }
+  acender(mAlto, [...fio, lamp(-2.42, teto(-2.42) - 0.38, 2.36, 0.13)], '#ffe58a', [[-2.42, teto(-2.42) - 0.38, 2.4], [-1.2, 4.4, 2.38], [0, 4.55, 2.38], [1.2, 4.4, 2.38], [2.4, 4.5, 2.38]], 1.25);
+  for (const x of [-1.6, 1.6]) luz(x, 3.4, 2.6, 0.7);
+  // janelas dos quartos, com a luz de dentro
+  acender(mAlto, [-1, 1].map((l) => new THREE.BoxGeometry(0.012, 0.93, 0.98).translate(l * 2.428, 3.675, -0.55)), '#f4b75c', [[-2.55, 3.65, -0.55], [2.55, 3.65, -0.55]], 1.6);
+  luz(-3.9, -0.55, 2.0, 0.4); luz(3.9, -0.55, 2.0, 0.4);
+  // pergolado: o fio de lâmpadas que já existia
+  const perg = []; for (const [x0, z0, x1, z1] of [[PX - 0.05, Z1 + 0.4, -2.45, Z1 + 0.4], [PX - 0.18, Z0 - 0.3, PX - 0.18, Z1 + 0.4]]) for (let i = 0; i <= 18; i++) { const t = i / 18; perg.push(lamp(x0 + (x1 - x0) * t, 2.33 - 0.09 * Math.abs(Math.sin(t * Math.PI * 4)), z0 + (z1 - z0) * t, 0.045)); }
+  acender(mBaixo, perg, '#ffe58a', [[-4.6, 2.28, 0.85], [-3.2, 2.28, 0.85], [-5.33, 2.28, -0.3], [-5.33, 2.28, -1.7]], 1.2);
+  luz(-4.2, -0.9, 3.0, 0.55); luz(-4.45, 1.7, 2.2, 0.55);
+  // quintal: três lampiões de poste
+  const quintal = [[-5.3, 3.75], [-0.4, 4.0], [3.4, 2.9]].map(([x, z]) => { const [a, b] = noMapa(x, z); solidos.push([a, b, 0.1]); luzes.push({ x: a, z: b, r: 3.0, f: 0.5 }); return { x: a, y: 1.25, z: b, poste: 1.25 }; });
+  const postesDoQuintal = criarLampioes(quintal); grupo.add(postesDoQuintal);
+  const noite = (v) => { for (const g of acesos) g.visible = v; postesDoQuintal.userData.noite(v); };
+  noite(false);
   return {
-    grupo, solidos, lamposNoturnos,
+    grupo, solidos, luzes, noite,
     malhas: [mBaixo, mFrente, mPiso, mAlto],
     porta: noMapa(-3.2, 1.2),
     /** Ele está mesmo dentro de casa? Atrás dela ou no pergolado não conta. */

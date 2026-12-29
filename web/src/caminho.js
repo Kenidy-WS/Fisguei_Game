@@ -1,4 +1,4 @@
-import { naDoca, extensao } from './mapas.js';
+import { sobreTabua, naDoca, extensao } from './mapas.js';
 
 // Caminhada: grade de meio metro sobre a terra e as passarelas, desviando do que é sólido.
 const P = 0.5;
@@ -7,7 +7,7 @@ export function criarCaminho(mapa, solidos) {
   const E = extensao(mapa), X0 = 0.5 - E.x, Z0 = E.z0 + 0.5, NX = (E.x - 0.5) * 4 + 1, NZ = (E.z1 - E.z0 - 1) * 2 + 1;
   const livreEm = (x, z) => {
     if (x < X0 || x > -X0 || z < Z0 || z > E.z1 - 0.5) return false;
-    if (naDoca(mapa, x, z, -0.3)) return true;
+    if (sobreTabua(mapa, x, z, -0.3)) return true; // sem a sobra redonda da ponta: ele não passa do fim da tábua
     return mapa.d(x, z) < -0.4 && !solidos.some(([a, b, r]) => (a - x) ** 2 + (b - z) ** 2 < (r + 0.25) ** 2);
   };
   const grade = new Uint8Array(NX * NZ);

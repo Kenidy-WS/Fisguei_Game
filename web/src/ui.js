@@ -23,7 +23,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.28.3';
+export const VERSAO = '0.28.4';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -274,7 +274,7 @@ export function criarUI(estado, acoes) {
   function abrirAjustes() {
     const presentes = telas.atalhoPresentes();
     abrir('Ajustes', ...telas.atalhoConta(), 
-      cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa e enfeites de festas', ajustesJogo),
+      cartela(porta('peixe', 'Jogo', 'Modo de pesca, mapa e tema das festas', ajustesJogo),
         porta('som', 'Som e vibração', estado.som ? 'Volumes' : 'Som desligado', ajustesSom),
         porta('sino', 'Notificações', estado.avisos.ligado ? 'Ativadas' : 'Desativadas', abrirAvisos),
         ...presentes),
@@ -286,7 +286,7 @@ export function criarUI(estado, acoes) {
   function ajustesJogo() {
     abrir('Jogo', comVolta(abrirAjustes), maior(grupo('Pescaria', escolha('Modo de pesca', [['', 'Esportiva'], ['sim', 'Tranquila']], estado.assistida ? 'sim' : '', (id) => { estado.assistida = !!id; acoes.mudou(); ajustesJogo(); }, estado.assistida ? 'O peixe vem quase sempre e a linha não arrebenta. Mesmos peixes e prêmios.' : 'Lugar, isca e hora decidem se o peixe vem. A linha pode arrebentar.'))),
       maior(grupo('Tela', chave('mapa', 'Minimapa', 'minimapa', ajustesJogo, 'Mapa redondo no canto da tela'),
-        chave('presente', 'Enfeites de festas', 'temaFesta', () => { acoes.tema(); ajustesJogo(); }, 'Decoração de Natal, Ano Novo e outras datas. Os prêmios do evento continuam.'))));
+        chave('presente', 'Tema das festas', 'temaFesta', () => { acoes.tema(); ajustesJogo(); }, 'Decora os mapas em datas comemorativas. Os prêmios do evento não mudam.'))));
   }
   function ajustesSom() {
     abrir('Som e vibração', comVolta(abrirAjustes), maior(grupo('Som', chave('som', 'Som', 'som', ajustesSom), volume('Efeitos', 'volEfeitos'), volume('Ambiente', 'volAmbiente'), volume('Música', 'volMusica'))), maior(grupo('Vibração', chave('vibrar', 'Vibração', 'vibracao', ajustesSom, 'Resposta ao fisgar e durante a briga'))),

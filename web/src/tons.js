@@ -1,5 +1,6 @@
 // Cor e luz de cada mapa, por horário: tom próprio para sombra e luz, contraste, lampião. Aprovado pelo Kenidy em 27/12.
 // A correção de cor roda dentro dos materiais, sem passada extra. Trocar de horário só muda quatro valores: nada é compilado.
+import { iluminar } from './luzes.js';
 import * as THREE from 'three';
 
 /* s/l: cor da sombra e da luz; con: contraste; sat: saturação; sobe: clareia o escuro; verde: separa grama de terra; forca: quanto aplica.
@@ -57,7 +58,7 @@ vec3 CustomToneMapping( vec3 color ) {
   return vec4(mix(0.662002687*a + 0.684122060*b - 0.323583601*d - 0.0225411470*x, x*12.92, step(x, vec3(0.0031308))), value.a);
 }`);
   // todo material recebe os valores acima ao compilar, tenha ou não um ajuste próprio. toString: a chave de cache do three usa o texto da função.
-  const com = (fn) => { const f = function (sh, r) { Object.assign(sh.uniforms, U); fn.call(this, sh, r); }; f.toString = () => fn.toString(); return f; }, padrao = com(() => {});
+  const com = (fn) => { const f = function (sh, r) { Object.assign(sh.uniforms, U); fn.call(this, sh, r); iluminar(sh); }; f.toString = () => fn.toString(); return f; }, padrao = com(() => {});
   Object.defineProperty(THREE.Material.prototype, 'onBeforeCompile', { configurable: true, get() { return this._aoCompilar || padrao; }, set(fn) { Object.defineProperty(this, '_aoCompilar', { value: com(fn), writable: true, configurable: true }); } });
 }
 

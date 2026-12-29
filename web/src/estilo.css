@@ -592,4 +592,4 @@ button.modelo .isca3{width:78px;height:78px;flex:none}
 #janela.baixa #folha .roupas{grid-template-columns:repeat(4,1fr);gap:7px}#janela.baixa #folha .roupa{padding:4px 4px 6px}#janela.baixa #folha .roupa b{font-size:11.5px}#janela.baixa #folha .roupa span{font-size:11px}
 
 /* Meus itens: as abas de baixo ficam presas logo abaixo do título e não passam por baixo dele */
-#folha .abas:not(.comIcone){position:sticky;top:0;z-index:2;background:var(--papel)}
+#folha .corpo>.abas:not(.comIcone){position:sticky;top:0;z-index:2;box-shadow:0 -12px 0 var(--papel),0 4px 0 var(--papel)}
