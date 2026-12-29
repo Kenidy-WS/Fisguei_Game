@@ -8,8 +8,11 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.0 (build 59).
 **Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. **Ele joga 15 minutos na 0.29.0 e manda o registro** (Ajustes > Ajuda > Relatar um problema), logo depois de jogar.
-2. Com o registro, decidir as próximas ondas. Plano: 3) preparo dos peixes (um por vez, cancelável, `compileAsync`, sem disputar com a partida); 4) decisão dos 30 quadros em `medir()`; 5) só o que o registro mostrar (montagem, mapa, miniaturas, viveiro).
+**Registro da 0.29.0 no iPhone (29/12, carregando na tomada):** toque para andar rápido; montagem 1,8–2,1 s ao abrir, 3,1 s (Jauru) e 5,0 s (Amazônia) ao viajar; preparo dos peixes 0,8–1,6 s, sem travada; memória estável; na Amazônia, depois de uns 4 min pescando, caiu de 46+ para 30–45 quadros (23–33 na briga, travadas de 110–180 ms); a nitidez baixa (1,35) e não volta.
+
+**Proposta, aguardando o sim dele:**
+1. Calor e briga: anotar o estado térmico e o modo pouca energia no registro (nativo); medir o que a briga custa a mais; com o aparelho quente, segurar 30 quadros estáveis.
+2. Viagem: medir o que pesa dentro de `montar` e reduzir ou dividir.
 3. Análise da auditoria externa e a lista numerada de testes (1 a 85): https://claude.ai/artifact/DbfxDEPxNiM9hMA3Cp6HYv
 4. Mandar a versão ao beta externo quando ele validar (App Store Connect; ele faz).
 5. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
@@ -19,7 +22,7 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.0 (build 59).
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | aguardando o registro da 0.29.0 |
+| Jogo | `main` | registro analisado; aguardando o sim para calor e briga |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 
