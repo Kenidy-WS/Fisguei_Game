@@ -81,7 +81,9 @@ export function decorar({ add, solto, V, E, caixa, cil, G, giram, marcar, bate }
     },
     anonovo() {
       const ano = String(new Date().getMonth() > 5 ? new Date().getFullYear() + 1 : new Date().getFullYear()), SEG = ['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011'], q = meioPraca[0]; // letreiro do ano, em lâmpadas
-      if (q) { postos.push([q.x, q.z]); bate(q.x, q.z, 0.9); add(caixa(2.2, 0.16, 0.3, 0.03), '#7a5433', V(q.x, 0.08, q.z)); [...ano].forEach((d, i) => { const X = q.x - 0.78 + i * 0.52, L = [[0, 1.06, 1], [-0.17, 0.85, 0], [0.17, 0.85, 0], [0, 0.63, 1], [-0.17, 0.42, 0], [0.17, 0.42, 0], [0, 0.2, 1]]; [...SEG[+d]].forEach((on, k) => { if (on === '1') { const [x, y, h] = L[k]; for (const w of [-0.12, 0, 0.12]) lampada(V(X + x + (h ? w : 0), y + (h ? 0 : w), q.z + 0.03), 0.062, '#ffdf6a'); } }); add(caixa(0.46, 1.1, 0.06, 0.02), '#2a3a5c', V(X, 0.7, q.z - 0.05)); }); }
+      if (q) { postos.push([q.x, q.z]); bate(q.x, q.z, 0.9); add(caixa(2.2, 0.16, 0.3, 0.03), '#7a5433', V(q.x, 0.08, q.z));
+        const estrela_ = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.11 : 0.26, a = i * Math.PI / 5 + Math.PI / 2; if (i) estrela_.lineTo(Math.cos(a) * r, Math.sin(a) * r); else estrela_.moveTo(Math.cos(a) * r, Math.sin(a) * r); } // estrela de Ano Novo, em cima do letreiro
+        add(new THREE.ExtrudeGeometry(estrela_, { depth: 0.04, bevelEnabled: false }), '#ffd34d', V(q.x, 1.5, q.z)); [...ano].forEach((d, i) => { const X = q.x - 0.78 + i * 0.52, L = [[0, 1.06, 1], [-0.17, 0.85, 0], [0.17, 0.85, 0], [0, 0.63, 1], [-0.17, 0.42, 0], [0.17, 0.42, 0], [0, 0.2, 1]]; [...SEG[+d]].forEach((on, k) => { if (on === '1') { const [x, y, h] = L[k]; for (const w of [-0.12, 0, 0.12]) lampada(V(X + x + (h ? w : 0), y + (h ? 0 : w), q.z + 0.03), 0.062, '#ffdf6a'); } }); add(caixa(0.46, 1.1, 0.06, 0.02), '#2a3a5c', V(X, 0.7, q.z - 0.05)); }); }
       espalhar(20, 0.4, (x, z, i) => balao(x, z, rnd(1.4, 1.9), i % 2 ? ['#ffd34d', '#fff6da', '#e8c04a'] : ['#fff6da', '#ffd34d'])); espalhar(44, 0.2, (x, z) => { add(cil(0.09, 0.11, 0.2, 10), '#f4efe0', V(x, 0.1, z)); lampada(V(x, 0.26, z), 0.09, '#ffcf6a'); }, 1.8, 1.2); iluminar(34, 23);
     },
     carnaval() {
@@ -133,17 +135,19 @@ export function criarFlutuantes(cena) {
       float g=t*(1.+sorte.x*1.6)+sorte.w*6.28, h=t*.9+sorte.y*6.28; vec3 p=position; p.yz=mat2(cos(g),-sin(g),sin(g),cos(g))*p.yz; p.xz=mat2(cos(h),-sin(h),sin(h),cos(h))*p.xz; gl_Position=projectionMatrix*viewMatrix*vec4(b+p,1.); }`,
     fragmentShader: 'uniform float luz; varying vec3 vC; varying vec2 vP; void main(){ if(length(vP/vec2(.065,.0425))>1.) discard; gl_FragColor=vec4(vC*luz,1.); #include <colorspace_fragment>\n }'.replace('#include', '\n#include') }));
   m.frustumCulled = false; m.visible = false; cena.add(m); const k = new THREE.Color();
-  // fogos da virada: brotam no alto, à noite
+  // fogos da virada: brotam no alto, à noite; cada fogo usa só os primeiros FOGO_PONTOS pontos
+  const FOGO_PONTOS = 36;
   const F = 90, pts = new THREE.BufferGeometry(), pos = new Float32Array(F * 3).fill(-99), cf = new Float32Array(F * 3); pts.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pts.setAttribute('color', new THREE.BufferAttribute(cf, 3));
-  const fogos = new THREE.Points(pts, new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), dirs = Array.from({ length: F }, () => new THREE.Vector3().randomDirection()); fogos.frustumCulled = false; fogos.visible = false; cena.add(fogos); let nasce = 0, onde = new THREE.Vector3();
+  const fogos = new THREE.Points(pts, new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), dirs = Array.from({ length: F }, () => new THREE.Vector3().randomDirection()); fogos.frustumCulled = false; fogos.visible = false; cena.add(fogos); let nasce = -99, proximo = 0, onde = new THREE.Vector3(); // um fogo de cada vez, com intervalo
   let qual = null;
   return {
     vestir(festa) { qual = festa || null; const l = NO_AR[festa]; m.visible = !!l; if (l) { for (let i = 0; i < N; i++) k.set(l[i % l.length]).toArray(c, i * 3); cores.needsUpdate = true; geo.instanceCount = festa === 'carnaval' ? 72 : festa === 'ipe' || festa === 'pascoa' ? 54 : 34; } fogos.visible = false; },
     animar(t, olhar, noite, mostra) {
       m.visible = mostra && !!NO_AR[qual]; if (m.visible) { u.t.value = t; u.eixo.value.copy(olhar); u.luz.value = noite ? 0.72 : 1; }
-      if (!(fogos.visible = mostra && noite && qual === 'anonovo')) return;
-      let q = t - nasce; if (q > 2.6 || q < 0) { nasce = t; q = 0; onde.set(olhar.x + (Math.random() - 0.5) * 9, 4 + Math.random() * 1.5, olhar.z + (Math.random() - 0.7) * 9); const h = new THREE.Color().setHSL(Math.random(), 0.85, 0.62); for (let i = 0; i < F; i++) (i % 4 ? h : k.set('#fff4c8')).toArray(cf, i * 3); pts.attributes.color.needsUpdate = true; }
-      const r = 2.3 * (1 - Math.exp(-q * 2.6)); for (let i = 0; i < F; i++) { const d = dirs[i], e = r * (i % 3 ? 1 : 0.6); pos[i * 3] = onde.x + d.x * e; pos[i * 3 + 1] = onde.y + d.y * e - q * q * 0.25; pos[i * 3 + 2] = onde.z + d.z * e; } pts.attributes.position.needsUpdate = true; fogos.material.opacity = Math.max(0, 1 - q / 2.1);
+      if (!(mostra && noite && qual === 'anonovo')) { fogos.visible = false; return; }
+      let q = t - nasce; if (q > 2.1 && t >= proximo) { nasce = t; proximo = t + 12 + Math.random() * 10; q = 0; onde.set(olhar.x + (Math.random() - 0.5) * 9, 4 + Math.random() * 1.5, olhar.z + (Math.random() - 0.7) * 9); const h = new THREE.Color().setHSL(Math.random(), 0.85, 0.62); for (let i = 0; i < F; i++) (i % 4 ? h : k.set('#fff4c8')).toArray(cf, i * 3); pts.attributes.color.needsUpdate = true; }
+      if (q > 2.1) { fogos.visible = false; return; }
+      fogos.visible = true; const r = 1.7 * (1 - Math.exp(-q * 2.6)); for (let i = 0; i < F; i++) { if (i >= FOGO_PONTOS) { pos[i * 3 + 1] = -99; continue; } const d = dirs[i], e = r * (i % 3 ? 1 : 0.6); pos[i * 3] = onde.x + d.x * e; pos[i * 3 + 1] = onde.y + d.y * e - q * q * 0.25; pos[i * 3 + 2] = onde.z + d.z * e; } pts.attributes.position.needsUpdate = true; fogos.material.opacity = 0.6 * Math.max(0, 1 - q / 2.1);
     },
   };
 }

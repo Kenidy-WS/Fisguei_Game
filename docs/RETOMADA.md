@@ -3,6 +3,26 @@
 Atualizado em 28/12/2026. Última versão enviada: 0.28.2.
 
 ## Onde paramos
+**0.28.3 em andamento (28/12, noite). Nada enviado ao TestFlight ainda.** Estado de cada item (feito no código = corrigido e rodado no navegador do robô, sem erro; "não testado" = só escrito, sem checagem):
+- Cadeirinha some ao trocar de mapa (`main.js`, `vestirRegiao`): feito, não testado no jogo.
+- Pé flutuando na ponte (`mapas.js` `sobreTabua`, `main.js`): feito, conferido com os dados dos 5 mapas (fim da ponte cai para a água).
+- Aba Semana com `<i>` como texto (`telas-diario.js`): feito, abre sem erro.
+- Meus itens, abas por baixo do título (`estilo.css`): ajuste preventivo; não reproduzi o corte.
+- Engasgo ao voltar do segundo plano: NÃO corrigido. Só há um log `primeiro quadro ao voltar` para medir.
+- Recolher com um toque no pescador (`main.js`, `toque`): feito, não testado.
+- Opção Iluminação removida; hora do servidor para todos: feito, conferido (texto sumiu do menu).
+- Lampiões nas pontes e decks à noite (`mundo.js`): feito, visto na captura noturna.
+- Lampiões da varanda do rancho (`rancho.js`): feito, NÃO confirmado visualmente.
+- Lanterna do pescador à noite (`main.js`): feito, visto na captura noturna.
+- Corrida mais lenta e pulo menor (`main.js`): feito; duas capturas pescadas sem erro; sensação no iPhone não testada.
+- Textos de enfeites de festas (`ui.js`): feito.
+- Ano Novo, versão A (`festas.js`): fogo a cada 12 a 22 s, um por vez, 36 pontos, brilho 0,6, estrela no letreiro. Os fogos foram checados pelo código; a estrela não apareceu na captura (câmera longe do letreiro).
+- Barra de carregamento (`visual.css`): borda 1,5 px e 2,5 px. Aplicada, sem comparação visual no jogo ainda.
+- Linha durante a briga (`main.js`, `simularLinha`): gravidade reduzida quando a linha está esticada e tensão mínima de 0,6 na briga. Na captura, a linha durante a briga ficou em arco contínuo; antes, descia reta da ponta e dobrava. A linha antes da mordida (solta, pendurada) não mudou.
+- Protótipo publicado: https://claude.ai/artifact/Q3WtgHgYy44RAkQ5A79CWS (barra e Ano Novo, versão A).
+
+Pendências: engasgo; linha antes da mordida; checar no iPhone a estrela, a barra, os lampiões do rancho e a briga.
+
 **0.28.2 no TestFlight** (build 52, 28/12), beta externo no ar. Entrou desde a 0.27.0: `nuvem` e `visual` juntados (pescador novo, fim dos mapas, quarto de Meus itens), telas de nome, atualização e manutenção, três iscas artificiais, barba, provador, carregamento e entrada com o pescador novo e peixe correndo mais na briga. Versões: `historico/VERSOES.md`.
 
 ## Próximo passo

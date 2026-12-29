@@ -107,6 +107,13 @@ export function naDoca(m, x, z, folga = 0.25) {
     return Math.hypot(x - t.ax - dx * k, z - t.az - dz * k) < 0.85 + folga;
   });
 }
+/** Está sobre o trecho reto da tábua (sem a folga das pontas)? Usado para a altura do pé. */
+export function sobreTabua(m, x, z, folga = 0) {
+  return passarelas(m).some((t) => {
+    const dx = t.bx - t.ax, dz = t.bz - t.az, L = Math.hypot(dx, dz), k = ((x - t.ax) * dx + (z - t.az) * dz) / L, s = Math.abs((x - t.ax) * dz - (z - t.az) * dx) / L;
+    return k > -0.1 && k < L + 0.1 && s < 0.85 + folga;
+  });
+}
 /** Altura do que há embaixo de um ponto: água, barranco, chão ou tábua. A linha nunca passa abaixo disto. */
 export function alturaDe(m, x, z, agua) {
   for (const t of passarelas(m)) { // tábua no meio, corrimão e postes na beira

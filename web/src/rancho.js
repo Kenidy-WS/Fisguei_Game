@@ -317,8 +317,10 @@ export function criarRancho() {
   const EM_CIMA = (PISO + 0.09) * K, CHAO = 0.02, ponto = (x, z, y) => [...noMapa(x, z), y];
   const PE = [1.9, 1.4], VARANDA = [ponto(1.9, -1.15, EM_CIMA), ponto(1.15, -1.15, EM_CIMA), ponto(1.15, 1.4, EM_CIMA)];
 
+  // lampiões da varanda da frente: acesos à noite, sem luz própria
+  const lamposNoturnos = [-2.6, 2.6].map((x) => { const g = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); g.position.set(x, 2.1, 2.9); g.visible = false; grupo.add(g); return g; });
   return {
-    grupo, solidos,
+    grupo, solidos, lamposNoturnos,
     malhas: [mBaixo, mFrente, mPiso, mAlto],
     porta: noMapa(-3.2, 1.2),
     /** Ele está mesmo dentro de casa? Atrás dela ou no pergolado não conta. */

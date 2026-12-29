@@ -13,7 +13,8 @@ export function telasDoDiario(kit, telas) {
   }
   let aba = 'hoje';
   function diario(qual = aba) {
-    aba = qual; const p = D.pendentes(), marca = (n) => (n ? `<i>${n}</i>` : ''), t = abas([['hoje', 'Hoje'], ['semana', `Semana${marca(p.semana)}`], ['conquistas', 'Conquistas'], ['evento', 'Evento']], aba, diario); t.classList.add('comMarca');
+    aba = qual; const p = D.pendentes(), marca = (n) => (n ? `<i>${n}</i>` : ''), t = abas([['hoje', 'Hoje'], ['semana', 'Semana'], ['conquistas', 'Conquistas'], ['evento', 'Evento']], aba, diario); t.classList.add('comMarca');
+    if (p.semana) { const n = document.createElement('i'); n.textContent = String(p.semana); t.children[1].append(n); } // o número entra como texto, sem HTML
     [p.hoje + telas.presentesEsperando(), 0, p.conquistas, p.evento].forEach((n, i) => t.children[i].insertAdjacentHTML('beforeend', marca(n)));
     abrir('Diário', t, ...{ hoje, semana, conquistas, evento }[aba]());
   }

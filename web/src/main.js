@@ -3,7 +3,7 @@ import { tomDe, pintar, criarFacho } from './tons.js';
 import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { emoldurar } from './molduras.js';
 import { criarIscas3d } from './iscas3d.js';
-import { MAPAS, doca, naDoca, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
+import { MAPAS, doca, naDoca, sobreTabua, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
@@ -95,8 +95,7 @@ let periodo = '', regiaoLuz = '', tomAgora = null;
 const facho = criarFacho(); cena.add(facho);
 function periodoAgora() {
   hora = horaCerta();
-  if (estado.luz === 'dia') return 'dia';
-  if (estado.luz === 'noite' || hora >= 19 || hora < 5) return 'noite';
+  if (hora >= 19 || hora < 5) return 'noite'; // a hora vem do servidor, a mesma para todos
   return hora >= 17 || hora < 7 ? 'tarde' : 'dia';
 }
 function aplicarLuz() {
@@ -321,7 +320,7 @@ function caminhar(dt) {
   ui.cadeira(!!montada);
   const senta = olhando || noLugar && !provando && fase !== 'puxando' && fase !== 'resultado' ? 1 : 0; // só levanta para andar ou mostrar o peixe
   sentado += (senta - sentado) * (1 - Math.exp(-dt * (senta ? 5 : 12))); if (Math.abs(senta - sentado) < 0.004) sentado = senta; pescador.sentar(sentado); pescador.cadeirinha(olhando || !!montada && !provando, olhando || noLugar, nova, dt);
-  const alto = naDoca(mapa, pe.x, pe.z, -0.1) ? 0.3 : Math.min(0.02, mapa.d(pe.x, pe.z) > -0.4 ? -0.1 : 0.02);
+  const alto = sobreTabua(mapa, pe.x, pe.z, -0.1) ? 0.3 : Math.min(0.02, mapa.d(pe.x, pe.z) > -0.4 ? -0.1 : 0.02); // fora do trecho reto da tábua, não flutua
   if (!emCima) chaoY += (alto - chaoY) * (1 - Math.exp(-dt * 10));
   pescador.raiz.position.x = pe.x; pescador.raiz.position.z = pe.z;
   pescador.andar(passada, andando, chaoY);
@@ -363,7 +362,7 @@ function vestirRegiao() {
   lampiao.position.copy(mundo.lampiao); facho.position.copy(mundo.lampiao);
   caminho = mundo.caminho;
   pe.copy(doca(mapa).ponta).addScaledVector(doca(mapa).dir, 0.2);
-  rota = []; aoChegar = null; chaoY = 0.3; camPronta = false; emCima = false; olhando = false;
+  rota = []; aoChegar = null; chaoY = 0.3; camPronta = false; emCima = false; olhando = false; montada = null; // a cadeirinha fica no mapa de onde foi aberta
   queueMicrotask(() => { parar(); moverCardume(); });
   pescador.raiz.position.copy(pe);
   alvo.copy(pontoNaAgua(mapa, 1, pe)).setY(NIVEL_AGUA);
@@ -387,13 +386,15 @@ function telaDaFase() {
 }
 // parado: app minimizado, bloqueado ou coberto (o iOS avisa por fisgueiPausa)
 let parado = false, coberto = false;
+let voltou = 0;
 function conferirTela() {
   const fora = document.hidden || coberto;
   if (fora === parado) return;
   parado = fora; pausarSom(fora);
   anotar(fora ? 'saiu do app' : 'voltou ao app'); if (fora) { resumir(); marcarAvisos(estado); } nuvem.tela?.(fora);
   segurando = false;
-  if (!fora) { // volta com um respiro, para não perder o peixe na chegada
+  if (!fora) { voltou = performance.now(); // para medir quanto demora o primeiro quadro depois de voltar
+    // volta com um respiro, para não perder o peixe na chegada
     if (fase === 'espera' && vez) { vez.interesse = Math.min(vez.interesse, 0.6); vez.belisca = 0; }
     if (fase === 'fisgada') tf = 0;
     if (fase === 'briga' && br) { br.arranco = 0; br.proxArranco = Math.max(br.proxArranco, 1.5); br.tensao = Math.min(br.tensao, 0.3); }
@@ -997,6 +998,7 @@ function toque(e) {
   const h = acharPonto(e);
   if (!h) return;
   if (naLoja(e) && (fase === 'livre' || fase === 'espera')) { if (fase === 'espera') recolherLinha(); return irALoja(); }
+  if (fase === 'espera' && noPescador(e)) { recolherLinha(); vibrar('leve'); return; } // um toque no pescador recolhe tudo de uma vez, sem lançar de novo
   const chao = mapa.d(h.x, h.z) < -0.3 || naDoca(mapa, h.x, h.z, 0);
   if (fase === 'livre' && chao) { if (irPara(h.x, h.z)) { vibrar('leve'); ui.dica('andar', 'Toque no chão para andar', 1); } }
   else if (fase === 'espera' && chao) { recolherLinha(); irPara(h.x, h.z); }
@@ -1285,7 +1287,7 @@ function passo(dt) {
     const perto = chegada;
     trazido += (Math.max(0, progresso) - trazido) * (1 - Math.exp(-dt * 4)); // a distância na tela nunca pula
     // vem até o trapiche ou corre rio adentro, além de onde a isca caiu
-    corrida += (puxada * (0.35 + 0.65 * vigor) * (3 + peixe.forca * 5) * porte - corrida) * (1 - Math.exp(-dt * (puxando ? 3 : 0.9 / porte))); // dispara rápido, volta devagar; o grande demora mais a voltar
+    corrida += (puxada * (0.35 + 0.65 * vigor) * (3.6 + peixe.forca * 6) * porte - corrida) * (1 - Math.exp(-dt * (puxando ? 2.1 : 0.9 / porte))); // dispara rápido, volta devagar; o grande demora mais a voltar
     const total = Math.max(0.8, alvo.distanceTo(perto)), quanto = Math.max(-sobra / total, (trazido - INICIO) * 1.2 - corrida / total);
     if (quanto < 0) pos.copy(alvo).addScaledVector(fuga, -quanto * total); else pos.lerpVectors(alvo, perto, quanto);
     pos.setY(NIVEL_AGUA);
@@ -1298,7 +1300,7 @@ function passo(dt) {
     if (salto > 0) { // o peixe pula fora d'água
       salto -= dt;
       const k = 1 - Math.max(0, salto) / SALTO;
-      pos.y += Math.sin(k * Math.PI) * 1.7;
+      pos.y += Math.sin(k * Math.PI) * (0.85 + 0.35 * peixe.forca); // o pulo cresce com o peixe, sem passar de 1,2
       { const y_ = lado > 0 ? 0.25 : Math.PI - 0.25, e_ = Math.cos(k * Math.PI) * 0.9; eixoP.set(Math.cos(y_) * Math.cos(e_), Math.sin(e_), -Math.sin(y_) * Math.cos(e_)); porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 20, aumento: 1.45, pressa: 14 }); }
       if (salto <= 0) { fx.respingo(pos, 12, 0.9); fx.onda(pos, 1.5); som.salto(); }
     } else if (naFlor = progresso > (naFlor ? 0.36 : 0.46)) { // cansado, aparece na flor d'água
@@ -1372,7 +1374,7 @@ function passo(dt) {
   (iscas3d ??= criarIscas3d(cena, fx, NIVEL_AGUA)).animar(dt, { visivel: art && comVara && !provando && !naCapa, modelo: fase === 'livre' || fase === 'mirando' ? estado.modelo : modeloUsado, pos, pe, naAgua, apertando: segurando && fase === 'espera', anda: fase === 'espera' ? andaIsca : 0, eixoLinha: rumoLinha, presa: fisgado });
   if (art && !fisgado && !naCapa && comVara && !provando) fimLinha.copy(iscas3d.ponta);
   linha.visible = linhaAtras.visible = comVara && !provando; tralha.chicote.visible = linha.visible && !art;
-  firme += ((fisgado ? (fase === 'briga' ? Math.min(0.9, tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
+  firme += ((fisgado ? (fase === 'briga' ? Math.min(0.97, 0.6 + tensao * 1.3) : 1) : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
   simularLinha(fimLinha, folga, dt);
   if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
   tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.4 : BOIA); boia.visible = comVara && !provando && !art;
@@ -1436,6 +1438,7 @@ function passo(dt) {
   lampiao.position.copy(mundo.lampiao); facho.position.copy(mundo.lampiao);
   luzDele.position.set(pe.x + 0.4, 1.5, pe.z + 1.3); luzDele.intensity = 1.15 * THREE.MathUtils.smoothstep(pe.distanceTo(mundo.lampiao), 2, 6); luzDele.distance = 6.5;
   if (periodo === 'noite' && (fase === 'puxando' || fase === 'resultado')) { luzDele.position.copy(camera.position).sub(pos).setLength(3.2).add(pos); luzDele.position.y += 0.6; luzDele.distance = 9; luzDele.intensity = 2.6 * Math.min(1, tf * 1.5 + (fase === 'resultado' ? 1 : 0)); } // a lanterna vira para o peixe
+  else if (periodo === 'noite') { luzDele.position.set(pe.x + 0.3, chaoY + 1.3, pe.z + 0.2); luzDele.distance = 7.5; luzDele.intensity = 1.5; } // a lanterna do cinto ilumina o pescador o tempo todo à noite
   tremor = Math.max(0, tremor - dt * 0.7);
   camera.position.x += Math.sin(tempo * 61) * tremor * 0.5; camera.position.y += Math.sin(tempo * 47) * tremor * 0.3;
   camera.updateMatrixWorld(); vistaPe.set(pe.x, chaoY + 0.9, pe.z).applyMatrix4(camera.matrixWorldInverse);
@@ -1475,7 +1478,7 @@ function simularLinha(fim, folga, dt) {
   const q = Math.min(dt, 0.033), trecho = (ini.distanceTo(ate) * (1 + folga)) / (PONTOS - 1);
   for (let i = 1; i < PONTOS - 1; i++) {
     const n = fio[i], v = n.p.clone().sub(n.a).multiplyScalar(0.9);
-    n.a.copy(n.p); n.p.add(v); n.p.y -= 14 * q * q;
+    n.a.copy(n.p); n.p.add(v); n.p.y -= 14 * q * q * (1 - 0.8 * firme); // esticada, a linha perde peso e não cai reta da ponta da vara
   }
   fio[0].p.copy(ini); fio[PONTOS - 1].p.copy(ate);
   const d = dFio;
@@ -1569,6 +1572,7 @@ renderer.setAnimationLoop(() => {
   if (calma && agora - ultimoDesenho < calma && desenhados > 60 && !aquecendo && !assentando && !preparando) { quadroAntes = agora; return; }
   if (ui.animando() && !provando && !aquecendo && !assentando && !preparando && desenhados > 60) { quadroAntes = agora; return; } // a janela está deslizando: fica o último quadro
   ultimoDesenho = agora; pintar(tomAgora);
+  if (voltou) { anotar('primeiro quadro ao voltar:', Math.round(performance.now() - voltou), 'ms'); voltou = 0; }
   renderer.shadowMap.needsUpdate = ++quadro % 2 === 0;
   if (compilando) { quadroAntes = agora; return; }
   if (!window.__semDesenho && !preparando && provando) palco.desenhar(renderer, pescador, abaProva, dtS);
