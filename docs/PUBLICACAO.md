@@ -15,14 +15,14 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
-Última versão enviada: 0.28.2, build 52 (28/12/2026).
+Última versão enviada: 0.28.3, build 53 (28/12/2026, run 52421316807, sucesso). Ramo `estavel-0.28.2` criado no commit 7d9dc4b, a versão anterior no ar.
 
 As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 
 O envio só sai se o app assinado tiver a permissão "Entrar com a Apple".
 
 ## Beta externo
-**No ar desde 28/12.** A 0.28.2 ainda precisa ser adicionada ao grupo externo.
+**No ar desde 28/12.** A 0.28.3 ainda precisa ser adicionada ao grupo externo.
 
 1. App Store Connect > Fisguei > TestFlight. Precisa existir um grupo interno.
 2. "+" ao lado de Teste externo, criar o grupo e adicionar a compilação.
