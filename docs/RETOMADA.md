@@ -5,7 +5,7 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.1 (build 60).
 ## Onde paramos
 **0.29.1 enviada** (onda 1): a nitidez volta sozinha e o registro anota uma linha por minuto, calor, bateria e a montagem por etapas. Sem limite de 30 quadros (ele não quer o jogo preso em 30 sem saber quanto tempo o aparelho fica quente). Registro e nitidez não testados no iPhone.
 
-**Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
+**Beta externo:** 0.29.0 (build 59) liberada em 29/12. **Versão mínima no servidor: 0.29.0** (29/12, a pedido dele; comando em `NUVEM.md`, seção 14). Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
 **Registro da 0.29.0 no iPhone (29/12, carregando na tomada):** toque para andar rápido; montagem 1,8–2,1 s ao abrir, 3,1 s (Jauru) e 5,0 s (Amazônia) ao viajar; preparo dos peixes 0,8–1,6 s, sem travada; memória estável; na Amazônia, depois de uns 4 min pescando, caiu de 46+ para 30–45 quadros (23–33 na briga, travadas de 110–180 ms); a nitidez baixa (1,35) e não volta.
