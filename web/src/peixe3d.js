@@ -219,7 +219,7 @@ export function criarPeixe3D(p, { dourado = false, proprio = false } = {}) {
   };
   const zDe = (u, y) => lar(u) * Math.sqrt(Math.max(0.05, 1 - (y / (y > 0 ? top(u) : bot(u))) ** 2)) * 0.98;
   if (F.deita) for (const l of [-1, 1]) { const y = top(0.17) * 0.8, z = l * lar(0.17) * 0.27; olho(X(0.17), y, z, l * 0.4); }
-  else if (F.chato) { olho(X(0.13), top(0.13) * 0.45, zDe(0.13, top(0.13) * 0.45), 1); olho(X(0.1), -bot(0.1) * 0.05, zDe(0.1, 0), 1); olho(X(0.13), top(0.13) * 0.45, -zDe(0.13, top(0.13) * 0.45), -1); }
+  else if (F.chato) { olho(X(0.13), top(0.13) * 0.45, zDe(0.13, top(0.13) * 0.45), 1); olho(X(0.1), -bot(0.1) * 0.05, zDe(0.1, 0), 1); } // linguado de verdade: os dois olhos de um lado, o outro liso
   else for (const l of [-1, 1]) olho(X(ou), oy, l * zDe(ou, oy), l);
   if (F.bico) { const b = new THREE.CylinderGeometry(0.004, H * 0.075, F.bico * COMP, 10); b.rotateZ(-Math.PI / 2); b.translate(X(0) + F.bico * COMP / 2 - 0.03, H * 0.02, 0); poe(b, mistura(vivo[0], '#0c1420', 0.3)); }
   if (F.ferrao) { const b = new THREE.ConeGeometry(0.012, 0.13, 6); b.rotateZ(Math.PI / 2 - 0.35); b.translate(X(0.74), top(0.74) + 0.03, 0); poe(b, '#e8dcc0'); }

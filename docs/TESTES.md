@@ -2,12 +2,14 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.28.5
+## Primeiro: 0.28.6
+- [ ] Linha: uma curva só, esperando e na briga (inclusive com o peixe mergulhado).
+- [ ] Andar em trajeto longo: pernas e velocidade no ponto?
+- [ ] Linguado: dois olhos de um lado, o outro liso.
 - [ ] Noite: rancho sem estourar; quintal, varanda, ilhas e pontes visíveis; pescador bem visível.
 - [ ] Fluidez à noite, com Pouca Energia desligado; primeiro carregamento depois de atualizar.
 - [ ] Sair e voltar ao jogo: ver se ainda engasga.
 - [ ] Recolher perto de barco, tronco e ponte: a isca desvia ou a linha é recolhida.
-- [ ] Linha na briga: reta quando esticada, barriga suave quando frouxa.
 - [ ] Corrida do peixe no ponto? Saltos: dourado e tucunaré saltam bastante, peixe de fundo quase não salta.
 - [ ] Ponta das passarelas: ele para na borda, sem flutuar.
 - [ ] Toque no pescador recolhe a linha (há um aviso na primeira vez).

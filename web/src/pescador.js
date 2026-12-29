@@ -68,7 +68,7 @@ export function criarPescador(cena){
     const lanca=(gA-.9)*gP,mira=Math.max(0,-balanco)*(1-w),mostra=vai('mostra',!l&&balanco<0&&balanco>-.32&&curva>.24?1:0,dt,5);
     const resp=Math.sin(t*1.8),pe_=1-sent,an=anda*pe_;
     // ---- passo: quem anda depressa trota
-    const ciclo=2*H/3.6/raiz.scale.x,duty=.44,pas=ciclo*duty/2,c=Math.cos(fase),s=Math.sin(fase);
+    const ciclo=2*H/3.1/raiz.scale.x,duty=.44,pas=ciclo*duty/2,c=Math.cos(fase),s=Math.sin(fase);
     const lean=.13*an+A*mix(.20,-.33,p)+a*.16-.20*lanca-.10*mira+.10*sent+resp*.008;
     const dx=an*s*(.028+.016*F)-S.yaw*.07,dz=A*mix(.10,-.22,p)+a*.05-.07*lanca,dy=an*(-.105+.035*Math.cos(2*fase+.5))-A*(.05+.09*p)-a*.03-.51*sent+resp*.004-.04*Math.abs(lanca)+tr*.004,tz=.10*w-.30*Math.max(0,lanca)+.12*Math.max(0,-lanca);
     const q=B.R.quadril;q.position.copy(B.rep('quadril')).add(V(dx,dy,dz));q.quaternion.copy(E(lean*.5*(1-sent*.8),-.14*c*an+S.yaw*.35+tz*.4,-(.035+.040*F)*s*an-.035*F*(1-an)*(1-w)*(1-sent)));

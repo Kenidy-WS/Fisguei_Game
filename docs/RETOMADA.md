@@ -1,9 +1,9 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.5.
+Atualizado em 28/12/2026. Última versão enviada: 0.28.6.
 
 ## Onde paramos
-**0.28.5 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Junta a revisão da 0.28.3 (noite refeita, linha e isca contornando objetos, corrida, abas, ponta das passarelas, lâmpadas das festas) e saltos por espécie. Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho (o registro enviado foi gravado com a bateria quase no fim).
+**0.28.6 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Junta a revisão da 0.28.3 (noite refeita, linha e isca contornando objetos, corrida, abas, ponta das passarelas, lâmpadas das festas) saltos por espécie e, depois do teste dele, linha de curva única, andar mais calmo e linguado. Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho (o registro enviado foi gravado com a bateria quase no fim).
 
 **Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
@@ -24,7 +24,7 @@ Atualizado em 28/12/2026. Última versão enviada: 0.28.5.
 Recados: `NUVEM.md` §9.
 
 ## Voltar atrás
-`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.28.4 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
+`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.28.5 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

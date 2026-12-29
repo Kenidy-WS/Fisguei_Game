@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.28.6 (28/12):** linha com uma curva só; andar mais calmo; linguado sem o terceiro olho.
+
 **0.28.5 (28/12):** saltos por espécie.
 
 **0.28.4 (28/12):** revisão da 0.28.3: noite refeita, linha e isca contornam objetos, corrida e saltos, abas, lâmpadas das festas.

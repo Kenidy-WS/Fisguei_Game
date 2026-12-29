@@ -280,6 +280,7 @@ function irPara(x, z, acao = null) {
 }
 /** O lugar mais perto, a pé, de onde dá para lançar no ponto pedido. */
 const ANDA_MAX = 24;
+const PASSADA = 3.1; // giro das pernas por metro andado; o mesmo número está em pescador.js
 function margemPara(h, limite = ANDA_MAX) {
   const longe = caminho.distancias(pe), boas = [];
   for (let r = 1.6; r < ALCANCE - 1; r += 1) for (let a = 0; a < 6.28; a += Math.max(0.16, 0.9 / r)) {
@@ -302,11 +303,11 @@ function caminhar(dt) {
     for (let i = 1; i < rota.length; i++) resta += Math.hypot(rota[i][0] - rota[i - 1][0], rota[i][1] - rota[i - 1][1]);
     // ganha velocidade, alivia na curva fechada e freia antes de chegar
     const vira = Math.abs(Math.atan2(Math.sin(praOnde - rumoDele), Math.cos(praOnde - rumoDele)));
-    const quer = Math.min(emCima ? 2.4 : THREE.MathUtils.clamp(3.7 + resta * 0.21, 3.7, 6.8), Math.sqrt(2 * 13 * resta) + 0.6) * (1 - 0.5 * Math.min(1, vira / 1.6));
+    const quer = Math.min(emCima ? 2.4 : THREE.MathUtils.clamp(3.2 + resta * 0.14, 3.2, 5), Math.sqrt(2 * 13 * resta) + 0.6) * (1 - 0.5 * Math.min(1, vira / 1.6));
     passoV += THREE.MathUtils.clamp(quer - passoV, -24 * dt, 20 * dt);
     let passo_ = dt * passoV;
     const antes_ = passada;
-    passada += passo_ * 3.6; estado.conta.metros = (estado.conta.metros || 0) + passo_;
+    passada += passo_ * PASSADA; estado.conta.metros = (estado.conta.metros || 0) + passo_;
     if (Math.floor(antes_ / Math.PI) !== Math.floor(passada / Math.PI)) som.passo(naDoca(mapa, pe.x, pe.z, -0.2));
     while (passo_ > 0 && rota.length) {
       const [x, z] = rota[0], d = Math.hypot(x - pe.x, z - pe.z);
@@ -1390,8 +1391,8 @@ function passo(dt) {
   (iscas3d ??= criarIscas3d(cena, fx, NIVEL_AGUA)).animar(dt, { visivel: art && comVara && !provando && !naCapa, modelo: fase === 'livre' || fase === 'mirando' ? estado.modelo : modeloUsado, pos, pe, naAgua, apertando: segurando && fase === 'espera', anda: fase === 'espera' ? andaIsca : 0, eixoLinha: rumoLinha, presa: fisgado });
   if (art && !fisgado && !naCapa && comVara && !provando) fimLinha.copy(iscas3d.ponta);
   linha.visible = linhaAtras.visible = comVara && !provando; tralha.chicote.visible = linha.visible && !art;
-  frouxidao += ((fisgado && fase === 'briga' ? THREE.MathUtils.clamp(1 - tensao * 1.8, 0, 1) : 0) - frouxidao) * (1 - Math.exp(-dt * 6));
-  firme += ((fisgado ? 1 : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1;
+  frouxidao += ((fase === 'briga' ? THREE.MathUtils.clamp(1 - tensao * 1.8, 0, 1) : fase === 'espera' ? (segurando ? 0.35 : 1) : 0) - frouxidao) * (1 - Math.exp(-dt * 6));
+  firme += ((fisgado || fase === 'espera' || fase === 'briga' ? 1 : 0) - firme) * (1 - Math.exp(-dt * 7)); if (firme > 0.985) firme = 1; // na briga vale mesmo com o peixe mergulhado, fora da vista
   simularLinha(fimLinha, folga, dt);
   if (fisgado) { noLinha(0.5, noFio, rumoFio); boia.position.copy(noFio); boia.quaternion.setFromUnitVectors(CIMA, rumoFio); } else { boia.position.copy(pos); boia.quaternion.identity(); }
   tralha.animar(tempo); boia.scale.setScalar(fisgado ? 0.4 : BOIA); boia.visible = comVara && !provando && !art;
@@ -1485,7 +1486,7 @@ function passo(dt) {
 }
 // linha de verdade: pontos com peso, presos na ponta da vara e na boia, que boiam na água
 const fio = Array.from({ length: PONTOS }, () => ({ p: new THREE.Vector3(), a: new THREE.Vector3() }));
-let fioPronto = false, firme = 0, frouxidao = 0; const sobeFio = new Float32Array(PONTOS), traco = Array.from({ length: PONTOS }, () => new THREE.Vector3()), dFio = new THREE.Vector3();
+let fioPronto = false, firme = 0, frouxidao = 0, arco = 0; const sobeFio = new Float32Array(PONTOS), traco = Array.from({ length: PONTOS }, () => new THREE.Vector3()), dFio = new THREE.Vector3();
 const fioP = []; const SINO = Array.from({ length: 7 }, (_, i) => Math.cos((i / 7) * Math.PI / 2) ** 2);
 /** Tira as dobras: cada ponto cede para o meio dos vizinhos. */
 function alisar(pts, vezes, k) { for (let v = 0; v < vezes; v++) for (let i = 1; i < pts.length - 1; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1]; b.x += ((a.x + c.x) / 2 - b.x) * k; b.y += ((a.y + c.y) / 2 - b.y) * k; b.z += ((a.z + c.z) / 2 - b.z) * k; } }
@@ -1511,14 +1512,22 @@ function simularLinha(fim, folga, dt) {
     }
   }
   for (let i = 0; i < PONTOS; i++) fioP[i] = fio[i].p; alisar(fioP, 3, 0.4); // fio tem corpo: não dobra em ponta
-  if (firme > 0.001) { // com o peixe preso, uma curva única: reta quando esticada, barriga suave quando afrouxa
-    const D = ini.distanceTo(ate), barriga = D * 0.008 + frouxidao * Math.min(D * 0.1, Math.max(0, ini.y - ate.y) * 0.3); for (let i = 1; i < PONTOS - 1; i++) { const k = i / (PONTOS - 1), n = fio[i]; d.lerpVectors(ini, ate, k); d.y -= Math.sin(k * Math.PI) * barriga; n.p.lerp(d, firme); n.a.lerp(d, firme); }
+  if (firme > 0.001) { // na água (esperando ou com o peixe), uma curva única: reta quando esticada, barriga suave quando frouxa
+    const D = ini.distanceTo(ate), barriga = D * 0.008 + frouxidao * Math.min(D * 0.055, Math.max(0, ini.y - ate.y) * 0.16); for (let i = 1; i < PONTOS - 1; i++) { const k = i / (PONTOS - 1), n = fio[i]; d.lerpVectors(ini, ate, k); d.y -= Math.sin(k * Math.PI) * barriga; n.p.lerp(d, firme); n.a.lerp(d, firme); }
   }
   // o que se desenha é uma cópia alisada: o cálculo dos pontos não herda os empurrões do terreno
   for (let i = 0; i < PONTOS; i++) traco[i].copy(fio[i].p); alisar(traco, fase === 'arremesso' || fase === 'livre' ? 22 : 6, 0.6); // no ar ela chicoteia: precisa de mais
-  // por cima de barranco, ponte e deck, nunca por baixo; a subida se espalha em sino pelos vizinhos, sem degrau
-  let alto = 0; for (let i = 0; i < PONTOS; i++) { sobeFio[i] = i && i < PONTOS - 1 ? Math.max(0, Math.max(alturaDe(mapa, traco[i].x, traco[i].z, NIVEL_AGUA), mundo.obstaculo(traco[i].x, traco[i].z)) + 0.05 - traco[i].y) : 0; alto = Math.max(alto, sobeFio[i]); }
-  if (alto > 0) { for (let i = 1; i < PONTOS - 1; i++) { let q = 0; for (let j = Math.max(0, i - 6); j <= Math.min(PONTOS - 1, i + 6); j++) q = Math.max(q, sobeFio[j] * SINO[Math.abs(i - j)]); traco[i].y += q; } alisar(traco, 2, 0.5); }
+  // por cima de barranco, ponte, deck e objetos, nunca por baixo
+  const precisa = (i) => { const h = Math.max(alturaDe(mapa, traco[i].x, traco[i].z, NIVEL_AGUA), mundo.obstaculo(traco[i].x, traco[i].z)); return h > 0.12 ? h + 0.05 - traco[i].y : -1; }; // a água não empurra a linha: era o degrau perto da ponta
+  if (firme > 0.5) { // um arco só, do tamanho do que for preciso: nunca um calombo que vira segunda curva
+    let h = 0; for (let i = 2; i < PONTOS - 2; i++) h = Math.max(h, precisa(i) / Math.max(0.4, Math.sin((i / (PONTOS - 1)) * Math.PI)));
+    arco += (Math.min(h, 1.5) - arco) * (1 - Math.exp(-dt * 8));
+    for (let i = 1; i < PONTOS - 1; i++) traco[i].y += Math.sin((i / (PONTOS - 1)) * Math.PI) * arco;
+  } else { // no ar ou pendurada: sobe só onde encosta, com a subida espalhada em sino, sem degrau
+    arco = 0;
+    let alto = 0; for (let i = 0; i < PONTOS; i++) { sobeFio[i] = i && i < PONTOS - 1 ? Math.max(0, precisa(i)) : 0; alto = Math.max(alto, sobeFio[i]); }
+    if (alto > 0) { for (let i = 1; i < PONTOS - 1; i++) { let q = 0; for (let j = Math.max(0, i - 6); j <= Math.min(PONTOS - 1, i + 6); j++) q = Math.max(q, sobeFio[j] * SINO[Math.abs(i - j)]); traco[i].y += q; } alisar(traco, 2, 0.5); }
+  }
   const pontas = linhaGeo.attributes.instanceStart.data, arr = pontas.array;
   for (let i = 0, n = 0; i < PONTOS - 1; i++) { // curva suave (Catmull-Rom) que passa por todos os pontos
     const a = traco[Math.max(0, i - 1)], b = traco[i], c = traco[i + 1], e = traco[Math.min(PONTOS - 1, i + 2)];

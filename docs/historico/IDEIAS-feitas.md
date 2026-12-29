@@ -493,3 +493,12 @@ Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estoura
 | 28/12 | Cadeira bugou: colocada num ponto de um mapa, ao trocar de mapa continuou ativa e apareceu no meio do rio do novo mapa | bug |
 | 28/12 | Personagem flutuando na beira da ponte; recolher de uma vez com toque difícil, compete com o lançamento | bug |
 | 28/12 | Jogo engasga de leve ao voltar do segundo plano (`main.js`, `visibilitychange`) | bug |
+
+## Feitas na 0.28.6 (28/12, teste dele no iPhone)
+
+| Data | Pedido | Situação |
+|---|---|---|
+| 28/12 | Linha fazendo duas curvas | feito; validar |
+| 28/12 | Pescador andando rápido demais, pernas aceleradas | feito; validar |
+| 28/12 | Linguado com olhos dos dois lados | feito; validar |
+| 28/12 | Matrinxã no jogo, se não houvesse | já existia (Amazônia) e salta bastante |
