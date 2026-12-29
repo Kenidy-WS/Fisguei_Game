@@ -34,4 +34,4 @@ O pulso de `.github/workflows/nuvem.yml` consulta o banco para o projeto não pa
 3. Supabase Pro (cópias de segurança e sem pausa), de preferência antes de vender qualquer coisa.
 
 ## Quando revisar
-Antes do teste externo, antes da loja e a cada salto de jogadores (100, 1.000, 10.000).
+Durante o beta externo, antes da loja e a cada salto de jogadores (100, 1.000, 10.000).

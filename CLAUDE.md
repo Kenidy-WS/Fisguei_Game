@@ -21,6 +21,8 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - **Teste proporcional (27/12):** rodar só o que cobre a mudança, nos cenários afetados. Nada de jogo inteiro nem de todos os mapas sem motivo; bateria completa só se ele pedir ou se a mudança atingir o jogo todo. Dizer o que não foi testado.
 - **Limite de tempo (27/12):** passou de uns 30 minutos, avisar onde está, o que falta e por quê.
 - **Documentos curtos (27/12):** item concluído sai de `IDEIAS.md` e `RETOMADA.md` e vai para `docs/historico/`. Não copiar histórico para os documentos ativos.
+- **Versão mínima (29/12):** muda a cada versão liberada aos testadores, **só depois** de ele avisar que está disponível. Regra em `docs/PUBLICACAO.md`, "Versão mínima".
+- **Uma informação, um lugar (29/12):** versão no ar e versão mínima ficam em `PUBLICACAO.md`; os outros documentos apontam para lá.
 - Antes de cada envio, criar o ramo `estavel-<versão que está no ar>` no commit do último envio (comando em `RETOMADA.md`). Quem sobe o número da versão é quem envia.
 - Protótipo para ele avaliar vai em artefato, funcionando como no jogo, não em imagem solta (28/12).
 - Som ou música nova só entra com a aprovação dele.

@@ -7,12 +7,8 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |
 | 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |
-| 28/12 | Ficou mais lento depois da 0.28.3 e o primeiro carregamento após atualizar demorou mais | o registro (30 quadros fixos) foi gravado com a bateria quase no fim; 29/12: travada no começo corrigida na 0.28.8; medir o resto no aparelho, com bateria carregada |
-| 29/12 | Desempenho: revisar auditoria externa e montar plano antes de mexer | ondas 1 e 2 na 0.29.0; ondas 3 a 5 esperam o registro do iPhone (`RETOMADA.md`) |
-| 29/12 | 0.29.0 no iPhone: toque para andar rápido; viagem igual; celular quente (carregando) e engasgos na última briga | registro analisado; próximas: calor e briga, depois viagem (`RETOMADA.md`) |
-| 29/12 | Nitidez voltar sozinha; registrar temperatura, energia e cenário para achar novos pontos | na 0.29.1; o limite de 30 quadros espera o registro |
-| 28/12 (pendente) | Juntar tudo numa versão para o beta externo | o beta está na 0.28.2; mandar a próxima depois de ele validar |
 | 28/12 | Segundo rosto da pescadora (boca 3, que ele também gostou) | ideia para a personalização; `BOCA=2` em `arte/pescador-novo/` |
 | 28/12 | Aceno e comemoração com o punho: retirados a pedido dele | ideia futura; `arte/pescador-novo/gestos-guardados.js` |
 | 28/12 | Outros tipos de artificial (meia-água, jig, colher, hélice) | ideia para depois |
@@ -35,6 +31,6 @@ A ordem de fazer está em `ROADMAP.md`.
 - Loja com dinheiro real: baús de diamantes em várias quantidades e pacotes (vara, carretilha, isca), com ofertas semanais. Decidir se usa a moeda atual ou uma nova.
 
 ## Sugestões do Chat Jogo, à espera dele
-- Opção de 30 quadros por segundo, para economizar bateria, se ainda esquentar.
+- Limite de 30 quadros quando o iPhone esquentar: decidir com o registro (ele não quer o jogo preso em 30).
 - Variações de cor dos peixes, além do dourado.
 - Vibração própria para cada truque da briga.

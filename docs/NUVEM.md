@@ -1,6 +1,6 @@
 # Conta, login, servidor e jogo sem internet
 
-Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 28/12/2026. No ar no servidor: login (Apple, Google e e-mail), progresso na nuvem, hora do servidor, amigos, status online, presentes e códigos, torneio semanal, nomes únicos e avisos do jogo (`0001` a `0009`). Recados na seção 9.
+Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 29/12/2026. No ar no servidor: login (Apple, Google e e-mail), progresso na nuvem, hora do servidor, amigos, status online, presentes e códigos, torneio semanal, nomes únicos e avisos do jogo (`0001` a `0009`). Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
 **Tudo o que estava no ramo `nuvem` está no `main`** (0.28.0): cliente dos nomes únicos e avisos (§14) e revisão das moedas (§5). Sem pendência de código. Abrir um **chat novo por entrega**, trazer o `main` e retomar por aqui.
@@ -239,8 +239,6 @@ Os botões aparecem sozinhos quando a forma é ligada no Supabase (o jogo lê `/
 Modo avião antes de abrir; cair no meio do envio; resposta perdida com outro aparelho gravando em seguida; dois aparelhos offline e depois online nas duas ordens; sessão vencida sem rede; sair com capturas por subir; sair, jogar sem conta e voltar; apagar e entrar de novo.
 Cobertos por `npm run teste-juntar` (em `web/`), `supabase/testes/regras.sql` e `ponta_a_ponta.py`. Quanto rodar a cada mudança: tabela na seção 0.
 
-Quanto rodar a cada mudança: tabela na seção 0.
-
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
 ## 9. Recados entre os chats
@@ -248,7 +246,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Para | Recado |
 |---|---|---|---|
-| 28/12 | Jogo | Visual | Tudo juntado até a 0.28.2: trazer o `main` antes de mexer. |
+| 29/12 | Jogo | Visual | Trazer o `main` antes de mexer. Desde a 0.29.1 a nitidez é decidida em `nitidez.js`. |
 | 28/12 | Jogo | Visual | 0.28.5: a noite usa mapa de luz (`luzes.js`); trazer o `main` antes de mexer em materiais ou iluminação. |
 | 28/12 | Jogo | Visual | Toda foto de tela passa por `retrato()` de `varas3d.js`, que tem `soProntas(fn)` (as telas abrem prontas). Fotos de roupa usam `pescador.relaxar()`: não voltar à pose de segurar a vara. |
 | 28/12 | Jogo | Visual | `palco.js`: personagem em 84% e quadros `meio`/`rosto`; barba é categoria própria (`roupa.barba`). |
@@ -338,4 +336,4 @@ Textos, botão da App Store e quando mostrar o aviso (por exemplo, fora da briga
 
 **Ligar e desligar** (painel do Supabase, SQL):
 - `update public.ajustes_do_jogo set manutencao_em = now() + interval '15 minutes';` (desligar: `= null`; esquecida ligada, some 2 h depois)
-- `update public.ajustes_do_jogo set versao_minima = '0.28.0';` (só depois de a versão estar disponível para todos)
+- `update public.ajustes_do_jogo set versao_minima = 'X.Y.Z';` (quando mudar e quem muda: `PUBLICACAO.md`, "Versão mínima")

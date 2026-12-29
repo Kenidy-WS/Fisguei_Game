@@ -506,3 +506,5 @@ Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estoura
 **28/12, 0.28.7:** isca e peixe contornando objetos e animais; corrimão das pontes; linha por baixo da ponte; foto sem objetos atravessando; stick menos exagerada.
 
 **29/12, 0.28.8 (teste dele):** arremesso e linha ao lado da ponte; aberturas no Pantanal; selos sobre o tipo do peixe; travada ao entrar; piscada no viveiro e no álbum. Validar (`TESTES.md`).
+
+**29/12, 0.29.0 e 0.29.1:** auditoria externa analisada; toque para andar rápido; nitidez volta sozinha; registro com calor, energia e cenário. Beta externo recebeu a 0.29.0 e a versão mínima passou a 0.29.0. Documentação revisada, com a regra da versão mínima.

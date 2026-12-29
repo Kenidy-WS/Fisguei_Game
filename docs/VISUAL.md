@@ -28,7 +28,7 @@
 - **Artefatos dele:** "Fisguei: foto da captura", "Fisguei: acessórios" e "Fisguei: telas de início". Pode atualizar sem pedir.
 
 ## Situação
-No jogo até a 0.28.2: tudo o que o Kenidy aprovou, incluindo pescador e pescadora novos, fim dos mapas e quarto de Meus itens. Sem entrega pendente; o que falta ver no iPhone está em `TESTES.md`. Diário das entregas: `historico/VISUAL-ondas.md` e `historico/VISUAL-28-12.md`.
+No jogo (última junção na 0.28.2): tudo o que o Kenidy aprovou, incluindo pescador e pescadora novos, fim dos mapas e quarto de Meus itens. Sem entrega pendente; o que falta ver no iPhone está em `TESTES.md`. Diário das entregas: `historico/VISUAL-ondas.md` e `historico/VISUAL-28-12.md`.
 
 Pedido em pausa: cor trocável de roupa (estudo no commit `23108ea`).
 

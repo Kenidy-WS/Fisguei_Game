@@ -1,6 +1,6 @@
 # Testes pendentes no iPhone
 
-Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
+Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 
 ## Primeiro: 0.29.1 (desempenho)
 - [ ] Com o celular frio e fora da tomada (bateria acima de 50%), pescar 10 minutos na Amazônia: esquenta e engasga do mesmo jeito? Mandar o registro.
@@ -46,7 +46,8 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 - [ ] Vestuário > Barba: tirar e pôr; bigode e cavanhaque; lenço comprado devolve 110 moedas; a pescadora não mostra a aba.
 - [ ] Perfil: trocar o nome (confirma 3.000 moedas), nome já usado e sem internet.
 - [ ] Privacidade e dados: termos e política abrem dentro do jogo, sem internet.
-- [ ] Manutenção e atualização obrigatória: só depois de ligar no painel (`NUVEM.md` §14); conferir o botão "Atualizar".
+- [ ] Versão mínima (ligada em 0.29.0): um testador com versão anterior vê "Atualize o jogo", e o botão abre o TestFlight.
+- [ ] Aviso de manutenção: só quando for ligado no servidor (`NUVEM.md` §14).
 - [ ] Abrir e fechar Loja, Itens, Álbum, Diário e Perfil: entrada suave e figuras prontas.
 - [ ] Torneio: seta de subiu ou caiu.
 - [ ] Fim de cada mapa: o peixe não sai e não há faixa translúcida.
@@ -66,7 +67,7 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 - [ ] Capturar perto do limite do mapa: rio e mata seguem até os morros, sem linha reta.
 - [ ] Calor em 15 minutos.
 
-## 0. Revisão gráfica e fluidez (ramo `visual`, 27/12): testar primeiro
+## 0. Revisão gráfica e fluidez (ramo `visual`, 27/12)
 1. Tocar na placa "Pescar", com o jogo recém-aberto: engasgou? A música começa logo?
 2. Andar bastante e viajar entre mapas: engasgou?
 3. Sombras ao andar: não podem pular nem sumir.
@@ -95,7 +96,6 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 2. Tempo de abrir o jogo e de entrar em cada mapa.
 
 ## 4. Conta e amigos
-0. Entrar com Google e com e-mail (código), e vincular à conta que já existe.
 1. Duas contas em dois iPhones: pedir, aceitar, ver álbum, remover, bloquear e desbloquear.
 2. Status online, e esconder o status.
 3. Modo avião: pescar sem internet, voltar e ver subir.
@@ -114,7 +114,7 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 3. Ritmo: os primeiros níveis não podem parecer lentos.
 4. A chave de status online aparece só em Amigos.
 
-## 6. Build nova da 0.27.0
+## 6. Telas e torneio (0.27.0)
 1. Arrastar para o lado nas subtelas volta uma tela; arrastar para baixo continua fechando.
 2. Abrir e fechar Loja, Diário, Itens e Álbum: conferir se o engasgo diminuiu.
 3. Torneio: o mapa da semana igual nas duas contas; conta abaixo do nível 4 vê o torneio bloqueado; seu destaque dentro do cartão.

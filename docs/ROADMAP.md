@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 29/12/2026. Última versão enviada: 0.29.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 29/12/2026. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -33,6 +33,7 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.0. Plano aprovado pelo K
 | Correções do beta | Tamanhos, piscadas, telas de início e corrida do peixe | 0.28.1 e 0.28.2 |
 | Noite, linha e briga | Iluminação da noite, linha e isca contornam objetos, saltos por espécie, abas e festas | 0.28.3 a 0.28.6 |
 | Obstáculos, pontes e fluidez | Nada se atravessa, aberturas nas pontes, travada no começo, viveiro e álbum sem piscar (a validar) | 0.28.7 e 0.28.8 |
+| Desempenho | Toque para andar rápido, montagem mais leve, nitidez que volta, registro com calor e tempos | 0.29.0 e 0.29.1 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -51,7 +52,7 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.0. Plano aprovado pelo K
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
 ## 2. Agora: beta externo
-Corrigir o que ele e os testadores relatarem, sem features grandes. Pronto quando não houver bug que atrapalhe jogar. Depois, a loja (`PUBLICACAO.md`).
+Corrigir o que ele e os testadores relatarem, sem features grandes. Em andamento: desempenho na briga e na viagem (`RETOMADA.md`). Pronto quando não houver bug que atrapalhe jogar. Depois, a loja (`PUBLICACAO.md`).
 
 ## 3. Depois
 | Item | Situação |
@@ -68,7 +69,7 @@ Curva em vigor e simulação em `PROJETO.md`, "Progressão". A avaliação de 26
 ## 5. Melhorias, sem travar o lançamento
 - Som de moeda melhor e variações de cada som.
 - Mais varas, pinturas e roupas. Outros prédios, como oficina e roupeiro.
-- À espera do Kenidy: opção de 30 quadros por segundo nos Ajustes, se ainda esquentar; variações de cor dos peixes; vibração própria para cada truque da briga.
+- À espera do Kenidy: variações de cor dos peixes; vibração própria para cada truque da briga. O limite de 30 quadros no calor depende do registro.
 
 ## 6. O que o código já deixa preparado
 - **Hora:** vem só de `relogio.js`.

@@ -1,11 +1,11 @@
 # Retomada
 
-Atualizado em 29/12/2026. Última versão enviada: 0.29.1 (build 60).
+Atualizado em 29/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
 **0.29.1 enviada** (onda 1): a nitidez volta sozinha e o registro anota uma linha por minuto, calor, bateria e a montagem por etapas. Sem limite de 30 quadros (ele não quer o jogo preso em 30 sem saber quanto tempo o aparelho fica quente). Registro e nitidez não testados no iPhone.
 
-**Beta externo:** 0.29.0 (build 59) liberada em 29/12. **Versão mínima no servidor: 0.29.0** (29/12, a pedido dele; comando em `NUVEM.md`, seção 14). Versões: `historico/VERSOES.md`.
+**Documentos revisados em 29/12:** versões e regra da versão mínima só em `PUBLICACAO.md`.
 
 ## Próximo passo
 **Registro da 0.29.0 no iPhone (29/12, carregando na tomada):** toque para andar rápido; montagem 1,8–2,1 s ao abrir, 3,1 s (Jauru) e 5,0 s (Amazônia) ao viajar; preparo dos peixes 0,8–1,6 s, sem travada; memória estável; na Amazônia, depois de uns 4 min pescando, caiu de 46+ para 30–45 quadros (23–33 na briga, travadas de 110–180 ms); a nitidez baixa (1,35) e não volta.
@@ -14,8 +14,8 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.1 (build 60).
 1. Ele joga (de preferência frio e fora da tomada) e manda o registro.
 2. Briga: com o custo por fase no registro, aliviar o que pesa; decidir o limite no calor conforme o tempo em cada nível.
 3. Viagem: reduzir ou dividir as etapas caras de `montar` (no navegador: plantas do mapa, rancho e lagoas, paisagem, festa).
-4. Análise da auditoria externa e a lista numerada de testes (1 a 85): https://claude.ai/artifact/DbfxDEPxNiM9hMA3Cp6HYv
-5. Mandar a versão ao beta externo quando ele validar (App Store Connect; ele faz).
+4. Análise da auditoria externa: https://claude.ai/artifact/DbfxDEPxNiM9hMA3Cp6HYv (a lista numerada de lá é um retrato de 29/12; vale o `TESTES.md`).
+5. Próxima versão ao beta externo quando ele validar (ele faz no App Store Connect e avisa).
 6. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
 
 **Decisões em vigor:** barco adiado (26/12). A conta dele é de teste desde 25/12 (nível 12, tudo liberado): não serve para medir progressão; a tralha ficou no básico de propósito.
@@ -30,7 +30,7 @@ Atualizado em 29/12/2026. Última versão enviada: 0.29.1 (build 60).
 Recados: `NUVEM.md` §9.
 
 ## Voltar atrás
-`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.28.6 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
+`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.29.0 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
