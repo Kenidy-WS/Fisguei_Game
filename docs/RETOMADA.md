@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 29/12/2026. Última versão enviada: 0.29.1.
+Atualizado em 29/12/2026. Última versão enviada: 0.29.1 (build 60).
 
 ## Onde paramos
 **0.29.1 enviada** (onda 1): a nitidez volta sozinha e o registro anota uma linha por minuto, calor, bateria e a montagem por etapas. Sem limite de 30 quadros (ele não quer o jogo preso em 30 sem saber quanto tempo o aparelho fica quente). Registro e nitidez não testados no iPhone.
