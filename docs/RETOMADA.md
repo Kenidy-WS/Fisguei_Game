@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 29/12/2026. Última versão enviada: 0.29.0.
+Atualizado em 29/12/2026. Última versão enviada: 0.29.0 (build 59).
 
 ## Onde paramos
 **0.29.0 no TestFlight** (ondas 1 e 2 do desempenho): o cálculo de caminho guarda o que já conferiu (toque para andar de 120–190 ms para 4–20 ms no navegador; montagem cerca de 40% menor) e o registro do jogo anota tempos, travadas e memória. Não medido no iPhone. A 0.28.8 ele testou por cima e disse que aparentemente melhorou; falta confirmar item a item (`TESTES.md`).
