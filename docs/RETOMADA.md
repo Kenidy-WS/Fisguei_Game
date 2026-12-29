@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.7.
+Atualizado em 28/12/2026. Última versão enviada: 0.28.7 (build 57).
 
 ## Onde paramos
 **0.28.7 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Nada se atravessa (isca, linha, peixe, corrimão, foto), stick mais contida e previsão do tempo corrigida. Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho; tela da captura (`IDEIAS.md`).
