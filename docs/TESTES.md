@@ -2,8 +2,9 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.29.0 (desempenho)
+## Primeiro: 0.29.1 (desempenho)
 - [ ] Com o celular frio e fora da tomada (bateria acima de 50%), pescar 10 minutos na Amazônia: esquenta e engasga do mesmo jeito? Mandar o registro.
+- [ ] Depois de um engasgo, a imagem volta a ficar nítida sozinha em algum momento, sem ficar piscando entre nítida e menos nítida?
 
 ## 0.28.8
 - [ ] Sentado ao lado da ponte, mirar o outro lado: a linha não atravessa (a isca cai antes, ou ele anda até onde dá).

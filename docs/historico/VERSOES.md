@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.29.1 (29/12):** a nitidez volta sozinha; registro com uma linha por minuto (quadros e tempo por fase, peso da cena, calor, bateria) e a montagem do cenário por etapas. Sem limite de 30 quadros.
+
 **0.29.0 (29/12):** caminho guarda os passos já conferidos (toque para andar e montagem do cenário mais rápidos; rotas iguais às anteriores); registro do jogo com tempos, travadas e memória.
 
 **0.28.8 (29/12):** corrigidos: arremesso de ao lado da ponte para o outro lado; linha em V na captura; corrimão fechando o cruzamento e a ilhota do Pantanal; selos sobre o tipo do peixe; travadas no começo (os programas gráficos das miniaturas eram recompilados a cada foto); piscada no viveiro e no álbum.

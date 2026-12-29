@@ -7,7 +7,7 @@ import { erguerArmazem } from './vila.js';
 import { criarRancho, noTerreiro, RANCHO } from './rancho.js';
 import { criarPlacaRancho } from './placa-rancho.js';
 import { decorar } from './festas.js';
-import { cronometrar } from './registro.js';
+import { anotar, cronometrar } from './registro.js';
 import { criarCaminho } from './caminho.js';
 import { NL, assarLuz, criarLampioes } from './luzes.js';
 import { mapearObstaculos, pegadas } from './obstaculos.js';
@@ -110,6 +110,8 @@ const SOLO = {
 
 /** Monta o cenário de uma região. Devolve animação e descarte. */
 function montar(id, festa) {
+  const marcas = [], etapa = (nome) => marcas.push([nome, performance.now()]);
+  etapa('base');
   const mapa = MAPAS[id], solo = SOLO[id];
   const FX = SOMBRA[id] || 0; // força da sombra pintada
   const grupo = new THREE.Group();
@@ -194,6 +196,7 @@ function montar(id, festa) {
     ad(cil(r2, r1, d.length(), s), hex, a.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
   };
 
+  etapa('terreno');
   // ----- terreno e água -----
   // miolo jogável com malha fina; em volta, uma faixa de mata com malha larga, para a câmera nunca bater na borda
   const X = extensao(mapa), larg = X.x * 2 + 2, comp = X.z1 - X.z0 + 12, meioZ = (X.z0 + X.z1) / 2 + 5, nx = larg * 4, nz = comp * 4, ALEM = [16.4, 18.4, 21, 24.5, 29, 34.5, 41, 49], RECUOS = [...Array.from({ length: 15 }, (_, i) => i + 1), ...ALEM], FAIXA = RECUOS.length; // além da mata, o chão continua até os morros, com malha cada vez mais larga
@@ -244,6 +247,7 @@ function montar(id, festa) {
   laminaGeo.setAttribute('d', new THREE.BufferAttribute(dist, 1));
   retalhar(laminaGeo, aguaMat, (c) => dist[c] > -0.2, (c) => dist[c] > 4.5, (m) => { m.renderOrder = -1; }); // sombras, círculos e ondas ficam sempre por cima da água
 
+  etapa('plantio');
   // ----- utilidades de plantio -----
   const A = armazem(mapa);
   const reservas = id === 'jauru' ? [[RANCHO.x - 0.9, RANCHO.z + 2.1, 8]] : []; // o que já tem dono: a mata não nasce em cima
@@ -384,6 +388,7 @@ function montar(id, festa) {
   for (const [nome, quer] of [['garca', 0.12], ['tartaruga', -0.75], ['caranguejo', -1.1]]) { const fn = animais[nome]; animais[nome] = (x, z, ...r) => fn(...naMargem(x, z, quer), ...r); }
 
   inteiro = [0, 0, 0, 0]; // o que é de pisar nunca some
+  etapa('pontes');
   // ----- trapiche, pontes e decks (com cores da região) -----
   const { ponta, dir } = doca(mapa), lado = V(-dir.z, 0, dir.x);
   const madeira = { lago: ['#b97f4c', '#a96f3f', '#c78e58'], jauru: ['#a9774a', '#97673d', '#b98756'], pantanal: ['#8f7a5c', '#7f6b50', '#9c876a'], amazonia: ['#7a5436', '#6b482e', '#87603e'], litoral: ['#d8c39a', '#cbb48a', '#e3d0aa'] }[id];
@@ -427,6 +432,7 @@ function montar(id, festa) {
   const vila = { add, solto, em, V, E, caixa, cil, bate, haste, G, giram, inteiro(v) { inteiro = v; if (v && v[3]) altos.push(v); }, passarelas: passarelas(mapa), grupo };
   rijo = true; erguerArmazem(vila, A, id); rijo = false; inteiro = [0, 0, 0, 0]; inteiro = null;
 
+  etapa('paisagem');
   // ----- paisagem de cada região -----
   if (id === 'lago') {
     // celeiro, catavento, cerca, fardos, plantação e vaca
@@ -587,6 +593,7 @@ function montar(id, festa) {
     for (const [x, z] of [[-18, -12], [6, -24]]) ave('#ffffff', V(x, 4.2, z), 3, 0.24);
   }
 
+  etapa('plantas do mapa');
   // ----- o resto do mapa: lugares para descobrir andando -----
   const portas = [];
   const cabana = (x, z, a, parede, telha) => {
@@ -661,6 +668,7 @@ function montar(id, festa) {
     },
   };
   plano_[id]();
+  etapa('rancho e lagoas');
   // ----- o rancho do Jauru -----
   const rancho = id === 'jauru' ? criarRancho() : null;
   if (rancho) {
@@ -692,8 +700,9 @@ function montar(id, festa) {
   espalhar(Math.round(420 * vezes), longe_((x, z) => tufo(x, z, rnd(0.7, 1.2), { lago: '#6c9f3c', jauru: '#a9a94a', pantanal: '#9aab48', amazonia: '#3f7a3c', litoral: '#a9b463' }[id])), { ...TUDO, folga: id === 'litoral' ? 3 : 0.9 });
   if (!mapa.mar) for (let i = 0, c = 0; i < 6000 && c < 46 * vezes; i++) { const x = rnd(-X.x, X.x), z = rnd(X.z0, X.z1), d = mapa.d(x, z); if (d > -0.45 && d < 0.1 && !naDoca(mapa, x, z, 0.5)) longe_((a, b) => { (rnd() < 0.7 ? juncos : (e, g) => pedra(e, g, rnd(0.12, 0.35)))(a, b); c++; })(x, z); }
 
+  etapa('trilhas');
   // ----- trilhas de terra: ligam o trapiche às pontes, decks e cabanas -----
-  let caminho = criarCaminho(mapa, solidos); const trilhas = [], sai = passarelas(mapa)[0];
+  etapa('caminho'); let caminho = criarCaminho(mapa, solidos); etapa('paisagem'); const trilhas = [], sai = passarelas(mapa)[0];
   const alvos = [...passarelas(mapa).slice(1).flatMap((t) => (t.tipo === 'ponte' ? [[t.ax, t.az], [t.bx, t.bz]] : [[t.ax, t.az]])), ...portas, [A.porta.x, A.porta.z]];
   for (const [x, z] of alvos) { const r = caminho.rota({ x: sai.bx, z: sai.bz }, { x, z }); if (r) trilhas.push([[sai.bx, sai.bz], ...r]); }
   const terra = new Float32Array(p.count).fill(9);
@@ -704,6 +713,7 @@ function montar(id, festa) {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = (j + FAIXA) * LX + i + FAIXA, x = p.getX(c), z = p.getZ(c), u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / q)); terra[c] = Math.min(terra[c], Math.hypot(x - ax - dx * u, z - az - dz * u)); }
   }
   terreno.setAttribute('trilha', new THREE.BufferAttribute(terra, 1));
+  etapa('enfeites e mata');
   // ----- lampiões: na porta do armazém e ao longo das trilhas -----
   const lampioes = postos.map((p) => ({ x: p.x, y: p.y, z: p.z }));
   { const livre = (x, z) => mapa.d(x, z) < -0.7 && !naDoca(mapa, x, z, 0.4) && !(rancho && noTerreiro(x, z)) && !solidos.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 0.35);
@@ -767,10 +777,16 @@ function montar(id, festa) {
       } }
     inteiro = null; quieta = false; }
 
+  etapa('festa');
   if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos, ...(rancho ? [[RANCHO.x - 0.8, RANCHO.z + 2, 6]] : [])], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
+  etapa('juntar');
   emBlocos(fixas);
   if (rancho) fazSombra.push(...rancho.malhas);
+  etapa('obstáculos');
   const obstaculo = mapearObstaculos(grupo, extensao(mapa));
+  etapa('fim');
+  const gasto = {}; for (let i = 0; i + 1 < marcas.length; i++) gasto[marcas[i][0]] = (gasto[marcas[i][0]] || 0) + marcas[i + 1][1] - marcas[i][1];
+  anotar('montagem', id, Object.entries(gasto).filter(([, ms]) => ms >= 40).sort((a, b) => b[1] - a[1]).map(([n, ms]) => `${n} ${Math.round(ms)}`).join(', '), 'ms');
 
   return {
     grupo, vidro, poste, caminho, trilhas, rancho, soltos, luzes, obstaculo, pegada: pegadas(boiam),
@@ -998,7 +1014,7 @@ export function criarMundo(cena) {
     regiao(id, festa) {
       if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }
-      cronometrar('montar', () => { atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo); assarLuz(id === 'litoral' ? atual.luzes.map((l) => ({ ...l, f: (l.f ?? 0.8) * 0.7 })) : atual.luzes, extensao(MAPAS[id])); }, 0, id, festa || ''); // areia e tábuas claras: menos luz
+      cronometrar('montar', () => { atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo); cronometrar('luzes', () => assarLuz(id === 'litoral' ? atual.luzes.map((l) => ({ ...l, f: (l.f ?? 0.8) * 0.7 })) : atual.luzes, extensao(MAPAS[id])), 40); }, 0, id, festa || ''); // areia e tábuas claras: menos luz
       atual.tom(tom, periodo, clima, cores); atual.polarizado(pol); atual.lampiaoAceso(periodo === 'noite' ? reflexo : 0);
       cena.add(atual.grupo);
     },

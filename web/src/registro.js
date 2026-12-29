@@ -1,5 +1,5 @@
 // Registro do que acontece no jogo, para copiar dos ajustes e analisar falhas.
-const CHAVE = 'fisguei-registro', MAXIMO = 300;
+const CHAVE = 'fisguei-registro', MAXIMO = 600;
 let linhas = [];
 try { linhas = JSON.parse(localStorage.getItem(CHAVE) || '[]'); } catch {}
 let pendente = 0;

@@ -1,28 +1,29 @@
 # Retomada
 
-Atualizado em 29/12/2026. Última versão enviada: 0.29.0 (build 59).
+Atualizado em 29/12/2026. Última versão enviada: 0.29.1.
 
 ## Onde paramos
-**0.29.0 no TestFlight** (ondas 1 e 2 do desempenho): o cálculo de caminho guarda o que já conferiu (toque para andar de 120–190 ms para 4–20 ms no navegador; montagem cerca de 40% menor) e o registro do jogo anota tempos, travadas e memória. Não medido no iPhone. A 0.28.8 ele testou por cima e disse que aparentemente melhorou; falta confirmar item a item (`TESTES.md`).
+**0.29.1 enviada** (onda 1): a nitidez volta sozinha e o registro anota uma linha por minuto, calor, bateria e a montagem por etapas. Sem limite de 30 quadros (ele não quer o jogo preso em 30 sem saber quanto tempo o aparelho fica quente). Registro e nitidez não testados no iPhone.
 
 **Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
 **Registro da 0.29.0 no iPhone (29/12, carregando na tomada):** toque para andar rápido; montagem 1,8–2,1 s ao abrir, 3,1 s (Jauru) e 5,0 s (Amazônia) ao viajar; preparo dos peixes 0,8–1,6 s, sem travada; memória estável; na Amazônia, depois de uns 4 min pescando, caiu de 46+ para 30–45 quadros (23–33 na briga, travadas de 110–180 ms); a nitidez baixa (1,35) e não volta.
 
-**Proposta, aguardando o sim dele:**
-1. Calor e briga: anotar o estado térmico e o modo pouca energia no registro (nativo); medir o que a briga custa a mais; com o aparelho quente, segurar 30 quadros estáveis.
-2. Viagem: medir o que pesa dentro de `montar` e reduzir ou dividir.
-3. Análise da auditoria externa e a lista numerada de testes (1 a 85): https://claude.ai/artifact/DbfxDEPxNiM9hMA3Cp6HYv
-4. Mandar a versão ao beta externo quando ele validar (App Store Connect; ele faz).
-5. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
+**Ordem:**
+1. Ele joga (de preferência frio e fora da tomada) e manda o registro.
+2. Briga: com o custo por fase no registro, aliviar o que pesa; decidir o limite no calor conforme o tempo em cada nível.
+3. Viagem: reduzir ou dividir as etapas caras de `montar` (no navegador: plantas do mapa, rancho e lagoas, paisagem, festa).
+4. Análise da auditoria externa e a lista numerada de testes (1 a 85): https://claude.ai/artifact/DbfxDEPxNiM9hMA3Cp6HYv
+5. Mandar a versão ao beta externo quando ele validar (App Store Connect; ele faz).
+6. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
 
 **Decisões em vigor:** barco adiado (26/12). A conta dele é de teste desde 25/12 (nível 12, tudo liberado): não serve para medir progressão; a tralha ficou no básico de propósito.
 
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | registro analisado; aguardando o sim para calor e briga |
+| Jogo | `main` | 0.29.1 enviada; aguardando o registro |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 

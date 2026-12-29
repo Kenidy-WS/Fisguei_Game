@@ -85,6 +85,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScr
     private let vibrador = Vibrador()
     private let conta = Conta()
     private var observador: NSObjectProtocol?
+    private var observadoresAparelho: [NSObjectProtocol] = []
     private weak var capa: UIImageView?
 
     /// A imagem da tela de abertura do iPhone continua por cima até a página desenhar a mesma imagem: nada pisca.
@@ -115,6 +116,11 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScr
             guard let json = try? JSONEncoder().encode(texto), let seguro = String(data: json, encoding: .utf8) else { return }
             DispatchQueue.main.async { web?.evaluateJavaScript("window.fisgueiNota && window.fisgueiNota(\(seguro))", completionHandler: nil) }
         }
+        // calor e energia vão para o registro do jogo
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        for nome in [ProcessInfo.thermalStateDidChangeNotification, Notification.Name.NSProcessInfoPowerStateDidChange, UIDevice.batteryStateDidChangeNotification] {
+            observadoresAparelho.append(NotificationCenter.default.addObserver(forName: nome, object: nil, queue: .main) { [weak web] _ in Aparelho.responder(web) })
+        }
         observador = NotificationCenter.default.addObserver(forName: .jogoNaTela, object: nil, queue: .main) { [weak web] aviso in
             let naTela = aviso.object as? Bool ?? true
             web?.evaluateJavaScript("\(Ponte.contador)window.fisgueiPausa && window.fisgueiPausa(\(naTela ? "false" : "true"))", completionHandler: nil)
@@ -123,6 +129,7 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScr
 
     deinit {
         if let observador { NotificationCenter.default.removeObserver(observador) }
+        observadoresAparelho.forEach(NotificationCenter.default.removeObserver)
     }
 
     /// Entrega o progresso salvo ao jogo antes de ele começar.
@@ -179,6 +186,8 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScr
             } else {
                 compartilhar(imagem, em: message.webView)
             }
+        case "aparelho":
+            Aparelho.responder(message.webView)
         case "avisosPedir":
             Avisos.pedir { [weak web = message.webView] in Avisos.responder(web) }
         case "avisosEstado":
@@ -213,6 +222,28 @@ final class Ponte: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UIScr
             conta.atender(tipo, corpo, message.webView)
         default:
             break
+        }
+    }
+}
+
+/// Calor e energia do iPhone, só para o registro do jogo. O iOS não informa graus, só quatro níveis.
+enum Aparelho {
+    static func responder(_ web: WKWebView?) {
+        DispatchQueue.main.async {
+            let calor: String
+            switch ProcessInfo.processInfo.thermalState {
+            case .nominal: calor = "normal"
+            case .fair: calor = "morno"
+            case .serious: calor = "quente"
+            case .critical: calor = "crítico"
+            @unknown default: calor = "?"
+            }
+            let nivel = UIDevice.current.batteryLevel
+            let bateria = nivel < 0 ? -1 : Int((nivel * 100).rounded())
+            let carregando = UIDevice.current.batteryState == .charging || UIDevice.current.batteryState == .full
+            let economia = ProcessInfo.processInfo.isLowPowerModeEnabled
+            let dados = "{ calor: '\(calor)', bateria: \(bateria), carregando: \(carregando), economia: \(economia) }"
+            web?.evaluateJavaScript("window.fisgueiAparelho && window.fisgueiAparelho(\(dados))", completionHandler: nil)
         }
     }
 }

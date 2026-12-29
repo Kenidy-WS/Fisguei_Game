@@ -1,7 +1,7 @@
 {
   "name": "fisguei-web",
   "private": true,
-  "version": "0.29.0",
+  "version": "0.29.1",
   "scripts": {
     "build": "rm -rf dist && esbuild src/main.js --bundle --minify --format=iife --target=safari16 --loader:.woff2=dataurl --loader:.jpg=dataurl --loader:.svg=text --loader:.html=text --loader:.bin=binary --external:entrada.webp --outfile=dist/jogo.js && esbuild src/sons-arquivos.js --bundle --minify --target=safari16 --loader:.mp3=binary --outfile=dist/sons.js && esbuild src/musicas/*.js --bundle --minify --target=safari16 --loader:.mp3=binary --outdir=dist && cp src/img/*.webp dist/ && node -e \"const f=require('fs');f.writeFileSync('dist/index.html',f.readFileSync('index.html','utf8').replace('<!--logo-->',()=>'<img alt=\\\"Fisguei: Pesca e Coleção\\\" decoding=sync src=\\\"data:image/webp;base64,'+f.readFileSync('src/img/marca.webp','base64')+'\\\">').replace('<!--arte-->',()=>'data:image/webp;base64,'+f.readFileSync('src/img/abertura.webp','base64')))\"",
     "teste-juntar": "esbuild teste/juntar.mjs --bundle --platform=node --format=esm --outfile=dist-teste/juntar.mjs --log-level=warning && node dist-teste/juntar.mjs",

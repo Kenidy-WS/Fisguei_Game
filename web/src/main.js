@@ -34,6 +34,9 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { anotar, cronometrar } from './registro.js';
+import { criarNitidez } from './nitidez.js';
+import * as medidas from './medidas.js';
+import { nativo } from './sistema.js';
 import { ROUPA_PADRAO } from './roupas.js';
 import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito, modeloDe, MODELOS, estoque } from './regras.js';
 
@@ -417,7 +420,7 @@ window.fisgueiPausa = (v) => { coberto = v; conferirTela(); };
 /** Desistiu antes de o peixe fisgar: a isca volta. */
 /** Contas desta sessão, para o relatório: é com elas que se acerta a dificuldade. */
 let conta = { lances: 0, mordidas: 0, pegos: 0, fisgadaPerdida: 0, brigaPerdida: 0, vazios: {} };
-function resumir() { if (!conta.lances) return; anotar('resumo:', { ...conta, isca: estado.isca, tranquila: estado.assistida }); conta = { lances: 0, mordidas: 0, pegos: 0, fisgadaPerdida: 0, brigaPerdida: 0, vazios: {} }; }
+function resumir() { medidas.fechar(contexto, true); if (!conta.lances) return; anotar('resumo:', { ...conta, isca: estado.isca, tranquila: estado.assistida }); conta = { lances: 0, mordidas: 0, pegos: 0, fisgadaPerdida: 0, brigaPerdida: 0, vazios: {} }; }
 function devolverIsca() {
   delete estado.iscaNaAgua;
   if (gastou) { gastou = false; estado.iscas[iscaUsada]++; estado.isca = iscaUsada; salvar(estado); }
@@ -796,7 +799,7 @@ function cenaDaFoto(caixa, ponta_ = false) {
     const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0); const g = x.createRadialGradient(W / 2, H * 0.45, W * 0.55, W / 2, H * 0.45, H * 0.72); g.addColorStop(0, 'rgba(10,20,30,0)'); g.addColorStop(1, 'rgba(10,20,30,.3)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   } finally { // devolve tudo, mesmo se algo falhar
     for (const [o, q] of era.vis) o.visible = q; mundo.vidro.visible = era.vidro; renderer.autoClear = true; naFoto.value.w = 0; furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.intensity = era.forca; hemi.intensity = era.geral; cab.rotation.copy(era.rot); gP.position.copy(era.pP); gP.quaternion.copy(era.qP);
-    camera.aspect = era.asp; camera.fov = era.fov; camera.near = era.near; camera.far = era.far; camera.position.copy(era.olho); camera.quaternion.copy(era.quat); renderer.setPixelRatio(NITIDEZ[nivelN]); ajustar(); camera.updateMatrixWorld(true); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+    camera.aspect = era.asp; camera.fov = era.fov; camera.near = era.near; camera.far = era.far; camera.position.copy(era.olho); camera.quaternion.copy(era.quat); renderer.setPixelRatio(nitidez.valor); ajustar(); camera.updateMatrixWorld(true); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
   }
   return t;
 }
@@ -1020,7 +1023,7 @@ function fotoDoMapa(x0, z0, LW, LH, PPU) {
   } finally { // devolve tudo, mesmo se algo falhar
     for (const [o, q] of era.vis) o.visible = q; mundo.vista(false); furo.value.copy(era.furo); bruma.faixa.value.copy(era.faixa); sol.position.copy(era.sol); sol.target.position.copy(era.mira); sol.target.updateMatrixWorld(); sombrear(...era.lados);
     periodo = null; aplicarLuz(); // repõe sol, céu e água do horário
-    renderer.setPixelRatio(NITIDEZ[nivelN]); renderer.setSize(innerWidth, innerHeight); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
+    renderer.setPixelRatio(nitidez.valor); renderer.setSize(innerWidth, innerHeight); escolherSombras(mundo.fazSombra, camera, luzDe); renderer.shadowMap.needsUpdate = true; renderer.render(cena, camera);
   }
   return c;
 }
@@ -1607,8 +1610,8 @@ const vistaTela = new THREE.Vector3(), vistaPe = new THREE.Vector3(), adiante = 
 const vermelho = new THREE.Color('#ff4a2e');
 const camAlvo = new THREE.Vector3(), olhar = new THREE.Vector3(0, 0, 2.6), olharAlvo = new THREE.Vector3();
 // se o aparelho não acompanhar, desenha com um pouco menos de pontos em vez de engasgar
-const NITIDEZ = [Math.min(devicePixelRatio, 2), 1.6, 1.35].filter((v, i) => !i || v < Math.min(devicePixelRatio, 2));
-let vistos = 0, travas = 0, pior = 0, ondeTravou = {}, nivelN = 0, soma = 0, quadros = 0, primeiro = 0, dtS = 1 / 60;
+const nitidez = criarNitidez([Math.min(devicePixelRatio, 2), 1.6, 1.35].filter((v, i) => !i || v < Math.min(devicePixelRatio, 2)));
+let soma = 0, quadros = 0, primeiro = 0, dtS = 1 / 60, emCalma = false, calculoMs = 0;
 let travadas = 0, travouEm = 0, memoriaEm = 300000;
 function medir(dt) {
   const agora = performance.now();
@@ -1616,17 +1619,19 @@ function medir(dt) {
   // travada de verdade (acima de um décimo de segundo): anota o que ele estava fazendo; até 40 por sessão, uma a cada 2 s
   if (dt > 0.1 && dt < 15 && !document.hidden && !voltou && desenhados > 60 && travadas < 40 && agora - travouEm > 2000) { travadas++; travouEm = agora; anotar('travada', Math.round(dt * 1000), 'ms', estado.regiao, fase, ui.tela() || 'sem janela'); }
   if (dt > 1 || document.hidden) return;
-  if (dt > 0.034 && desenhados > 60) { travas++; pior = Math.max(pior, dt); ondeTravou[fase] = (ondeTravou[fase] || 0) + 1; }
-  if (++vistos === 1200) { if (travas > 6) anotar('quadros lentos:', estado.regiao, travas, 'em 1200, pior', Math.round(pior * 1000), 'ms', ondeTravou); vistos = travas = pior = 0; ondeTravou = {}; }
   if (dt > 0.2) return;
   soma += dt; if (++quadros < 150) return;
   const media = soma / quadros; soma = quadros = 0;
-  if (baixouDe && media > baixouDe * 0.93 && media > 0.030 && media < 0.037) { nivelN = 0; travado30 = true; renderer.setPixelRatio(NITIDEZ[0]); ajustar(); anotar('30 quadros fixos (economia de energia ou calor): nitidez mantida'); }
-  baixouDe = 0;
-  if (!travado30 && media > 0.0215 && nivelN < NITIDEZ.length - 1) { baixouDe = media; renderer.setPixelRatio(NITIDEZ[++nivelN]); ajustar(); }
-  if (!primeiro || media > 0.0215) { primeiro = 1; anotar('quadros por segundo:', estado.regiao, Math.round(1 / media), 'nitidez', NITIDEZ[nivelN].toFixed(2)); }
+  const mudou = nitidez.avaliar(media, fase === 'livre' && !emCalma);
+  if (mudou) { renderer.setPixelRatio(nitidez.valor); ajustar(); }
+  if (mudou === 'fixo30') anotar('30 quadros fixos (economia de energia ou calor): nitidez mantida');
+  if (!primeiro || mudou === 'desce' || mudou === 'sobe') { primeiro = 1; anotar(mudou === 'sobe' ? 'nitidez voltou:' : 'quadros por segundo:', estado.regiao, Math.round(1 / media), 'nitidez', nitidez.valor.toFixed(2)); }
 }
-let baixouDe = 0, travado30 = false;
+/** Onde e como o jogo estava, para a linha do minuto. */
+function contexto() { return [estado.regiao, periodo, clima, festaNaCena() || '', 'nitidez', nitidez.valor.toFixed(2), `cena ${renderer.info.render.calls}/${Math.round(renderer.info.render.triangles / 1000)}mil`].filter(Boolean).join(' '); }
+const perguntarAparelho = () => nativo()?.postMessage({ tipo: 'aparelho' });
+window.fisgueiAparelho = medidas.doAparelho;
+perguntarAparelho();
 let desenhados = 0, quadro = 0, preparando = false, aquecendo = 0, firmes = 0, quadroAntes = 0;
 let abriu = false;
 function abrir() { preparando = false; aquecendo = 0; if (!abriu) { abriu = true; anotar('tempo abrir o jogo', Math.round(performance.now()), 'ms'); } setTimeout(() => ui.pronto(), Math.max(0, 1900 - performance.now())); } // dá tempo de ler a frase
@@ -1637,26 +1642,31 @@ let ultimoDesenho = 0, ultimoToque = performance.now(); for (const e of ['pointe
 let assentando = null; const assentar = () => new Promise((ok) => { assentando = { firmes: 0, n: 0, ok }; });
 renderer.setAnimationLoop(() => {
   const agora = performance.now();
-  medir((agora - antes) / 1000);
+  const intervalo = (agora - antes) / 1000; calculoMs = 0;
+  medir(intervalo);
   // com janela aberta a pescaria espera; e, se a tela desencontrar do jogo, ela se conserta sozinha
   const esperando = ui.aberta() && fase !== 'livre' && fase !== 'resultado';
   if (!parado && !esperando && (tempo * 2 | 0) !== conferido) { conferido = tempo * 2 | 0; if (!ui.confere(fase)) { anotar('tela consertada na fase', fase); telaDaFase(); } }
   if (!parado && !esperando) { // o relógio do quadro oscila um pouco: suaviza para a câmera não tremer
-    const q = Math.min((agora - antes) / 1000, 0.05); dtS = Math.abs(q - dtS) < 0.008 ? dtS + (q - dtS) * 0.15 : q; if (lento > 0) lento -= dtS; passo(lento > 0 && fase === 'briga' ? dtS * 0.3 : dtS); if (!naCapa) ui.recados(dtS, fase, cenaNaTela);
+    const q = Math.min((agora - antes) / 1000, 0.05); dtS = Math.abs(q - dtS) < 0.008 ? dtS + (q - dtS) * 0.15 : q; if (lento > 0) lento -= dtS; const c0 = performance.now(); passo(lento > 0 && fase === 'briga' ? dtS * 0.3 : dtS); calculoMs = performance.now() - c0; if (!naCapa) ui.recados(dtS, fase, cenaNaTela);
   }
   antes = agora;
   if (!parado && !esperando) adiantarPeixes();
   if (vitrine.ativa) { pintar(null); if (!window.__semDesenho) vitrine.desenhar(renderer, dtS); return; }
   // atrás de uma janela, ou com o jogo largado há um tempo, 30 quadros bastam; com a cena parada, 4
   const calma = esperando || parado ? 240 : ui.aberta() || agora - ultimoToque > 25000 ? 30 : 0;
+  emCalma = calma > 0;
   if (calma && agora - ultimoDesenho < calma && desenhados > 60 && !aquecendo && !assentando && !preparando) { quadroAntes = agora; return; }
   if (ui.animando() && !provando && !aquecendo && !assentando && !preparando && desenhados > 60) { quadroAntes = agora; return; } // a janela está deslizando: fica o último quadro
   ultimoDesenho = agora; pintar(tomAgora);
   if (voltou) { anotar('primeiro quadro ao voltar:', Math.round(performance.now() - voltou), 'ms'); voltou = 0; }
   renderer.shadowMap.needsUpdate = ++quadro % 2 === 0;
   if (compilando) { quadroAntes = agora; return; }
+  const d0 = performance.now();
   if (!window.__semDesenho && !preparando && provando) palco.desenhar(renderer, pescador, abaProva, dtS);
   else if (!window.__semDesenho && !preparando) { NL.nlForca.value = periodo === 'noite' ? 1 : 0; renderer.render(cena, camera); NL.nlForca.value = 0; } // enquanto prepara, a tela de carregar fica com a máquina só para ela
+  // só conta quadro desenhado de verdade, sem os 30 ou 4 quadros da calma
+  if (!calma && !preparando && !provando && desenhados > 60) { medidas.quadro(intervalo, fase, calculoMs, performance.now() - d0); if (medidas.fechar(contexto)) perguntarAparelho(); }
   if (++desenhados === 3) { preparando = true; setTimeout(abrir, 12000); prepararTudo().catch((e) => anotar('preparo falhou:', String(e))).then(() => { preparando = false; aquecendo = 1; }); } // nunca fica preso no carregamento
   // só abre depois de alguns quadros seguidos sem engasgo: a subida da água não trava
   if (aquecendo) { firmes = agora - quadroAntes < 34 ? firmes + 1 : 0; if (firmes >= 8 || ++aquecendo > 70) abrir(); }
