@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MAPAS, doca, naDoca, passarelas, extensao, armazem } from './mapas.js';
+import { MAPAS, doca, naDoca, naPonte, corrimaoEm, passarelas, extensao, armazem } from './mapas.js';
 import { povoar } from './lugares.js';
 import { erguerArmazem } from './vila.js';
 import { criarRancho, noTerreiro, RANCHO } from './rancho.js';
@@ -394,15 +394,21 @@ function montar(id, festa) {
     const v = V(-u.z, 0, u.x), giro = Math.atan2(-u.z, u.x), onde = (d, s, y) => a.clone().addScaledVector(u, d).addScaledVector(v, s).setY(y);
     for (let d = 0.1, i = 0; d < L; d += 0.45, i++) add(caixa(0.42, 0.13, 1.75), madeira[i % 3], onde(d, rnd(-0.04, 0.04), 0.22), E(0, giro + rnd(-0.02, 0.02), 0));
     const alto = t.tipo === 'ponte' ? 1.35 : 1.1, topo = t.tipo === 'ponte' ? 0.92 : 0.66;
+    const ultimo = 0.15 + Math.floor((L - 0.16) / 1.6) * 1.6, vao = (d, s) => t.tipo === 'ponte' && !corrimaoEm(mapa, t, d, Math.sign(s));
+    const temPoste = (d, s) => !vao(d, s) || ((d < 0.2 || d > ultimo - 0.1) && !passarelas(mapa).some((o) => o !== t && o.tipo === 'ponte' && naPonte({ trechos: [o] }, ...[onde(d, s, 0).x, onde(d, s, 0).z], 0.15))); // nas cabeceiras o mourão fica; no cruzamento, sai
     for (let d = 0.15; d < L; d += 1.6) for (const s of [-0.86, 0.86]) {
+      if (!temPoste(d, s)) continue;
       add(cil(0.11, 0.13, alto), '#6f4c30', onde(d, s, topo - alto / 2 - 0.03));
       add(cil(0.13, 0.13, 0.08), '#e9d6ac', onde(d, s, topo));
     }
-    if (t.tipo === 'ponte') for (const s of [-0.86, 0.86]) haste(onde(0.15, s, 0.78), onde(L - 0.1, s, 0.78), 0.045, 0.045, '#e3c89a');
+    if (t.tipo === 'ponte') for (const s of [-0.86, 0.86]) { // o corrimão só onde é preciso: trechos abertos na terra e nos cruzamentos
+      let de = null;
+      for (let d = 0.15; ; d += 0.2) { const q = Math.min(d, L - 0.1), tem = !vao(q, s); if (tem && de === null) de = q; if ((!tem || q >= L - 0.1) && de !== null) { const ate = tem ? q : q - 0.2; if (ate - de > 0.3) haste(onde(de, s, 0.78), onde(ate, s, 0.78), 0.045, 0.045, '#e3c89a'); de = null; } if (q >= L - 0.1) break; }
+    }
     // lampião em cima dos mourões: alternando os lados na ponte, nos dois cantos da ponta no deck
     if (t.tipo !== 'doca') { const ds = []; for (let d = 0.15; d < L; d += 1.6) ds.push(d);
-      if (t.tipo === 'ponte') ds.filter((_, i) => i % 2 === 0).concat(ds.length % 2 ? [] : [ds.at(-1)]).forEach((d, i) => postos.push(onde(d, i % 2 ? 0.86 : -0.86, topo + 0.04)));
-      else for (const s of [-0.86, 0.86]) postos.push(onde(ds.at(-1), s, topo + 0.04)); }
+      if (t.tipo === 'ponte') ds.filter((_, i) => i % 2 === 0).concat(ds.length % 2 ? [] : [ds.at(-1)]).forEach((d, i) => { const s_ = i % 2 ? 0.86 : -0.86; if (temPoste(d, s_)) postos.push(onde(d, s_, topo + 0.04)); });
+      else for (const s of [-0.86, 0.86]) if (temPoste(ds.at(-1), s)) postos.push(onde(ds.at(-1), s, topo + 0.04)); }
   }
   { const q = em(1.6, 0, 0.5); inteiro = [q.x, 0.5, q.z, -0.32]; } // balde e caixa saem inteiros da foto
   add(cil(0.26, 0.2, 0.42, 16), '#e9663c', em(1.3, -0.5, 0.5));

@@ -198,6 +198,12 @@ export function criarVara(indice, pintura = 'original', grau = 0) {
 // ---------- retratos para as telas: o próprio modelo 3D, fotografado ----------
 const fotos = {};
 let estudio = null, soProntas_ = false;
+// um material de cada tipo fica vivo: descartando todos, o programa gráfico sai junto e é recompilado na foto seguinte (engasgo)
+const guardados = new Map();
+function soltar(m) {
+  const k = [m.type, m.vertexColors, !!m.map, !!m.alphaMap, !!m.emissiveMap, !!m.normalMap, m.side, m.transparent, m.flatShading, m.alphaTest > 0, m.blending, m.customProgramCacheKey()].join();
+  if (!guardados.has(k)) guardados.set(k, m); else if (guardados.get(k) !== m) m.dispose();
+}
 /** A foto só se já existir, sem desenhar nada: para a tela pôr na hora o que está pronto. */
 export function soProntas(fn) { soProntas_ = true; try { return fn(); } finally { soProntas_ = false; } }
 /** Monta, fotografa e desmonta. "meia" é a meia altura enquadrada, em unidades da cena. */
@@ -215,7 +221,7 @@ export function retrato(renderer, chave, montar, W, H, meia, fundo = null, mante
   const { cena, cam, r } = estudio, obj = montar(), pai = obj.parent, solto = fundo === 'nenhum'; cena.background = solto ? null : new THREE.Color(fundo || '#d3e8df');
   cam.top = meia; cam.bottom = -meia; cam.right = (meia * W) / H; cam.left = -cam.right; cam.updateProjectionMatrix();
   cena.add(obj); r.setSize(W * 3, H * 3, false); r.render(cena, cam); cena.remove(obj);
-  if (!manter) obj.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); else pai?.add(obj);
+  if (!manter) obj.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) soltar(m); }); else pai?.add(obj);
   return (fotos[chave] = r.domElement.toDataURL(solto ? 'image/png' : 'image/jpeg', 0.9));
 }
 export const fotoVara = (renderer, indice, pintura = 'original') => retrato(renderer, `vara:${indice}:${pintura}`, () => {

@@ -4,7 +4,7 @@ import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { emoldurar } from './molduras.js';
 import { criarIscas3d } from './iscas3d.js';
 import { NL } from './luzes.js';
-import { MAPAS, doca, naDoca, sobreTabua, naPonte, mergulho, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
+import { MAPAS, doca, naDoca, sobreTabua, naPonte, mergulho, cruzaPonte, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
 import { fotoVara, retrato } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
@@ -213,10 +213,10 @@ const SOBRE_TERRA = 7;
 function pontoDeLance(h, de = pe) {
   const dx = h.x - de.x, dz = h.z - de.z, real = Math.hypot(dx, dz), d = Math.max(2.2, real); // colado no pé: cai um pouco à frente
   const ate = Math.min(d, ALCANCE), ux = dx / (real || 1), uz = dz / (real || 1), Q_ = 0.2;
-  let bom = 0, terra = 0, foraDaPonte = false; // a linha não passa por cima de ponte: cai antes dela
+  let bom = 0, terra = 0;
   for (let r = Math.min(ate, 0.6); ; r = Math.min(ate, r + Q_)) {
     const x = de.x + ux * r, z = de.z + uz * r, agua = mapa.d(x, z), doca_ = naDoca(mapa, x, z);
-    if (!naPonte(mapa, x, z)) foraDaPonte = true; else if (foraDaPonte) break;
+    if (cruzaPonte(mapa, de, x, z)) break; // a linha não passa por cima de ponte: cai antes dela
     if (agua > 0.35 && !doca_ && !barra(x, z)) bom = r; else if (agua < 0.1 && !doca_ && r > 1.5) terra += Q_;
     if (terra > SOBRE_TERRA || r >= ate) break;
   }
@@ -1555,11 +1555,12 @@ function simularLinha(fim, folga, dt) {
   }
   // o que se desenha é uma cópia alisada: o cálculo dos pontos não herda os empurrões do terreno
   for (let i = 0; i < PONTOS; i++) traco[i].copy(fio[i].p); alisar(traco, fase === 'arremesso' || fase === 'livre' ? 22 : 6, 0.6); // no ar ela chicoteia: precisa de mais
-  const desce = firme > 0.5 ? mergulho(mapa, pe, ate) : null;
+  const naAguaAinda = (fase === 'briga' || fase === 'espera') && ate.y < NIVEL_AGUA + 0.1 && mapa.d(ate.x, ate.z) > 0.2; // com o peixe já no ar, nada de mergulhar
+  const desce = firme > 0.5 && naAguaAinda ? mergulho(mapa, pe, ate) : null;
   if (desce) dobrar(traco, [ini, desce.corrimao && meio.set(desce.corrimao[0], 1.08, desce.corrimao[1]).clone(), new THREE.Vector3(desce.agua[0], NIVEL_AGUA, desce.agua[1]), ate].filter(Boolean));
   // por cima de barranco, deck e objetos; na ponte com o peixe embaixo, ela segue por baixo
   const sobra_ = (p) => { const h = Math.max(alturaDe(mapa, p.x, p.z, NIVEL_AGUA), mundo.obstaculo(p.x, p.z)); return h > 0.12 ? h + 0.05 - p.y : -1; }, precisa = (i) => sobra_(traco[i]); // // a água não empurra a linha: era o degrau perto da ponta
-  if (desce) arco = 0;
+  if (desce || fase === 'puxando' || fase === 'resultado') arco = 0; // tirando o peixe, a linha vai direto da vara a ele
   else if (firme > 0.5) { // um arco só, do tamanho do que for preciso: nunca um calombo que vira segunda curva
     let h = 0; for (let i = 1.5; i <= PONTOS - 2.5; i += 0.25) { const a = Math.floor(i), f = i - a; meio.lerpVectors(traco[a], traco[a + 1], f); h = Math.max(h, sobra_(meio) / Math.max(0.4, Math.sin((i / (PONTOS - 1)) * Math.PI))); }
     arco += (Math.min(h, 1.5) - arco) * (1 - Math.exp(-dt * 8));

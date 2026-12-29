@@ -2,7 +2,15 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.28.7
+## Primeiro: 0.28.8
+- [ ] Sentado ao lado da ponte, mirar o outro lado: a linha não atravessa (a isca cai antes, ou ele anda até onde dá).
+- [ ] Captura perto da ponte: linha direta da vara ao peixe.
+- [ ] Pantanal: passar pelo cruzamento das pontes e pelas quinas em terra, inclusive a ilhota.
+- [ ] Tela de captura com dois ou três selos: nenhum em cima do tipo do peixe.
+- [ ] Abrir o jogo e ficar uns 2 minutos: ainda trava no começo?
+- [ ] Viveiro e Álbum: ainda piscam ao abrir?
+
+## 0.28.7
 - [ ] Recolher (artificial e boia) e dar toquinho atrás de barco, pedra, vitória-régia e bicho: a isca dá a volta.
 - [ ] Peixe fisgado perto desses objetos: passa pelo lado.
 - [ ] Peixe correndo para baixo da ponte: a linha vai por baixo, sem salto de animação. Também pescando de cima dela.

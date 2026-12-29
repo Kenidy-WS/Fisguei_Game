@@ -132,24 +132,40 @@ export function pontoNaAgua(m, minimo = 0.6, perto = null) {
   return new THREE.Vector3(-1, 0, -3);
 }
 
-const nasPontes = (m) => passarelas(m).filter((t) => t.tipo === 'ponte').map((t) => { const dx = t.bx - t.ax, dz = t.bz - t.az, L = Math.hypot(dx, dz); return { t, L, ux: dx / L, uz: dz / L }; });
+const nasPontes = (m) => (m.cachePontes ||= passarelas(m).filter((t) => t.tipo === 'ponte').map((t) => { const dx = t.bx - t.ax, dz = t.bz - t.az, L = Math.hypot(dx, dz); return { t, L, ux: dx / L, uz: dz / L }; }));
 /** Coordenadas de um ponto em relação à ponte: ao longo (k) e para o lado (s, com sinal). */
 const naRegua = ({ t, ux, uz }, x, z) => [(x - t.ax) * ux + (z - t.az) * uz, (z - t.az) * ux - (x - t.ax) * uz];
 export const naPonte = (m, x, z, folga = 0.25) => nasPontes(m).some((p) => { const [k, s] = naRegua(p, x, z); return k > -0.3 && k < p.L + 0.3 && Math.abs(s) < 0.85 + folga; });
-/** A faixa do corrimão: não se atravessa; na ponte só se entra pelas pontas. */
-export const noCorrimao = (m, x, z) => {
-  const l = nasPontes(m).map((p) => [p, ...naRegua(p, x, z)]).filter(([p, k]) => k > 0.15 && k < p.L - 0.1);
-  return !l.some(([, , s]) => Math.abs(s) <= 0.55) && l.some(([, , s]) => Math.abs(s) < 1.1); // onde duas pontes se cruzam, a tábua de uma vale
-};
+const noTabuado = (q, x, z, meia = 0.85) => { const [k, s] = naRegua(q, x, z); return k > -0.3 && k < q.L + 0.3 && Math.abs(s) < meia; };
+/** Há corrimão neste ponto (k ao longo, lado -1 ou 1)? Não onde a ponte encosta em terra, nem onde cruza outra: ali é passagem. */
+function temCorrimao(m, q, k, lado) {
+  const em = (s) => [q.t.ax + q.ux * k - q.uz * s * lado, q.t.az + q.uz * k + q.ux * s * lado];
+  if (m.d(...em(1.25)) < -0.4) return false;
+  return !nasPontes(m).some((o) => o.t !== q.t && (noTabuado(o, ...em(0.86)) || noTabuado(o, ...em(1.25))));
+}
+export const corrimaoEm = (m, t, k, lado) => temCorrimao(m, nasPontes(m).find((q) => q.t === t), k, lado);
+const naFaixa = (m, x, z) => nasPontes(m).map((q) => [q, ...naRegua(q, x, z)]).filter(([q, k, s]) => k > 0.15 && k < q.L - 0.1 && Math.abs(s) > 0.55 && Math.abs(s) < 1.1);
+/** A faixa do corrimão: não se atravessa. */
+export const noCorrimao = (m, x, z) => !nasPontes(m).some((q) => noTabuado(q, x, z, 0.55)) && naFaixa(m, x, z).some(([q, k, s]) => temCorrimao(m, q, k, Math.sign(s)));
+/** Vão sem corrimão: dá para passar da tábua para a terra ou para a outra ponte. */
+export const abertura = (m, x, z) => !noCorrimao(m, x, z) && naFaixa(m, x, z).some(([, , s]) => Math.abs(s) < 0.85 || m.d(x, z) < -0.1);
+/** A isca não passa para o outro lado de uma ponte, a não ser lançada de cima dela. */
+export const cruzaPonte = (m, de, x, z) => nasPontes(m).some((q) => {
+  const [k0, s0] = naRegua(q, de.x, de.z), [k1, s1] = naRegua(q, x, z);
+  if (noTabuado(q, de.x, de.z, 0.7) || s0 * s1 >= 0) return false;
+  const k = k0 + (k1 - k0) * (s0 / (s0 - s1));
+  return k > -0.3 && k < q.L + 0.3;
+});
 /** A linha que iria atravessar uma ponte mergulha do lado de quem pesca e segue por baixo. Devolve os pontos do desvio, ou null. */
 export function mergulho(m, de, ate) {
   for (const q of nasPontes(m)) {
-    const [k0, s0] = naRegua(q, de.x, de.z), [k1, s1] = naRegua(q, ate.x, ate.z), emCima = k0 > -0.3 && k0 < q.L + 0.3 && Math.abs(s0) < 1.1;
+    const [k0, s0] = naRegua(q, de.x, de.z), [k1, s1] = naRegua(q, ate.x, ate.z), emCima = k0 > -0.3 && k0 < q.L + 0.3 && Math.abs(s0) < 0.85;
     const lado = Math.sign(s0) || Math.sign(s1) || 1;
     if (emCima ? Math.abs(s1) >= 1.15 : s1 * lado >= 1.15) continue; // o peixe está à vista, do lado de cá (ou, de cima dela, do outro)
     const t = emCima ? 0 : (s0 - 1.15 * lado) / (s0 - s1), k = emCima ? k1 : k0 + (k1 - k0) * t;
     if (k < 0 || k > q.L || (!emCima && (t < 0 || t > 1))) continue;
     const em = (s) => [q.t.ax + q.ux * k - q.uz * s, q.t.az + q.uz * k + q.ux * s];
+    if (m.d(...em(1.15 * lado)) < 0.2) continue; // a linha só mergulha onde há água
     return { agua: em(1.15 * lado), corrimao: emCima ? em(0.88 * lado) : null };
   }
   return null;

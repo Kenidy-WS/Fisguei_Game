@@ -254,6 +254,6 @@ const FLAT = new THREE.MeshBasicMaterial({ color: '#a3997c', side: THREE.DoubleS
 export const fotoPeixe = (renderer, p, { silhueta = false, dourado = false, solto = false } = {}) => retrato(renderer, `peixe:${p.id}:${silhueta ? 's' : dourado ? 'd' : ''}${solto ? ':solto' : ''}`, () => {
   const q = criarPeixe3D(p, { dourado, proprio: true }), F = formaDe(p); q.rabo(0.9, 0.5);
   q.grupo.scale.setScalar(p.arte.h > 0.62 ? 0.82 : 0.93); q.grupo.position.x = F.cauda ? -0.09 : 0; q.grupo.rotation.set(0.16, -0.32 + Math.PI, 0); q.grupo.rotation.order = 'YXZ';
-  if (silhueta) q.grupo.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.material = FLAT; } });
+  if (silhueta) q.grupo.traverse((o) => { if (o.isMesh) { if (o.material !== FLAT) o.material.dispose(); o.material = FLAT; } });
   return q.grupo;
 }, 200, 112, 0.47, solto ? 'nenhum' : silhueta ? '#dfcfa8' : null);

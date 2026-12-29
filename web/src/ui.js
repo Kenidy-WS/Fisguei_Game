@@ -23,7 +23,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.28.7';
+export const VERSAO = '0.28.8';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -341,18 +341,20 @@ export function criarUI(estado, acoes) {
       const i = el('img', cls); i.alt = ''; const pronta = soProntas(fn);
       if (pronta) { i.decoding = 'sync'; i.src = pronta; } else { fila.push([i, fn]); if (fila.length === 1) requestAnimationFrame(revelar); } return i;
     } };
-  const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.classList.add('chegou'); i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
+  const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.decoding = 'sync'; i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
   // ----- fotos feitas antes: com o jogo parado, uma de cada vez, para as telas abrirem prontas -----
-  let tocouEm = performance.now(), feitas = '', porFazer = [];
+  let tocouEm = performance.now(), feitas = '', porFazer = [], comecouEm = 0;
   addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true);
   setInterval(() => {
     if (!janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
-    const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}:${telas.maiorPeixe()?.p.id}`;
+    comecouEm ||= performance.now(); if (performance.now() - comecouEm < 12000) return; // os primeiros segundos do jogo ficam livres
+    const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}:${telas.maiorPeixe()?.p.id}:${estado.viveiro.peixes}`;
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
     while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } break; }
-  }, 450);
+  }, 900);
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas)); telas.regioes = abrirRegioes;
   telas.fotosDasTelas = () => [...[telas.maiorPeixe()].filter(Boolean).map((m) => () => acoes.fotoPeixe(m.p, { dourado: m.dourado, solto: true })), () => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
+    ...estado.viveiro.peixes.map((id) => () => acoes.fotoPeixe(PEIXES.find((p) => p.id === id), { dourado: estado.album[id]?.dourado, solto: true })),
     ...PEIXES.filter((p) => p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)).map((p) => () => acoes.fotoPeixe(p, { silhueta: !estado.album[p.id], dourado: estado.album[p.id]?.dourado })),
     ...VARAS.map((v, i) => () => acoes.fotoVara(i, v.colecao ? 'original' : estado.roupa.vara)), ...telas.fotosDaLoja()]; telas.convite = convite;
 

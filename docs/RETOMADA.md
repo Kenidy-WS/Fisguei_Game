@@ -1,9 +1,9 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.7 (build 57).
+Atualizado em 29/12/2026. Última versão enviada: 0.28.8.
 
 ## Onde paramos
-**0.28.7 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Nada se atravessa (isca, linha, peixe, corrimão, foto), stick mais contida e previsão do tempo corrigida. Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho; tela da captura (`IDEIAS.md`).
+**0.28.8 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Correções de ponte, selos, travada no começo e piscada no viveiro e álbum (causa da travada: miniaturas recompilando programas gráficos; não medido no aparelho). Em aberto: lentidão geral no aparelho; tela da captura (`IDEIAS.md`).
 
 **Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
