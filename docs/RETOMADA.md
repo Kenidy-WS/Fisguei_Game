@@ -8,9 +8,10 @@ Atualizado em 29/12/2026. Última versão enviada: 0.28.8 (build 58).
 **Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. **Ele valida no iPhone** (`TESTES.md`), à noite: rancho, ilhas, pescador e fluidez.
-2. Mandar a versão ao beta externo (App Store Connect; ele faz).
-3. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
+1. **Ele valida a 0.28.8 no iPhone** (bloco "Primeiro" de `TESTES.md`): travada ao entrar, piscada no viveiro e álbum, ponte, Pantanal e selos. Se travar, pedir o registro logo em seguida.
+2. Se a fluidez continuar ruim: medir pelo registro (`quadros lentos`, `quadros por segundo`) antes de mexer.
+3. Mandar a versão ao beta externo (App Store Connect; ele faz).
+4. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
 
 **Decisões em vigor:** barco adiado (26/12). A conta dele é de teste desde 25/12 (nível 12, tudo liberado): não serve para medir progressão; a tralha ficou no básico de propósito.
 
@@ -52,6 +53,8 @@ Recados: `NUVEM.md` §9.
 - **Luz da noite:** não se cria luz do Three.js; é um mapa de luz pintado por região (`luzes.js`). Quem muda `onBeforeCompile` não pode injetar duas vezes (o pescador sumiu assim).
 - **Obstáculos:** `obstaculos.js` lê as peças com `vertexColors`; o que se mexe fica marcado onde nasceu.
 - **Nada montado durante a pesca:** objeto, material ou textura novos entram em `prepararTudo()`. Era a causa das quedas de fluidez.
+- **Miniaturas (`retrato`, `varas3d.js`):** não descartar o último material de cada tipo, senão o programa gráfico é recompilado a cada foto (travava o começo do jogo até a 0.28.7). Foto nova que as telas usam entra em `fotosDasTelas` (`ui.js`).
+- **Pontes (`mapas.js`):** `cruzaPonte` barra o arremesso, `mergulho` passa a linha por baixo (só com isca ou peixe na água) e `temCorrimao` decide onde há vão. O desenho do corrimão (`mundo.js`) e o caminho usam a mesma regra.
 - **O que tapa a câmera some inteiro** (`solto` em `mundo.js`). Cortar pela metade fez o tuiuiú perder o corpo.
 - **Letreiros e objetos grandes** podem tapar o peixe na captura: conferir com foto.
 - **Hora e dia só por `relogio.js`**, nunca `Date.now()` para prêmio.

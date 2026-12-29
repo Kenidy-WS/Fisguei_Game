@@ -504,3 +504,5 @@ Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estoura
 | 28/12 | Matrinxã no jogo, se não houvesse | já existia (Amazônia) e salta bastante |
 
 **28/12, 0.28.7:** isca e peixe contornando objetos e animais; corrimão das pontes; linha por baixo da ponte; foto sem objetos atravessando; stick menos exagerada.
+
+**29/12, 0.28.8 (teste dele):** arremesso e linha ao lado da ponte; aberturas no Pantanal; selos sobre o tipo do peixe; travada ao entrar; piscada no viveiro e no álbum. Validar (`TESTES.md`).
