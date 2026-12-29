@@ -1,11 +1,11 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.4 (build 54).
+Atualizado em 28/12/2026. Última versão enviada: 0.28.5.
 
 ## Onde paramos
-**0.28.4: revisão da 0.28.3** (iluminação da noite refeita, linha e isca contornando objetos, corrida e saltos, abas, ponta das passarelas). Também voltaram as lâmpadas das festas (a linha que as criava estava dentro de um comentário). Falta ele validar no iPhone (`TESTES.md`). Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho.
+**0.28.5 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Junta a revisão da 0.28.3 (noite refeita, linha e isca contornando objetos, corrida, abas, ponta das passarelas, lâmpadas das festas) e saltos por espécie. Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho (o registro enviado foi gravado com a bateria quase no fim).
 
-**0.28.2 no TestFlight** (build 52, 28/12), beta externo no ar. Entrou desde a 0.27.0: `nuvem` e `visual` juntados (pescador novo, fim dos mapas, quarto de Meus itens), telas de nome, atualização e manutenção, três iscas artificiais, barba, provador, carregamento e entrada com o pescador novo e peixe correndo mais na briga. Versões: `historico/VERSOES.md`.
+**Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
 1. **Ele valida no iPhone** (`TESTES.md`), à noite: rancho, ilhas, pescador e fluidez.
@@ -24,7 +24,7 @@ Atualizado em 28/12/2026. Última versão enviada: 0.28.4 (build 54).
 Recados: `NUVEM.md` §9.
 
 ## Voltar atrás
-`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.28.1 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
+`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.28.4 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

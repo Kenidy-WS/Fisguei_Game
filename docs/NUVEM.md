@@ -249,6 +249,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 | Data | De | Para | Recado |
 |---|---|---|---|
 | 28/12 | Jogo | Visual | Tudo juntado até a 0.28.2: trazer o `main` antes de mexer. |
+| 28/12 | Jogo | Visual | 0.28.5: a noite usa mapa de luz (`luzes.js`); trazer o `main` antes de mexer em materiais ou iluminação. |
 | 28/12 | Jogo | Visual | Toda foto de tela passa por `retrato()` de `varas3d.js`, que tem `soProntas(fn)` (as telas abrem prontas). Fotos de roupa usam `pescador.relaxar()`: não voltar à pose de segurar a vara. |
 | 28/12 | Jogo | Visual | `palco.js`: personagem em 84% e quadros `meio`/`rosto`; barba é categoria própria (`roupa.barba`). |
 | 28/12 | Jogo | Visual | Telas de início: a marca é `img/marca.webp` (`ferramentas/visual/marca.py`) e as artes saem de `ferramentas/visual/entrada.py`. |

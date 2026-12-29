@@ -2,20 +2,19 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.28.4
+## Primeiro: 0.28.5
 - [ ] Noite: rancho sem estourar; quintal, varanda, ilhas e pontes visíveis; pescador bem visível.
 - [ ] Fluidez à noite, com Pouca Energia desligado; primeiro carregamento depois de atualizar.
 - [ ] Sair e voltar ao jogo: ver se ainda engasga.
 - [ ] Recolher perto de barco, tronco e ponte: a isca desvia ou a linha é recolhida.
 - [ ] Linha na briga: reta quando esticada, barriga suave quando frouxa.
-- [ ] Corrida e saltos do peixe: ficaram no ponto?
+- [ ] Corrida do peixe no ponto? Saltos: dourado e tucunaré saltam bastante, peixe de fundo quase não salta.
 - [ ] Ponta das passarelas: ele para na borda, sem flutuar.
 - [ ] Toque no pescador recolhe a linha (há um aviso na primeira vez).
 - [ ] Cadeirinha: trocar de mapa com ela armada (correção só no código).
 - [ ] Ano Novo com "Tema das festas" ligado: agora aparecem varais de lâmpadas e o ano aceso (estavam sumidos por erro antigo); luzes paradas e fogos espaçados.
 
 ## 0.28.1 e 0.28.2
-- [ ] Peixe correndo mais na briga: ver um pequeno e um grande e dizer se ficou pouco, bom ou exagerado.
 - [ ] Carregamento e entrada com o pescador novo; marca sem piscar.
 - [ ] Boia e iscas menores, na vara e na água (artificiais reduzidas de novo na 0.28.2).
 - [ ] Meus itens: boneco sem encostar na borda, roupas em 4 colunas.

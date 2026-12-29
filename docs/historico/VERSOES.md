@@ -1,5 +1,11 @@
 # Versões anteriores (só consulta)
 
+**0.28.5 (28/12):** saltos por espécie.
+
+**0.28.4 (28/12):** revisão da 0.28.3: noite refeita, linha e isca contornam objetos, corrida e saltos, abas, lâmpadas das festas.
+
+**0.28.3 (28/12):** primeira tentativa dos ajustes pedidos após a 0.28.2; refeita na 0.28.4.
+
 **0.28.2 (28/12):** carregamento e entrada com o pescador novo; artificiais menores; peixe corre mais na briga.
 
 **0.28.1 (28/12):** boneco e cartões menores em Meus itens; boia e iscas menores; maior peixe do Perfil e marca sem piscar.

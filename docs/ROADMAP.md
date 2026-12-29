@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.2. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 28/12/2026. Última versão enviada: 0.28.5. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -31,6 +31,7 @@ Atualizado em 28/12/2026. Última versão enviada: 0.28.2. Plano aprovado pelo K
 | Beta externo | Link público no ar em 28/12 | começou com a 0.27.0 |
 | Conta, visual e telas | Nomes únicos, avisos, pescador novo, três artificiais, barba, telas suaves | 0.28.0 |
 | Correções do beta | Tamanhos, piscadas, telas de início e corrida do peixe | 0.28.1 e 0.28.2 |
+| Noite, linha e briga | Iluminação da noite, linha e isca contornam objetos, saltos por espécie, abas e festas | 0.28.3 a 0.28.5 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |

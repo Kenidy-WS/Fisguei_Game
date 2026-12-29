@@ -142,6 +142,10 @@ let tf = 0, vez = null, peixe = null, peso = 0, zona = 'raso';
 let alarme = 0, pulso = 0, tensao = 0, progresso = 0, segurando = false, estalo = 0, iscaUsada = 'minhoca', modeloUsado = 'popper', salto = 0, saltoEm = 0;
 const INICIO = BRIGA.inicio;
 let ultimoSalto = -99;
+// quem salta: os de fama saltam muito (chance no fim de cada corrida, segundos entre saltos, altura); os outros, de vez em quando ou quase nunca
+const SALTADORES = new Set('dourado tucunare tucunareazul borboleta blackbass matrinxa piraputanga piracanjuba aruana bicuda cachorra cachorralarga apapa tainha anchova cavala douradomar camurupim marlim pirarucu'.split(' '));
+const MUITO = { chance: 0.55, pausa: 3, altura: 0.85 }, AS_VEZES = { chance: 0.22, pausa: 5, altura: 0.7 }, RARO = { chance: 0.07, pausa: 9, altura: 0.6 };
+const saltoDe = (p) => (SALTADORES.has(p.id) ? MUITO : p.estilo === 'saltador' || jeitoDe(p).lances?.salta ? AS_VEZES : RARO);
 const SALTO = 1, RETIRADA = 1.7, POSE = 5.2; // segundos: salto do peixe, arco para fora da água, cena toda
 let br = null, sobraAviso = 0, cheio = 0, progressoVisto = 0, lento = 0, metros = 0; // br: a briga em andamento (briga.js)
 const origem = new THREE.Vector3(), alvo = new THREE.Vector3(), pos = new THREE.Vector3();
@@ -1268,7 +1272,7 @@ function passo(dt) {
     ({ tensao, progresso, puxada } = br);
     if (tem('primeira') || tem('corre') || tem('ultima')) {
       vibrar(tem('corre') ? 'corrida' : 'forte'); som.puxao(); tremor = (tem('corre') ? 0.09 : 0.2) + peixe.forca * 0.12; fx.respingo(pos, tem('corre') ? 5 : 14, 0.8); fx.onda(pos, 1.3);
-      if (!['fundeira', 'bruta'].includes(br.jeito.id) && (tem('ultima') || (tempo - ultimoSalto > 7 && Math.random() < 0.1 + peixe.forca * 0.15))) saltoEm = 0.22; // de vez em quando a corrida acaba no ar
+      if (!['fundeira', 'bruta'].includes(br.jeito.id) && (tem('ultima') || (tempo - ultimoSalto > saltoDe(peixe).pausa && Math.random() < saltoDe(peixe).chance))) saltoEm = 0.22; // de vez em quando a corrida acaba no ar
       if (tem('ultima')) { lento = 0.5; ui.lance('Última arrancada!'); }
     }
     if (tem('parou') && !lance) vibrar('leve'); // pode voltar a puxar
@@ -1312,7 +1316,7 @@ function passo(dt) {
     if (salto > 0) { // o peixe pula fora d'água
       salto -= dt;
       const k = 1 - Math.max(0, salto) / SALTO;
-      pos.y += Math.sin(k * Math.PI) * (0.65 + 0.35 * peixe.forca); // o pulo cresce com o peixe, sem passar de 1
+      pos.y += Math.sin(k * Math.PI) * (saltoDe(peixe).altura + 0.35 * peixe.forca); // os saltadores sobem mais; no máximo 1,2
       { const y_ = lado > 0 ? 0.25 : Math.PI - 0.25, e_ = Math.cos(k * Math.PI) * 0.9; eixoP.set(Math.cos(y_) * Math.cos(e_), Math.sin(e_), -Math.sin(y_) * Math.cos(e_)); porPeixe(pos, eixoP, flancoP.crossVectors(eixoP, CIMA), dt, { nado: tempo * 20, aumento: 1.45, pressa: 14 }); }
       if (salto <= 0) { fx.respingo(pos, 12, 0.9); fx.onda(pos, 1.5); som.salto(); }
     } else if (naFlor = progresso > (naFlor ? 0.36 : 0.46)) { // cansado, aparece na flor d'água

@@ -38,6 +38,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Zona amarela do arco:** puxa 1,55 vez mais. Recompensa quem trabalha perto do limite.
 - **Metros da linha:** a distância que se vê na tela, uma unidade por metro (`metrosAte`).
 - Segurar puxa, soltar alivia. Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
+- **Saltos por espécie (0.28.5):** os de fama (dourado, tucunarés, matrinxã, camurupim, marlim e outros, lista em `main.js`) saltam muito e alto; os demais, de vez em quando; fundo e bruto não saltam no fim da corrida.
 - **Peixe comum só corre.** Os outros têm no máximo dois truques: salta, trava no fundo ou enrosca. Nunca o mesmo duas vezes seguidas. Acertar cansa o peixe; errar aperta a linha, mas o truque sozinho nunca arrebenta.
 - Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
 - **Distância:** peixe grande corre mais longe que o miúdo; a briga nunca sai da água do mapa.
