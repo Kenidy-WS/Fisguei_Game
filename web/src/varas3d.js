@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { anotar } from './registro.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -210,6 +211,7 @@ export function soProntas(fn) { soProntas_ = true; try { return fn(); } finally 
 export function retrato(renderer, chave, montar, W, H, meia, fundo = null, manter = false) {
   if (fotos[chave]) return fotos[chave];
   if (soProntas_) return null;
+  const t0 = performance.now();
   if (!estudio) {
     const cena = new THREE.Scene(); cena.background = new THREE.Color('#d3e8df');
     const luz = new THREE.DirectionalLight('#fff4de', 2.6); luz.position.set(-2, 4, 5); cena.add(luz, new THREE.HemisphereLight('#ffffff', '#b9c4a0', 2.1));
@@ -222,7 +224,9 @@ export function retrato(renderer, chave, montar, W, H, meia, fundo = null, mante
   cam.top = meia; cam.bottom = -meia; cam.right = (meia * W) / H; cam.left = -cam.right; cam.updateProjectionMatrix();
   cena.add(obj); r.setSize(W * 3, H * 3, false); r.render(cena, cam); cena.remove(obj);
   if (!manter) obj.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) soltar(m); }); else pai?.add(obj);
-  return (fotos[chave] = r.domElement.toDataURL(solto ? 'image/png' : 'image/jpeg', 0.9));
+  fotos[chave] = r.domElement.toDataURL(solto ? 'image/png' : 'image/jpeg', 0.9);
+  const ms = Math.round(performance.now() - t0); if (ms >= 80) anotar('tempo foto', ms, 'ms', chave.slice(0, 40));
+  return fotos[chave];
 }
 export const fotoVara = (renderer, indice, pintura = 'original') => retrato(renderer, `vara:${indice}:${pintura}`, () => {
   const v = criarVara(indice, pintura);

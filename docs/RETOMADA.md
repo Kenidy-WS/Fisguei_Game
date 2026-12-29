@@ -1,24 +1,25 @@
 # Retomada
 
-Atualizado em 29/12/2026. Última versão enviada: 0.28.8 (build 58).
+Atualizado em 29/12/2026. Última versão enviada: 0.29.0.
 
 ## Onde paramos
-**0.28.8 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Correções de ponte, selos, travada no começo e piscada no viveiro e álbum (causa da travada: miniaturas recompilando programas gráficos; não medido no aparelho). Em aberto: lentidão geral no aparelho; tela da captura (`IDEIAS.md`).
+**0.29.0 no TestFlight** (ondas 1 e 2 do desempenho): o cálculo de caminho guarda o que já conferiu (toque para andar de 120–190 ms para 4–20 ms no navegador; montagem cerca de 40% menor) e o registro do jogo anota tempos, travadas e memória. Não medido no iPhone. A 0.28.8 ele testou por cima e disse que aparentemente melhorou; falta confirmar item a item (`TESTES.md`).
 
 **Beta externo:** está na 0.28.2 (build 52). Versões: `historico/VERSOES.md`.
 
 ## Próximo passo
-1. **Ele valida a 0.28.8 no iPhone** (bloco "Primeiro" de `TESTES.md`): travada ao entrar, piscada no viveiro e álbum, ponte, Pantanal e selos. Se travar, pedir o registro logo em seguida.
-2. Se a fluidez continuar ruim: medir pelo registro (`quadros lentos`, `quadros por segundo`) antes de mexer.
-3. Mandar a versão ao beta externo (App Store Connect; ele faz).
-4. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
+1. **Ele joga 15 minutos na 0.29.0 e manda o registro** (Ajustes > Ajuda > Relatar um problema), logo depois de jogar.
+2. Com o registro, decidir as próximas ondas. Plano: 3) preparo dos peixes (um por vez, cancelável, `compileAsync`, sem disputar com a partida); 4) decisão dos 30 quadros em `medir()`; 5) só o que o registro mostrar (montagem, mapa, miniaturas, viveiro).
+3. Análise da auditoria externa e a lista numerada de testes (1 a 85): https://claude.ai/artifact/DbfxDEPxNiM9hMA3Cp6HYv
+4. Mandar a versão ao beta externo quando ele validar (App Store Connect; ele faz).
+5. Antes da loja: endereço real no botão "Atualizar" (`FisgueiApp.swift`, caso `atualizar`) e a lista de `PUBLICACAO.md`.
 
 **Decisões em vigor:** barco adiado (26/12). A conta dele é de teste desde 25/12 (nível 12, tudo liberado): não serve para medir progressão; a tralha ficou no básico de propósito.
 
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | aguardando o teste dele |
+| Jogo | `main` | aguardando o registro da 0.29.0 |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 

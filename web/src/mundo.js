@@ -7,6 +7,7 @@ import { erguerArmazem } from './vila.js';
 import { criarRancho, noTerreiro, RANCHO } from './rancho.js';
 import { criarPlacaRancho } from './placa-rancho.js';
 import { decorar } from './festas.js';
+import { cronometrar } from './registro.js';
 import { criarCaminho } from './caminho.js';
 import { NL, assarLuz, criarLampioes } from './luzes.js';
 import { mapearObstaculos, pegadas } from './obstaculos.js';
@@ -997,7 +998,7 @@ export function criarMundo(cena) {
     regiao(id, festa) {
       if (feito === `${id} ${festa || ''}`) return; feito = `${id} ${festa || ''}`;
       if (atual) { cena.remove(atual.grupo); atual.descartar(); }
-      atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo); assarLuz(id === 'litoral' ? atual.luzes.map((l) => ({ ...l, f: (l.f ?? 0.8) * 0.7 })) : atual.luzes, extensao(MAPAS[id])); // areia e tábuas claras: menos luz
+      cronometrar('montar', () => { atual = montar(id, festa); qual = id; horizonte.pintar(id, periodo); assarLuz(id === 'litoral' ? atual.luzes.map((l) => ({ ...l, f: (l.f ?? 0.8) * 0.7 })) : atual.luzes, extensao(MAPAS[id])); }, 0, id, festa || ''); // areia e tábuas claras: menos luz
       atual.tom(tom, periodo, clima, cores); atual.polarizado(pol); atual.lampiaoAceso(periodo === 'noite' ? reflexo : 0);
       cena.add(atual.grupo);
     },

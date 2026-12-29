@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.29.0 (29/12):** caminho guarda os passos já conferidos (toque para andar e montagem do cenário mais rápidos; rotas iguais às anteriores); registro do jogo com tempos, travadas e memória.
+
 **0.28.8 (29/12):** corrigidos: arremesso de ao lado da ponte para o outro lado; linha em V na captura; corrimão fechando o cruzamento e a ilhota do Pantanal; selos sobre o tipo do peixe; travadas no começo (os programas gráficos das miniaturas eram recompilados a cada foto); piscada no viveiro e no álbum.
 
 **0.28.7 (28/12):** isca (todas), toquinho e peixe dão a volta em barcos, pedras, vitórias-régias e bichos; corrimão barra o personagem; linha passa por baixo da ponte; arremesso cai antes da ponte; foto sem nada atravessando; stick mais contida; previsão do tempo certa depois da meia-noite.

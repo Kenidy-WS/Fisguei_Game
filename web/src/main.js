@@ -33,7 +33,7 @@ import { ACHADOS, PREMIO_ACHADOS, sortearAchado, criarAchado, fotoAchado } from 
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { anotar } from './registro.js';
+import { anotar, cronometrar } from './registro.js';
 import { ROUPA_PADRAO } from './roupas.js';
 import { VARAS, ISCAS, RISCO, DUREZA, xpNecessario, maestriaDe, PREMIO_MAESTRIA, peixeDoDia, hoje, valorDe, porteDe, iscaDe, climaDe, luaCheia, eventoDeHoje, efeito, modeloDe, MODELOS, estoque } from './regras.js';
 
@@ -76,6 +76,7 @@ const luzDe = new THREE.Vector3(-9, 18, 7);
 function festaNaCena() { return estado.temaFesta !== false && evento.festa ? evento.id : false; }
 let mapa = MAPAS[estado.regiao];
 const mundo = criarMundo(cena);
+anotar('--- jogo aberto ---', `${innerWidth}x${innerHeight}`, window.fisgueiRecarregado ? 'recarregado pelo iPhone (memória)' : '');
 mundo.regiao(estado.regiao, festaNaCena()); queueMicrotask(() => noAr.vestir(festaNaCena()));
 guardarSombras(renderer, sol, cena, () => mundo.fazSombra, () => mundo.soltos);
 const pescador = criarPescador(cena);
@@ -180,7 +181,7 @@ const ui = criarUI(estado, {
   segurar: (v) => { segurando = v; },
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z), irAoArmazem: () => irALoja(),
-  viveiro: (lista) => vitrine.viveiro(lista),
+  viveiro: (lista) => cronometrar('viveiro', () => vitrine.viveiro(lista), 0, lista.length, 'peixes'),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); await Promise.race([assentar(), new Promise((ok) => setTimeout(ok, 2500))]); }),
   tema: () => { salvar(estado); vestirRegiao(); noAr.vestir(festaNaCena()); },
@@ -273,7 +274,7 @@ function andarEmCima(e) {
 const naVaranda = () => emCima && chaoY > 2.4 && !!mundo.rancho?.naFrente(pe.x, pe.z); // lá em cima e fora do quarto
 function irPara(x, z, acao = null) {
   if (emCima) { levantar(); if (!naEscada()) descerEscada(() => irPara(x, z, acao)); return true; }
-  const r = caminho.rota(pe, { x, z });
+  const r = cronometrar('andar', () => caminho.rota(pe, { x, z }), 40);
   if (!r || !r.length) return false;
   rota = r; aoChegar = acao; voltando = true;
   if (estado.licao === 1) { aoChegar = () => { acao?.(); if (fase === 'livre') aprendeuAndar(); }; farol.visible = false; }
@@ -438,7 +439,6 @@ function mudar(f) {
   fase = f; tf = 0;
   if (f !== 'arremesso' && f !== 'espera' && estado.iscaNaAgua) { delete estado.iscaNaAgua; salvar(estado); }
 }
-anotar('--- jogo aberto ---', `${innerWidth}x${innerHeight}`, window.fisgueiRecarregado ? 'recarregado pelo iPhone (memória)' : '');
 setTimeout(() => nuvem.iniciar?.(), 300); // depois do primeiro quadro, para não pesar na abertura
 window.fisgueiNota = (t) => anotar('iPhone:', t);
 let escorregou = 0, tremor = 0, forca = 0, perfeito = false, inclina = 0, boiaY = 0, boiaV = 0, provando = false;
@@ -734,15 +734,18 @@ function adiantarPeixes() {
 function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.set(p.id, m); m.grupo.traverse((o) => { if (o.material?.map) renderer.initTexture(o.material.map); }); renderer.compile(m.grupo, camera, cena); }
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
+  const t0 = performance.now(); let maior = 0;
   const faltam = PEIXES.filter((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
   await emagrecerSombras(() => mundo.fazSombra, folga); const dele = []; pescador.raiz.traverse((o) => { if (o.isMesh && o.castShadow && o.geometry.index?.count > 300) dele.push(o); }); await emagrecerSombras(() => dele, folga); await emagrecerSombras(() => mundo.soltos, folga); renderer.compile(cena, camera); await folga(); const vistas = new Set();
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
-  for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return; if (!prontos.has(p.id)) montarPeixe(p); passo_((i + 1) / faltam.length); }
+  for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return anotar('preparo interrompido: trocou de mapa'); if (!prontos.has(p.id)) { const t = performance.now(); montarPeixe(p); maior = Math.max(maior, performance.now() - t); } passo_((i + 1) / faltam.length); }
   // o que só apareceria ao tocar na placa fica pronto aqui: o material sem recorte e a foto do mapinha
   mundo.vista(false); renderer.compile(cena, camera); mundo.vista(true); await folga(); (palco ??= criarPalco()).aquecer(renderer, pescador); await folga();
   mapinha.preparar(); if (naCapa) { await folga(); prepararSom(estado.regiao); ui.adiantar(); }
   passo_(1); await folga();
+  anotar('tempo preparo', Math.round(performance.now() - t0), 'ms', estado.regiao, faltam.length, 'peixes, o maior', Math.round(maior), 'ms'); anotarMemoria();
 }
+function anotarMemoria() { const { memory: q, programs } = renderer.info; anotar('memória:', q.geometries, 'formas', q.textures, 'texturas', programs?.length, 'programas'); }
 function esquecerPeixes() { largarPeixe(); for (const m of prontos.values()) m.descartar(); prontos.clear(); }
 // ---------- depois da captura: girar o peixe e tirar foto ----------
 let destaque = 0, giro360 = 0, giroV = 0, giroParado = 0, zoomPeixe = 1;
@@ -1021,7 +1024,7 @@ function fotoDoMapa(x0, z0, LW, LH, PPU) {
   }
   return c;
 }
-const mapinha = criarMapinha({ mundo, foto: fotoDoMapa, regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
+const mapinha = criarMapinha({ mundo, foto: (...a) => cronometrar('foto do mapa', () => fotoDoMapa(...a), 0, estado.regiao), regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
 /** Toque no mapa: vai a pé até lá. */
 function irNoMapa(x, z) {
   const E = extensao(mapa), a = armazem(mapa); x = THREE.MathUtils.clamp(x, -E.x + 1, E.x - 1); z = THREE.MathUtils.clamp(z, E.z0 + 1, E.z1 - 1);
@@ -1606,7 +1609,12 @@ const camAlvo = new THREE.Vector3(), olhar = new THREE.Vector3(0, 0, 2.6), olhar
 // se o aparelho não acompanhar, desenha com um pouco menos de pontos em vez de engasgar
 const NITIDEZ = [Math.min(devicePixelRatio, 2), 1.6, 1.35].filter((v, i) => !i || v < Math.min(devicePixelRatio, 2));
 let vistos = 0, travas = 0, pior = 0, ondeTravou = {}, nivelN = 0, soma = 0, quadros = 0, primeiro = 0, dtS = 1 / 60;
+let travadas = 0, travouEm = 0, memoriaEm = 300000;
 function medir(dt) {
+  const agora = performance.now();
+  if (agora > memoriaEm) { memoriaEm = agora + 300000; anotarMemoria(); }
+  // travada de verdade (acima de um décimo de segundo): anota o que ele estava fazendo; até 40 por sessão, uma a cada 2 s
+  if (dt > 0.1 && dt < 15 && !document.hidden && !voltou && desenhados > 60 && travadas < 40 && agora - travouEm > 2000) { travadas++; travouEm = agora; anotar('travada', Math.round(dt * 1000), 'ms', estado.regiao, fase, ui.tela() || 'sem janela'); }
   if (dt > 1 || document.hidden) return;
   if (dt > 0.034 && desenhados > 60) { travas++; pior = Math.max(pior, dt); ondeTravou[fase] = (ondeTravou[fase] || 0) + 1; }
   if (++vistos === 1200) { if (travas > 6) anotar('quadros lentos:', estado.regiao, travas, 'em 1200, pior', Math.round(pior * 1000), 'ms', ondeTravou); vistos = travas = pior = 0; ondeTravou = {}; }
@@ -1620,7 +1628,8 @@ function medir(dt) {
 }
 let baixouDe = 0, travado30 = false;
 let desenhados = 0, quadro = 0, preparando = false, aquecendo = 0, firmes = 0, quadroAntes = 0;
-function abrir() { preparando = false; aquecendo = 0; setTimeout(() => ui.pronto(), Math.max(0, 1900 - performance.now())); } // dá tempo de ler a frase
+let abriu = false;
+function abrir() { preparando = false; aquecendo = 0; if (!abriu) { abriu = true; anotar('tempo abrir o jogo', Math.round(performance.now()), 'ms'); } setTimeout(() => ui.pronto(), Math.max(0, 1900 - performance.now())); } // dá tempo de ler a frase
 // materiais compilados em paralelo, antes do primeiro quadro: desenhar logo travava o aparelho inteiro, com a tela de carregar junto
 let compilando = true; const compilou = () => { compilando = false; }; renderer.compileAsync(cena, camera).then(compilou, compilou); setTimeout(compilou, 5000);
 /** Resolve quando a cena roda alguns quadros seguidos sem engasgo: só então a viagem descobre a tela. */

@@ -2,7 +2,12 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.28.8
+## Primeiro: 0.29.0 (desempenho)
+- [ ] Tocar no chão para andar, nos mapas com ponte: o pescador responde na hora?
+- [ ] Abrir o jogo e viajar entre mapas: ficou mais rápido?
+- [ ] Jogar 15 minutos (andar, pescar, viveiro, álbum, viajar) e mandar o registro.
+
+## 0.28.8
 - [ ] Sentado ao lado da ponte, mirar o outro lado: a linha não atravessa (a isca cai antes, ou ele anda até onde dá).
 - [ ] Captura perto da ponte: linha direta da vara ao peixe.
 - [ ] Pantanal: passar pelo cruzamento das pontes e pelas quinas em terra, inclusive a ilhota.

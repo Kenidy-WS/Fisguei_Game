@@ -10,6 +10,12 @@ export function anotar(...partes) {
   clearTimeout(pendente);
   pendente = setTimeout(() => { try { localStorage.setItem(CHAVE, JSON.stringify(linhas)); } catch {} }, 400);
 }
+/** Roda `fn` e anota quanto ela segurou o jogo, quando passa de `minimo` milissegundos. */
+export function cronometrar(nome, fn, minimo = 0, ...extra) {
+  const t0 = performance.now(), r = fn(), ms = Math.round(performance.now() - t0);
+  if (ms >= minimo) anotar('tempo', nome, ms, 'ms', ...extra);
+  return r;
+}
 export const texto = () => linhas.join('\n');
-addEventListener('error', (e) => anotar('ERRO', e.message, `${(e.filename || '').split('/').pop()}:${e.lineno}`));
-addEventListener('unhandledrejection', (e) => anotar('ERRO promessa', String(e.reason)));
+globalThis.addEventListener?.('error', (e) => anotar('ERRO', e.message, `${(e.filename || '').split('/').pop()}:${e.lineno}`));
+globalThis.addEventListener?.('unhandledrejection', (e) => anotar('ERRO promessa', String(e.reason)));

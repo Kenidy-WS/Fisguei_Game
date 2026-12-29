@@ -23,7 +23,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.28.8';
+export const VERSAO = '0.29.0';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -152,7 +152,9 @@ export function criarUI(estado, acoes) {
   const comVolta = (fn) => { voltaPara = fn; return ''; };
   /** Janela com o palco 3D em cima e a folha embaixo. "armar" põe os peixes no palco. */
   function palco(armar, titulo, ...corpo) { entrando = true; vendo = true; armar(); janela.classList.add('palco'); abrir(titulo, ...corpo); entrando = false; }
+  let tituloAberto = '';
   function abrir(titulo, ...corpo) {
+    tituloAberto = titulo;
     clearTimeout(fechando); janela.classList.remove('saindo');
     fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); noMenu = false; ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
     folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) ? 'firme' : ''; folha.classList.remove('ficha3d');
@@ -588,6 +590,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     /** Mapinha redondo no canto: aparece com a linha fora da água e segue a cada quadro. */
     cantinho(v) { const c = $('#cantinho'), sim = v && estado.minimapa && janela.hidden; cantoVisivel = sim; if (c.classList.contains('fora') === sim) c.classList.toggle('fora', !sim); },
     /** No carregamento, com a capa na frente: o que só seria montado ao tocar na placa. */
+    tela: () => (janela.hidden ? '' : tituloAberto),
     adiantar() { livre(); if (estado.minimapa) (canto ||= montarCanto()).seguir(0); },
     mapear(dt) { if (cantoVisivel) (canto ||= montarCanto()).seguir(dt); },
   };

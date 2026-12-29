@@ -2,6 +2,8 @@ import { sobreTabua, naDoca, noCorrimao, abertura, extensao } from './mapas.js';
 
 // Caminhada: grade de meio metro sobre a terra e as passarelas, desviando do que é sólido.
 const P = 0.5;
+// o corrimão só depende do mapa: cada passo da grade é conferido uma vez e vale até fechar o jogo (conferir a cada toque travava)
+const passos = new WeakMap(); // mapa -> 0 por conferir, 1 cortado, 2 livre
 
 export function criarCaminho(mapa, solidos) {
   const E = extensao(mapa), X0 = 0.5 - E.x, Z0 = E.z0 + 0.5, NX = (E.x - 0.5) * 4 + 1, NZ = (E.z1 - E.z0 - 1) * 2 + 1;
@@ -26,6 +28,7 @@ export function criarCaminho(mapa, solidos) {
     for (let k = 0; k < grade.length; k++) if (grade[k]) { const d = (px(k) - x) ** 2 + (pz(k) - z) ** 2; if (d < md) { md = d; m = k; } }
     return m;
   };
+  const vistos = passos.get(mapa) || passos.set(mapa, new Uint8Array(NX * NZ * 9)).get(mapa), ao = []; // ao: vizinhos já achados nesta grade
   // terras ligadas entre si: saber na hora se dá para chegar
   const ilha = new Int16Array(NX * NZ);
   let n = 0;
@@ -34,8 +37,15 @@ export function criarCaminho(mapa, solidos) {
     n++; const fila = [k]; ilha[k] = n;
     while (fila.length) { const c = fila.pop(); for (const v of vizinhos(c)) if (!ilha[v]) { ilha[v] = n; fila.push(v); } }
   }
-  function vizinhos(c) {
-    const i = c % NX, r = [], pode = (di, dj) => { const a = i + di, b = Math.floor(c / NX) + dj; return a >= 0 && b >= 0 && a < NX && b < NZ && grade[b * NX + a] && ![0.25, 0.5, 0.75].some((f) => noCorrimao(mapa, X0 + (i + di * f) * P, Z0 + (Math.floor(c / NX) + dj * f) * P)); }; // nem o passo corta o corrimão
+  function vizinhos(c) { return (ao[c] ||= acharVizinhos(c)); }
+  /** O passo de c para o lado (di, dj) atravessa um corrimão? */
+  function corta(c, di, dj) {
+    const k = c * 9 + (dj + 1) * 3 + di + 1;
+    if (!vistos[k]) { const i = c % NX, j = Math.floor(c / NX); vistos[k] = [0.25, 0.5, 0.75].some((f) => noCorrimao(mapa, X0 + (i + di * f) * P, Z0 + (j + dj * f) * P)) ? 1 : 2; }
+    return vistos[k] === 1;
+  }
+  function acharVizinhos(c) {
+    const i = c % NX, r = [], pode = (di, dj) => { const a = i + di, b = Math.floor(c / NX) + dj; return a >= 0 && b >= 0 && a < NX && b < NZ && grade[b * NX + a] && !corta(c, di, dj); }; // nem o passo corta o corrimão
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (pode(di, dj)) r.push(c + di + dj * NX);
     for (const [di, dj] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (pode(di, dj) && pode(di, 0) && pode(0, dj)) r.push(c + di + dj * NX);
     return r;

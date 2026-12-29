@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 29/12/2026. Última versão enviada: 0.28.8. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 29/12/2026. Última versão enviada: 0.29.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
