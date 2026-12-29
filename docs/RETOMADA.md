@@ -3,11 +3,13 @@
 Atualizado em 29/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
-**0.29.1 enviada** (onda 1): a nitidez volta sozinha e o registro anota uma linha por minuto, calor, bateria e a montagem por etapas. Sem limite de 30 quadros (ele não quer o jogo preso em 30 sem saber quanto tempo o aparelho fica quente). Registro e nitidez não testados no iPhone.
+**0.29.2 enviada:** dica de fisgada da artificial; objeto achado aparece no registro (a "pirarara sumida" era um objeto); toque que fecha a barra de iscas ou vem logo após fechar janela não anda; isca contorna o barranco e para antes da ponta da vara. Nada testado no iPhone.
 
-**Documentos revisados em 29/12:** versões e regra da versão mínima só em `PUBLICACAO.md`.
+**Falta:** vara animada ao recolher (ele avalia um protótipo antes; `pescador.js` e `varas3d.js` são do Visual).
 
 ## Próximo passo
+**Registros de 29/12:** na 0.29.1, 58–60 quadros na Amazônia com nitidez 2,0, de normal a quente em cerca de 8 min, sem engasgo.
+
 **Registro da 0.29.0 no iPhone (29/12, carregando na tomada):** toque para andar rápido; montagem 1,8–2,1 s ao abrir, 3,1 s (Jauru) e 5,0 s (Amazônia) ao viajar; preparo dos peixes 0,8–1,6 s, sem travada; memória estável; na Amazônia, depois de uns 4 min pescando, caiu de 46+ para 30–45 quadros (23–33 na briga, travadas de 110–180 ms); a nitidez baixa (1,35) e não volta.
 
 **Ordem:**
@@ -23,14 +25,14 @@ Atualizado em 29/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.29.1 enviada; aguardando o registro |
+| Jogo | `main` | 0.29.2 enviada; aguardando teste |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 
 Recados: `NUVEM.md` §9.
 
 ## Voltar atrás
-`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.29.0 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
+`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.29.1 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |

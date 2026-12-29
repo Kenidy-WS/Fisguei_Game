@@ -7,8 +7,6 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 29/12 | Isca na quina da margem é recolhida de uma vez; deve contornar pela água até o pescador | aguarda o ok dele |
-| 29/12 | Isca passa por baixo da ponta da vara e chega junto do pescador; deve parar antes | aguarda o ok dele |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
 | 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |
 | 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |

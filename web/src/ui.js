@@ -23,7 +23,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.29.1';
+export const VERSAO = '0.29.2';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -105,7 +105,8 @@ export function criarUI(estado, acoes) {
   }
 
   // ----- iscas: um botão; tocar abre as três -----
-  function fecharIscas() { $('#iscas').classList.add('fora'); }
+  /** Devolve true se a barra estava aberta. */
+  function fecharIscas() { const b = $('#iscas'), aberta = !b.classList.contains('fora'); b.classList.add('fora'); return aberta; }
   function isca() {
     const qtd = (id) => (id === 'minhoca' ? '' : `<em>${estoque(estado, id)}</em>`);
     const nenhuma = (id) => (id === 'artificial' ? !Object.keys(MODELOS).some((m) => estado.iscas[m] > 0) : id !== 'minhoca' && !estoque(estado, id));
@@ -178,7 +179,9 @@ export function criarUI(estado, acoes) {
     if (janela.hidden) { janela.classList.add('preparando'); requestAnimationFrame(() => requestAnimationFrame(() => { animaAte = Math.max(animaAte, vendo ? 0 : performance.now() + 360); janela.classList.remove('preparando'); })); }
     janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
+  let fechouEm = -1e9;
   function fechar() {
+    fechouEm = performance.now();
     if (!vendo && !janela.classList.contains('baixa')) animaAte = performance.now() + 280;
     if (janela.classList.contains('baixa')) { acoes.provador(false); setTimeout(() => janela.classList.remove('baixa'), 280); }
     if (vendo) { vendo = false; acoes.fecharVitrine(); setTimeout(() => janela.classList.remove('palco'), 280); }
@@ -472,6 +475,7 @@ export function criarUI(estado, acoes) {
   return {
     livre,
     fecharIscas,
+    acabouDeFechar: () => performance.now() - fechouEm < 600,
     /** O pescador saiu da tela: mostra o atalho para voltar a ele. */
     longeDele(v) { $('#btAchar').classList.toggle('fora', !v); },
     animando,

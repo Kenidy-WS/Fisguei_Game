@@ -26,6 +26,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
   - **Com boia:** um toque a cada 1,2 s ou mais chama; muitos seguidos assustam. Beliscou (a boia treme, botão cinza): mexer é erro, dois erros espantam. Afundou: fisgar.
   - **Um botão só** (ideia dele, 26/12): tocar mexe a isca, segurar recolhe a linha aos poucos (uns 2,6 s, com os metros à vista), e é o mesmo botão da briga. Recolher não gasta a isca. Não há mais "Recolher a linha" à parte.
   - **Artificial:** sem boia. Segurar recolhe. Cada predador prefere um jeito: toques curtos, contínua ou puxa e para (`tecnicaDe`), que aparece na ficha depois de pescar. Não gasta; perde-se quando a linha arrebenta, e a caixa de iscas pode salvar.
+  - **Volta da isca (29/12):** contorna pela água barco, pedra, planta, bicho e barranco, e para pouco antes da ponta da vara. Atrás de ponte, ou sem caminho pela água, a linha é recolhida de uma vez (pedido dele: a ponte fica como está).
   - Boa técnica, sem erro, sorteia o peso duas vezes e fica com o maior.
   - Tocar em outro ponto lança de novo.
 - **Chance de vir peixe** (`CHANCE` em `isca.js`): perto da sombra 86%, no cardume 92%, longe 36% a 68% conforme a isca e a hora. Nunca três vazios seguidos (antes, dois). Em cima da sombra, assusta. Sombra grande, peixe grande. Todo vazio diz o motivo e só o "levou a isca" gasta. Meta aprovada por ele: 7 a 8 em 10 jogando bem, metade no automático.

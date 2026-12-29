@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.29.2 (29/12):** dica de fisgada própria da artificial; o registro distingue objeto achado de peixe e não corta a linha do minuto; toque que fecha a barra de iscas ou vem logo depois de fechar janela não anda; isca contorna o barranco e para antes da ponta da vara (na ponte, sem mudança).
+
 **0.29.1 (29/12):** a nitidez volta sozinha; registro com uma linha por minuto (quadros e tempo por fase, peso da cena, calor, bateria) e a montagem do cenário por etapas. Sem limite de 30 quadros.
 
 **0.29.0 (29/12):** caminho guarda os passos já conferidos (toque para andar e montagem do cenário mais rápidos; rotas iguais às anteriores); registro do jogo com tempos, travadas e memória.

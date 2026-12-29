@@ -5,7 +5,7 @@ try { linhas = JSON.parse(localStorage.getItem(CHAVE) || '[]'); } catch {}
 let pendente = 0;
 export function anotar(...partes) {
   const d = new Date(), hora = `${d.toLocaleDateString('sv')} ${d.toLocaleTimeString('pt-BR')}`;
-  linhas.push(`${hora} ${partes.map((p) => (typeof p === 'string' ? p : JSON.stringify(p))).join(' ')}`.slice(0, 300));
+  linhas.push(`${hora} ${partes.map((p) => (typeof p === 'string' ? p : JSON.stringify(p))).join(' ')}`.slice(0, 600));
   if (linhas.length > MAXIMO) linhas = linhas.slice(-MAXIMO);
   clearTimeout(pendente);
   pendente = setTimeout(() => { try { localStorage.setItem(CHAVE, JSON.stringify(linhas)); } catch {} }, 400);
