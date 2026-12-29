@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 29/12/2026. Última versão enviada: 0.28.8.
+Atualizado em 29/12/2026. Última versão enviada: 0.28.8 (build 58).
 
 ## Onde paramos
 **0.28.8 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Correções de ponte, selos, travada no começo e piscada no viveiro e álbum (causa da travada: miniaturas recompilando programas gráficos; não medido no aparelho). Em aberto: lentidão geral no aparelho; tela da captura (`IDEIAS.md`).
