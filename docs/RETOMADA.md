@@ -1,6 +1,6 @@
 # Retomada
 
-Atualizado em 28/12/2026. Última versão enviada: 0.28.6.
+Atualizado em 28/12/2026. Última versão enviada: 0.28.6 (build 56).
 
 ## Onde paramos
 **0.28.6 no TestFlight; ele vai testar no iPhone** (`TESTES.md`). Junta a revisão da 0.28.3 (noite refeita, linha e isca contornando objetos, corrida, abas, ponta das passarelas, lâmpadas das festas) saltos por espécie e, depois do teste dele, linha de curva única, andar mais calmo e linguado. Em aberto: lentidão e engasgo ao voltar, sem medição no aparelho (o registro enviado foi gravado com a bateria quase no fim).
