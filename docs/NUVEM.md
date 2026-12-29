@@ -305,7 +305,7 @@ O beta externo está no ar. O Chat Nuvem faz o servidor e o cliente `nuvem-*.js`
 
 1. **Nome único** (decidido): sem diferenciar maiúsculas, acentos e espaços. O servidor confere e reserva. Quem já tem nome repetido fica até trocar (o primeiro a ter o nome é o dono). Sem conta, o nome é só local; se estiver em uso ao vincular, a tela pede outro, sem custo.
 2. **Troca paga** (decidido): primeiro nome grátis, cada troca 3.000 moedas, validada no servidor. Trocar exige internet.
-3. **Versão mínima obrigatória:** o servidor informa; o jogo consulta ao abrir e ao voltar, sem travar quem está sem internet. Só vale a partir da próxima versão.
+3. **Versão mínima obrigatória:** o servidor informa; o jogo consulta ao abrir e ao voltar, sem travar quem está sem internet. Vale a partir da 0.28.0.
 4. **Aviso de manutenção:** o servidor informa o horário; o jogo mostra a contagem ("Manutenção em X minutos"). Ligar e desligar sem publicar versão.
 
 Telas em `telas-avisos.js`.
