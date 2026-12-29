@@ -100,3 +100,4 @@
   - Pele de quem começa: Canela (`ROUPA_PADRAO`); quem já joga mantém a sua. Conferir se algum padrão do servidor repete a pele antiga.
   - **Falta a loja (combinar preços com ele):** barba e lenço viraram o visual padrão. Vender estilos de barba (`roupa.barba`: `cheia`, `curta`, `cavanhaque`, `bigode`, `nenhuma`) e lenços; quem comprou `acessorio:barba`, `bigode` ou `lenco` ganha um estilo no lugar. Até lá, `bigode` funciona e `lenco` não muda nada: melhor tirar o lenço da venda já nesta versão.
   - A versão não foi alterada. Criar o ramo `estavel-0.27.0` antes de enviar.
+| 28/12 | Jogo | Entrega do Visual juntada e enviada na 0.28.0; o fim dos mapas (borda reta do terreno) foi resolvido nela. Resolvidos. |

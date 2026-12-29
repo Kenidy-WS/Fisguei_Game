@@ -1,5 +1,13 @@
 # Versões anteriores (só consulta)
 
+**0.28.2 (28/12):** carregamento e entrada com o pescador novo; artificiais menores; peixe corre mais na briga.
+
+**0.28.1 (28/12):** boneco e cartões menores em Meus itens; boia e iscas menores; maior peixe do Perfil e marca sem piscar.
+
+**0.28.0 (28/12):** `nuvem` e `visual` juntados; telas de nome, atualização e manutenção; três artificiais; barba; telas prontas e suaves; setas no ranking.
+
+**0.27.0 (27/12):** torneio semanal com jogadores reais, ritmo do beta e status online só em Amigos. Validado por ele no iPhone: contas e torneio.
+
 **0.25.7: rancho e mãos.** Rancho do Jauru 15% maior, telhado de uma água, alto na varanda (leitura do pedido "girar 180 graus"; conferir com ele). Sem a vara os braços descem ao lado do corpo (sentado, vão para o colo) e o aceno saiu. O app mantém a página parada quando o teclado abre. Testado no navegador; **não testado no iPhone** (o teclado só dá para provar lá).
 
 **0.25.6: relatos dos testes das contas (27/12).** Tutorial: nome, aparência e primeiro peixe, faixa "Tutorial · passo 1/2 de 2", dica do arco da linha e tela "Tutorial concluído". Filtro de palavrão no nome (`web/src/palavrao.js`, espelho da lista de `0005`). Conta com código de amigo e "Sair ou trocar de conta". Campos de texto: cursor e edição (`isTextInteractionEnabled` ligado) e o cartão sobe enquanto se digita. Testado no navegador; **não testado no iPhone** (cursor, colar e teclado só dá para provar lá).

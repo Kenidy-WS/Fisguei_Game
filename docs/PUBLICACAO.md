@@ -15,27 +15,21 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
-Última versão enviada: 0.28.0 (28/12/2026).
+Última versão enviada: 0.28.2, build 52 (28/12/2026).
 
 As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 
 O envio só sai se o app assinado tiver a permissão "Entrar com a Apple".
 
 ## Beta externo
+**No ar desde 28/12.** A 0.28.2 ainda precisa ser adicionada ao grupo externo.
+
 1. App Store Connect > Fisguei > TestFlight. Precisa existir um grupo interno.
 2. "+" ao lado de Teste externo, criar o grupo e adicionar a compilação.
 3. Preencher informações de teste e enviar para análise. A primeira compilação de cada versão passa por análise completa; as seguintes podem não precisar.
 4. Depois de aprovado, criar o link público no grupo (dá para limitar o número de testadores).
 
 Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas compilações da mesma versão.
-
-## Falta antes do teste externo
-| Item | Quem |
-|---|---|
-| Informar no App Store Connect o link https://fisguei.pages.dev/privacidade | Kenidy |
-| E-mail de contato, descrição do beta, o que testar e contato da revisão | Kenidy |
-| Grupo interno criado no App Store Connect | Kenidy |
-| Na revisão: deixar desmarcado o login obrigatório (conta opcional desde 27/12) | Jogo |
 
 ## Falta antes da loja
 | Item | Situação |
@@ -46,6 +40,7 @@ Durante o beta, evitar trocar o número da versão a cada ajuste: enviar novas c
 | Entrar com Google | Se entrar, manter a opção da Apple ao lado |
 | Política de privacidade, termos de uso e página de suporte | no ar em https://fisguei.pages.dev (/privacidade, /termos); fonte em `site/`, o projeto `fisguei` do Cloudflare Pages está ligado ao GitHub e publica sozinho quando uma mudança em `site/` chega ao `main`. Falta pôr os links no Google e na App Store. Revisar com advogado e definir o nome do responsável antes da loja |
 | Nome e marca | conferir nas lojas e no INPI |
+| Botão "Atualizar" (`FisgueiApp.swift`) | trocar o endereço genérico pelo link do app na App Store |
 | Ficha da loja | descrição, palavras-chave, capturas, classificação etária e questionário de privacidade |
 | Conta para a revisão da Apple testar | a definir na 11D |
 | Empresa para faturar | confirmar com contador |

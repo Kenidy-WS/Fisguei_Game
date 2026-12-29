@@ -1,8 +1,6 @@
 # Projeto do jogo
 
-Regras em vigor. Atualizado em 27/12/2026, versão 0.27.0. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
-
-**Barba e lenço (28/12):** barba cheia e lenço vêm com o personagem, e a barba pode ser tirada. A loja vende Bigode (120) e Cavanhaque (150). A barba curta saiu (idêntica à cheia). Quem comprou barba ganha o cavanhaque; bigode, o bigode; lenço recebe 110 moedas de volta (`migrarBarba`).
+Regras em vigor. Atualizado em 28/12/2026, versão 0.28.2. O que falta está em `ROADMAP.md`; de onde vieram as decisões, em `historico/`.
 
 ## Conceito
 Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
@@ -42,6 +40,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Segurar puxa, soltar alivia. Cor do botão: verde segure, vermelho solte, cinza espere, azul dê toques, roxo arraste para o lado da seta.
 - **Peixe comum só corre.** Os outros têm no máximo dois truques: salta, trava no fundo ou enrosca. Nunca o mesmo duas vezes seguidas. Acertar cansa o peixe; errar aperta a linha, mas o truque sozinho nunca arrebenta.
 - Nas duas primeiras vezes de cada truque o tempo anda devagar e a tela explica.
+- **Distância:** peixe grande corre mais longe que o miúdo; a briga nunca sai da água do mapa.
 - O começo de cada arrancada (0,45 s) puxa menos a linha: tempo de uma pessoa reagir.
 - Arrastar para o lado contrário ao da corrida cansa mais o peixe (opcional).
 - Linha frouxa por 2 a 3 s avisa e, 2,2 s depois, o peixe escapa.
@@ -63,6 +62,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Óculos polarizado** (650, nível 3): sombras nítidas e no minimapa. **Cadeirinha** (380, nível 2): 10% a mais de XP. Abre onde ele lança e fica no cenário. Ele continua sentado depois de recolher; só levanta para andar ou mostrar o peixe. Andar até 5 unidades não mexe nela; mais que isso, ela é recolhida. Novo lançamento: ela vem para onde ele está. O botão embaixo do minimapa só existe com ela aberta e serve para guardar; volta em Armário > Pesca > Equipamento.
 - **Loja vende, "Itens" usa o que já é seu.** Loja em vitrine: Varas, Equipamentos, Iscas, Vestuário. Meus itens: Equipamentos, Vara, Vestuário, Pessoa. Viveiro tem tela e botão próprios.
 - **Roupa é um conjunto de cor fixa: outra cor é outra roupa** (decisão dele, 25/12). Trocam de cor só as peças lisas: chapéu, pintura da vara e boia. Pele, cabelo e cor do cabelo são livres.
+- **Barba e lenço (28/12):** barba cheia e lenço vêm com o personagem, e a barba pode ser tirada. A loja vende Bigode (120) e Cavanhaque (150). A barba curta saiu (idêntica à cheia). Quem comprou barba ganha o cavanhaque; bigode, o bigode; lenço recebe 110 moedas de volta (`migrarBarba`).
 - **Acessórios se combinam por lugar:** rosto, olhos, pescoço e costas (`LUGAR` em `roupas.js`). Tocar de novo tira. O polarizado conta como óculos. Toda marca de "Em uso" sai de `usando()`.
 - **Pescadora:** rosto próprio e corpo remodelado da mesma malha (`pescador-ela.js`), com cabelo longo ao escolher. Toda roupa serve nos dois.
 - **Criar o personagem:** nada antes do primeiro peixe; ao fim do tutorial, um convite único; depois, sempre em Itens > Pessoa.
@@ -83,8 +83,8 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 
 ## Telas
 - **Avisos, três níveis:** o que fazer está no botão (desenho, cor e uma palavra embaixo); acontecimento curto ("Saltou!") acima dele; dica e truque na **fala do pescador**, um balão que não cobre a ação; missão, conquista e novidade no **bilhete no anzol**, ao lado do minimapa (`recados.js`, escolha dele em 26/12). Peixe perdido: a fala diz o motivo e o conselho. Nada fixo no canto.
-- **Início:** carregamento com arte de pôr do sol e barra de corda com boia; depois, a cena ao vivo no mapa e na hora do jogo, com a placa "Pescar" em 3D. Sem cartão de perfil, saudação nem botão de som.
-- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero". Vara: toque no pescador guarda ou pega (sem botão); na casa fica guardada; ao lançar volta. Exclusão escondida de propósito (27/12): Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). Privacidade e termos ficam na mesma tela e abrem no navegador.
+- **Início:** carregamento com arte fixa de dia e barra de corda com boia (entrada da conta no fim de tarde); depois, a cena ao vivo no mapa e na hora do jogo, com a placa "Pescar" em 3D. Sem cartão de perfil, saudação nem botão de som.
+- **Ajustes:** cartão da conta, Preferências (Jogo, Som e vibração, Notificações), Ajuda (Como jogar, Relatar um problema) e "Sair ou trocar de conta". Sem "Começar do zero". Vara: toque no pescador guarda ou pega (sem botão); na casa fica guardada; ao lançar volta. Exclusão escondida de propósito (27/12): Conta > Privacidade e dados > Excluir conta, com a palavra EXCLUIR, Face ID ou código do iPhone e código no e-mail da conta (endereço oculto da Apple: entrar de novo com a Apple). Privacidade e termos ficam na mesma tela e abrem dentro do jogo.
 - **Submenu** tem seta de voltar no alto (`comVolta`). **Transições:** a janela seguinte vem da direita, voltar vem da esquerda, abas deslizam para o lado delas.
 - Ajustes, perfil e menus só com a linha fora da água. A tela sempre segue a fase do jogo (`telaDaFase` em `main.js`) e se conserta sozinha.
 - **Avisos de ensino aparecem uma vez** (pedido dele, reforçado em 26/12), com 20 s entre um e outro. Duas vezes só: "Beliscou" e "Arraste para girar". Depois do primeiro aviso, o mesmo acontecimento mostra só uma ou duas palavras. Novo aviso segue `dica()` em `ui.js`.
@@ -101,7 +101,7 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - Vibração com um desenho discreto por momento (`desenho` em `FisgueiApp.swift`). Depende de Acessibilidade > Toque > Vibração; o Kenidy prefere deixar desligada no dele.
 
 ## Conta e progresso
-Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o convite para entrar aparece ao fim dele e uma vez por dia, com "Agora não". Amigos, status online e presentes exigem conta. O que foi feito sem conta sobe ao entrar; numa conta que já existe, soma, e o nome e a aparência dela ficam. Exceção: aparelho que já esteve na conta, saiu e jogou sem ela leva só peixes e experiência (28/12). Compra ou prêmio repetido em dois aparelhos conta uma vez. **Nome único**, o primeiro grátis e cada troca por 3.000 moedas; versão mínima e aviso de manutenção pelo servidor (28/12, `NUVEM.md` §14; faltam as telas). Progresso no Supabase com cópia de trabalho no aparelho. Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
+Conta **opcional** (decisão de 27/12): o jogo abre no nome e no tutorial; o convite para entrar aparece ao fim dele e uma vez por dia, com "Agora não". Amigos, status online e presentes exigem conta. O que foi feito sem conta sobe ao entrar; numa conta que já existe, soma, e o nome e a aparência dela ficam. Exceção: aparelho que já esteve na conta, saiu e jogou sem ela leva só peixes e experiência (28/12). Compra ou prêmio repetido em dois aparelhos conta uma vez. **Nome único**, o primeiro grátis e cada troca por 3.000 moedas; versão mínima e aviso de manutenção pelo servidor (28/12, `NUVEM.md` §14). Progresso no Supabase com cópia de trabalho no aparelho. Presentes e códigos ficam nos Ajustes. Dois aparelhos se juntam sozinhos, sem perguntar. Regras por campo, contrato e ondas em `NUVEM.md`.
 
 **Amigos** (`telas-amigos.js`): por código, com aceite. Um vê o perfil e o álbum do outro, nunca moedas nem datas. Tem remover, bloquear e denunciar. Status online, com a chave só na tela de Amigos (27/12).
 
@@ -152,6 +152,6 @@ Grátis para jogar. Vender conforto e enfeite, nunca vitória.
 - 27/12 (0.25.6): tutorial na ordem nome → aparência → primeiro peixe → andar, sempre com o passo à vista.
 
 ## Três iscas artificiais (decidido em 28/12)
-Stick (toques curtos), Popper (puxa e para) e Sapinho (recolhida contínua), no mesmo estoque e preço. Cada predador prefere um tipo (`MODELOS` e `modeloDe` em `regras.js`); o ritmo vem do tipo escolhido. Escolha num balão acima da barra de iscas, com "Ver detalhes". A isca visível na água, com bolhas e rastro, é a etapa seguinte (protótipo aprovado: https://claude.ai/artifact/5pPvq1bv5ZSebSiupzGuJg).
+Stick (toques curtos), Popper (puxa e para) e Sapinho (recolhida contínua), no mesmo estoque e preço. Cada predador prefere um tipo (`MODELOS` e `modeloDe` em `regras.js`); o ritmo vem do tipo escolhido. Escolha num balão acima da barra de iscas, com "Ver detalhes". A isca aparece na água, com bolhas e rastro (protótipo aprovado: https://claude.ai/artifact/5pPvq1bv5ZSebSiupzGuJg).
 
 - **Artificiais na loja (28/12, aprovado):** cada tipo é comprado e estocado separado: popper 300 (nível 4), sapinho 450 (nível 5), stick 600 (nível 6). Só na loja, nunca em brinde. Não gasta; perde-se quando a linha arrebenta. Estoque antigo virou popper.

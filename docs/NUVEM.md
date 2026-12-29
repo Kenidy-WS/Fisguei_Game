@@ -3,7 +3,7 @@
 Documento de trabalho do **Chat Nuvem** e ponto de encontro dos três chats. Atualizado em 28/12/2026. No ar no servidor: login (Apple, Google e e-mail), progresso na nuvem, hora do servidor, amigos, status online, presentes e códigos, torneio semanal, nomes únicos e avisos do jogo (`0001` a `0009`). Recados na seção 9.
 
 ## 0. Retomada do Chat Nuvem
-**No ramo `nuvem`, pronto para juntar (28/12):** cliente dos nomes únicos e dos avisos (§14) e a revisão das moedas (§5). O `main` ainda não tem nenhum dos dois. O servidor já está no ar. As telas de nome e avisos são do Chat Jogo. Abrir um **chat novo por entrega** e retomar por aqui.
+**Tudo o que estava no ramo `nuvem` está no `main`** (0.28.0): cliente dos nomes únicos e avisos (§14) e revisão das moedas (§5). Sem pendência de código. Abrir um **chat novo por entrega**, trazer o `main` e retomar por aqui.
 
 **Falta provar no iPhone (depende do Kenidy):** lista única em `TESTES.md`.
 
@@ -91,7 +91,7 @@ Dois progressos se juntam sozinhos, sem a tela "Qual progresso fica?".
 | `mudou` (aviso) | chamado quando qualquer coisa acima muda |
 | `amigos` | ver §10 a §12 (`nuvem-amigos.js`) |
 | `torneio` | ver §13 (`nuvem-torneio.js`) |
-| `nome`, `aviso` | ver §14 (`nuvem-nome.js`, `nuvem-avisos.js`; ainda só no ramo `nuvem`) |
+| `nome`, `aviso` | ver §14 (`nuvem-nome.js`, `nuvem-avisos.js`) |
 | `confirmarDono()`, `pedirExclusao()`, `excluir(prova)` | exclusão de conta (§3) |
 | `iniciar()`, `tela(fora)` | o `main.js` chama ao abrir e ao sair ou voltar |
 
@@ -231,8 +231,8 @@ Os botões aparecem sozinhos quando a forma é ligada no Supabase (o jogo lê `/
 | Presentes e códigos | no ar desde a 0.21.0; falta provar com um presente de verdade |
 | Amigos e status online | no ar; falta provar em dois iPhones |
 | Torneio semanal | no ar na 0.27.0 |
-| Nomes únicos e avisos do jogo | servidor no ar; cliente no ramo `nuvem`; telas com o Chat Jogo |
-| Revisão das moedas | no ramo `nuvem` |
+| Nomes únicos e avisos do jogo | no ar desde a 0.28.0; falta provar no iPhone |
+| Revisão das moedas | no ar desde a 0.28.0; falta provar no iPhone |
 | Loja (11D): revogar a Apple ao apagar, política de privacidade | a fazer |
 
 ### Testes que valem para fechar
@@ -243,19 +243,15 @@ Quanto rodar a cada mudança: tabela na seção 0.
 
 **Provado no iPhone:** entrar com a Apple, subir o progresso antigo, assinatura do TestFlight. **Falta:** modo avião, reinstalar.
 
-
-
-- **28/12, [Jogo] para [Visual]:** as miniaturas de roupa agora mostram os braços caídos (`pescador.relaxar()`, novo em `pescador.js`, chamado por `retratoDele`). No personagem novo, manter: foto de roupa sem pose de segurar a vara. Tragam o `main` antes de mexer no `pescador.js`.
 ## 9. Recados entre os chats
 Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Para | Recado |
 |---|---|---|---|
-| 28/12 | Jogo | Visual | Entrega juntada e enviada na 0.28.0. Barba virou categoria própria (`roupa.barba`; curta não é vendida) e `palco.js` ganhou `barba: 'rosto'`. |
-| 28/12 | Jogo | Visual | Em `varas3d.js`, `retrato()` ganhou `soProntas(fn)`: devolve só foto já feita. As telas usam isso para abrir prontas; manter ao juntar. Toda foto nova deve passar por `retrato()`. |
-| 28/12 | Jogo | Visual | O fim dos mapas ainda mostra a borda reta do terreno (perto do limite norte); o Kenidy quer cenário que esconda o fim, em todos os mapas, com protótipo antes. Mudei em `mundo.js` a escala dos morros do horizonte (1,45) e em `main.js` a velocidade de `caminhar()`: conferir ao mexer na animação. |
-
-- **[Jogo → Visual] 28/12:** mexi em `palco.js` (personagem em 84% e quadros `meio`/`rosto`) e a marca das telas de início agora é `img/marca.webp` (gerar com `ferramentas/visual/marca.py` se `logo.svg` mudar).
+| 28/12 | Jogo | Visual | Tudo juntado até a 0.28.2: trazer o `main` antes de mexer. |
+| 28/12 | Jogo | Visual | Toda foto de tela passa por `retrato()` de `varas3d.js`, que tem `soProntas(fn)` (as telas abrem prontas). Fotos de roupa usam `pescador.relaxar()`: não voltar à pose de segurar a vara. |
+| 28/12 | Jogo | Visual | `palco.js`: personagem em 84% e quadros `meio`/`rosto`; barba é categoria própria (`roupa.barba`). |
+| 28/12 | Jogo | Visual | Telas de início: a marca é `img/marca.webp` (`ferramentas/visual/marca.py`) e as artes saem de `ferramentas/visual/entrada.py`. |
 
 ## 10. Amigos
 No ar desde 26/12 (`0005`). Telas em `telas-amigos.js`, cliente em `nuvem-amigos.js`. Se as funções sumirem do banco, o jogo recebe 404 e esconde a aba.
@@ -312,10 +308,12 @@ O beta externo está no ar. O Chat Nuvem faz o servidor e o cliente `nuvem-*.js`
 3. **Versão mínima obrigatória:** o servidor informa; o jogo consulta ao abrir e ao voltar, sem travar quem está sem internet. Só vale a partir da próxima versão.
 4. **Aviso de manutenção:** o servidor informa o horário; o jogo mostra a contagem ("Manutenção em X minutos"). Ligar e desligar sem publicar versão.
 
+Telas em `telas-avisos.js`.
+
 A soma repetida de quem sai, joga sem conta e volta foi fechada no aparelho (§5); validar no servidor fica para as compras.
 
 ### Contrato para as telas (Chat Nuvem, 28/12)
-**Estado:** `0009` no Supabase desde 28/12, conferida com contas de teste desfeitas. Cliente testado no navegador simulado, não no iPhone. Os avisos `mudou` já existentes também valem para nome e manutenção.
+**Estado:** `0009` no Supabase desde 28/12, conferida com contas de teste desfeitas. Cliente e telas testados no navegador simulado, não no iPhone. Os avisos `mudou` já existentes também valem para nome e manutenção.
 
 **Nome, em `nuvem.nome`**
 | Função | Devolve |

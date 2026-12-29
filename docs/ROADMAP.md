@@ -1,6 +1,6 @@
 # Ondas até o lançamento
 
-Atualizado em 28/12/2026. Última versão enviada: 0.27.0. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
+Atualizado em 28/12/2026. Última versão enviada: 0.28.2. Plano aprovado pelo Kenidy em 25/12. Uma onda só fecha quando ele validar no iPhone.
 
 ## 1. Feito
 | Onda | Entrega | Versão |
@@ -28,6 +28,9 @@ Atualizado em 28/12/2026. Última versão enviada: 0.27.0. Plano aprovado pelo K
 | Telas, rancho e amigos | Telas novas, rancho do Jauru, minimapa real, desbloquear, status online | 0.25.0 |
 | Contas | Google e e-mail, exclusão de conta, conta opcional, telas de carregamento e login | 0.25.1 a 0.26.0 |
 | Torneio e ritmo | Torneio semanal com jogadores reais e progressão do beta | 0.27.0 |
+| Beta externo | Link público no ar em 28/12 | começou com a 0.27.0 |
+| Conta, visual e telas | Nomes únicos, avisos, pescador novo, três artificiais, barba, telas suaves | 0.28.0 |
+| Correções do beta | Tamanhos, piscadas, telas de início e corrida do peixe | 0.28.1 e 0.28.2 |
 
 ### Ondas propostas em `historico/PLANO-IDEIAS.md`
 | Onda | Situação |
@@ -45,15 +48,8 @@ Atualizado em 28/12/2026. Última versão enviada: 0.27.0. Plano aprovado pelo K
 | Social. Perfil público, amigos, dupla | perfil e amigos feitos na 0.22.0; dupla não começou |
 | Tinta por peça | cancelada por ele: roupa tem cor fixa |
 
-## 2. Sequência até o teste externo (aprovada em 27/12)
-Sem features novas até o teste externo.
-
-| Ordem | Etapa | Entrega | Quem | Pronto quando |
-|---|---|---|---|---|
-| 1 | Validar a 0.27.0 | Testes de `TESTES.md` e correções | Kenidy e Jogo | Sem bug que atrapalhe jogar |
-| 2 | Logins | Google e e-mail no jogo; ele confirmou que os logins funcionam | Kenidy e Nuvem | Três formas entrando no iPhone |
-| 3 | Exigências | E-mail de contato, link de privacidade no App Store Connect e informações do teste ("Excluir conta" e privacidade no app: feitos na 0.25.2) | Jogo e Kenidy | Lista de `PUBLICACAO.md` atendida |
-| 4 | Teste externo | Grupo, análise da Apple e link público | Kenidy | Um amigo jogando |
+## 2. Agora: beta externo
+Corrigir o que ele e os testadores relatarem, sem features grandes. Pronto quando não houver bug que atrapalhe jogar. Depois, a loja (`PUBLICACAO.md`).
 
 ## 3. Depois
 | Item | Situação |
@@ -64,42 +60,22 @@ Sem features novas até o teste externo.
 | Nome (INPI) e loja (11D) | antes de publicar |
 | Ver depois | pescar em dupla, torneio entre amigos, eventos pelo servidor, Android, mais ilhas |
 
-## 4. Progressão: avaliação de 26/12
-Simulação de `ferramentas/economia.js` (`MIN=45` para 45 minutos), sem ajuda de compra ou presente.
+## 4. Progressão
+Curva em vigor e simulação em `PROJETO.md`, "Progressão". A avaliação de 26/12 está no histórico do git. Ajustar com o que os testadores mostrarem.
 
-| Marco | 15 min por dia | 45 min por dia |
-|---|---|---|
-| Pantanal | dia 2 | dia 1 |
-| Amazônia | dia 8 | dia 3 |
-| Litoral | dia 17 | dia 6 |
-| 60 espécies | dia 28 | dia 10 |
-| Tralha no máximo | dia 31 | dia 14 |
-| Moedas paradas no dia 60 | 43 mil | 161 mil |
-
-**Conclusão:** começo bom, fim curto. Quem joga muito acaba em duas semanas e as moedas perdem a função.
-
-**Aprovada por ele em 26/12, 11:20, com as quatro partes. Feita na 0.22.0; números em vigor em `PROJETO.md`:**
-1. Manter a primeira semana como está, com os prêmios de chegada.
-2. Esticar só depois do nível 5: níveis, graus 3 a 5 da tralha e varas de topo. Primeira conta testada: XP `120 + 420(n-1) + 85·max(0, n-4)²`, graus 90, 300, 1.100, 3.400 e 8.500, carbono 4.800, carretilha 2.200. Resultado: 60 espécies no dia 40 (15 min) e 14 (45 min); tralha no dia 51 e 22.
-3. Só preço não basta para quem joga muito. Criar **maestria por peixe** (bronze, prata e ouro, por quantidade e troféu), com molduras e títulos. São 180 metas com os mesmos 60 peixes.
-4. Destino para as moedas: varas e roupas de colecionador.
-
-## 5. Validar no iPhone
-Lista única em `TESTES.md`.
-
-## 6. Melhorias, sem travar o lançamento
+## 5. Melhorias, sem travar o lançamento
 - Som de moeda melhor e variações de cada som.
 - Mais varas, pinturas e roupas. Outros prédios, como oficina e roupeiro.
 - À espera do Kenidy: opção de 30 quadros por segundo nos Ajustes, se ainda esquentar; variações de cor dos peixes; vibração própria para cada truque da briga.
 
-## 7. O que o código já deixa preparado
+## 6. O que o código já deixa preparado
 - **Hora:** vem só de `relogio.js`.
 - **Dupla e amigos:** pescador, vara, linha e peixe são criados por função, então cabem dois na cena. As marcas do torneio ficam em `torneio` (`regras.js`); a classificação real, em `nuvem-torneio.js` e `telas-torneio.js`.
 - **Mapas maiores:** o tamanho é de cada mapa (`ext` em `mapas.js`). Para crescer outro: `ext`, o desenho da água, pontes e decks.
 - **Outros prédios:** `vila.js` ergue o armazém a partir de uma posição.
 - **Varas:** modelo novo entra em `varas3d.js` e `VARAS`.
 
-## 8. Antes de compras e torneios (anotado em 27/12, a pedido dele)
+## 7. Antes de compras e torneios (anotado em 27/12, a pedido dele)
 Hoje o progresso nasce no aparelho e o servidor aceita o que recebe (`0001`); só o torneio e a troca de nome são conferidos lá. Serve para o jogo gratuito, não para dinheiro nem disputa. Planejar junto com o recurso, antes de fazer as telas.
 
 **Compras**

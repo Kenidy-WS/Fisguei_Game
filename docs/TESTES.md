@@ -2,19 +2,24 @@
 
 Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Próxima versão (28/12)
-- [ ] 0.28.2: carregamento e entrada com o pescador novo; artificiais menores; peixe correndo mais na briga (dizer se ficou bom, muito ou pouco).
-- [ ] 0.28.1: Meus itens (boneco sem encostar na borda, cartões em 4 colunas); boia e iscas na vara e na água; maior peixe do Perfil sem piscar; marca sem piscar no carregamento e na entrada.
-- [ ] Vestuário > Barba: tirar e pôr a barba; bigode e cavanhaque; lenço comprado devolve 110 moedas; a pescadora não mostra a aba.
+## Primeiro: 0.28.1 e 0.28.2
+- [ ] Peixe correndo mais na briga: ver um pequeno e um grande e dizer se ficou pouco, bom ou exagerado.
+- [ ] Carregamento e entrada com o pescador novo; marca sem piscar.
+- [ ] Boia e iscas menores, na vara e na água (artificiais reduzidas de novo na 0.28.2).
+- [ ] Meus itens: boneco sem encostar na borda, roupas em 4 colunas.
+- [ ] Perfil: maior peixe aparece sem piscar.
+
+## 0.28.0
+- [ ] Vestuário > Barba: tirar e pôr; bigode e cavanhaque; lenço comprado devolve 110 moedas; a pescadora não mostra a aba.
 - [ ] Perfil: trocar o nome (confirma 3.000 moedas), nome já usado e sem internet.
 - [ ] Privacidade e dados: termos e política abrem dentro do jogo, sem internet.
 - [ ] Manutenção e atualização obrigatória: só depois de ligar no painel (`NUVEM.md` §14); conferir o botão "Atualizar".
-- [ ] Abrir e fechar Loja, Itens, Álbum, Diário e Perfil: entrada suave, sem pulo, e figuras já prontas (esperar uns 20 s parado depois de abrir o jogo).
-- [ ] Torneio: seta de subiu ou caiu quando a posição mudar desde a última vez que você olhou.
-- [ ] Pescar no fim de cada mapa: o peixe não sai e não há faixa translúcida.
-- [ ] Peixe grande no meio do mapa corre mais longe que o miúdo.
+- [ ] Abrir e fechar Loja, Itens, Álbum, Diário e Perfil: entrada suave e figuras prontas.
+- [ ] Torneio: seta de subiu ou caiu.
+- [ ] Fim de cada mapa: o peixe não sai e não há faixa translúcida.
 - [ ] Velocidade da caminhada.
-- [ ] Iscas > Artificial: balão com Stick, Popper e Sapinho; "Ver detalhes"; ritmo de cada uma; ficha do peixe.
+- [ ] Artificiais: balão com Stick, Popper e Sapinho, "Ver detalhes", ritmo de cada uma, aparência na água, ficha do peixe.
+- [ ] Loja: comprar popper, sapinho e stick; estoque antigo aparece como popper; arrebentar a linha perde só a isca em uso.
 - [ ] Ajustes > Som e vibração: vibra ao ligar e mostra a dica.
 
 ## Entrega do Chat Visual (28/12)
@@ -43,7 +48,7 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 4. Minimapa em vista real, ampliado e ao trocar de região.
 5. Vara envergando na briga.
 6. Mapas maiores: andar até as ilhas e lagoas; pontes, construções e bosques.
-7. Foto da captura: molduras, Salvar e Enviar. Mochila e barba juntas.
+7. Foto da captura: molduras, Salvar e Enviar.
 8. Cadeirinha: abrir, guardar e o aviso mais baixo.
 9. Óculos polarizado e isca especial (ícone, brilho na boia).
 10. Desligar o "Tema das festas".
@@ -65,11 +70,10 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 5. Trocar a data do iPhone não rende prêmio.
 6. Conta nova do zero: tutorial até o primeiro peixe.
 7. Excluir conta (0.25.2): **usar uma conta nova de teste, nunca a sua**. Conferir Face ID, chegada do código e a volta à tela de entrada.
-8. Privacidade e termos abrem no navegador.
-9. Rancho (0.25.3): telhado fechado ao passar por fora; Subir, andar na varanda, Descer e tocar fora estando em cima.
-10. Varanda (0.25.4): Sentar, ver a casa de frente, Levantar.
-11. Vara: tocar no pescador, andar sem ela, lançar e ver a vara voltar.
-12. Diário: o número aparece na aba certa.
+8. Rancho (0.25.3): telhado fechado ao passar por fora; Subir, andar na varanda, Descer e tocar fora estando em cima.
+9. Varanda (0.25.4): Sentar, ver a casa de frente, Levantar.
+10. Vara: tocar no pescador, andar sem ela, lançar e ver a vara voltar.
+11. Diário: o número aparece na aba certa.
 
 ## 5. Torneio semanal e ritmo (0.27.0)
 1. Denunciar e bloquear alguém da classificação.
@@ -81,8 +85,6 @@ Atualizado em 28/12/2026. Lista única: ao validar, apague o item daqui.
 1. Arrastar para o lado nas subtelas volta uma tela; arrastar para baixo continua fechando.
 2. Abrir e fechar Loja, Diário, Itens e Álbum: conferir se o engasgo diminuiu.
 3. Torneio: o mapa da semana igual nas duas contas; conta abaixo do nível 4 vê o torneio bloqueado; seu destaque dentro do cartão.
-- [ ] Artificial: stick, popper e sapinho aparecem na água, nadam ao segurar, soltam bolhas; fluidez e aquecimento.
-- [ ] Loja: comprar popper, sapinho e stick; estoque antigo aparece como popper; arrebentar a linha perde só a isca em uso.
 
 ## Moedas (28/12, depois de juntar o ramo `nuvem`)
 - Presença da semana ou evento completo e não recebido: entra sozinho ao virar.
