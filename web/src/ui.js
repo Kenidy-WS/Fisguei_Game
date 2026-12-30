@@ -524,16 +524,17 @@ export function criarUI(estado, acoes) {
     suaCara() {
       if (estado.dicas.suaCara || presa) return;
       const de = (cat) => CATEGORIAS.find((c) => c[0] === cat)[2], escolha = { corpo: '', pele: estado.roupa.pele };
+      const vestida = (id) => ({ ...estado.roupa, corpo: id, pele: escolha.pele, cabelo: id === 'ela' ? 'longo' : 'curto' }); // cada um já vem com o seu cabelo
       const c = el('div', 'centro quemE'), dois = el('div', 'doisCorpos'), tons = el('div', 'tons'), ir = el('button', 'principal', 'Começar a pescar'); ir.disabled = true;
       const desenhar = () => {
         dois.replaceChildren(...de('corpo').map(([id, nome]) => {
           const b = el('button', escolha.corpo === id ? 'sel' : ''); b.setAttribute('aria-pressed', escolha.corpo === id);
-          b.append(kit.figura(() => acoes.retratoDele({ ...estado.roupa, corpo: id, pele: escolha.pele }, true), 'pessoa'), el('b', null, nome));
+          b.append(kit.figura(() => acoes.retratoDele(vestida(id), true), 'pessoa'), el('b', null, nome));
           b.onclick = () => { som.toque(); escolha.corpo = id; ir.disabled = false; desenhar(); }; return b;
         }));
         tons.replaceChildren(...de('pele').map(([cor, nome]) => { const b = el('button', escolha.pele === cor ? 'sel' : ''); b.style.background = cor; b.setAttribute('aria-label', `Pele ${nome}`); b.onclick = () => { som.toque(); escolha.pele = cor; desenhar(); }; return b; }));
       };
-      ir.onclick = () => { som.toque(); estado.roupa = { ...estado.roupa, ...escolha }; estado.dicas.suaCara = 1; acoes.vestir(estado.roupa); acoes.mudou(); fechar(); };
+      ir.onclick = () => { som.toque(); estado.roupa = vestida(escolha.corpo); estado.dicas.suaCara = 1; acoes.vestir(estado.roupa); acoes.mudou(); fechar(); };
       desenhar();
       c.append(el('p', null, 'Escolha quem vai pescar.'), dois, html('h3', 'tit', 'Pele'), tons, ir, el('p', 'detalhe', 'Cabelo, roupas e o resto você muda depois, em Itens.'));
       abrir('Seu pescador', c); presa = true; folha.querySelector('header .fechar').remove(); folha.querySelector('.puxador').remove();
