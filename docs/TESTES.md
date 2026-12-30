@@ -7,7 +7,7 @@ Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 - [ ] Viveiro: peixes nadam sem pulsar.
 - [ ] Captura com muitos avisos: cartões sem sobreposição; a lista rola.
 - [ ] Perfil: ID aparece (conta conectada) e tocar copia.
-- [ ] Perfil do amigo: "faltam a você".
+- [ ] Perfil do amigo: "faltam a você" e o ID; tocar no ID copia.
 
 ## Ainda da 0.29.2
 - [ ] Artificial, deixar passar a fisgada: o aviso fala do ataque à isca, não da boia (aparece na primeira vez).

@@ -3,6 +3,7 @@
 ## Feito
 | Data | Ideia | Versão |
 |---|---|---|
+| 30/12 | ID do jogador no perfil do amigo | 0.29.3 (`0010`) |
 | 24/12 | Câmera mais perto, ritmo suave, captura sem "explosão" | 0.8.0 |
 | 24/12 | Som só com o jogo na tela | 0.8.0 |
 | 24/12 | Tirar o cartão de dicas do canto, tela limpa | 0.8.0 |
