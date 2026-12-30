@@ -3,6 +3,10 @@
 ## Feito
 | Data | Ideia | Versão |
 |---|---|---|
+| 30/12 | Correio com presentes e notícias, ícone no estilo do jogo, abaixo de Amigos | 0.29.4 |
+| 30/12 | Peixe do dia e evento nas Notícias; tocar em "peixes" mostra o que falta no mapa | 0.29.4 |
+| 30/12 | Sentado na cadeirinha, a mochila fica pendurada atrás do encosto | 0.29.4 |
+| 30/12 | Tela escurecendo e clareando na briga (provável borda de linha tensa; passou a ir no registro) | 0.29.4, a confirmar |
 | 30/12 | Testador oficial liberado: nível 12, +10.000 moedas, 5 varas, 3 artificiais, iscas, equipamentos e alguns visuais | feito em 30/12, direto no servidor |
 | 30/12 | ID do jogador no perfil do amigo | 0.29.3 (`0010`) |
 | 24/12 | Câmera mais perto, ritmo suave, captura sem "explosão" | 0.8.0 |

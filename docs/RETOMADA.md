@@ -3,9 +3,9 @@
 Atualizado em 30/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
-**0.29.3 (30/12):** escolha de personagem obrigatória na própria tela; viveiro sem pulsar; cartões da captura sem sobreposição; ID no perfil próprio e no do amigo (`0010`); "faltam a você". Testes em `TESTES.md`.
+**0.29.4 (30/12):** Correio (`telas-correio.js`), "Falta neste mapa", mochila na cadeirinha. A cada versão, acrescentar o que o jogador percebe em `NOVIDADES`. Testes em `TESTES.md`.
 
-**Pedidos de 30/12 em aberto:** protótipo do correio com notícias (ele avalia antes).
+**Em aberto:** escurecimento na briga, não reproduzido (provável borda de linha tensa; o registro agora anota).
 
 **Falta:** vara animada ao recolher (ele avalia um protótipo antes; `pescador.js` e `varas3d.js` são do Visual).
 
@@ -27,7 +27,7 @@ Atualizado em 30/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.29.3 enviada; aguardando teste |
+| Jogo | `main` | 0.29.4 enviada; aguardando teste |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 

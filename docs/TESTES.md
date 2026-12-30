@@ -2,7 +2,13 @@
 
 Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.29.3
+## Primeiro: 0.29.4
+- [ ] Correio: abaixo de Amigos, com a marca de quantos; Presentes e Notícias; receber um presente de verdade.
+- [ ] Tocar em "X de Y peixes": abre "Falta neste mapa"; tocar no nome do lugar segue abrindo o mapa.
+- [ ] Cadeirinha com mochila: sentado, ela fica no encosto; ao levantar, volta às costas.
+- [ ] Tela escurecendo na briga: se acontecer, ver se é só nas bordas e mandar o registro.
+
+## Ainda da 0.29.3
 - [ ] Conta nova: a escolha Pescador/Pescadora e pele não fecha com toque fora nem arrastando; a escolha vale no jogo.
 - [ ] Viveiro: peixes nadam sem pulsar.
 - [ ] Captura com muitos avisos: cartões sem sobreposição; a lista rola.

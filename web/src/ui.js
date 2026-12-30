@@ -11,6 +11,7 @@ import { telaDaCaptura } from './telas-captura.js';
 import { telasDaConta } from './telas-conta.js';
 import { telasDeAvisos } from './telas-avisos.js';
 import { telasDosAmigos } from './telas-amigos.js';
+import { telasDoCorreio } from './telas-correio.js';
 import { telasDoTorneio } from './telas-torneio.js';
 import { som, vibrar, copiar } from './sistema.js';
 import { anotar, texto as textoRegistro } from './registro.js';
@@ -24,7 +25,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.29.3';
+export const VERSAO = '0.29.4';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -61,7 +62,7 @@ export function criarUI(estado, acoes) {
     const cl = acoes.clima(); $('#tempo').innerHTML = cl === 'limpo' ? '' : icone(cl, 26); $('#tempo').hidden = cl === 'limpo';
     marcarDiario();
   }
-  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.semana + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
+  function marcarDiario() { const q = acoes.diario.pendentes(), v = estado.viveiro; $('[data-menu=viveiro]').classList.toggle('alerta', v.dia !== acoes.hoje() && acoes.diario.visitas() > 0); telas.pintarAmigos(); telas.pintarCorreio(); $('[data-menu=missoes]').classList.toggle('alerta', q.hoje + q.semana + q.conquistas + q.evento + telas.presentesEsperando() > 0); }
   /** Um só botão, no mesmo lugar, para esperar, fisgar e recolher. */
   const botao = $('#btAcao'), ROTULO = { esperar: ['molinete', 'Mexer'], fisgar: ['fisgar', 'Fisgue!'], recolher: ['molinete', 'Segure'], artificial: ['molinete', 'Recolher'] };
   botao.insertAdjacentHTML('afterbegin', tampo());
@@ -358,14 +359,14 @@ export function criarUI(estado, acoes) {
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
     while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } break; }
   }, 900);
-  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas)); telas.regioes = abrirRegioes;
+  const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas), telasDoCorreio(kit, telas)); telas.regioes = abrirRegioes;
   telas.fotosDasTelas = () => [...[telas.maiorPeixe()].filter(Boolean).map((m) => () => acoes.fotoPeixe(m.p, { dourado: m.dourado, solto: true })), () => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
     ...estado.viveiro.peixes.map((id) => () => acoes.fotoPeixe(PEIXES.find((p) => p.id === id), { dourado: estado.album[id]?.dourado, solto: true })),
     ...PEIXES.filter((p) => p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)).map((p) => () => acoes.fotoPeixe(p, { silhueta: !estado.album[p.id], dourado: estado.album[p.id]?.dourado })),
     ...VARAS.map((v, i) => () => acoes.fotoVara(i, v.colecao ? 'original' : estado.roupa.vara)), ...telas.fotosDaLoja()]; telas.convite = convite;
 
   // ----- menu fixo -----
-  const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 56], ['viveiro', 'Viveiro', () => telas.viveiro(), 'viveiro', 56], ['camisa', 'Itens', () => telas.armario(), 'visual', 56], ['loja', 'Loja', () => telas.loja(), 'loja', 56], ['amigos', 'Amigos', () => telas.abrirAmigos(), 'amigos', 48], ['album', 'Álbum', () => telas.album(), 'album', 66], ['mapa', 'Mapa', abrirRegioes, 'mapa', 66]];
+  const MENU = [['missoes', 'Diário', () => telas.diario(), 'missoes', 56], ['viveiro', 'Viveiro', () => telas.viveiro(), 'viveiro', 56], ['camisa', 'Itens', () => telas.armario(), 'visual', 56], ['loja', 'Loja', () => telas.loja(), 'loja', 56], ['amigos', 'Amigos', () => telas.abrirAmigos(), 'amigos', 48], ['correio', 'Correio', () => telas.correio(), 'correio', 48], ['album', 'Álbum', () => telas.album(), 'album', 66], ['mapa', 'Mapa', abrirRegioes, 'mapa', 66]];
   $('#menu').prepend(...MENU.map(([ic, nome, fn, id, tam], n) => {
     const b = html('button', null, `${placa(ic, tam, n)}<span>${nome}</span>`); b.dataset.menu = id;
     b.onclick = () => { som.toque(); fn(); };
@@ -380,7 +381,7 @@ export function criarUI(estado, acoes) {
   $('#btCadeira').setAttribute('aria-label', 'Guardar a cadeirinha'); $('#btCadeira').innerHTML = placa('cadeira', 46, 3); $('#btCadeira').onclick = () => { som.toque(); acoes.cadeira(); };
   $('#nivelAnel').onclick = () => { som.toque(); telas.perfil(); };
   let canto = null; const montarCanto = () => acoes.mapinha($('#cantinho'), { escala: 3.1, volta: 1.6, toque: () => { som.toque(); abrirMapa(); } });
-  $('#btRegiao').onclick = () => { som.toque(); abrirMapa(); };
+  $('#btRegiao').onclick = (e) => { som.toque(); if (e.target.tagName === 'SPAN') telas.faltaNoMapa(); else abrirMapa(); };
   $('#btAjustes').innerHTML = placa('ajustes', 40, 2);
   $('#btAjustes').onclick = () => { som.toque(); abrirAjustes(); };
   let x0 = 0;
@@ -572,7 +573,7 @@ export function criarUI(estado, acoes) {
     truque(l) { dizer({ txt: { salta: 'O peixe saltou: solte o botão', trava: 'O peixe travou no fundo: dê toques rápidos no botão', enrosca: 'Ele foi para a galhada: segure e arraste o botão para o lado da seta' }[l.tipo], ic: { salta: 'solta', trava: 'dedo', enrosca: 'arrasta' }[l.tipo], dura: 3, ja: true }); },
     /** Andamento de verdade do carregamento, de 0 a 1. */
 carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a tela é pronto()
-    convite, contaMudou() { telas.contaMudou(); telas.pintarAmigos(); telas.conferirAvisos(); marcarDiario(); },
+    convite, contaMudou() { telas.contaMudou(); telas.pintarAmigos(); telas.pintarCorreio(); telas.conferirAvisos(); marcarDiario(); },
     /** Primeiros quadros desenhados: a tela de carregar dá lugar à capa. */
     pronto() {
       const a = $('#abertura'), arte = a.querySelector('.arte'); if (!a.classList.contains('carregando') || a.dataset.vai) return; a.dataset.vai = 1;
