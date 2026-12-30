@@ -106,6 +106,18 @@ export function criarPescador(cena){
     const pd=B.pega('D',eD,dorso);B.alcanca('bracoD','anteD','maoD',pd.punho(pD,.05),V(-.9,-.75,-.45),TR);B.poe('maoD',pd.q);B.fecha('D',.95,.85);
     const larga=Math.max(an*(1-w),1-m);if(larga>.01)mistura('D',solto.D,larga);
   }
+  // sentado na cadeirinha, a mochila sai das costas e fica pendurada atrás do encosto
+  let naCadeira = null;
+  const pendurar = (v) => {
+    const nasCostas = postas.mochila; if (nasCostas) nasCostas.visible = !v;
+    if (naCadeira) naCadeira.visible = v && !!nasCostas;
+    if (!v || !nasCostas || naCadeira?.geometry === nasCostas.geometry) return;
+    naCadeira?.removeFromParent(); naCadeira = new THREE.Mesh(nasCostas.geometry, mBone); naCadeira.castShadow = true;
+    const g = nasCostas.geometry; g.computeBoundingBox(); const c = g.boundingBox.getCenter(V()), t = g.boundingBox.getSize(V()), e = 1 / 1.22;
+    naCadeira.scale.setScalar(e); naCadeira.rotation.y = H / 2; // as alças ficam viradas para o encosto
+    naCadeira.position.set(-0.6 - t.z * e * 0.5 - c.z * e, 1.27 - t.y * e * 0.5 - c.y * e, c.x * e);
+    cadeira.add(naCadeira);
+  };
   return {raiz,ponta,boneco:B,vestir(r){const ela=r.corpo==='ela',usa=acessoriosDe(r);B.forma(ela);F=ela?1:0;veste(r.camisa,r.colete,r.calca,r.pele,r.corCabelo);corPelo(UP.cPelo.value,r.corCabelo);const tem=r.chapeu!=='nenhum',cha=tem&&!ABERTOS.includes(r.chapeu),bl=r.cabelo==='black';UP.teto.value=cha&&!bl?.512:9;poe('cabelo','cabelo-'+r.cabelo+(cha&&bl?'chapeu':''),mPelo,!cha);poe('barba',ela||r.barba==='nenhuma'?null:'barba-'+(usa.includes('bigode')?'bigode':r.barba||'cheia'),mPelo);corCh(r.corChapeu?.[0]==='#'?r.corChapeu:COR_CHAPEU[r.chapeu]||'#e9663c');const ch=poe('chapeu',tem?'chapeu-'+r.chapeu:null,mBone);if(ch&&bl&&!cha){if(r.chapeu==='festa'||r.chapeu==='coelho')ch.position.y=.085;else{const e=1.17;ch.scale.set(e,1,e);ch.position.z=.004}}
       poe('pas',r.chapeu==='helice'?'chapeu-pas':null,mBone);for(const a of['oculos','polarizado','colar','mochila','remo'])poe(a,usa.includes(a)||a==='polarizado'&&r.polarizado&&!usa.includes('oculos')?'acess-'+a:null,mBone);fazerVultos()},
     /** Atrás de árvore ou telhado, aparece só a silhueta dele por cima. */
@@ -114,12 +126,13 @@ export function criarPescador(cena){
     /** aberta: existe no cenário. junto: ele está no lugar dela, então ela acompanha a direção dele. nova: acabou de mudar de lugar. */
     cadeirinha(aberta, junto, nova, dt) {
       if (nova) montada = 0; montada += ((aberta ? 1 : 0) - montada) * (1 - Math.exp(-dt * (aberta ? 8 : 14))); cadeira.visible = montada > 0.03;
+      pendurar(aberta && junto && sentado > 0.45);
       const k = montada * 1.22 * raiz.scale.x; cadeira.scale.set(k, k * (0.4 + 0.6 * montada), k);
       if (junto) { const a = raiz.rotation.y, r = -0.62 * (1 - sentado) * raiz.scale.x; cadeira.rotation.y = a; cadeira.position.set(raiz.position.x + Math.cos(a) * r, altura, raiz.position.z - Math.sin(a) * r); }
     },
     /** Foto de roupa: braços caídos, mãos soltas. Chamado depois de aprumar(). */
     relaxar(){for(const l of['E','D'])B.fecha(l,.35,.2)},
-    aprumar(){for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
+    aprumar(){pendurar(false);for(const k of Object.values(B.R))k.quaternion.identity();B.R.quadril.position.copy(B.rep('quadril'))},
     lancar(x,y,z){gA=x;gV=y;gP=z},recolhendo(v){rec=v},andar(f,k,y){fase=f;anda=k;chao=altura=y},luta(v){L=v},
     get aVara(){return vara?.grupo},get cabeca(){return B.R.cabeca},mostrarVara(v){varaVe=v;if(vara)vara.grupo.visible=v},
     vara(i,pin,grau=0){const q=`${i}:${pin}:${grau}`;if(q===qual)return;qual=q;if(vara){cena.remove(vara.grupo);vara.descartar()}vara=criarVara(i,pin,grau);tipo=MAQ[i];if(grau>1&&tipo==='roda')tipo='molinete';vara.grupo.visible=varaVe;cena.add(vara.grupo)},animar};

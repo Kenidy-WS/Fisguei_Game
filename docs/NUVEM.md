@@ -246,6 +246,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Para | Recado |
 |---|---|---|---|
+| 30/12 | Jogo | Visual | 0.29.4: em `pescador.js`, a mochila fica pendurada na cadeirinha enquanto ele está sentado (`pendurar()`). Trazer o `main` antes de mexer. |
 | 30/12 | Jogo | Nuvem | Apliquei a `0010` (com o ok do Kenidy): `codigo` em `amigos` e em `perfil_do_amigo`. Trazer o `main` antes de mexer no banco. |
 | 29/12 | Jogo | Visual | Trazer o `main` antes de mexer. Desde a 0.29.1 a nitidez é decidida em `nitidez.js`. |
 | 28/12 | Jogo | Visual | 0.28.5: a noite usa mapa de luz (`luzes.js`); trazer o `main` antes de mexer em materiais ou iluminação. |

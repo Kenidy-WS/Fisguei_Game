@@ -301,6 +301,7 @@ function irELancar(h) {
   return !!m && irPara(m.x, m.z, () => { const p = pontoDeLance(h); if (p) { perfeito = false; arremessar(p); } });
 }
 let montada = null, abrirAqui = false; // onde a cadeirinha foi aberta; abrirAqui: acabou de escolher "Usar"
+let riscoMaior = 0;
 function caminhar(dt) {
   const anda = rota.length && fase === 'livre' && !provando && !ui.aberta();
   andando += ((anda ? Math.min(1.15, 0.3 + passoV / 5) : 0) - andando) * (1 - Math.exp(-dt * 10));
@@ -1525,6 +1526,9 @@ function passo(dt) {
   const risco = fase === 'briga' ? Math.max(0, (tensaoVista - 0.7) / 0.5) : 0;
   if (Math.abs(risco - riscoVisto) > 0.02 || (!risco && riscoVisto)) { riscoVisto = risco; elPerigo.style.display = risco ? 'block' : 'none'; elPerigo.style.opacity = risco.toFixed(2); }
   linha.material.color.set('#f8fbff').lerp(vermelho, risco);
+  // no registro: quanto a borda vermelha apareceu em cada briga (ela escurece os cantos e vai e volta com a tensão)
+  if (risco > riscoMaior) riscoMaior = risco;
+  if (fase !== 'briga' && riscoMaior) { anotar('briga: borda de linha tensa até', Math.round(Math.min(1, riscoMaior) * 100) + '%', clima, periodo); riscoMaior = 0; }
   ar.animar(tempo, olhar, periodo === 'noite', clima === 'limpo' ? 1 : 0, dt, renderer.getPixelRatio()); noAr.animar(tempo, olhar, periodo === 'noite', pertoS < 0.5); nevoa.animar(tempo, olhar, pe, clima === 'neblina' && pertoS < 0.5 ? 1 : 0, dt); chuva.animar(tempo, olhar, clima === 'chuva' ? 1 : 0, dt); if (clima === 'chuva' && Math.random() < dt * 9) { const x = pe.x + (Math.random() - 0.5) * 13, z = pe.z + (Math.random() - 0.6) * 16; if (mapa.d(x, z) > 0.2) fx.onda({ x, z }, 0.35, 0.6); }
   { const d = camera.position.distanceTo(olhar), t_ = fase === 'resultado' ? 1 : 0; brumaF += (t_ - brumaF) * (1 - Math.exp(-dt * 2)); bruma.faixa.value.set(d + 6, d + (naCapa ? 62 : 48) - brumaF * 14, 0.36 + brumaF * 0.24 + (clima === 'neblina' ? 0.2 : 0)); }
   if (fase === 'resultado' && peixe3d?.grupo.visible && (gotaEm -= dt) < 0) { // o peixe ainda pinga
