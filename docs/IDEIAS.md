@@ -7,7 +7,6 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 30/12 | ID do jogador no perfil do amigo (depende de o servidor enviar o código; a tela já está pronta) | migração, aguarda o ok dele |
 | 30/12 | Caixa de correio para receber presentes e aviso do que foi recebido, com aba de notícias (novidades da versão); lugar profissional no jogo | protótipo |
 | 30/12 | Liberar para o testador oficial (Jhonfisch): mapas, varas, alguns visuais, moedas e iscas sem exagero | proposta, aguarda o ok |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
