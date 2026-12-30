@@ -7,7 +7,8 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
-| 30/12 | Caixa de correio para receber presentes e aviso do que foi recebido, com aba de notícias (novidades da versão); lugar profissional no jogo | protótipo |
+| 30/12 | Sugestões do Chat Jogo no mesmo protótipo: peixe do dia e evento no alto das Notícias; tocar em "0 de 15 peixes" mostra o que falta no mapa | aguarda ele avaliar |
+| 30/12 | Caixa de correio para receber presentes e aviso do que foi recebido, com aba de notícias (novidades da versão); lugar profissional no jogo | protótipo para avaliar: https://claude.ai/artifact/CdYWZwYKGXrTYUPSVKCNHL |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
 | 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |
 | 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |
