@@ -129,7 +129,7 @@ export function telasDoAlbum(kit, telas) {
     const r_ = el('button', 'semfundo'); r_.setAttribute('aria-label', 'Mudar a moldura'); r_.append(quadroDele()); r_.onclick = () => { som.toque(); molduras(); }; alto.append(r_, meio);
     meio.querySelector('.tituloDele').onclick = () => { som.toque(); titulos(); };
     const nome = meio.querySelector('input'); nome.value = estado.nome || ''; nome.onchange = () => telas.mudarNome(nome.value, () => perfil()); nome.onkeydown = (e) => { if (e.key === 'Enter') nome.blur(); };
-    const partes = [alto];
+    const partes = [alto]; { const i = telas.meuId?.(); if (i) meio.append(i); }
     const trofeu = el('button', 'maiorPeixe');
     if (maior) { trofeu.append(peixe(maior.p, { dourado: maior.dourado, solto: true }), html('div', '', `<small>Seu maior peixe</small><b>${maior.p.nome}</b><small>${REGIOES.find((q) => q.id === maior.p.regiao).nome}</small>`), html('strong', '', kg(maior.recorde))); trofeu.onclick = () => { som.toque(); ficha(maior.p, () => perfil()); }; }
     else trofeu.append(html('div', '', '<small>Seu maior peixe</small><b>Ainda nenhum</b><small>Lance a linha para começar.</small>'));

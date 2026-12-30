@@ -510,3 +510,9 @@ Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estoura
 **29/12, 0.29.0 e 0.29.1:** auditoria externa analisada; toque para andar rápido; nitidez volta sozinha; registro com calor, energia e cenário. Beta externo recebeu a 0.29.0 e a versão mínima passou a 0.29.0. Documentação revisada, com a regra da versão mínima.
 
 - 29/12 (0.29.2): dica da artificial; "pirarara" no registro era objeto achado; toque ao fechar; isca contorna o barranco e para antes da vara.
+| 30/12 | Perfil do amigo: "só do amigo" é confuso | 0.29.3 |
+| 30/12 | Tela da captura: cards se sobrepõem ou cortam quando há muita informação | 0.29.3 |
+| 30/12 | Início: toque fora não pula; escolher o personagem na própria tela | 0.29.3 |
+| 30/12 | Viveiro: peixes pulsam como se piscassem | 0.29.3 |
+| 30/12 | Perfil (seu e do amigo): mostrar o ID do jogador, pequeno, tocar para copiar | 0.29.3 |
+| 29/12 | Conta nova: mostrar Pescador e Pescadora lado a lado na primeira tela (hoje a escolha fica dentro de "Escolher aparência" e o texto fala só em "pescador") | 0.29.3 |

@@ -2,7 +2,14 @@
 
 Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.29.2
+## Primeiro: 0.29.3
+- [ ] Conta nova: a escolha Pescador/Pescadora e pele não fecha com toque fora nem arrastando; a escolha vale no jogo.
+- [ ] Viveiro: peixes nadam sem pulsar.
+- [ ] Captura com muitos avisos: cartões sem sobreposição; a lista rola.
+- [ ] Perfil: ID aparece (conta conectada) e tocar copia.
+- [ ] Perfil do amigo: "faltam a você".
+
+## Ainda da 0.29.2
 - [ ] Artificial, deixar passar a fisgada: o aviso fala do ataque à isca, não da boia (aparece na primeira vez).
 - [ ] Puxar um objeto (lata, garrafa...): aparece "Você achou" ou "Novo objeto".
 - [ ] Barra de iscas aberta, tocar no mapa: só fecha, o pescador não anda.

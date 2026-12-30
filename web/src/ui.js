@@ -1,3 +1,4 @@
+import { CATEGORIAS } from './roupas.js';
 import { soProntas } from './varas3d.js';
 import { ISCA } from './desenhos.js';
 import { PEIXES, REGIOES } from './peixes.js';
@@ -23,7 +24,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.29.2';
+export const VERSAO = '0.29.3';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -155,7 +156,7 @@ export function criarUI(estado, acoes) {
   function palco(armar, titulo, ...corpo) { entrando = true; vendo = true; armar(); janela.classList.add('palco'); abrir(titulo, ...corpo); entrando = false; }
   let tituloAberto = '';
   function abrir(titulo, ...corpo) {
-    tituloAberto = titulo;
+    tituloAberto = titulo; presa = false;
     clearTimeout(fechando); janela.classList.remove('saindo');
     fecharIscas(); ver('#menu', false); ver('#topo', false); ver('#luta', false); noMenu = false; ver('#btCadeira', false); acao(''); $('#alerta').hidden = true; falar('');
     folha.className = titulo === 'Regiões' ? 'mapa' : ['Diário', 'Álbum'].includes(titulo) ? 'firme' : ''; folha.classList.remove('ficha3d');
@@ -179,7 +180,7 @@ export function criarUI(estado, acoes) {
     if (janela.hidden) { janela.classList.add('preparando'); requestAnimationFrame(() => requestAnimationFrame(() => { animaAte = Math.max(animaAte, vendo ? 0 : performance.now() + 360); janela.classList.remove('preparando'); })); }
     janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
-  let fechouEm = -1e9;
+  let fechouEm = -1e9, presa = false; // presa: janela que só fecha escolhendo
   function fechar() {
     fechouEm = performance.now();
     if (!vendo && !janela.classList.contains('baixa')) animaAte = performance.now() + 280;
@@ -191,7 +192,7 @@ export function criarUI(estado, acoes) {
   }
   // fecha só se o toque começou no fundo: o cartão se move ao digitar e não pode se fechar sozinho
   let noFundo = false; janela.addEventListener('pointerdown', (e) => { noFundo = e.target === janela && !janela.classList.contains('digitando'); });
-  janela.addEventListener('click', (e) => { if (noFundo && e.target === janela && !janela.classList.contains('baixa') && !janela.classList.contains('palco')) fechar(); });
+  janela.addEventListener('click', (e) => { if (noFundo && !presa && e.target === janela && !janela.classList.contains('baixa') && !janela.classList.contains('palco')) fechar(); });
 
   function item({ desenho, icone: ic, titulo, texto, rotulo, ativo, fn, barra }) {
     const l = el('div', 'item'), t = el('div', 'meio');
@@ -410,6 +411,7 @@ export function criarUI(estado, acoes) {
   // arrastar para baixo fecha o cartão, como no iPhone
   let puxa = null;
   folha.addEventListener('touchstart', (e) => {
+    if (presa) { puxa = null; return; }
     if (e.target.closest('input')) { puxa = null; return; } // arrastar o cursor no campo não puxa o cartão
     const corpo = folha.querySelector('.corpo');
     // para o lado volta (onde há a seta), menos em cima do que já rola ou se arrasta na horizontal
@@ -518,11 +520,23 @@ export function criarUI(estado, acoes) {
     /** O botão da cadeirinha só existe enquanto ela está aberta no cenário. */
     escada(txt, sentar) { const b = $('#btEscada'), v = noMenu && !!txt; if (txt && b.textContent !== txt) b.textContent = txt; b.classList.toggle('fora', !v); $('#btSentar').classList.toggle('fora', !(v && sentar)); $('#botoesCasa').classList.toggle('dois', !!sentar); },
     cadeira(v) { if (v === cadeiraFora) return; cadeiraFora = v; ver('#btCadeira', noMenu && v); },
+    /** Antes do primeiro peixe: quem é o pescador. Só sai daqui escolhendo (toque fora, arrasto e X não fecham). */
     suaCara() {
-      if (estado.dicas.suaCara) return; estado.dicas.suaCara = 1; acoes.mudou();
-      const c = el('div', 'centro convite'), sim = el('button', 'principal', 'Escolher aparência'), nao = el('button', 'secundario', 'Começar a pescar');
-      sim.onclick = () => { som.toque(); telas.armario('corpo'); }; nao.onclick = () => { som.toque(); fechar(); };
-      c.append(html('div', 'selo', icone('camisa', 40)), el('h2', null, 'Deixe o pescador com a sua cara'), el('p', null, 'Personagem, pele e cabelo são livres. Você pode mudar quando quiser, em Itens.'), sim, nao); abrir('Seu pescador', c);
+      if (estado.dicas.suaCara || presa) return;
+      const de = (cat) => CATEGORIAS.find((c) => c[0] === cat)[2], escolha = { corpo: '', pele: estado.roupa.pele };
+      const c = el('div', 'centro quemE'), dois = el('div', 'doisCorpos'), tons = el('div', 'tons'), ir = el('button', 'principal', 'Começar a pescar'); ir.disabled = true;
+      const desenhar = () => {
+        dois.replaceChildren(...de('corpo').map(([id, nome]) => {
+          const b = el('button', escolha.corpo === id ? 'sel' : ''); b.setAttribute('aria-pressed', escolha.corpo === id);
+          b.append(kit.figura(() => acoes.retratoDele({ ...estado.roupa, corpo: id, pele: escolha.pele }, true), 'pessoa'), el('b', null, nome));
+          b.onclick = () => { som.toque(); escolha.corpo = id; ir.disabled = false; desenhar(); }; return b;
+        }));
+        tons.replaceChildren(...de('pele').map(([cor, nome]) => { const b = el('button', escolha.pele === cor ? 'sel' : ''); b.style.background = cor; b.setAttribute('aria-label', `Pele ${nome}`); b.onclick = () => { som.toque(); escolha.pele = cor; desenhar(); }; return b; }));
+      };
+      ir.onclick = () => { som.toque(); estado.roupa = { ...estado.roupa, ...escolha }; estado.dicas.suaCara = 1; acoes.vestir(estado.roupa); acoes.mudou(); fechar(); };
+      desenhar();
+      c.append(el('p', null, 'Escolha quem vai pescar.'), dois, html('h3', 'tit', 'Pele'), tons, ir, el('p', 'detalhe', 'Cabelo, roupas e o resto você muda depois, em Itens.'));
+      abrir('Seu pescador', c); presa = true; folha.querySelector('header .fechar').remove(); folha.querySelector('.puxador').remove();
     },
     /** Convite para entrar na conta: no fim do tutorial e na primeira vez de cada dia. */
     conviteConta,

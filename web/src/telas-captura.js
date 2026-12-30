@@ -36,7 +36,7 @@ export function telaDaCaptura(kit, telas) {
         <div class="ganhos"><div>${icone('moeda', 26)}+${r.moedas}</div><div>${icone('estrela', 24)}+${r.xp} XP</div></div><div class="marcos"></div>`);
       const marcos = c.querySelector('.marcos'), marco = (ic, t, forte) => marcos.append(html('p', forte ? 'forte' : '', `${icone(ic, 18)}<span>${t}</span>`));
       if (r.novaRegiao) marco('mapa', `Nova região: ${r.novaRegiao.nome}`, true);
-      if (r.subiu) { const novos = PEIXES.filter((q) => q.nivel === r.subiu && !r.novaRegiao).map((q) => q.nome); marco('estrela', `Nível ${r.subiu}!${novos.length ? ` Novos peixes: ${novos.join(', ')}` : ''}`, true); }
+      if (r.subiu) { const novos = PEIXES.filter((q) => q.nivel === r.subiu && !r.novaRegiao).map((q) => q.nome); marco('estrela', `Nível ${r.subiu}!${novos.length > 3 ? ` ${novos.length} peixes novos para pescar` : novos.length ? ` Novos peixes: ${novos.join(', ')}` : ''}`, true); }
       if (r.regiaoCompleta) marco('trofeu', `${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`, true);
       if (r.maestria) marco('medalha', `Maestria ${MEDALHA[r.maestria - 1].toLowerCase()} em ${p.nome}! +${PREMIO_MAESTRIA[r.maestria - 1].moedas} moedas`, true);
       for (const m of r.missoes) marco(m.titulo === 'Conquista' ? 'medalha' : 'certo', m.texto);
@@ -52,6 +52,8 @@ export function telaDaCaptura(kit, telas) {
       if (r.novaRegiao) { const ir = el('button', 'secundario', `Viajar para ${r.novaRegiao.nome}`); ir.onclick = () => { som.toque(); guardar(); acoes.continuar(); acoes.viajar(r.novaRegiao.id); }; c.append(ir); }
       const n = estado.dicas.girar || 0; if (n < 2) estado.dicas.girar = n + 1;
       caixa.replaceChildren(...(n < 2 ? [html('p', 'gire', '<i></i>Arraste para girar')] : []), c); caixa.className = ''; clearTimeout(guardando); caixa.hidden = false;
+      // esmaece o fim da lista enquanto houver aviso escondido
+      const resto = () => marcos.classList.toggle('mais', marcos.scrollHeight - marcos.scrollTop - marcos.clientHeight > 4); marcos.onscroll = resto; resto();
     },
   };
 }

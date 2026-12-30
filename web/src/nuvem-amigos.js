@@ -15,7 +15,7 @@ export function roupaSegura(r) {
   s.acessorios = l; s.acessorio = l.at(-1) || 'nenhum'; s.polarizado = !!r.polarizado && !l.includes('oculos'); if (!COR.test(s.boia)) s.boia = ROUPA_PADRAO.boia;
   return s;
 }
-const pessoa = (p) => ({ id: String(p?.id || ''), nome: String(p?.nome || 'Pescador').slice(0, 16), nivel: Math.max(1, Math.floor(num(p?.nivel, 999))), titulo: TITULOS_MAESTRIA.find((t) => t.id === p?.titulo)?.nome || '', moldura: MOLDURAS.some((m) => m.id === p?.moldura) ? p.moldura : 'madeira', roupa: roupaSegura(p?.roupa), especies: Math.floor(num(p?.especies, PEIXES.length)), total: Math.floor(num(p?.total)) });
+const pessoa = (p) => ({ id: String(p?.id || ''), codigo: /^[A-Z0-9]{8}$/.test(p?.codigo) ? p.codigo : '', nome: String(p?.nome || 'Pescador').slice(0, 16), nivel: Math.max(1, Math.floor(num(p?.nivel, 999))), titulo: TITULOS_MAESTRIA.find((t) => t.id === p?.titulo)?.nome || '', moldura: MOLDURAS.some((m) => m.id === p?.moldura) ? p.moldura : 'madeira', roupa: roupaSegura(p?.roupa), especies: Math.floor(num(p?.especies, PEIXES.length)), total: Math.floor(num(p?.total)) });
 function perfil(p) {
   const album = {}; for (const q of PEIXES) { const r = p?.album?.[q.id]; if (r && num(r.qtd) > 0) album[q.id] = { qtd: Math.floor(num(r.qtd)), recorde: num(r.recorde, 2000), dourado: !!r.dourado, trofeu: !!r.trofeu }; }
   return { ...pessoa(p), album, especies: Object.keys(album).length };

@@ -38,6 +38,12 @@ export function telasDosAmigos(kit, telas) {
     const meu = html('div', 'meuCodigo', `<div><span>Seu código</span><b></b></div>`), c = el('button', 'menor', 'Copiar'); meu.querySelector('b').textContent = comTraco(codigo) || '----'; c.disabled = !codigo; c.onclick = () => { som.toque(); copiar(codigo); c.textContent = 'Copiado'; }; meu.append(c); return meu;
   }
 
+  /** ID do jogador, pequeno no perfil. Tocar copia. É o mesmo código usado para adicionar amigo. */
+  function idJogador(codigo) {
+    if (!codigo) return null; const b = el('button', 'idJogador', `ID ${comTraco(codigo)}`); b.setAttribute('aria-label', 'Copiar o ID');
+    b.onclick = () => { som.toque(); copiar(codigo); b.textContent = 'ID copiado'; setTimeout(() => { b.textContent = `ID ${comTraco(codigo)}`; }, 1400); }; return b;
+  }
+
   let aba = 'lista';
   function amigos(aviso = '', qual = aba) {
     aba = qual; const { codigo, amigos: l, pedidos, enviados, bloqueados = [] } = A().lista(), partes = [];
@@ -102,10 +108,10 @@ export function telasDosAmigos(kit, telas) {
   }
   function ficha(p, antigo, regiao = 'lago') {
     const alto = el('div', 'ficha'), meio = el('div', 'meio'), num = (v, x) => `<div><b>${v}</b><span>${x}</span></div>`, dele = Object.keys(p.album), ambos = dele.filter((id) => estado.album[id]).length;
-    meio.append(el('b', 'nomeAmigo', p.nome), el('span', null, `Nível ${p.nivel}${p.titulo ? ` · ${p.titulo}` : ''}`)); alto.append(retrato(p), meio);
+    meio.append(el('b', 'nomeAmigo', p.nome), el('span', null, `Nível ${p.nivel}${p.titulo ? ` · ${p.titulo}` : ''}`)); { const i = idJogador(p.codigo); if (i) meio.append(i); } alto.append(retrato(p), meio);
     { const st = status(A().lista().amigos.find((q) => q.id === p.id) || {}); if (st) meio.append(st); alto.append(pontos(p.nome, () => menu(p))); }
     const partes = [alto]; if (antigo) partes.push(recado('Sem internet: este é o último álbum visto.'));
-    partes.push(html('div', 'numeros quatro', num(p.total, 'peixes') + num(p.especies, 'espécies') + num(ambos, 'em comum') + num(dele.length - ambos, 'só do amigo')));
+    partes.push(html('div', 'numeros quatro', num(p.total, 'peixes') + num(p.especies, 'espécies') + num(ambos, 'em comum') + num(dele.length - ambos, 'faltam a você')));
     const maior = dele.map((id) => ({ p: PEIXES.find((q) => q.id === id), ...p.album[id] })).sort((a, b) => b.recorde - a.recorde)[0], meu = Object.entries(estado.album).sort((a, b) => b[1].recorde - a[1].recorde)[0];
     if (maior) { const par = el('div', 'destaques'), q = (t, x, ouro, peso) => { const d = el('div', 'destaque'), m = el('div'); m.append(el('span', null, t), el('b', null, x.nome), el('small', null, kg(peso))); d.append(figura(() => acoes.fotoPeixe(x, { dourado: ouro })), m); return d; }; par.append(q('Maior do amigo', maior.p, maior.dourado, maior.recorde)); const m = meu && PEIXES.find((x) => x.id === meu[0]); if (m) par.append(q('O seu maior', m, meu[1].dourado, meu[1].recorde)); partes.push(par); }
     const regioes = el('div', 'regioes'); for (const r of REGIOES) { const l = PEIXES.filter((q) => q.regiao === r.id), b = el('button', r.id === regiao ? 'sel' : ''); b.append(el('b', null, r.nome.replace(' da Fazenda', '').replace('Rio ', '')), el('span', null, `${l.filter((q) => p.album[q.id]).length}/${l.length}`)); b.onclick = () => { som.toque(); const y = folha.querySelector('.regioes').getBoundingClientRect().top; ficha(p, antigo, r.id); const n = folha.querySelector('.regioes'); if (n) n.closest('#folha,.corpo,*')?.scrollBy?.(0, n.getBoundingClientRect().top - y); }; regioes.append(b); }
@@ -118,5 +124,6 @@ export function telasDosAmigos(kit, telas) {
   function pintarAmigos() { const a = $('#menu [data-menu=amigos]'); if (!a) return; a.hidden = !tem() && !telas.semConta(); const n = tem() ? A().lista().pedidos.length : 0; let m = a.querySelector('em'); if (!n) return m?.remove(); if (!m) a.append(m = el('em')); m.textContent = n; }
   return {
     pintarAmigos, abrirAmigos,
+    meuId: () => (tem() ? idJogador(A().lista().codigo) : null),
   };
 }

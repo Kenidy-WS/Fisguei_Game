@@ -1,9 +1,11 @@
 # Retomada
 
-Atualizado em 29/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
+Atualizado em 30/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
-**0.29.2 enviada:** dica de fisgada da artificial; objeto achado aparece no registro (a "pirarara sumida" era um objeto); toque que fecha a barra de iscas ou vem logo após fechar janela não anda; isca contorna o barranco e para antes da ponta da vara. Nada testado no iPhone.
+**0.29.3 (30/12):** escolha de personagem obrigatória na própria tela; viveiro sem pulsar; cartões da captura sem sobreposição; ID no perfil próprio; "faltam a você". Testes em `TESTES.md`.
+
+**Pedidos de 30/12 em aberto:** protótipo do correio com notícias (ele avalia antes); proposta de liberação para o testador oficial (aplicar só com o ok); ID no perfil do amigo (migração, com o ok dele).
 
 **Falta:** vara animada ao recolher (ele avalia um protótipo antes; `pescador.js` e `varas3d.js` são do Visual).
 
@@ -25,7 +27,7 @@ Atualizado em 29/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.29.2 enviada; aguardando teste |
+| Jogo | `main` | 0.29.3 enviada; aguardando teste |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 

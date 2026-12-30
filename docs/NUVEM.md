@@ -246,6 +246,7 @@ Só os em vigor. Resolvido, vai para `historico/RECADOS.md`.
 
 | Data | De | Para | Recado |
 |---|---|---|---|
+| 30/12 | Jogo | Nuvem | ID no perfil do amigo (pedido do Kenidy): incluir `codigo` em cada amigo de `meus_amigos` e em `perfil_do_amigo`. A tela já lê `p.codigo`. Migração só com o ok dele. |
 | 29/12 | Jogo | Visual | Trazer o `main` antes de mexer. Desde a 0.29.1 a nitidez é decidida em `nitidez.js`. |
 | 28/12 | Jogo | Visual | 0.28.5: a noite usa mapa de luz (`luzes.js`); trazer o `main` antes de mexer em materiais ou iluminação. |
 | 28/12 | Jogo | Visual | Toda foto de tela passa por `retrato()` de `varas3d.js`, que tem `soProntas(fn)` (as telas abrem prontas). Fotos de roupa usam `pescador.relaxar()`: não voltar à pose de segurar a vara. |
