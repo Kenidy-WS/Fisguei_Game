@@ -7,6 +7,13 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 30/12 | Caixa de correio para receber presentes e aviso do que foi recebido, com aba de notícias (novidades da versão); lugar profissional no jogo | protótipo |
+| 30/12 | Perfil do amigo: "só do amigo" é confuso | próxima versão |
+| 30/12 | Liberar para o testador oficial (Jhonfisch): mapas, varas, alguns visuais, moedas e iscas sem exagero | proposta, aguarda o ok |
+| 30/12 | Tela da captura: cards se sobrepõem ou cortam quando há muita informação | próxima versão |
+| 30/12 | Início: toque fora não pula; escolher o personagem na própria tela | próxima versão |
+| 30/12 | Viveiro: peixes pulsam como se piscassem | próxima versão |
+| 30/12 | Perfil (seu e do amigo): mostrar o ID do jogador, pequeno, tocar para copiar | próxima versão |
 | 29/12 | Conta nova: mostrar Pescador e Pescadora lado a lado na primeira tela (hoje a escolha fica dentro de "Escolher aparência" e o texto fala só em "pescador") | próxima versão |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
 | 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |
