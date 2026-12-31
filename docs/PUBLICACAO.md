@@ -25,8 +25,8 @@ O envio só sai se o app assinado tiver a permissão "Entrar com a Apple".
 | Onde | Versão | Desde |
 |---|---|---|
 | TestFlight interno (última enviada) | 0.29.4, build 64 | 30/12 |
-| Beta externo (link público desde 28/12) | 0.29.0, build 59 | 29/12 |
-| Versão mínima no servidor | 0.29.0 | 29/12 |
+| Beta externo (link público desde 28/12) | 0.29.4, build 64 | 31/12 |
+| Versão mínima no servidor | 0.29.4 | 31/12 |
 
 Cada envio sobe o número da versão (`X.Y.Z`), e não só a build: a versão mínima compara o número, sem olhar a build. A primeira build de cada versão passa pela análise da Apple antes de chegar ao grupo externo.
 
