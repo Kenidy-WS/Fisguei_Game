@@ -4,7 +4,9 @@
 .cartaCorreio{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:9px;padding:11px 12px;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px #ead7ab;color:var(--tinta);text-align:left}
 .cartaCorreio .selo{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff6dd,#f0d9aa 75%);border:4px solid #8a5a30;color:#4b2a15;--furo:#fff6dd}
 .cartaCorreio .meio{flex:1;min-width:0}.cartaCorreio .meio b,.cartaCorreio .meio span{display:block}.cartaCorreio .meio span{font-size:13px;color:var(--suave)}
-.cartaCorreio>.menor{flex:none;width:auto;margin:0}.cartaCorreio img{width:62px;height:46px;object-fit:contain;flex:none}
+.cartaCorreio .doDia{position:relative;width:56px;height:56px}.cartaCorreio .doDia img{width:46px;height:34px;background:none;box-shadow:none;border-radius:0}
+.cartaCorreio .segredo::after{content:'?';position:absolute;right:-7px;bottom:-6px;width:21px;height:21px;border-radius:50%;background:#8a5a30;border:2px solid #fffaf0;color:#fff;font:400 13px/17px Lilita;font-style:normal;text-align:center}
+.cartaCorreio>.menor{flex:none;width:auto;margin:0}.cartaCorreio img{object-fit:contain}
 .novidade{margin-bottom:10px;padding:12px 14px;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px #ead7ab}.novidade ul{margin:6px 0 0;padding-left:18px;font-size:14px}.novidade li{margin-bottom:3px}
 .novidade b em{margin-left:8px;padding:2px 8px;border-radius:9px;background:#e5402d;color:#fff;font:400 11px Lilita;font-style:normal}
 .vazioCorreio{display:grid;justify-items:center;gap:6px;padding:26px 0;color:#8a5a30;--furo:#fff3da}

@@ -398,14 +398,20 @@ function montar(id, festa) {
   for (const t of passarelas(mapa)) {
     const a = V(t.ax, 0, t.az), u = V(t.bx - t.ax, 0, t.bz - t.az), L = u.length(); u.normalize();
     const v = V(-u.z, 0, u.x), giro = Math.atan2(-u.z, u.x), onde = (d, s, y) => a.clone().addScaledVector(u, d).addScaledVector(v, s).setY(y);
-    for (let d = 0.1, i = 0; d < L; d += 0.45, i++) add(caixa(0.42, 0.13, 1.75), madeira[i % 3], onde(d, rnd(-0.04, 0.04), 0.22), E(0, giro + rnd(-0.02, 0.02), 0));
+    const prego = cil(0.024, 0.024, 0.014, 6);
+    for (let d = 0.1, i = 0; d < L; d += 0.45, i++) { const s0 = rnd(-0.04, 0.04);
+      add(caixa(0.42, 0.13, 1.75), madeira[i % 3], onde(d, s0, 0.22), E(0, giro + rnd(-0.02, 0.02), 0));
+      for (const s of [-0.7, 0.7]) add(prego, '#4a3a2c', onde(d, s0 + s, 0.288)); }
+    for (const s of [-0.9, 0.9]) haste(onde(0.05, s, 0.15), onde(L - 0.05, s, 0.15), 0.06, 0.06, '#5a3f29'); // longarinas dos dois lados
     const alto = t.tipo === 'ponte' ? 1.35 : 1.1, topo = t.tipo === 'ponte' ? 0.92 : 0.66;
     const ultimo = 0.15 + Math.floor((L - 0.16) / 1.6) * 1.6, vao = (d, s) => t.tipo === 'ponte' && !corrimaoEm(mapa, t, d, Math.sign(s));
     const temPoste = (d, s) => !vao(d, s) || ((d < 0.2 || d > ultimo - 0.1) && !passarelas(mapa).some((o) => o !== t && o.tipo === 'ponte' && naPonte({ trechos: [o] }, ...[onde(d, s, 0).x, onde(d, s, 0).z], 0.15))); // nas cabeceiras o mourão fica; no cruzamento, sai
     for (let d = 0.15; d < L; d += 1.6) for (const s of [-0.86, 0.86]) {
       if (!temPoste(d, s)) continue;
-      add(cil(0.11, 0.13, alto), '#6f4c30', onde(d, s, topo - alto / 2 - 0.03));
-      add(cil(0.13, 0.13, 0.08), '#e9d6ac', onde(d, s, topo));
+      add(cil(0.11, 0.13, alto, 10), '#6f4c30', onde(d, s, topo - alto / 2 - 0.03));
+      add(cil(0.14, 0.14, 0.06, 10), '#e9d6ac', onde(d, s, topo - 0.01));
+      add(cil(0.075, 0.125, 0.045, 10), '#f4e6c4', onde(d, s, topo + 0.04));
+      for (const y of [0.14, 0.19]) add(new THREE.TorusGeometry(0.12, 0.022, 5, 12), '#d9b77a', onde(d, s, topo - y), E(Math.PI / 2, 0, 0)); // corda enrolada
     }
     if (t.tipo === 'ponte') for (const s of [-0.86, 0.86]) { // o corrimão só onde é preciso: trechos abertos na terra e nos cruzamentos
       let de = null;
@@ -417,14 +423,39 @@ function montar(id, festa) {
       else for (const s of [-0.86, 0.86]) if (temPoste(ds.at(-1), s)) postos.push(onde(ds.at(-1), s, topo + 0.04)); }
   }
   { const q = em(1.6, 0, 0.5); inteiro = [q.x, 0.5, q.z, -0.32]; } // balde e caixa saem inteiros da foto
-  add(cil(0.26, 0.2, 0.42, 16), '#e9663c', em(1.3, -0.5, 0.5));
-  add(cil(0.28, 0.28, 0.07, 16), '#fbf3e2', em(1.3, -0.5, 0.73));
-  add(caixa(0.55, 0.3, 0.36), '#2f7d8c', em(1.9, 0.45, 0.45), E(0, ang + 0.3, 0));
-  add(caixa(0.57, 0.08, 0.38), '#f2b441', em(1.9, 0.45, 0.63), E(0, ang + 0.3, 0));
+  { // balde de iscas: aros, borda, água, alça e um rabo de peixe aparecendo
+    const c = (y, x = 0, z = 0) => em(1.3, -0.5, y).add(V(x, 0, z)), aro = (r, t) => new THREE.TorusGeometry(r, t, 6, 20), deitado = E(Math.PI / 2, 0, 0);
+    add(cil(0.26, 0.2, 0.42, 18), '#e9663c', c(0.5));
+    add(cil(0.205, 0.205, 0.04, 18), '#a8431f', c(0.31));
+    for (const [y, r] of [[0.39, 0.224], [0.61, 0.251]]) add(aro(r, 0.016), '#8f3a1c', c(y), deitado);
+    add(cil(0.245, 0.245, 0.014, 18), '#3c8fa6', c(0.714));
+    add(aro(0.258, 0.024), '#fbf3e2', c(0.722), deitado);
+    for (const x of [-0.268, 0.268]) add(caixa(0.045, 0.07, 0.06, 0.015), '#56606a', c(0.64, x));
+    add(new THREE.TorusGeometry(0.272, 0.012, 6, 20, Math.PI), '#56606a', c(0.64), E(-1.05, 0, 0));
+    add(caixa(0.13, 0.04, 0.04, 0.015), '#6f4c30', c(0.64 + 0.272 * Math.cos(1.05), 0, -0.272 * Math.sin(1.05)));
+    add(new THREE.ConeGeometry(0.055, 0.17, 6), '#c4d5dc', c(0.78, 0.07, 0.05), E(0, 0, 0.35));
+    for (const s of [-1, 1]) add(new THREE.ConeGeometry(0.038, 0.13, 5), '#a9bfca', c(0.9, 0.03 + s * 0.055, 0.05), E(0, 0, s * 0.75 + 0.35));
+  }
+  { // caixa de pesca: base, cantoneiras, tampa em dois níveis, alça e fechos
+    const giro = ang + 0.3, giroE = E(0, giro, 0), m = (w, h, d, hex, x, y, z, r = 0.015) => add(caixa(w, h, d, r), hex, em(1.9, 0.45, y).add(V(x, 0, z).applyAxisAngle(V(0, 1, 0), giro)), giroE);
+    m(0.56, 0.23, 0.36, '#2f7d8c', 0, 0.445, 0, 0.05);
+    m(0.59, 0.05, 0.39, '#215a66', 0, 0.325, 0);
+    m(0.6, 0.075, 0.4, '#f2b441', 0, 0.59, 0, 0.03);
+    m(0.47, 0.035, 0.29, '#f7cc6d', 0, 0.642, 0);
+    m(0.57, 0.014, 0.37, '#1a434d', 0, 0.555, 0, 0.005);
+    for (const x of [-0.272, 0.272]) for (const z of [-0.172, 0.172]) m(0.042, 0.22, 0.042, '#e8e2d2', x, 0.445, z);
+    for (const x of [-0.11, 0.11]) m(0.035, 0.07, 0.045, '#2d3c42', x, 0.69, 0);
+    m(0.27, 0.035, 0.05, '#2d3c42', 0, 0.735, 0);
+    for (const s of [-1, 1]) { for (const x of [-0.16, 0.16]) { m(0.065, 0.095, 0.022, '#e8e2d2', x, 0.545, s * 0.199, 0.008); m(0.028, 0.028, 0.012, '#56606a', x, 0.53, s * 0.213, 0.004); }
+      m(0.15, 0.085, 0.012, '#fbf3e2', 0, 0.44, s * 0.183, 0.004); m(0.075, 0.028, 0.008, '#2f7d8c', -0.01, 0.44, s * 0.191, 0.003); m(0.028, 0.05, 0.008, '#2f7d8c', 0.038, 0.44, s * 0.191, 0.003); }
+  }
   const poste = em(0.95, 0.82, 0.28);
   inteiro = [poste.x, 1.1, poste.z, -0.32]; // raio negativo: sólido no jogo, fora da foto
   add(cil(0.045, 0.06, 1.3), '#2d3c42', poste.clone().add(V(0, 0.65, 0)));
-  add(new THREE.ConeGeometry(0.24, 0.18, 8), '#2d3c42', poste.clone().add(V(0, 1.65, 0))); inteiro = [0, 0, 0, 0];
+  add(new THREE.ConeGeometry(0.24, 0.18, 8), '#2d3c42', poste.clone().add(V(0, 1.65, 0)));
+  for (const [r1, r2, h, y] of [[0.13, 0.15, 0.08, 0.04], [0.075, 0.09, 0.05, 0.11], [0.072, 0.072, 0.04, 0.72], [0.17, 0.12, 0.05, 1.28], [0.245, 0.245, 0.025, 1.565]]) add(cil(r1, r2, h, 10), '#3d5058', poste.clone().add(V(0, y, 0)));
+  for (let i = 0; i < 4; i++) { const g = (i / 4) * 6.283 + 0.785; add(cil(0.012, 0.012, 0.27, 5), '#2d3c42', poste.clone().add(V(Math.cos(g) * 0.15, 1.43, Math.sin(g) * 0.15))); } // hastes do vidro
+  add(new THREE.SphereGeometry(0.04, 8, 6), '#e9b949', poste.clone().add(V(0, 1.77, 0))); inteiro = [0, 0, 0, 0];
   const vidro = new THREE.Mesh(cil(0.15, 0.13, 0.26, 8), new THREE.MeshBasicMaterial({ color: '#fff0b0' }));
   vidro.position.copy(poste).add(V(0, 1.43, 0));
   grupo.add(vidro); inteiro = null;

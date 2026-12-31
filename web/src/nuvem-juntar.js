@@ -26,6 +26,7 @@ function peixe(b, a, s) {
   if (a.trofeu || s.trofeu) r.trofeu = true;
   if (a.premiado || s.premiado) r.premiado = maior(a.premiado, s.premiado); // maestria já paga
   if (a.top || s.top) r.top = une(a.top, s.top).sort((x, y) => y.kg - x.kg).slice(0, 5);
+  if (a.mapas && s.mapas) r.mapas = une(a.mapas, s.mapas); else delete r.mapas; // sem "mapas" vale em todos
   return r;
 }
 const tarefa = (a, s) => { const r = { ...s, feito: Math.max(n(a.feito), n(s.feito)), pago: !!(a.pago || s.pago) }; if (a.ja || s.ja) r.ja = une(a.ja, s.ja); return r; };

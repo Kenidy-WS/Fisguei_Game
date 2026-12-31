@@ -14,7 +14,7 @@ import { emagrecerSombras, escolherSombras, guardarSombras } from './leveza.js';
 import { marcar as marcarAvisos } from './avisos.js';
 import { criarFlutuantes } from './festas.js';
 import { iniciarRelogio, horaCerta } from './relogio.js';
-import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, moraEm } from './peixes.js';
+import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, moraEm, noMapa, doMapa, pegouEm } from './peixes.js';
 import './estilo.css';
 import './visual.css';
 import { jeitoDe, abrirBriga, passoDaBriga, BRIGA } from './briga.js';
@@ -483,7 +483,7 @@ function arremessar(p) {
 }
 /** Quem pode morder neste ponto. */
 function peixesDaqui() {
-  const daqui = PEIXES.filter((p) => moraEm(p, estado.regiao) && p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
+  const daqui = doMapa(estado.regiao).filter((p) => p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
   return ok.length ? ok : daqui;
 }
 let ultimos = [];
@@ -530,9 +530,10 @@ function acharChegada() {
   const d = alvo.clone().sub(pe).setY(0), L = d.length(); d.normalize();
   const em = (r) => [pe.x + d.x * r, pe.z + d.z * r];
   let r = L; // vem pela mesma água até a beirada dela; daí sai no ar até a vara
-  while (r > 1.2 && mapa.d(...em(r - 0.15)) > 0.4) r -= 0.15;
+  const min = Math.min(L, ateAPonta());
+  while (r > min && mapa.d(...em(r - 0.15)) > 0.4) r -= 0.15;
   while (r < L && naDoca(mapa, ...em(r), 0.1)) r += 0.15;
-  chegada.copy(pe).addScaledVector(d, Math.min(L, r + 0.2)).setY(NIVEL_AGUA);
+  chegada.copy(pe).addScaledVector(d, Math.min(L, Math.max(min, r + 0.2))).setY(NIVEL_AGUA);
 }
 function fisgar() {
   if (sorte === 'achado') return puxarAchado();
@@ -572,7 +573,7 @@ function guardarAchado() {
   if (evento.id === 'aguas') estado.evento.feito++;
   const bilhetes = [{ titulo: novo ? 'Novo objeto' : 'Você achou', texto: a.nome, ic: 'lupa', moedas: vale }];
   if (a.id === 'garrafa') { // pista de um peixe que falta por aqui
-    const p = PEIXES.filter((q) => q.regiao === estado.regiao && q.nivel <= estado.nivel && !estado.album[q.id]).sort(() => Math.random() - 0.5)[0];
+    const p = doMapa(estado.regiao).filter((q) => q.nivel <= estado.nivel && !pegouEm(estado.album, q, estado.regiao)).sort(() => Math.random() - 0.5)[0];
     if (p) bilhetes.push({ titulo: 'Bilhete na garrafa', texto: `${p.nome} morde das ${p.horas[0]}h às ${p.horas[1]}h${p.zona === 'fundo' ? ', no fundo' : p.zona === 'raso' ? ', no raso' : ''}.`, ic: 'peixe', dura: 6 });
   }
   if (novo && ACHADOS.every((q) => estado.achados[q.id])) { estado.moedas += PREMIO_ACHADOS; estado.conta.moedas += PREMIO_ACHADOS; bilhetes.push({ titulo: 'Coleção completa', texto: 'Todos os objetos encontrados', ic: 'medalha', moedas: PREMIO_ACHADOS }); }
@@ -680,6 +681,9 @@ function capturar() {
   reg.top = [...(reg.top || (reg.recorde ? [{ kg: reg.recorde }] : [])), { kg: +peso.toFixed(3), cm, dia: hoje(), dourado: dourado || undefined }].sort((a, b) => b.kg - a.kg).slice(0, 5); // os maiores de cada espécie
   if (porte === 2) reg.trofeu = true;
   reg.qtd++; reg.recorde = Math.max(reg.recorde, peso); reg.dourado ||= dourado;
+  // cada mapa marca as próprias capturas; registro antigo (sem "mapas") já vale em todos
+  const novoAqui = !novo && !!reg.mapas && !reg.mapas.includes(estado.regiao);
+  if (novo) reg.mapas = [estado.regiao]; else if (novoAqui) reg.mapas = [...reg.mapas, estado.regiao];
   estado.album[peixe.id] = reg; estado.total++; estado.fugas = 0;
   const doDia = peixeDoDia(estado.nivel, peixe.regiao).id === peixe.id;
   const doEvento = evento.vale(peixe, iscaUsada);
@@ -697,7 +701,7 @@ function capturar() {
   while (estado.xp >= xpNecessario(estado.nivel)) { estado.xp -= xpNecessario(estado.nivel); estado.nivel++; subiu = estado.nivel; }
   let regiaoCompleta = null;
   const reg_ = REGIOES.find((r) => r.id === peixe.regiao);
-  if (!estado.premios.includes(reg_.id) && PEIXES.every((p) => p.regiao !== reg_.id || estado.album[p.id])) {
+  if (!estado.premios.includes(reg_.id) && PEIXES.every((p) => p.regiao !== reg_.id || pegouEm(estado.album, p, reg_.id))) {
     estado.premios.push(reg_.id); estado.moedas += reg_.premio; regiaoCompleta = reg_;
   }
   const D_ = doca(mapa).ponta, missoes = diario.registrar({ tipo: 'peixe', p: peixe, kg: peso, cm, porte, zona, isca: iscaUsada, iscaCerta: iscaDe(peixe) === iscaUsada, cardume: noCardume(), sombra, recorde: recorde && !novo, naHora: naHora(peixe, hora), clima, noite: periodo === 'noite', doEvento, regiao: estado.regiao,
@@ -711,7 +715,7 @@ function capturar() {
   if (!estado.licao) { estado.licao = 1; salvar(estado); }
   mudar('resultado');
   destaque = 0; giro360 = 0; giroV = 0; giroParado = 0; zoomPeixe = 1;
-  ui.captura({ peixe, peso, cm, porte, lugar: reg.top.findIndex((q) => q.kg === +peso.toFixed(3)) + 1, novo, recorde: recorde && !novo, dourado, moedas, xp, subiu, doDia, doEvento: doEvento && evento.nome, isca: iscaDe(peixe) === iscaUsada, regiaoCompleta, novaRegiao, missoes, maestria: mestre > mestreAntes ? mestre : 0 });
+  ui.captura({ peixe, peso, cm, porte, lugar: reg.top.findIndex((q) => q.kg === +peso.toFixed(3)) + 1, novo, novoAqui: novoAqui ? REGIOES.find((r) => r.id === estado.regiao).nome : null, recorde: recorde && !novo, dourado, moedas, xp, subiu, doDia, doEvento: doEvento && evento.nome, isca: iscaDe(peixe) === iscaUsada, regiaoCompleta, novaRegiao, missoes, maestria: mestre > mestreAntes ? mestre : 0 });
 }
 
 // ---------- peixe na cena, mira e toque na isca ----------
@@ -903,8 +907,9 @@ let plocou = 0;
 const barra = (x, z) => mundo.obstaculo(x, z) > 0.12 || mundo.naAgua(x, z);
 const aguaLivre = (x, z) => mapa.d(x, z) > 0.3 && !naDoca(mapa, x, z) && ![[0, 0], [0.18, 0], [-0.18, 0], [0, 0.18], [0, -0.18]].some(([a, b]) => barra(x + a, z + b));
 let volta = null; // caminho calculado para este recolhimento
-/** A isca para antes de entrar embaixo da vara. Lançamento curto ainda tem um trecho para recolher. */
-const paraEm = (margem) => Math.max(margem, Math.min(Math.hypot(pescador.ponta.x - pe.x, pescador.ponta.z - pe.z) + 0.6, (vez?.longe || 9) * 0.6));
+/** A linha só vem até a ponta da vara: nem a isca nem o peixe passam dela para trás, em lançamento nenhum. */
+const ateAPonta = () => Math.hypot(pescador.ponta.x - pe.x, pescador.ponta.z - pe.z) + 0.3;
+const paraEm = (margem) => Math.max(margem, ateAPonta());
 /** Há barranco (e nenhuma ponte) entre a isca e ele? Devolve o caminho pela água até perto dele. */
 function alemDoBarranco(margem) {
   const de = pe.clone().sub(iscaVai).setY(0), D = de.length(); de.normalize();
@@ -1360,11 +1365,13 @@ function passo(dt) {
     { const cheia = (3 + peixe.forca * 5) * porte, avanco = (puxada * (0.35 + 0.65 * vigor) * cheia - corrida) * (1 - Math.exp(-dt * (puxando ? 3 : 0.9 / porte))), teto = (cheia * 1.08 / (0.7 + peixe.forca * 0.9)) * dt;
       corrida += Math.min(avanco, teto); } // corre em ritmo firme (sem disparada) e volta devagar; o grande demora mais a voltar
     const total = Math.max(0.8, alvo.distanceTo(perto)), quanto = Math.max(-sobra / total, (trazido - INICIO) * 1.2 - corrida / total);
-    if (quanto < 0) pos.copy(alvo).addScaledVector(fuga, -quanto * total); else pos.lerpVectors(alvo, perto, quanto);
+    if (quanto < 0) pos.copy(alvo).addScaledVector(fuga, -quanto * total); else pos.lerpVectors(alvo, perto, Math.min(1, quanto));
     pos.setY(NIVEL_AGUA);
     pos.x += rumo + Math.sin(nado) * 0.22;
     pos.z += Math.cos(nado * 0.8) * (0.15 + puxada * 0.15);
     contornarPeixe(pos, dt);
+    { const dx = pos.x - pe.x, dz = pos.z - pe.z, d = Math.hypot(dx, dz), min = Math.min(ateAPonta(), alvo.distanceTo(pe)); // a ginga também não leva o peixe para trás da ponta
+      if (d < min && d > 0.01) { pos.x = pe.x + (dx / d) * min; pos.z = pe.z + (dz / d) * min; } }
     { const E = extensao(mapa); pos.x = THREE.MathUtils.clamp(pos.x, 1 - E.x, E.x - 1); pos.z = THREE.MathUtils.clamp(pos.z, E.z0 + 1, E.z1 - 1); }
     const embaixo = naPonte(mapa, pos.x, pos.z, 0.5); // debaixo da ponte ele fica fundo e não salta
     pos.y -= embaixo ? 0.4 : 0.12 + (preso ? 0.35 : 0); if (embaixo) salto = saltoEm = 0;

@@ -2,7 +2,7 @@
 import './correio.css';
 import { emPalavras } from './nuvem-presentes.js';
 import { peixeDoDia, eventoDeHoje, iscaDe, ISCAS } from './regras.js';
-import { PEIXES, REGIOES, textoHora, naHora } from './peixes.js';
+import { REGIOES, textoHora, naHora, doMapa, pegouEm } from './peixes.js';
 import { horaCerta } from './relogio.js';
 import { salvar } from './sistema.js';
 
@@ -58,7 +58,7 @@ export function telasDoCorreio(kit, telas) {
   function noticias() {
     const dia = peixeDoDia(estado.nivel, estado.regiao), ev = eventoDeHoje(), partes = [el('h3', null, 'Hoje')];
     const p = toque(html('button', 'cartaCorreio', ''), () => telas.ficha(dia, () => correio('noticias'))), m = el('div', 'meio');
-    m.append(el('b', null, dia.nome), el('span', null, 'Peixe do dia: moedas em dobro')); p.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] })), m);
+    m.append(el('b', null, estado.album[dia.id] ? dia.nome : '???'), el('span', null, 'Peixe do dia: moedas em dobro')); const selo = el('i', `selo doDia${estado.album[dia.id] ? '' : ' segredo'}`); selo.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] }))); p.append(selo, m);
     partes.push(p, toque(cartao('medalha', ev.nome, ev.texto), () => telas.diario('evento')), el('h3', null, 'Novidades do jogo'));
     for (const [v, itens] of NOVIDADES) {
       const c = el('div', 'novidade'), t = el('b', null, `Versão ${v}`), u = el('ul');
@@ -84,11 +84,11 @@ export function telasDoCorreio(kit, telas) {
 
   /** Os peixes deste mapa que ainda não estão no álbum: sombra, onde, quando e com que isca. O nome só aparece depois de pescar. */
   function falta() {
-    const r = REGIOES.find((q) => q.id === estado.regiao), h = horaCerta(), lista = PEIXES.filter((p) => p.regiao === r.id && !estado.album[p.id]);
+    const r = REGIOES.find((q) => q.id === estado.regiao), h = horaCerta(), lista = doMapa(r.id).filter((p) => !pegouEm(estado.album, p, r.id));
     const grade = el('div', 'grade faltaMapa');
     for (const p of lista) {
       const agora = p.nivel <= estado.nivel && naHora(p, h), c = el('div', `carta falta${agora ? ' agora' : ''}`);
-      c.append(figura(() => acoes.fotoPeixe(p, { silhueta: true })), el('b', null, '???'), el('span', null, `${ZONA[p.zona] || 'Raso ou fundo'} · ${textoHora(p)}`), el('span', null, p.nivel > estado.nivel ? `Nível ${p.nivel}` : ISCAS[iscaDe(p)].nome));
+      c.append(figura(() => acoes.fotoPeixe(p, { silhueta: true })), el('b', null, estado.album[p.id] ? p.nome : '???'), el('span', null, `${ZONA[p.zona] || 'Raso ou fundo'} · ${textoHora(p)}`), el('span', null, p.nivel > estado.nivel ? `Nível ${p.nivel}` : ISCAS[iscaDe(p)].nome));
       grade.append(c);
     }
     abrir('Falta neste mapa', el('p', 'detalhe centro', lista.length ? `${r.nome}: ${lista.length} para descobrir. Com contorno verde, dá para pegar agora.` : `Você já pegou todos os peixes de ${r.nome}.`), grade);

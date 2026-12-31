@@ -67,7 +67,7 @@ export const PEIXES = [
   { id: 'piapara', nome: 'Piapara', regiao: 'jauru', zona: 'ambos', nivel: 4, raridade: 2, min: 0.5, max: 3.0, forca: 0.45, estilo: 'saltador', noturno: false, arte: { c: '#b8b07e', b: '#f2ecc8', n: '#e0b53a', h: 0.3, pad: 'pintas3', m: '#3d3a22' }, dica: 'Arisca e saltadora, adora ceva de milho.' },
   { id: 'cachorra', nome: 'Peixe-cachorro', regiao: 'jauru', zona: 'fundo', nivel: 4, raridade: 3, min: 0.5, max: 4.0, forca: 0.58, estilo: 'saltador', noturno: false, arte: { c: '#9fb0b8', b: '#eef3f4', n: '#7d8f99', h: 0.24, pad: 'faixa', m: '#44555e', dentes: true, longa: true }, dica: 'As presas longas dão nome ao bicho.' },
   { id: 'jurupoca', nome: 'Jurupoca', regiao: 'jauru', zona: 'fundo', nivel: 5, raridade: 3, min: 1.0, max: 6.0, forca: 0.62, estilo: 'pesado', noturno: true, arte: { c: '#5d5a48', b: '#d9cf9a', n: '#4b4838', h: 0.28, pad: 'manchas', m: '#e0c23c', bigode: true, longa: true }, dica: 'Bagre de manchas amareladas que sai para caçar no escuro.' },
-  { id: 'cachara', tambem: ['pantanal'], nome: 'Cachara', regiao: 'jauru', zona: 'fundo', nivel: 6, raridade: 4, min: 4.0, max: 28.0, forca: 0.82, estilo: 'pesado', noturno: true, arte: { c: '#6c7378', b: '#eceae2', n: '#8a5a4a', h: 0.26, pad: 'barrasfinas', m: '#17181a', bigode: true, longa: true }, dica: 'Parente do pintado, riscada como zebra. O troféu do Jauru.' },
+  { id: 'cachara', tambem: ['pantanal'], raridadeEm: { pantanal: 3 }, nome: 'Cachara', regiao: 'jauru', zona: 'fundo', nivel: 6, raridade: 4, min: 4.0, max: 28.0, forca: 0.82, estilo: 'pesado', noturno: true, arte: { c: '#6c7378', b: '#eceae2', n: '#8a5a4a', h: 0.26, pad: 'barrasfinas', m: '#17181a', bigode: true, longa: true }, dica: 'Parente do pintado, riscada como zebra. O troféu do Jauru.' },
   // 27 espécies da 0.22.0. Onde vivem: Ibama, FishBase, Embrapa e INPP; peso, força e raridade são do jogo.
   { id: 'jundia', nome: 'Jundiá', regiao: 'lago', zona: 'fundo', nivel: 1, raridade: 1, min: 0.3, max: 4, forca: 0.28, estilo: 'calmo', noturno: true, arte: { c: '#6b6a4c', b: '#dcd6b0', n: '#5a5638', h: .3, pad: 'pintas', m: '#33311f', bigode: true }, dica: 'Bagre de couro liso, comum em represas e açudes.' },
   { id: 'piracanjuba', nome: 'Piracanjuba', regiao: 'lago', zona: 'ambos', nivel: 3, raridade: 2, min: 0.8, max: 6, forca: 0.5, estilo: 'saltador', noturno: false, arte: { c: '#c9a24a', b: '#f6eac0', n: '#d8452c', h: .4, pad: 'manchacauda', m: '#3a2a16' }, dica: 'Dourada de nadadeiras vermelhas. Rara na natureza: devolva com cuidado.' },
@@ -107,5 +107,10 @@ const PROPRIO = { pacu: [9, 11], dourado: [5, 8], piaucu: [7, 11], matrinxa: [7,
 for (const p of PEIXES) p.horas = PROPRIO[p.id] || (p.noturno ? [18, 5] : JANELA[p.estilo]);
 export const naHora = (p, h) => (p.horas[0] <= p.horas[1] ? h >= p.horas[0] && h < p.horas[1] : h >= p.horas[0] || h < p.horas[1]);
 export const textoHora = (p) => `das ${p.horas[0]}h às ${p.horas[1]}h`;
-/** O peixe vive nesta região? "tambem" são as visitas: contam no álbum da região dele. */
+/** O peixe vive nesta região? "tambem" são os outros mapas dele: cada mapa tem o próprio álbum. */
 export const moraEm = (p, regiao) => p.regiao === regiao || !!p.tambem?.includes(regiao);
+/** O peixe como ele é neste mapa: "raridadeEm" muda a raridade fora do mapa de origem. */
+export const noMapa = (p, regiao) => (p.raridadeEm?.[regiao] ? { ...p, raridade: p.raridadeEm[regiao] } : p);
+export const doMapa = (regiao) => PEIXES.filter((p) => moraEm(p, regiao)).map((p) => noMapa(p, regiao));
+/** Já pegou neste mapa? Registro sem "mapas" é de antes da 0.29.5 e vale em todos os mapas do peixe. */
+export const pegouEm = (album, p, regiao) => !!album[p.id] && (!album[p.id].mapas || album[p.id].mapas.includes(regiao));

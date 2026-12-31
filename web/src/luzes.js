@@ -70,6 +70,9 @@ export function criarLampioes(lista) {
     peca(vidro, new THREE.CylinderGeometry(0.095, 0.075, 0.19, 8), x, y + 0.145, z);
     peca(ferro, new THREE.ConeGeometry(0.155, 0.11, 8), x, y + 0.295, z);
     peca(ferro, new THREE.SphereGeometry(0.03, 6, 4), x, y + 0.36, z);
+    peca(ferro, new THREE.CylinderGeometry(0.165, 0.165, 0.018, 8), x, y + 0.245, z); // aba do chapéu
+    for (let i = 0; i < 4; i++) { const g = (i / 4) * Math.PI * 2 + Math.PI / 4; peca(ferro, new THREE.CylinderGeometry(0.01, 0.01, 0.2, 4), x + Math.cos(g) * 0.092, y + 0.145, z + Math.sin(g) * 0.092); } // hastes em volta do vidro
+    if (poste) peca(ferro, new THREE.CylinderGeometry(0.068, 0.068, 0.035, 7), x, y - poste * 0.45, z);
     focos.push(new THREE.Vector3(x, y + 0.16, z));
   }
   const grupo = new THREE.Group(); if (!lista.length) { grupo.userData.noite = () => {}; return grupo; }

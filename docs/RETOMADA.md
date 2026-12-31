@@ -2,6 +2,11 @@
 
 Atualizado em 30/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
+## Agora (31/12, noite): 0.29.5 pronta em parte, NÃO enviar ainda
+Feito no `main`: peixes por mapa (álbum, raridade, contadores), medalhão no Correio, linha só até a ponta da vara, etiqueta do torneio, detalhes do píer, ponte e luminárias, foto uma moldura por vez (queda por memória), fim das fotos adiantadas em aparelho lento.
+Falta: decisões dele sobre peixes novos e variedade; depois número da versão, `NOVIDADES`, envio e documentos.
+Pendências achadas: perfil do amigo mostra só peixes nativos (precisa de migração); medalhas do torneio no Jauru ficaram fáceis com os visitantes.
+
 ## Onde paramos
 **0.29.4 (30/12):** Correio (`telas-correio.js`), "Falta neste mapa", mochila na cadeirinha. A cada versão, acrescentar o que o jogador percebe em `NOVIDADES`. Testes em `TESTES.md`.
 

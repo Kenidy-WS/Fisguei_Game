@@ -1,6 +1,6 @@
 import { jeitoDe } from './briga.js';
 import { TECNICAS, tecnicaDe } from './isca.js';
-import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora } from './peixes.js';
+import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora, noMapa, doMapa, pegouEm } from './peixes.js';
 import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS, temMoldura, maestriaDe, maestrias, METAS_MAESTRIA, TITULOS_MAESTRIA, MEDALHA, CONQUISTAS, grauDe, modeloDe, MODELOS, VAGAS } from './regras.js';
 import { totalMedalhas } from './progresso.js';
 import { ISCA } from './desenhos.js';
@@ -44,10 +44,10 @@ export function telasDoAlbum(kit, telas) {
   let regiaoAlbum = null;
   function album(regiao = estado.regiao) {
     regiaoAlbum = regiao;
-    const lista = PEIXES.filter((x) => x.regiao === regiao), tenho = lista.filter((p) => estado.album[p.id]).length, total = Object.keys(estado.album).length, h = horaCerta();
+    const lista = doMapa(regiao), tenho = lista.filter((p) => pegouEm(estado.album, p, regiao)).length, total = Object.keys(estado.album).length, h = horaCerta();
     const regioes = html('div', 'regioes', REGIOES.map((r) => {
-      const n = PEIXES.filter((p) => p.regiao === r.id && estado.album[p.id]).length;
-      return `<button data-r="${r.id}" class="${r.id === regiao ? 'sel' : ''}"><b>${r.nome.replace(' da Fazenda', '').replace('Rio ', '')}</b><span>${estado.nivel < r.nivel ? `nível ${r.nivel}` : `${n}/${PEIXES.filter((p) => p.regiao === r.id).length}`}</span></button>`;
+      const l = doMapa(r.id), n = l.filter((p) => pegouEm(estado.album, p, r.id)).length;
+      return `<button data-r="${r.id}" class="${r.id === regiao ? 'sel' : ''}"><b>${r.nome.replace(' da Fazenda', '').replace('Rio ', '')}</b><span>${estado.nivel < r.nivel ? `nível ${r.nivel}` : `${n}/${l.length}`}</span></button>`;
     }).join(''));
     regioes.querySelectorAll('button').forEach((b) => { b.onclick = () => { som.toque(); album(b.dataset.r); }; });
     const partes = [abas(PARTES, 'especies', trocar), regioes, html('div', 'resumo', `<span>${tenho} de ${lista.length} nesta região</span><span>${total} de ${PEIXES.length} no total</span><div class="trilho"><i style="width:${(100 * tenho) / lista.length}%"></i></div>`)];
@@ -55,12 +55,12 @@ export function telasDoAlbum(kit, telas) {
       const grupo = lista.filter((p) => p.raridade === nivel); if (!grupo.length) continue;
       const t = el('h3', null, titulo); t.style.color = COR_RARIDADE[nivel]; const grade = el('div', 'grade');
       for (const p of grupo) {
-        const reg = estado.album[p.id], c = el('button', 'carta' + (reg ? '' : ' falta') + (reg?.dourado ? ' ouro' : '')); c.style.setProperty('--raro', COR_RARIDADE[p.raridade]);
-        c.append(peixe(p, { silhueta: !reg, dourado: reg?.dourado }), el('b', null, reg ? p.nome : '???'), el('small', null, reg ? kg(reg.recorde) : p.nivel > estado.nivel ? `Nível ${p.nivel}` : onde(p)));
+        const conhece = !!estado.album[p.id], reg = pegouEm(estado.album, p, regiao) ? estado.album[p.id] : null, c = el('button', 'carta' + (reg ? '' : ' falta') + (reg?.dourado ? ' ouro' : '')); c.style.setProperty('--raro', COR_RARIDADE[p.raridade]);
+        c.append(peixe(p, { silhueta: !reg, dourado: reg?.dourado }), el('b', null, conhece ? p.nome : '???'), el('small', null, reg ? kg(reg.recorde) : conhece ? 'Falta aqui' : p.nivel > estado.nivel ? `Nível ${p.nivel}` : onde(p)));
         if (p.nivel <= estado.nivel && naHora(p, h)) c.append(el('em', 'hora', 'agora'));
         const mg = maestriaDe(p, reg); if (mg) c.append(html('i', `grauDele g${mg}`, icone('medalha', 17)));
         if (reg?.trofeu) c.append(html('i', 'temTrofeu', icone('trofeu', 17)));
-        c.onclick = () => { som.toque(); ficha(p); }; grade.append(c);
+        c.onclick = () => { som.toque(); ficha(p, () => album(regiao)); }; grade.append(c);
       }
       partes.push(t, grade);
     }
@@ -144,7 +144,7 @@ export function telasDoAlbum(kit, telas) {
     const num = (v, x) => `<div><b>${v}</b><span>${x}</span></div>`;
     partes.push(html('div', 'numerosPerfil', num(total, total === 1 ? 'peixe' : 'peixes') + num(pegos.length, pegos.length === 1 ? 'espécie' : 'espécies') + num(pegos.filter((r) => r.dourado).length, 'dourados') + num(c.dias || 0, 'dias de pesca')));
     const regioes = el('div', 'regioesPerfil'), CORES = { lago: '#3395a8', jauru: '#73905a', pantanal: '#5a8f66', amazonia: '#8a6a3a', litoral: '#2f7fc0' };
-    for (const q of REGIOES) { const l = PEIXES.filter((p) => p.regiao === q.id), n = l.filter((p) => estado.album[p.id]).length, b = html('button', '', `${q.nome.replace(' da Fazenda', '').replace('Rio ', '')}<b>${n}/${l.length}</b><div class="trilho"><i style="width:${(100 * n) / l.length}%;background:${CORES[q.id]}"></i></div>`); b.onclick = () => { som.toque(); album(q.id); }; regioes.append(b); }
+    for (const q of REGIOES) { const l = doMapa(q.id), n = l.filter((p) => pegouEm(estado.album, p, q.id)).length, b = html('button', '', `${q.nome.replace(' da Fazenda', '').replace('Rio ', '')}<b>${n}/${l.length}</b><div class="trilho"><i style="width:${(100 * n) / l.length}%;background:${CORES[q.id]}"></i></div>`); b.onclick = () => { som.toque(); album(q.id); }; regioes.append(b); }
     partes.push(regioes);
     const tem = ACHADOS.filter((a) => estado.achados[a.id]).length, dois = el('div', 'atalhos');
     for (const [ic, t, x, fn] of [['caixa', 'Objetos', `${tem} de ${ACHADOS.length}`, achados], ['missoes', 'Estatísticas', `${c.lances || 0} lances`, numeros]]) { const b = html('button', '', `${icone(ic, 30)}<div><b>${t}</b><span>${x}</span></div>`); b.onclick = () => { som.toque(); fn(); }; dois.append(b); }

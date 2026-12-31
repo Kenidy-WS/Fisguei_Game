@@ -1,7 +1,7 @@
 import { CATEGORIAS } from './roupas.js';
 import { soProntas } from './varas3d.js';
 import { ISCA } from './desenhos.js';
-import { PEIXES, REGIOES } from './peixes.js';
+import { PEIXES, REGIOES, doMapa, pegouEm } from './peixes.js';
 import { VARAS, ISCAS, xpNecessario, MODELOS, modeloDe, iscaDe, estoque } from './regras.js';
 import { TECNICAS } from './isca.js';
 import { telasDoAlbum } from './telas-album.js';
@@ -57,8 +57,8 @@ export function criarUI(estado, acoes) {
     $('#xpAnel').style.strokeDashoffset = 106.8 * (1 - estado.xp / xpNecessario(estado.nivel));
     contar(estado.moedas);
     const r = REGIOES.find((x) => x.id === estado.regiao);
-    const lista = PEIXES.filter((p) => p.regiao === r.id);
-    $('#btRegiao').innerHTML = `<b>${r.nome}</b><span>${lista.filter((p) => estado.album[p.id]).length} de ${lista.length} peixes</span>`;
+    const lista = doMapa(r.id);
+    $('#btRegiao').innerHTML = `<b>${r.nome}</b><span>${lista.filter((p) => pegouEm(estado.album, p, r.id)).length} de ${lista.length} peixes</span>`;
     const cl = acoes.clima(); $('#tempo').innerHTML = cl === 'limpo' ? '' : icone(cl, 26); $('#tempo').hidden = cl === 'limpo';
     marcarDiario();
   }
@@ -138,9 +138,10 @@ export function criarUI(estado, acoes) {
   }
   /** Os cartões (a opção B, dentro do balão): o que cada tipo faz e quem ele pega neste mapa. */
   function detalhesDasIscas() {
-    const daqui = PEIXES.filter((p) => (p.regiao === estado.regiao || p.tambem?.includes(estado.regiao)) && iscaDe(p) === 'artificial');
+    const daqui = doMapa(estado.regiao).filter((p) => iscaDe(p) === 'artificial');
     abrir('Isca artificial', ...Object.entries(MODELOS).map(([id, m]) => {
-      const tem = estado.iscas[id] || 0, quem = daqui.filter((p) => modeloDe(p) === id).map((p) => p.nome).join(', ');
+      const tem = estado.iscas[id] || 0, dele = daqui.filter((p) => modeloDe(p) === id), novos = dele.filter((p) => !estado.album[p.id]).length,
+        quem = [...dele.filter((p) => estado.album[p.id]).map((p) => p.nome), ...(novos ? [`${novos} por descobrir`] : [])].join(', ');
       const o = html('button', `modelo${estado.modelo === id ? ' sel' : ''}`, `${ISCA[id]}<span><b>${m.nome}</b>${TECNICAS[m.tecnica].texto}<small>${quem ? `Neste mapa: ${quem}` : 'Nenhum peixe deste mapa prefere esta'}</small><small>${tem ? `Você tem ${tem}` : 'Comprar na loja'}</small></span>${estado.modelo === id && tem ? '<i>em uso</i>' : ''}`);
       o.onclick = () => { som.toque(); if (!tem) return telas.loja('iscas'); estado.modelo = id; estado.isca = 'artificial'; acoes.mudou(); fechar(); };
       return o;
@@ -234,7 +235,7 @@ export function criarUI(estado, acoes) {
   }
   function abrirRegioes() {
     const rio = html('div', 'trilha', REGIOES.map((r) => {
-      const lista = PEIXES.filter((p) => p.regiao === r.id), n = lista.filter((p) => estado.album[p.id]).length;
+      const lista = doMapa(r.id), n = lista.filter((p) => pegouEm(estado.album, p, r.id)).length;
       const aberta = estado.nivel >= r.nivel, aqui = estado.regiao === r.id;
       return `<button data-r="${r.id}" class="lugar${aqui ? ' aqui' : ''}${aberta ? '' : ' fechado'}"><i style="background-image:url(${FOTO[r.id]})"></i>${aqui ? '<em>Você está aqui</em>' : ''}${aberta ? '' : placa('cadeado', 52)}<span class="nome"><b>${r.nome}</b><span>${aberta ? `${n} de ${lista.length} pescados` : `Nível ${r.nivel}`}</span></span></button>`;
     }).join(''));
@@ -350,14 +351,15 @@ export function criarUI(estado, acoes) {
     } };
   const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.decoding = 'sync'; i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
   // ----- fotos feitas antes: com o jogo parado, uma de cada vez, para as telas abrirem prontas -----
-  let tocouEm = performance.now(), feitas = '', porFazer = [], comecouEm = 0;
+  let tocouEm = performance.now(), feitas = '', porFazer = [], comecouEm = 0, pesado = false; // foto adiantada que trava o jogo encerra o adiantamento
+  
   addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true);
   setInterval(() => {
-    if (!janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
+    if (pesado || !janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
     comecouEm ||= performance.now(); if (performance.now() - comecouEm < 12000) return; // os primeiros segundos do jogo ficam livres
     const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}:${telas.maiorPeixe()?.p.id}:${estado.viveiro.peixes}`;
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
-    while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } break; }
+    while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; const t0 = performance.now(); try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } if (performance.now() - t0 > 250) { pesado = true; anotar('fotos adiantadas: paradas, aparelho lento'); } break; }
   }, 900);
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas), telasDoCorreio(kit, telas)); telas.regioes = abrirRegioes;
   telas.fotosDasTelas = () => [...[telas.maiorPeixe()].filter(Boolean).map((m) => () => acoes.fotoPeixe(m.p, { dourado: m.dourado, solto: true })), () => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),
@@ -584,7 +586,7 @@ carga() {}, // a barra do carregamento anda sozinha (visual.css); quem abre a te
     lugarDaPlaca([x, y, l, h]) { const s = $('#abertura').style; s.setProperty('--px', `${x * 100}%`); s.setProperty('--py', `${y * 100}%`); s.setProperty('--pl', `${l * 100}%`); s.setProperty('--ph', `${h * 100}%`); },
     /** A água sobe e cobre a tela, o barco leva até a região enquanto ela é montada, e a água segue subindo. */
     viagem(id, trocar) {
-      const v = $('#viagem'), r = REGIOES.find((x) => x.id === id), lista = PEIXES.filter((p) => p.regiao === id), n = lista.filter((p) => estado.album[p.id]).length;
+      const v = $('#viagem'), r = REGIOES.find((x) => x.id === id), lista = doMapa(id), n = lista.filter((p) => pegouEm(estado.album, p, id)).length;
       if (!v.hidden) return;
       const dica = DICAS[Math.floor(Math.random() * DICAS.length)];
       v.querySelector('.cartao').innerHTML = `<div class="postal"><img src="${FOTO[id]}" alt=""></div><h2>${r.nome}</h2><p>${lista.length} espécies aqui · você já pescou ${n}</p><div class="rota"><i></i>${BARCO}</div><small>${dica}</small>`;

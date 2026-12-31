@@ -1,5 +1,5 @@
 import { hoje as dataDeHoje } from './relogio.js';
-import { PEIXES, naHora, moraEm } from './peixes.js';
+import { naHora, doMapa, pegouEm } from './peixes.js';
 import { peixeDoDia, BRINDES, CARIMBO, PREMIO_SEMANAL, CONQUISTAS, PREMIO_MEDALHA, MEDALHA, grauDe, torneio, ENTRADA_TORNEIO, lugarPorPeso, PREMIO_TORNEIO, climaDe, CLIMA, luaCheia } from './regras.js';
 import { META_EVENTO, totalMedalhas } from './progresso.js';
 import { horaCerta, faltaDaSemana, numeroDoDia } from './relogio.js';
@@ -20,9 +20,9 @@ export function telasDoDiario(kit, telas) {
     abrir('Diário', t, ...{ hoje, semana, conquistas, evento }[aba]());
   }
   function hoje() {
-    const dia = peixeDoDia(estado.nivel, estado.regiao), h = horaCerta(), agora = PEIXES.filter((p) => moraEm(p, estado.regiao) && p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, h)).slice(0, 4), partes = telas.faixaPresentes(() => diario('hoje'));
+    const dia = peixeDoDia(estado.nivel, estado.regiao), h = horaCerta(), agora = doMapa(estado.regiao).filter((p) => p.nivel <= estado.nivel && p.raridade < 4 && naHora(p, h)).slice(0, 4), partes = telas.faixaPresentes(() => diario('hoje'));
     if (D.diaDoBrinde() !== null) { const b = html('button', 'faixaBrinde' + (D.temBrinde() ? ' tem' : ''), `${icone('carimbo', 30)}<div><b>${D.temBrinde() ? 'Prêmio diário disponível' : 'Prêmio de hoje recebido'}</b><span>Dia ${D.diaDoBrinde() + 1} de 7</span></div><i class="seta"></i>`); b.onclick = () => { som.toque(); brindes(); }; partes.push(b); }
-    const c = html('button', 'peixeDia', ''); c.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] })), html('div', '', `<span>Peixe do dia: moedas em dobro</span><b>${dia.nome}</b><small>${agora.length ? `No horário: ${agora.map((p) => p.nome).join(', ')}` : 'Nenhum peixe no horário preferido agora'}</small>`)); c.onclick = () => { som.toque(); telas.ficha(dia, () => diario('hoje')); };
+    const c = html('button', 'peixeDia', ''); c.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] })), html('div', '', `<span>Peixe do dia: moedas em dobro</span><b>${estado.album[dia.id] ? dia.nome : '???'}</b><small>${agora.length ? `No horário: ${[...agora.filter((p) => estado.album[p.id]).map((p) => p.nome), ...(agora.some((p) => !estado.album[p.id]) ? [`${agora.filter((p) => !estado.album[p.id]).length} por descobrir`] : [])].join(', ')}` : 'Nenhum peixe no horário preferido agora'}</small>`)); c.onclick = () => { som.toque(); telas.ficha(dia, () => diario('hoje')); };
     partes.push(c, el('h3', null, 'Missões de hoje'), ...estado.missoes.lista.map((m) => missao({ titulo: m.texto, feito: m.feito, total: m.total, premio: moedaTxt(m.premio), pago: m.pago, fn: () => { D.receber.missao(m); diario(); } })));
     // previsão do tempo da região
     const hoje_ = dataDeHoje(), amanha = new Date(Date.parse(hoje_) + 864e5).toISOString().slice(0, 10); // depois da meia-noite, o tempo é o de amanhã
@@ -52,8 +52,8 @@ export function telasDoDiario(kit, telas) {
     return partes;
   }
   function evento() {
-    const ev = acoes.evento(), q = estado.evento, valem = ev.id === 'aguas' ? [] : PEIXES.filter((p) => p.regiao === estado.regiao && ev.vale(p, 'massa')), g = el('div', 'grade');
-    for (const p of valem) { const reg = estado.album[p.id], c = el('button', 'carta' + (reg ? '' : ' falta')); c.append(figura(() => acoes.fotoPeixe(p, { silhueta: !reg })), el('b', null, reg ? p.nome : '???')); c.onclick = () => { som.toque(); telas.ficha(p, () => diario('evento')); }; g.append(c); }
+    const ev = acoes.evento(), q = estado.evento, valem = ev.id === 'aguas' ? [] : doMapa(estado.regiao).filter((p) => ev.vale(p, 'massa')), g = el('div', 'grade');
+    for (const p of valem) { const reg = pegouEm(estado.album, p, estado.regiao) ? estado.album[p.id] : null, c = el('button', 'carta' + (reg ? '' : ' falta')); c.append(figura(() => acoes.fotoPeixe(p, { silhueta: !reg })), el('b', null, reg ? p.nome : '???')); c.onclick = () => { som.toque(); telas.ficha(p, () => diario('evento')); }; g.append(c); }
     return [html('div', `cartazEvento ${ev.id}`, `<h2>${ev.nome}</h2><p>${ev.texto}</p>`), missao({ ic: 'estrela', titulo: ev.id === 'aguas' ? `Encontre ${META_EVENTO} objetos` : `Pesque ${META_EVENTO} peixes do evento`, feito: Math.min(META_EVENTO, q.feito), total: META_EVENTO, premio: 'Receber', pago: q.pago, fn: () => { D.receber.evento(); acoes.mudou(); diario(); } }),
       el('p', 'detalhe centro', ev.brinde ? `Prêmio: ${ev.brinde[2]}, exclusivo do evento, e 300 moedas. Termina em ${String(ev.ate % 100).padStart(2, '0')}/${String(Math.floor(ev.ate / 100)).padStart(2, '0')}.` : 'Prêmio: 200 moedas e 3 iscas especiais. Um evento novo toda segunda-feira.'), ...(valem.length ? [el('h3', null, 'Peixes do evento nesta região'), g] : [])];
   }

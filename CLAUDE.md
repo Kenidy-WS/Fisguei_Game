@@ -23,6 +23,7 @@ Jogo mobile 3D de pesca, simples e interativo. Nome provisório.
 - **Documentos curtos (27/12):** item concluído sai de `IDEIAS.md` e `RETOMADA.md` e vai para `docs/historico/`. Não copiar histórico para os documentos ativos.
 - **Versão mínima (29/12):** muda a cada versão liberada aos testadores, **só depois** de ele avisar que está disponível. Regra em `docs/PUBLICACAO.md`, "Versão mínima".
 - **Uma informação, um lugar (29/12):** versão no ar e versão mínima ficam em `PUBLICACAO.md`; os outros documentos apontam para lá.
+- **Novidades junto com a versão (31/12):** todo envio leva a entrada da versão em `NOVIDADES` (Correio), com onde achar cada novidade e imagem quando ajudar.
 - Antes de cada envio, criar o ramo `estavel-<versão que está no ar>` no commit do último envio (comando em `RETOMADA.md`). Quem sobe o número da versão é quem envia.
 - Protótipo para ele avaliar vai em artefato, funcionando como no jogo, não em imagem solta (28/12).
 - Som ou música nova só entra com a aprovação dele.
