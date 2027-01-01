@@ -131,7 +131,8 @@ function montar(id, festa) {
 
   function peca(destino, geo, hex, pos, rot, esc) {
     if (mudo) return;
-    const g = geo.clone(); if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
+    // copiar direto: clone() de esfera ou cilindro constrói uma forma padrão inteira antes de sobrescrever
+    const g = new THREE.BufferGeometry().copy(geo); if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
     g.deleteAttribute('uv');
     g.applyMatrix4(new THREE.Matrix4().compose(pos || V(0, 0, 0),
       rot instanceof THREE.Quaternion ? rot : new THREE.Quaternion().setFromEuler(rot || E(0, 0, 0)), esc || V(1, 1, 1)));

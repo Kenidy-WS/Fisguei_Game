@@ -8,6 +8,18 @@ import { salvar } from './sistema.js';
 
 /** A mais nova primeiro. Só o que o jogador percebe. */
 export const NOVIDADES = [
+  // o terceiro item mostra os peixes novos do mapa atual (em sombra até serem pegos)
+  ['0.30.0', [
+    '30 peixes novos, 6 em cada mapa. Eles mordem só nos pontos de pesca.',
+    'Pontos de pesca: plantas, galhadas, poços, pedras e mangue brilham na água. Toque no mapa do canto para ver onde ficam.',
+    'O cardume agora aparece na água e muda de lugar.',
+    'Encomendas: aceite um pedido no balcão do armazém ou no Diário. Os peixes pedidos vão para o samburá no píer. Venda no balcão.',
+    'Entregue a encomenda da semana e ganhe a moldura Armazém.',
+    'O álbum de cada mapa marca os peixes pescados nele.',
+    'Píer, ponte e luminárias com mais detalhes.',
+    'Troca de mapa mais rápida.',
+    'A linha recolhe só até a ponta da vara.',
+  ], 'pontos'],
   ['0.29.4', ['Correio: presentes e notícias num só lugar.', 'Toque em "peixes", no alto, para ver o que falta no mapa.', 'Na cadeirinha, a mochila fica pendurada no encosto.']],
   ['0.29.3', ['Escolha entre Pescador e Pescadora no começo.', 'Peixes do viveiro sem piscar.', 'Tela da captura mais organizada.', 'Seu ID aparece no perfil.']],
   ['0.29.2', ['A isca contorna o barranco ao ser recolhida.', 'Tocar fora de uma janela não faz o pescador andar.']],
@@ -58,12 +70,17 @@ export function telasDoCorreio(kit, telas) {
   function noticias() {
     const dia = peixeDoDia(estado.nivel, estado.regiao), ev = eventoDeHoje(), partes = [el('h3', null, 'Hoje')];
     const p = toque(html('button', 'cartaCorreio', ''), () => telas.ficha(dia, () => correio('noticias'))), m = el('div', 'meio');
-    m.append(el('b', null, estado.album[dia.id] ? dia.nome : '???'), el('span', null, 'Peixe do dia: moedas em dobro')); const selo = el('i', `selo doDia${estado.album[dia.id] ? '' : ' segredo'}`); selo.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] }))); p.append(selo, m);
+    m.append(el('b', null, estado.album[dia.id] ? dia.nome : '???'), el('span', null, 'Peixe do dia: moedas em dobro')); const selo = el('i', `selo doDia${estado.album[dia.id] ? '' : ' segredo'}`); selo.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id], solto: true }))); p.append(selo, m);
     partes.push(p, toque(cartao('medalha', ev.nome, ev.texto), () => telas.diario('evento')), el('h3', null, 'Novidades do jogo'));
-    for (const [v, itens] of NOVIDADES) {
+    for (const [v, itens, mostra] of NOVIDADES) {
       const c = el('div', 'novidade'), t = el('b', null, `Versão ${v}`), u = el('ul');
       if (nova(v, lidaAntes)) t.append(el('em', null, 'Nova'));
       for (const i of itens) u.append(el('li', null, i)); c.append(t, u); partes.push(c);
+      if (mostra === 'pontos') {
+        const r = el('div', 'novidadePeixes');
+        for (const q of doMapa(estado.regiao).filter((x) => x.ponto)) { const tem = !!estado.album[q.id], f = el('i', `selo doDia${tem ? '' : ' segredo'}`); f.append(figura(() => acoes.fotoPeixe(q, { silhueta: !tem, solto: true }))); r.append(f); }
+        c.append(el('small', null, 'Os novos deste mapa:'), r);
+      }
     }
     return partes;
   }

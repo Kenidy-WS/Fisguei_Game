@@ -3,17 +3,24 @@ import * as THREE from 'three';
 // Cada região descreve a água por uma distância até a margem: d > 0 é água.
 const onda = (x, z) => 0.22 * Math.sin(x * 1.3 + z * 0.7) + 0.16 * Math.cos(z * 1.9 - x * 0.8);
 
+// a distância até a margem é consultada centenas de milhares de vezes na montagem: Math.hypot é bem mais lento
+const raiz = (a, b) => Math.sqrt(a * a + b * b);
+
 function trecho(x, z, pts) {
   let melhor = -1e9;
   for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az, aw] = pts[i], [bx, bz, bw] = pts[i + 1];
+    const a = pts[i], b = pts[i + 1], ax = a[0], az = a[1], aw = a[2], bx = b[0], bz = b[1], bw = b[2];
+    // trecho longe demais para ganhar do melhor até agora: nem precisa da conta
+    const folga = (aw > bw ? aw : bw) - melhor;
+    if ((ax < bx ? ax : bx) - x >= folga || x - (ax > bx ? ax : bx) >= folga || (az < bz ? az : bz) - z >= folga || z - (az > bz ? az : bz) >= folga) continue;
     const dx = bx - ax, dz = bz - az;
-    const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
-    melhor = Math.max(melhor, aw + (bw - aw) * k - Math.hypot(x - ax - dx * k, z - az - dz * k));
+    let k = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz); k = k < 0 ? 0 : k > 1 ? 1 : k;
+    const v = aw + (bw - aw) * k - raiz(x - ax - dx * k, z - az - dz * k);
+    if (v > melhor) melhor = v;
   }
   return melhor;
 }
-const oval = (x, z, cx, cz, rx, rz) => (1 - Math.hypot((x - cx) / rx, (z - cz) / rz)) * Math.min(rx, rz);
+const oval = (x, z, cx, cz, rx, rz) => (1 - raiz((x - cx) / rx, (z - cz) / rz)) * Math.min(rx, rz);
 
 export const MAPAS = {
   lago: {

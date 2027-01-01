@@ -14,3 +14,7 @@
 .recadoCorreio{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#e3f0d2;font-weight:800;text-align:center}
 #btRegiao span{display:inline-block;padding:2px 0 6px;text-decoration:underline;text-underline-offset:2px}
 .faltaMapa .carta span{display:block;font-size:11px;color:var(--suave)}.faltaMapa .carta.agora{outline:3px solid #4e9a43;outline-offset:-3px}
+.novidade small { display: block; margin-top: 8px; opacity: .75; }
+.novidadePeixes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.novidadePeixes .selo { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 32%, #fff6dd, #f0d9aa 75%); border: 3px solid #8a5a30; }
+.novidadePeixes .selo img { width: 88%; height: 66%; min-width: 0; object-fit: contain; background: none; box-shadow: none; border-radius: 0; }
