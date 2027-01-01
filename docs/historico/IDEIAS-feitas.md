@@ -522,3 +522,16 @@ Pedidos extras: iluminar ilhas e todos os pontos escuros; rancho sem luz estoura
 | 30/12 | Viveiro: peixes pulsam como se piscassem | 0.29.3 |
 | 30/12 | Perfil (seu e do amigo): mostrar o ID do jogador, pequeno, tocar para copiar | 0.29.3 |
 | 29/12 | Conta nova: mostrar Pescador e Pescadora lado a lado na primeira tela (hoje a escolha fica dentro de "Escolher aparência" e o texto fala só em "pescador") | 0.29.3 |
+
+## Feitas na 0.30.0 (31/12)
+| Data | Ideia | Versão |
+|---|---|---|
+| 31/12 | Peixe que vive em mais de um mapa: aparecer no álbum de cada mapa, com a raridade daquele mapa (cachara não é lendário fora do Jauru) | 0.30.0 |
+| 31/12 | Caixa e tambor do começo do píer: mais detalhe e definição, em todos os mapas (hoje parecem blocos) | 0.30.0 |
+| 31/12 | Silhueta de peixe desconhecido no Correio em medalhão, não em retângulo; desconhecido fica "???" em todas as telas | 0.30.0 |
+| 31/12 | Mais peixes por mapa, coerentes com o bioma, e outras formas de o álbum não se completar tão rápido | 0.30.0 |
+| 31/12 | Variar os pontos de pesca dentro do mapa e dar mais motivos para voltar (antes de mapa novo) | 0.30.0 |
+| 31/12 | Juntar tudo numa versão grande (0.29.5): só enviar depois de ele decidir as propostas | 0.30.0 |
+| 31/12 | Gostou do pacote: peixes novos, pontos de pesca, cardumes e encomendas do armazém; quer entender o funcionamento e o peso no aparelho antes de fechar | 0.30.0 |
+| 31/12 | Encomenda: o pescador leva o peixe ao armazém e vende | 0.30.0 |
+| 31/12 | O app pode crescer de tamanho; prioridade é otimizar o desempenho (inclui mapas pré-montados) | 0.30.0 |

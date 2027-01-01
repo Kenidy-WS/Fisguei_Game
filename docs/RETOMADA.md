@@ -1,16 +1,13 @@
 # Retomada
 
-Atualizado em 30/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
-
-## Agora (31/12, noite): 0.29.5 pronta em parte, NÃO enviar ainda
-Feito no `main`: peixes por mapa (álbum, raridade, contadores), medalhão no Correio, linha só até a ponta da vara, etiqueta do torneio, detalhes do píer, ponte e luminárias, foto uma moldura por vez (queda por memória), fim das fotos adiantadas em aparelho lento.
-Falta: decisões dele sobre peixes novos e variedade; depois número da versão, `NOVIDADES`, envio e documentos.
-Pendências achadas: perfil do amigo mostra só peixes nativos (precisa de migração); medalhas do torneio no Jauru ficaram fáceis com os visitantes.
+Atualizado em 31/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
-**0.29.4 (30/12):** Correio (`telas-correio.js`), "Falta neste mapa", mochila na cadeirinha. A cada versão, acrescentar o que o jogador percebe em `NOVIDADES`. Testes em `TESTES.md`.
+**0.30.0 (31/12):** enviada ao TestFlight; o que mudou está em `historico/VERSOES.md` e o que validar em `TESTES.md`. A cada versão, acrescentar o que o jogador percebe em `NOVIDADES`.
 
-**Em aberto:** escurecimento na briga, não reproduzido (provável borda de linha tensa; o registro agora anota).
+**Pendências achadas:** perfil do amigo mostra só peixes nativos; o torneio do servidor não conhece os peixes novos (ficam fora das marcas); medalhas do torneio no Jauru ficaram fáceis com os visitantes. Mexer no servidor só com o sim dele.
+
+**Em aberto:** escurecimento na briga, não reproduzido; mapa pré-montado e foto do mapa guardada (não testados; decidir com o registro do iPhone).
 
 **Falta:** vara animada ao recolher (ele avalia um protótipo antes; `pescador.js` e `varas3d.js` são do Visual).
 
@@ -32,21 +29,21 @@ Pendências achadas: perfil do amigo mostra só peixes nativos (precisa de migra
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.29.4 enviada; aguardando teste |
+| Jogo | `main` | 0.30.0 enviada; aguardando teste |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 
 Recados: `NUVEM.md` §9.
 
 ## Voltar atrás
-`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.29.1 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
+`estavel-X` guarda o código da versão X, que estava no ar antes do envio seguinte: 0.8.0, 0.9.3, de 0.10.0 a 0.29.4 (`0.27.0-48` e `-49` são builds da 0.27.0). `ensaio-nuvem`, `prova`, `mapa-vivo` e `marca-nova` são estudos antigos.
 
 ## Mapa do código (`web/src/`)
 | Parte | Arquivos |
 |---|---|
 | Partida, câmera, gestos | `main.js`, `isca.js`, `briga.js` |
-| Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js` |
-| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `pescador-ossos.js`, `pescador-ela.js`, `pescador-tecido.js`, `palco.js`, `rancho.js`, `luzes.js`, `obstaculos.js`, `placa-rancho.js`, `lugares.js`, `tons.js`, `iscas3d.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js` |
+| Regras e números | `regras.js`, `relogio.js`, `progresso.js`, `peixes.js`, `roupas.js`, `lendas.js`, `encomendas.js` |
+| Cena | `mundo.js`, `vila.js`, `festas.js`, `animais.js`, `mapas.js`, `mapinha.js`, `caminho.js`, `efeitos.js`, `leveza.js`, `pescador.js`, `pescador-ossos.js`, `pescador-ela.js`, `pescador-tecido.js`, `palco.js`, `rancho.js`, `luzes.js`, `obstaculos.js`, `placa-rancho.js`, `lugares.js`, `tons.js`, `iscas3d.js`, `peixe3d.js`, `varas3d.js`, `tralha.js`, `placa.js`, `achados.js`, `vitrine.js`, `pontos.js`, `sambura.js` |
 | Telas | `ui.js`, `telas-album.js`, `telas-loja.js`, `telas-diario.js`, `telas-captura.js`, `molduras.js`, `telas-conta.js`, `telas-avisos.js`, `palavrao.js`, `icones.js`, `desenhos.js`, `presentes.css`, `estilo.css`, `visual.css` |
 | Conta e nuvem | `nuvem.js`, `nuvem-juntar.js`, `nuvem-presentes.js`, `telas-presentes.js`, `nuvem-amigos.js`, `telas-amigos.js`, `nuvem-torneio.js`, `telas-torneio.js`, `nuvem-nome.js`, `nuvem-avisos.js`, `nuvem-repetidos.js`, `nuvem-config.js`, `App/Conta.swift`, `supabase/` |
 | iPhone, som, avisos, registro | `sistema.js`, `sons.js`, `sons-arquivos.js`, `trilha.js`, `recados.js`, `avisos.js`, `registro.js`, `App/FisgueiApp.swift` |

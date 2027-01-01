@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.30.0 (31/12):** 30 peixes novos (6 por mapa, só nos pontos de pesca); pontos de pesca e cardume visível; encomendas, samburá e venda no armazém; álbum por mapa; píer, ponte e luminárias detalhados; linha só até a ponta da vara; foto com menos memória; montagem dos mapas cerca de duas vezes mais rápida no navegador.
+
 **0.29.4 (30/12):** Correio (presentes e notícias) abaixo de Amigos; "Falta neste mapa" pelo contador de peixes; mochila pendurada na cadeirinha; borda de linha tensa anotada no registro.
 
 **0.29.3 (30/12):** escolha de personagem obrigatória; viveiro sem pulsar; cartões da captura sem sobreposição; ID no perfil; "faltam a você".

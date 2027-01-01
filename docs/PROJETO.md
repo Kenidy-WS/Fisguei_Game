@@ -17,6 +17,13 @@ Pesca em 3D simples, entre o relaxante e o desafiador, com álbum de peixes.
 - **Peixe do dia** paga em dobro; nunca é lendário. **Lendário** só no fundo.
 - Os cinco mapas são ampliados (os outros quatro desde a 0.24.0), com pontos de pesca nas lagoas e ilhas. Povoamento com medida: algumas construções e muita mata; pontes só onde há caminho a ganhar. O tema das festas pode ser desligado nos Ajustes (prêmios do evento continuam). Barco: talvez só em alguns mapas. Troca de região sempre pela viagem, com a montagem coberta.
 
+## Pontos de pesca, cardume e encomendas (31/12, 0.30.0)
+- Cada mapa tem 3 pontos (`pontos.js`) e 6 peixes que só mordem neles; ficam fora do peixe do dia, das marcas do torneio e do teto de peso.
+- O cardume aparece na água, evita os pontos e muda de lugar.
+- Encomendas (`encomendas.js`): 3 por dia e 1 por semana, só com espécies já no álbum; o peixe pedido vai para o samburá e é vendido no armazém.
+- Álbum por mapa: cada mapa marca o que foi pescado nele; a cachara é rara no Pantanal, com a mesma briga de lendário.
+- O app pode crescer de tamanho; desempenho é prioridade.
+
 ## Pescar
 - **Lançar:** tocar na água lança ali. Manter o dedo, ou arrastar a partir da água, mostra o alvo: soltar com os círculos juntos é lançamento perfeito; soltar no chão cancela.
 - Alcance de 15, por cima de até 7 de terra; a isca cai antes da ponte, nunca do outro lado dela. Lançar tem prioridade sobre andar.

@@ -2,7 +2,16 @@
 
 Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.29.4
+## Primeiro: 0.30.0
+- [ ] Pontos de pesca nos cinco mapas: aparecem na água, no mapa ampliado, e os peixes novos mordem neles
+- [ ] Cardume visível (de dia e de noite) e mudando de lugar
+- [ ] Encomendas: aceitar, pescar, samburá no píer, vender no balcão; encomenda da semana e moldura Armazém; card no Diário; desistir
+- [ ] Encomendas em dois aparelhos com a mesma conta (junção na nuvem não testada)
+- [ ] Álbum por mapa e "???" nos desconhecidos
+- [ ] Trocar de mapa: tempo, calor, e mandar o registro (linhas "montagem" e "foto do mapa")
+- [ ] Foto com moldura sem o jogo recarregar
+
+## Ainda da 0.29.4
 - [ ] Correio: abaixo de Amigos, com a marca de quantos; Presentes e Notícias; receber um presente de verdade.
 - [ ] Tocar em "X de Y peixes": abre "Falta neste mapa"; tocar no nome do lugar segue abrindo o mapa.
 - [ ] Cadeirinha com mochila: sentado, ela fica no encosto; ao levantar, volta às costas.
