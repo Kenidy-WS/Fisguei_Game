@@ -16,6 +16,7 @@ A ordem de fazer está em `ROADMAP.md`.
 | 31/12 | Gostou do pacote: peixes novos, pontos de pesca, cardumes e encomendas do armazém; quer entender o funcionamento e o peso no aparelho antes de fechar | explicação enviada; aguarda ele |
 | 31/12 | Encomenda: o pescador leva o peixe ao armazém e vende | desenhar a entrega; aguarda ele |
 | 31/12 | Guardar mapas e itens prontos (cache) para abrir e trocar de mapa mais rápido | explicação enviada; propor medição |
+| 31/12 | O app pode crescer de tamanho; prioridade é otimizar o desempenho (inclui mapas pré-montados) | medir e propor ordem; aguarda ele fechar o pacote |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
 | 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |
 | 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |
