@@ -227,7 +227,7 @@ export function criarUI(estado, acoes) {
   function abrirMapa() {
     const r = REGIOES.find((q) => q.id === estado.regiao), cx = el('div', 'mapaDaqui'), v = el('div', 'visorMapa'), bt = html('div', 'botoesMapa', `<button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Onde estou">${icone('lupa', 19)}</button>`); cx.append(v, bt);
     const cl = CLIMA[acoes.clima()], tempo = html('p', 'previsao', `${icone(cl.icone, 24)}<b>${cl.nome}</b><span>${cl.texto}</span>`);
-    const legenda = html('div', 'legenda', '<span><i class="eu"></i>Você</span><span><i class="arm"></i>Armazém</span><span><i class="car"></i>Cardume</span>');
+    const legenda = html('div', 'legenda', '<span><i class="eu"></i>Você</span><span><i class="arm"></i>Armazém</span><span><i class="car"></i>Cardume</span><span><i class="pon"></i>Ponto de pesca</span>');
     const b = html('button', 'principal', 'Mudar de região'); b.onclick = () => { som.toque(); comVolta(abrirMapa); abrirRegioes(); };
     abrir(r.nome, tempo, cx, legenda, el('p', 'detalhe centro', 'Toque num ponto do mapa para ir até lá.'), b);
     const m = acoes.mapinha(v, { escala: 7, zoom: true, toque: (x, z) => { som.toque(); vibrar('leve'); fechar(); acoes.irNoMapa(x, z); } }); m.seguir();

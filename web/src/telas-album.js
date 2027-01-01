@@ -1,4 +1,5 @@
 import { jeitoDe } from './briga.js';
+import { nomePonto } from './pontos.js';
 import { TECNICAS, tecnicaDe } from './isca.js';
 import { PEIXES, REGIOES, RARIDADE, COR_RARIDADE, naHora, textoHora, noMapa, doMapa, pegouEm } from './peixes.js';
 import { iscaDe, ISCAS, PORTE, porteDe, xpNecessario, MOLDURAS, temMoldura, maestriaDe, maestrias, METAS_MAESTRIA, TITULOS_MAESTRIA, MEDALHA, CONQUISTAS, grauDe, modeloDe, MODELOS, VAGAS } from './regras.js';
@@ -27,7 +28,7 @@ export function telasDoAlbum(kit, telas) {
     const cab = html('div', 'nomePeixe', `<span class="etiqueta" style="background:${COR_RARIDADE[p.raridade]}">${RARIDADE[p.raridade]}</span><h2>${reg ? p.nome : '???'}</h2><p>${reg ? p.dica : 'Pesque este peixe para liberar a ficha completa.'}</p>`);
     const isca = iscaDe(p), dados = [
       ['Onde', `${REGIOES.filter((r) => r.id === p.regiao || p.tambem?.includes(r.id)).map((r) => r.nome).join(', ')}, ${onde(p).toLowerCase()}`], ['Isca preferida', `<em class="iscaDele">${ISCA[isca === 'artificial' ? modeloDe(p) : isca]}</em>${isca === 'artificial' ? `Artificial: ${MODELOS[modeloDe(p)].nome}` : ISCAS[isca].nome}`], ...(isca === 'artificial' ? [['Como trabalhar', reg ? TECNICAS[tecnicaDe(p)].nome : 'Pesque para saber']] : []),
-      ['Melhor horário', `${textoHora(p)}${naHora(p, h) ? ' (agora)' : ''}`], ...(p.arte.bigode ? [['Clima', 'Mais comum na chuva']] : []), ['Briga', reg ? `${jeitoDe(p).nome}: ${jeitoDe(p).texto.toLowerCase()}` : 'Pesque para saber'],
+      ...(p.ponto ? [['Onde', `Ponto de pesca: ${nomePonto(p.ponto, p.regiao).toLowerCase()}`]] : []), ['Melhor horário', `${textoHora(p)}${naHora(p, h) ? ' (agora)' : ''}`], ...(p.arte.bigode ? [['Clima', 'Mais comum na chuva']] : []), ['Briga', reg ? `${jeitoDe(p).nome}: ${jeitoDe(p).texto.toLowerCase()}` : 'Pesque para saber'],
       ['Peso', `${kg(p.min)} a ${kg(p.max)}`], ['Situação', p.nivel > estado.nivel ? `A partir do nível ${p.nivel}` : p.raridade === 4 ? 'Muito raro, só na água funda' : 'Disponível'],
     ];
     c.append(cab, html('div', 'dados', dados.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')));

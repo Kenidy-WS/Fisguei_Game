@@ -323,7 +323,7 @@ body.aprendendo #aviso{font-size:25px;max-width:80%;-webkit-text-stroke-width:4p
 .folhaMapa .cardume b{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}.cardume b:nth-child(1){left:-7px;top:-2px}.cardume b:nth-child(2){left:1px;top:-6px}.cardume b:nth-child(3){left:2px;top:3px}
 .botoesMapa{position:absolute;right:17px;bottom:17px;display:flex;flex-direction:column;gap:7px}.botoesMapa button{width:38px;height:38px;border-radius:50%;background:var(--creme);color:var(--casca);font:400 24px/1 Lilita;display:grid;place-items:center;box-shadow:0 3px 0 #b89a68;--furo:var(--creme)}
 .previsao{display:flex;align-items:center;gap:9px;margin:0 2px 11px;--furo:var(--papel);font-size:14px}.previsao .ic{color:#2b7f9c}.previsao b{font:400 17px/1 Lilita}.previsao span{flex:1;color:var(--suave);line-height:1.15}
-.legenda{display:flex;justify-content:center;gap:20px;margin:11px 0 2px;font-size:14px}.legenda i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b89a68;vertical-align:-2px}.legenda .eu{background:#ef7434}.legenda .arm{background:#c9543a;border-radius:3px}.legenda .car{background:#fff}
+.legenda{display:flex;justify-content:center;gap:20px;margin:11px 0 2px;font-size:14px}.legenda i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b89a68;vertical-align:-2px}.legenda .eu{background:#ef7434}.legenda .arm{background:#c9543a;border-radius:3px}.legenda .car{background:#fff}.legenda .pon{background:#2f7f9a;border-radius:50%;box-shadow:inset 0 0 0 2px #fffaf0,0 0 0 1px #2f7f9a}
 .peca .menor span{color:inherit;font-size:16px}.peca .menor:disabled{color:var(--suave)}
 .corpo>.principal{margin-bottom:14px}
 
@@ -599,3 +599,9 @@ button.modelo .isca3{width:78px;height:78px;flex:none}
 .tons{display:flex;justify-content:center;gap:10px;margin:2px 0 14px}.tons button{width:40px;height:40px;border-radius:50%;border:4px solid var(--creme);box-shadow:0 2px 0 #c9a86e}.tons button.sel{border-color:var(--laranja);transform:scale(1.12)}
 .quemE .principal{width:100%}.quemE .principal:disabled{filter:grayscale(1);opacity:.55}.quemE .detalhe{margin:10px 0 0}
 .idJogador{display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:2px 9px;border-radius:10px;background:#efdcb2;color:var(--suave);font-size:12.5px;font-weight:800;letter-spacing:.3px}
+/* pontos de pesca no mapa */
+.folhaMapa .local{position:absolute;left:0;top:0;transform-origin:0 0}
+.folhaMapa .local::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #fffaf0;background:#2f7f9a;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.folhaMapa .local::after{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fffaf0}
+.folhaMapa .local[data-tipo=aguape]::before{background:#4f8f3a}.folhaMapa .local[data-tipo=galhada]::before{background:#8b6c4b}.folhaMapa .local[data-tipo=pedras]::before{background:#75797a}.folhaMapa .local[data-tipo=mangue]::before{background:#2f6633}.folhaMapa .local[data-tipo=poco]::before{background:#0d3b52}
+.folhaMapa .local span{position:absolute;left:0;top:11px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#fffaf0;text-shadow:0 1px 2px #000,0 0 3px #000}

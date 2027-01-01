@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { tomDe, pintar, criarFacho } from './tons.js';
 import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
+import { criarPontos, nomePonto } from './pontos.js';
 import { emoldurar } from './molduras.js';
 import { criarIscas3d } from './iscas3d.js';
 import { NL } from './luzes.js';
@@ -345,23 +346,29 @@ let praOnde = 0, rumoDele = 0, passoV = 0, voltando = false;
 const pegada = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: 0.75, depthWrite: false }));
 pegada.visible = false; cena.add(pegada);
 
+// ---------- pontos de pesca (0.30.0): lugares marcados com peixes que só saem ali ----------
+const pontos = criarPontos(cena, NIVEL_AGUA);
+const pontoAqui = () => pontos.em(alvo)?.tipo || null;
 // ---------- cardume: um ponto do mapa onde os peixes estão ativos ----------
-const cardume = { p: new THREE.Vector3(0, NIVEL_AGUA, 99), restam: 0, t: 0 };
+const cardume = { p: new THREE.Vector3(0, NIVEL_AGUA, 99), restam: 0, t: 0, vida: 0 };
 function moverCardume() {
   for (let i = 0; i < 300; i++) {
     const E = extensao(mapa), x = pe.x + (Math.random() - 0.5) * 40, z = pe.z + (Math.random() - 0.5) * 46; if (Math.abs(x) > E.x - 3 || z < E.z0 + 4 || z > E.z1 - 4) continue;
     if (mapa.d(x, z) < 0.8 || Math.hypot(x - pe.x, z - pe.z) < 8 || naDoca(mapa, x, z, 1)) continue;
     if (!margemPara({ x, z }, 60)) continue;
-    cardume.p.set(x, NIVEL_AGUA, z); cardume.restam = 3; return;
+    if (pontos.lista.some((q) => Math.hypot(x - q.x, z - q.z) < 4.5)) continue;
+    cardume.p.set(x, NIVEL_AGUA, z); cardume.restam = 3; cardume.vida = 150 + Math.random() * 90; pontos.bando.por(cardume.p); return;
   }
-  cardume.restam = 0;
+  cardume.restam = 0; pontos.bando.por(null);
 }
 const noCardume = () => cardume.restam > 0 && Math.hypot(alvo.x - cardume.p.x, alvo.z - cardume.p.z) < 2;
 function animarCardume(dt) {
   if (!cardume.restam) return;
+  // o cardume não fica parado o dia todo: muda de lugar, mas nunca no meio de um lance
+  if ((cardume.vida -= dt) <= 0 && fase === 'livre') return moverCardume();
   cardume.t -= dt;
   if (cardume.t > 0) return;
-  cardume.t = 0.35 + Math.random() * 0.5;
+  cardume.t = 0.7 + Math.random() * 0.8;
   const p = cardume.p.clone(); p.x += (Math.random() - 0.5) * 2; p.z += (Math.random() - 0.5) * 2;
   fx.onda(p, 0.5 + Math.random() * 0.5, 1.2);
   if (Math.random() < 0.3) fx.respingo(p, 4, 0.6);
@@ -377,7 +384,7 @@ function vestirRegiao() {
   caminho = mundo.caminho;
   pe.copy(doca(mapa).ponta).addScaledVector(doca(mapa).dir, 0.2);
   rota = []; aoChegar = null; chaoY = 0.3; camPronta = false; emCima = false; olhando = false; montada = null; // a cadeirinha fica no mapa de onde foi aberta
-  queueMicrotask(() => { parar(); moverCardume(); });
+  queueMicrotask(() => { parar(); pontos.mudarMapa(estado.regiao, mapa, (p) => aguaAberta(p) && !!margemPara(p, 40)); moverCardume(); });
   pescador.raiz.position.copy(pe);
   alvo.copy(pontoNaAgua(mapa, 1, pe)).setY(NIVEL_AGUA);
 }
@@ -476,14 +483,16 @@ function arremessar(p) {
   }
   mudar('arremesso'); origem.copy(pescador.ponta);
   ui.pescando('');
-  if (noCardume() || perfeito) ui.breve(noCardume() ? 'Cardume!' : 'Perfeito!');
+  const local = pontos.em(alvo);
+  if (local) { ui.dica('ponto', 'Ponto de pesca: há peixes que só saem em lugares assim'); adiantarDoPonto(local.tipo); }
+  if (noCardume() || perfeito || local) ui.breve(noCardume() ? 'Cardume!' : local ? local.nome : 'Perfeito!');
   else if (estado.licao) ui.dica(`zona_${zona}`, zona === 'fundo' ? 'Água funda: peixes maiores, linha mais exigida' : 'Água rasa: peixes menores e mais fáceis');
   farol.visible = false;
   enquadrar();
 }
 /** Quem pode morder neste ponto. */
 function peixesDaqui() {
-  const daqui = doMapa(estado.regiao).filter((p) => p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
+  const aqui = pontoAqui(), daqui = doMapa(estado.regiao).filter((p) => (!p.ponto || p.ponto === aqui) && p.nivel <= estado.nivel && (zona === 'fundo' || p.raridade < 4)), ok = daqui.filter((p) => p.zona === zona || p.zona === 'ambos');
   return ok.length ? ok : daqui;
 }
 let ultimos = [];
@@ -497,6 +506,7 @@ function sortear() {
     if (sombra === 2) w *= [0, 0.15, 1, 4, 5][p.raridade]; // sombra grande, peixe grande
     if (sombra === 0) w *= [0, 1.6, 0.7, 0.2, 0][p.raridade];
     if (noCardume() && p.raridade >= 2) w *= 1.9;
+    if (p.ponto) w *= 3.5; // no ponto dele, o peixe do lugar aparece bastante
     if (naHora(p, hora)) w *= 2.5; // morde mais no horário dele
     else if (p.noturno && !noite) w *= 0.6;
     if (iscaUsada === 'artificial') w *= iscaDe(p) !== 'artificial' ? 0.06 : modeloDe(p) === modeloUsado ? 6 : 1.2; // só predador ataca a artificial, e mais o do tipo dele
@@ -740,6 +750,11 @@ function adiantarPeixes() {
   const p = PEIXES.find((q) => !q.ponto && moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)); if (!p) { proxPronto = tempo + 4; return; }
   montarPeixe(p);
 }
+/** Os peixes do ponto são montados na hora em que a isca cai nele: não pesam na abertura do mapa. */
+function adiantarDoPonto(tipo) {
+  const faltam = doMapa(estado.regiao).filter((p) => p.ponto === tipo && p.nivel <= estado.nivel && !prontos.has(p.id));
+  faltam.forEach((p, i) => setTimeout(() => { if (moraEm(p, estado.regiao) && !prontos.has(p.id)) montarPeixe(p); }, 900 + i * 500));
+}
 function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.set(p.id, m); m.grupo.traverse((o) => { if (o.material?.map) renderer.initTexture(o.material.map); }); renderer.compile(m.grupo, camera, cena); }
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
@@ -905,6 +920,13 @@ let plocou = 0;
 /** Artificial: anda enquanto se recolhe. Chegou à margem sem mordida, acabou. */
 // A isca recolhida dá a volta no que tem volta; no que não tem (ponte, passagem fechada), a linha é recolhida de uma vez.
 const barra = (x, z) => mundo.obstaculo(x, z) > 0.12 || mundo.naAgua(x, z);
+/** Um ponto de pesca precisa de água sem jangada, pedra ou enfeite em volta. */
+function aguaAberta(p) {
+  if (barra(p.x, p.z)) return false;
+  let presos = 0;
+  for (const r of [1, 1.8]) for (let a = 0; a < 8; a++) { const x = p.x + Math.cos(a * 0.785) * r, z = p.z + Math.sin(a * 0.785) * r; if (barra(x, z)) presos++; }
+  return presos <= 4; // uma folha solta não atrapalha; jangada e pedral, sim
+}
 const aguaLivre = (x, z) => mapa.d(x, z) > 0.3 && !naDoca(mapa, x, z) && ![[0, 0], [0.18, 0], [-0.18, 0], [0, 0.18], [0, -0.18]].some(([a, b]) => barra(x + a, z + b));
 let volta = null; // caminho calculado para este recolhimento
 /** A linha só vem até a ponta da vara: nem a isca nem o peixe passam dela para trás, em lançamento nenhum. */
@@ -1052,7 +1074,7 @@ function fotoDoMapa(x0, z0, LW, LH, PPU) {
   }
   return c;
 }
-const mapinha = criarMapinha({ mundo, foto: (...a) => cronometrar('foto do mapa', () => fotoDoMapa(...a), 0, estado.regiao), regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
+const mapinha = criarMapinha({ mundo, foto: (...a) => cronometrar('foto do mapa', () => fotoDoMapa(...a), 0, estado.regiao), regiao: () => estado.regiao, mapa: () => mapa, pe, rumo: () => pescador.raiz.rotation.y, cardume, locais: () => pontos.lista, vistas: () => (estado.equip.polarizado ? sombras.onde() : []) });
 /** Toque no mapa: vai a pé até lá. */
 function irNoMapa(x, z) {
   const E = extensao(mapa), a = armazem(mapa); x = THREE.MathUtils.clamp(x, -E.x + 1, E.x - 1); z = THREE.MathUtils.clamp(z, E.z0 + 1, E.z1 - 1);
@@ -1547,7 +1569,7 @@ function passo(dt) {
     const pode = dentro && fase === 'livre' && !provando && !naEscada();
     ui.escada(!pode ? '' : olhando ? 'Levantar' : emCima ? 'Descer' : 'Subir', pode && emCima && !olhando); }
   mundo.animar(tempo, naCapa || provando || fase === 'puxando' || fase === 'resultado', camera.position);
-  sombras.animar(tempo, dt);
+  sombras.animar(tempo, dt); pontos.animar(tempo, dt);
   fx.animar(dt);
 }
 // linha de verdade: pontos com peso, presos na ponta da vara e na boia, que boiam na água
@@ -1707,4 +1729,4 @@ renderer.setAnimationLoop(() => {
 
 // usado nos testes automáticos
 window.__fisguei = { obstaculo: (x, z) => mundo.obstaculo(x, z), agua: (x, z) => mapa.d(x, z), get casa() { return [pe.x, pe.z, chaoY, emCima]; }, irPara, subirEscada, sentarNaVaranda, nuvem, get linha() { return [...linhaGeo.attributes.instanceStart.data.array]; }, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
-  lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, ritmo: 2 }); largarPeixe(); } };
+  cardume: () => cardume.restam && [cardume.p.x, cardume.p.z], pontos: () => pontos.lista, irLancar: (x, z) => lancarEm(new THREE.Vector3(x, NIVEL_AGUA, z)), lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, ritmo: 2 }); largarPeixe(); } };
