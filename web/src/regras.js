@@ -43,9 +43,9 @@ export const ISCAS = {
   especial: { nome: 'Isca especial', preco: 140, pacote: 5, nivel: 2, texto: 'Atrai peixes raros e afasta os comuns. A boia ganha um brilho dourado.' },
 };
 const GOSTA = {
-  massa: 'tilapia cara carpa koi curimbata tambacu carazao sairu jaraqui tainha carapeba pacupeva piau papuda viola',
-  fruta: 'pacu tambaqui piavucu piraputanga matrinxa pacuborracha piapara saua lambari piracanjuba pirapitinga',
-  artificial: 'blackbass traira dourado tucunare robalo anchova xareu bicuda cachorra saicanga aruana piranha pirarucu garoupa jeju tucunareazul joaninha pirambeba borboleta piranhapreta apapa cachorralarga trairao espada cavala douradomar camurupim olhodeboi atum marlim',
+  massa: 'tilapia cara carpa koi curimbata tambacu carazao sairu jaraqui tainha carapeba pacupeva piau papuda viola tilapiavermelha carpacapim carpacabecuda cascudoabacaxi piavinha cascudochinelo cioba cacao',
+  fruta: 'pacu tambaqui piavucu piraputanga matrinxa pacuborracha piapara saua lambari piracanjuba pirapitinga patinga tambatinga piaucatingudo pacuprata aracu jatuarana',
+  artificial: 'blackbass traira dourado tucunare robalo anchova xareu bicuda cachorra saicanga aruana piranha pirarucu garoupa jeju tucunareazul joaninha pirambeba borboleta piranhapreta apapa cachorralarga trairao espada cavala douradomar camurupim olhodeboi atum marlim cachorrafacao tucunarepaca badejo sororoca agulhaovela',
 };
 /** A isca que cada peixe prefere. */
 export const iscaDe = (p) => Object.keys(GOSTA).find((i) => GOSTA[i].split(' ').includes(p.id)) || 'minhoca';
@@ -57,7 +57,7 @@ export const MODELOS = {
   sapo: { nome: 'Sapinho', tecnica: 'continuo', preco: 450, nivel: 5 },
 };
 const PEGA = {
-  stick: 'dourado robalo bicuda cachorra cachorralarga saicanga apapa pirarucu joaninha espada cavala camurupim',
+  stick: 'dourado robalo bicuda cachorra cachorralarga saicanga apapa pirarucu joaninha espada cavala camurupim cachorrafacao sororoca agulhaovela',
   sapo: 'traira trairao jeju blackbass aruana piranha piranhapreta pirambeba',
 };
 /** O tipo de artificial que o predador prefere; quem não está nas listas é do popper. */
@@ -88,7 +88,7 @@ export function maestrias(estado, regiao) { const n = [0, 0, 0]; for (const p of
 
 export function peixeDoDia(nivel, regiao) {
   // lendário nunca: é raro demais para um dia só
-  const ok = PEIXES.filter((p) => p.regiao === regiao && p.raridade < 4 && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));
+  const ok = PEIXES.filter((p) => !p.ponto && p.regiao === regiao && p.raridade < 4 && p.nivel <= Math.max(nivel, REGIOES.find((r) => r.id === regiao).nivel));
   return ok[numeroDoDia() % ok.length];
 }
 
@@ -259,7 +259,7 @@ export const ENTRADA_TORNEIO = MAPAS_TORNEIO.at(-1);
 export function torneio(estado) {
   const s = numeroDaSemana(), r = MAPAS_TORNEIO[Math.floor(sorte(`torneio ${s}`) * MAPAS_TORNEIO.length)];
   const niv = Math.max(ENTRADA_TORNEIO.nivel, estado.torneio?.semana === s ? estado.torneio.nivel : estado.nivel);
-  const teto = Math.max(...PEIXES.filter((p) => p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max));
+  const teto = Math.max(...PEIXES.filter((p) => !p.ponto && p.regiao === r.id && p.raridade < 4 && p.nivel <= niv).map((p) => p.max));
   return { semana: s, regiao: r, liberado: estado.nivel >= ENTRADA_TORNEIO.nivel, marcas: MARCAS_TORNEIO.map((m) => ({ nome: m.nome, kg: +(teto * m.parte).toFixed(2) })), nivel: niv };
 }
 /** 1 ouro, 2 prata, 3 bronze, 4 participou, 0 ainda não pescou. */

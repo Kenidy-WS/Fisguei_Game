@@ -737,14 +737,14 @@ function adiantarPeixes() {
   // só quem apareceu ao subir de nível, e enquanto ele olha a captura: durante a pescaria nada é montado
   if (fase !== 'resultado' || tf < 1 || tempo < proxPronto) return;
   proxPronto = tempo + 0.5;
-  const p = PEIXES.find((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)); if (!p) { proxPronto = tempo + 4; return; }
+  const p = PEIXES.find((q) => !q.ponto && moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)); if (!p) { proxPronto = tempo + 4; return; }
   montarPeixe(p);
 }
 function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.set(p.id, m); m.grupo.traverse((o) => { if (o.material?.map) renderer.initTexture(o.material.map); }); renderer.compile(m.grupo, camera, cena); }
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   const t0 = performance.now(); let maior = 0;
-  const faltam = PEIXES.filter((q) => moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
+  const faltam = PEIXES.filter((q) => !q.ponto && moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
   await emagrecerSombras(() => mundo.fazSombra, folga); const dele = []; pescador.raiz.traverse((o) => { if (o.isMesh && o.castShadow && o.geometry.index?.count > 300) dele.push(o); }); await emagrecerSombras(() => dele, folga); await emagrecerSombras(() => mundo.soltos, folga); renderer.compile(cena, camera); await folga(); const vistas = new Set();
   cena.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k]?.image && !vistas.has(m[k])) { vistas.add(m[k]); renderer.initTexture(m[k]); } });
   for (const [i, p] of faltam.entries()) { await folga(); if (!moraEm(p, estado.regiao)) return anotar('preparo interrompido: trocou de mapa'); if (!prontos.has(p.id)) { const t = performance.now(); montarPeixe(p); maior = Math.max(maior, performance.now() - t); } passo_((i + 1) / faltam.length); }

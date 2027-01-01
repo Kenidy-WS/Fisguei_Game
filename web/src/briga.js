@@ -12,13 +12,13 @@ export const JEITOS = {
   bruta: { nome: 'Forte', texto: 'Arrancadas longas', dura: 1.5, pausa: 1.2, recolhe: 0.88, lances: { corre: 1 } },
 };
 const DE = {
-  mansa: 'tilapia cara curimbata piavucu palmito curvina sairu mandi carazao pacuborracha baiacu carapeba bagre armau acari matrinxa jundia mucum viola tamoata pargo',
-  ligeira: 'lambari piau saua saicanga ximbure pacupeva tuvira jaraqui sardinha pampo piranha tainha papuda joaninha pirambeba espada',
-  saltadora: 'piraputanga aruana piapara bicuda dourado cachorra anchova piracanjuba apapa cachorralarga cavala douradomar camurupim',
-  fundeira: 'barbado pintado jurupensem jurupoca surubim pirarara linguado corvinamar arraia douradabagre poraque olhodeboi',
-  galheira: 'traira jeju robalo garoupa piranhapreta trairao',
-  brava: 'blackbass tucunare tucunareazul borboleta',
-  bruta: 'carpa pacu tambacu tambaqui xareu pirapitinga bijupira atum',
+  mansa: 'tilapia cara curimbata piavucu palmito curvina sairu mandi carazao pacuborracha baiacu carapeba bagre armau acari matrinxa jundia mucum viola tamoata pargo tilapiavermelha cascudoabacaxi mandichorao pacuprata cascudochinelo mapara',
+  ligeira: 'lambari piau saua saicanga ximbure pacupeva tuvira jaraqui sardinha pampo piranha tainha papuda joaninha pirambeba espada lambaribocarra ituicavalo sardinhagato piavinha aracu sororoca',
+  saltadora: 'piraputanga aruana piapara bicuda dourado cachorra anchova piracanjuba apapa cachorralarga cavala douradomar camurupim piaucatingudo cachorrafacao jatuarana agulhaovela',
+  fundeira: 'barbado pintado jurupensem jurupoca surubim pirarara linguado corvinamar arraia douradabagre poraque olhodeboi bagreamericano carpacabecuda bagresapo piramboia piramutaba prejereba',
+  galheira: 'traira jeju robalo garoupa piranhapreta trairao surubimlenha cioba badejo',
+  brava: 'blackbass tucunare tucunareazul borboleta tucunarepaca',
+  bruta: 'carpa pacu tambacu tambaqui xareu pirapitinga bijupira atum patinga carpacapim tambatinga cacao',
 };
 /** Lendários: três etapas, cada uma com um lance que manda. Entram quando o peixe chega a estas distâncias do fim. */
 export const VIRADAS = [0.46, 0.72];
