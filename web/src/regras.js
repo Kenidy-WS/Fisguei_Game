@@ -240,9 +240,9 @@ export const MOLDURAS = [
   { id: 'madeira', nome: 'Madeira', cor: ['#9a6238', '#5b3820'], pede: 0 }, { id: 'corda', nome: 'Corda', cor: ['#e3c58a', '#a57d42'], pede: 5 }, { id: 'agua', nome: 'Rio', cor: ['#4cc0c6', '#1a6a7c'], pede: 12 },
   { id: 'mata', nome: 'Mata', cor: ['#8cc653', '#3f6e25'], pede: 20 }, { id: 'prata', nome: 'Prata', cor: ['#eef3f4', '#8fa0a8'], pede: 32 }, { id: 'ouro', nome: 'Ouro', cor: ['#ffd95c', '#b4780f'], pede: 48 },
   // por maestria: tantas espécies em ouro
-  { id: 'escama', nome: 'Escama', cor: ['#ffb347', '#8f3f12'], ouros: 3 }, { id: 'noite', nome: 'Noite no rio', cor: ['#5d7bd6', '#1a2350'], ouros: 12 }, { id: 'onca', nome: 'Onça', cor: ['#f0b65a', '#3a2010'], ouros: 30 },
+  { id: 'armazem', nome: 'Armazém', cor: ['#f28a4c', '#8f3a1c'], encomendas: 1 }, { id: 'escama', nome: 'Escama', cor: ['#ffb347', '#8f3f12'], ouros: 3 }, { id: 'noite', nome: 'Noite no rio', cor: ['#5d7bd6', '#1a2350'], ouros: 12 }, { id: 'onca', nome: 'Onça', cor: ['#f0b65a', '#3a2010'], ouros: 30 },
 ];
-export const temMoldura = (m, estado, medalhas) => (m.ouros ? maestrias(estado)[2] >= m.ouros : medalhas >= m.pede);
+export const temMoldura = (m, estado, medalhas) => (m.encomendas ? (estado.conta?.grandes || 0) >= m.encomendas : m.ouros ? maestrias(estado)[2] >= m.ouros : medalhas >= m.pede);
 /** Títulos que se ganham pela maestria. Quem não escolhe nenhum mostra o do nível. */
 export const TITULOS_MAESTRIA = [
   ...REGIOES.map((r) => ({ id: r.id, nome: { lago: 'Mestre do Lago', jauru: 'Mestre do Jauru', pantanal: 'Mestre do Pantanal', amazonia: 'Mestre da Amazônia', litoral: 'Mestre do Litoral' }[r.id], pede: `Prata em todos os peixes: ${r.nome}`, tem: (e) => maestrias(e, r.id)[1] >= PEIXES.filter((p) => p.regiao === r.id).length })),

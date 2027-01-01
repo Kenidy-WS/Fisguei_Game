@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { tomDe, pintar, criarFacho } from './tons.js';
 import { criarMundo, NIVEL_AGUA, furo, bruma, naFoto } from './mundo.js';
 import { criarPontos, nomePonto } from './pontos.js';
+import { encomendas, aceitar, desistir, entregar, pescou } from './encomendas.js';
+import { criarSambura } from './sambura.js';
 import { emoldurar } from './molduras.js';
 import { criarIscas3d } from './iscas3d.js';
 import { NL } from './luzes.js';
@@ -185,6 +187,8 @@ const ui = criarUI(estado, {
   segurar: (v) => { segurando = v; },
   diario, hoje, clima: () => clima, conferirMedalhas: (m) => { const p = diario.registrar({ tipo: 'nada' }, m); if (p.length) ui.faixa(p); }, evento: () => evento,
   retratoDele: (r, c) => retratoDele(r, c), mapinha: (c, opc) => mapinha.montar(c, opc), irNoMapa: (x, z) => irNoMapa(x, z), irAoArmazem: () => irALoja(),
+  encomendas: () => encomendas(estado), aceitar: (id) => { aceitar(estado, id); salvar(estado); }, desistir: (id) => { desistir(estado, id); verSambura(); salvar(estado); },
+  entregar: () => { const r = entregar(estado); verSambura(); salvar(estado); return r; },
   viveiro: (lista) => cronometrar('viveiro', () => vitrine.viveiro(lista), 0, lista.length, 'peixes'),
   continuar: () => { mudar('livre'); const r = renovarMissoes(); ui.livre(); if (r) novidade(r); ensinar(); },
   viajar: (id) => ui.viagem(id, async () => { estado.regiao = id; salvar(estado); vestirRegiao(); aplicarLuz(); chegando = true; ui.livre(); if (clima !== 'limpo') ui.dica(`c_${clima}`, clima === 'chuva' ? 'Chuva: os peixes mordem mais rápido.' : 'Neblina: peixes grandes aparecem mais.', 1, 5); await null; await Promise.race([prepararTudo(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).catch((e) => anotar('preparo falhou:', String(e))); await Promise.race([assentar(), new Promise((ok) => setTimeout(ok, 2500))]); }),
@@ -347,7 +351,8 @@ const pegada = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 28).rotateX(-Ma
 pegada.visible = false; cena.add(pegada);
 
 // ---------- pontos de pesca (0.30.0): lugares marcados com peixes que só saem ali ----------
-const pontos = criarPontos(cena, NIVEL_AGUA);
+const pontos = criarPontos(cena, NIVEL_AGUA), sambura = criarSambura(cena);
+const verSambura = () => sambura.peixes(encomendas(estado).cesto.length);
 const pontoAqui = () => pontos.em(alvo)?.tipo || null;
 // ---------- cardume: um ponto do mapa onde os peixes estão ativos ----------
 const cardume = { p: new THREE.Vector3(0, NIVEL_AGUA, 99), restam: 0, t: 0, vida: 0 };
@@ -384,7 +389,7 @@ function vestirRegiao() {
   caminho = mundo.caminho;
   pe.copy(doca(mapa).ponta).addScaledVector(doca(mapa).dir, 0.2);
   rota = []; aoChegar = null; chaoY = 0.3; camPronta = false; emCima = false; olhando = false; montada = null; // a cadeirinha fica no mapa de onde foi aberta
-  queueMicrotask(() => { parar(); pontos.mudarMapa(estado.regiao, mapa, (p) => aguaAberta(p) && !!margemPara(p, 40)); moverCardume(); });
+  queueMicrotask(() => { parar(); sambura.mudarMapa(mapa); verSambura(); pontos.mudarMapa(estado.regiao, mapa, (p) => aguaAberta(p) && !!margemPara(p, 40)); moverCardume(); });
   pescador.raiz.position.copy(pe);
   alvo.copy(pontoNaAgua(mapa, 1, pe)).setY(NIVEL_AGUA);
 }
@@ -695,6 +700,7 @@ function capturar() {
   const novoAqui = !novo && !!reg.mapas && !reg.mapas.includes(estado.regiao);
   if (novo) reg.mapas = [estado.regiao]; else if (novoAqui) reg.mapas = [...reg.mapas, estado.regiao];
   estado.album[peixe.id] = reg; estado.total++; estado.fugas = 0;
+  const pedido = pescou(estado, peixe, peso, estado.regiao); if (pedido) verSambura();
   const doDia = peixeDoDia(estado.nivel, peixe.regiao).id === peixe.id;
   const doEvento = evento.vale(peixe, iscaUsada);
   let moedas = valorDe(peixe, peso);
@@ -725,7 +731,7 @@ function capturar() {
   if (!estado.licao) { estado.licao = 1; salvar(estado); }
   mudar('resultado');
   destaque = 0; giro360 = 0; giroV = 0; giroParado = 0; zoomPeixe = 1;
-  ui.captura({ peixe, peso, cm, porte, lugar: reg.top.findIndex((q) => q.kg === +peso.toFixed(3)) + 1, novo, novoAqui: novoAqui ? REGIOES.find((r) => r.id === estado.regiao).nome : null, recorde: recorde && !novo, dourado, moedas, xp, subiu, doDia, doEvento: doEvento && evento.nome, isca: iscaDe(peixe) === iscaUsada, regiaoCompleta, novaRegiao, missoes, maestria: mestre > mestreAntes ? mestre : 0 });
+  ui.captura({ pedido: pedido?.texto, peixe, peso, cm, porte, lugar: reg.top.findIndex((q) => q.kg === +peso.toFixed(3)) + 1, novo, novoAqui: novoAqui ? REGIOES.find((r) => r.id === estado.regiao).nome : null, recorde: recorde && !novo, dourado, moedas, xp, subiu, doDia, doEvento: doEvento && evento.nome, isca: iscaDe(peixe) === iscaUsada, regiaoCompleta, novaRegiao, missoes, maestria: mestre > mestreAntes ? mestre : 0 });
 }
 
 // ---------- peixe na cena, mira e toque na isca ----------
@@ -1729,4 +1735,4 @@ renderer.setAnimationLoop(() => {
 
 // usado nos testes automáticos
 window.__fisguei = { obstaculo: (x, z) => mundo.obstaculo(x, z), agua: (x, z) => mapa.d(x, z), get casa() { return [pe.x, pe.z, chaoY, emCima]; }, irPara, subirEscada, sentarNaVaranda, nuvem, get linha() { return [...linhaGeo.attributes.instanceStart.data.array]; }, get desenho() { const r = renderer.info.render; return { chamadas: r.calls, triangulos: r.triangles }; }, olhar(x, z) { passeio.set(x, 0, z); }, medir(n = 6) { const g = renderer.getContext(), p = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(cena, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return t.sort((x, y) => x - y)[n >> 1]; }, get provando() { return provando; }, get regiao() { return estado.regiao; }, get fase() { return fase; }, estado, get m() { return br && { tensao, progresso, arranco: br.arranco, lance: br.lance, final: br.final }; }, get vez() { return vez; }, get conta() { return conta; }, get peixe() { return peixe; }, zona: () => zona,
-  cardume: () => cardume.restam && [cardume.p.x, cardume.p.z], pontos: () => pontos.lista, irLancar: (x, z) => lancarEm(new THREE.Vector3(x, NIVEL_AGUA, z)), lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, ritmo: 2 }); largarPeixe(); } };
+  verSambura: () => verSambura(), enc: () => encomendas(estado), armazem: () => irALoja(), cardume: () => cardume.restam && [cardume.p.x, cardume.p.z], pontos: () => pontos.lista, irLancar: (x, z) => lancarEm(new THREE.Vector3(x, NIVEL_AGUA, z)), lancar: (x, z) => lancarEm(new THREE.Vector3(pe.x + x, NIVEL_AGUA, pe.z + z)), por: (id, kg, sorte_ = 'mordida') => { peixe = PEIXES.find((p) => p.id === id); peso = kg; sorte = sorte_; vez = abrirEspera({ sorte, artificial: iscaUsada === 'artificial', tecnica: MODELOS[modeloUsado].tecnica, ritmo: 2 }); largarPeixe(); } };

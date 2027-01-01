@@ -3,6 +3,7 @@ import { VARAS, ISCAS, TRALHA, GRAUS, EQUIPAMENTO, MODELOS } from './regras.js';
 import { CATEGORIAS, ROUPA_PADRAO, chaveItem, com, COR_CHAPEU, semAcessorio, usando, temItem } from './roupas.js';
 import { ISCA } from './desenhos.js';
 import { sorte, hoje } from './relogio.js';
+import { noCesto, VAGAS_CESTO, GRANDE_BRINDE } from './encomendas.js';
 
 const COR = ['pele', 'corCabelo', 'corChapeu', 'boia'];
 const FALAS = ['Bom dia de pesca! Do que você precisa?', 'A isca certa faz toda a diferença.', 'Linha boa segura peixe grande.', 'Para dourado e tucunaré, leve uma artificial.', 'Dizem que há peixe grande na água funda.', 'Leve umas iscas extras, sempre ajuda.', 'Com chuva, os bagres aparecem mais.'];
@@ -45,7 +46,7 @@ export function telasDaLoja(kit, telas) {
       b.onclick = () => { som.toque(); loja(id); }; duas.append(b);
     }
     const partes = [saldo(), ...(balcao ? doBalcao() : []), duas];
-    if (!balcao) { const b = html('button', 'armazem', `${icone('loja', 30)}<div><b>Oferta no armazém</b><span>Desconto do dia e isca da região.</span></div><i class="seta"></i>`); b.onclick = () => { som.toque(); fechar(); acoes.irAoArmazem(); }; partes.push(b); }
+    if (!balcao) { const b = html('button', 'armazem', `${icone('loja', 30)}<div><b>Armazém: oferta e encomendas</b><span>${acoes.encomendas().cesto.length ? 'Há peixe no samburá para vender.' : 'Desconto do dia e pedidos de peixe.'}</span></div><i class="seta"></i>`); b.onclick = () => { som.toque(); fechar(); acoes.irAoArmazem(); }; partes.push(b); }
     folhaDe('Loja', partes, { firme: false });
   }
   function doBalcao() {
@@ -58,7 +59,37 @@ export function telasDaLoja(kit, telas) {
     }
     const [id, qtd, preco] = REGIONAL[estado.regiao], art = MODELOS[id], I = art || ISCAS[id];
     linha.append(cartao({ desenho: ISCA[id], selo: 'Da região', titulo: `${I.nome} (${qtd})`, texto: `Isca mais usada nesta região. Você tem ${estado.iscas[id]}.`, rotulo: !art || estado.nivel >= art.nivel ? moedaTxt(preco) : `Nível ${art.nivel}`, ativo: estado.moedas >= preco && (!art || estado.nivel >= art.nivel), fn: () => { pagar(preco); estado.iscas[id] += qtd; estado.isca = art ? 'artificial' : id; if (art) estado.modelo = id; acoes.mudou(); topo(); loja('', true); } }));
-    return [fala, linha];
+    return [fala, ...doEncomendas(), linha];
+  }
+  /** Encomendas: o que o armazém quer comprar, o que já está no samburá e a venda. */
+  function doEncomendas() {
+    const E = acoes.encomendas(), topoSecao = html('div', 'encTopo', `<h3>Encomendas</h3><span>Samburá: ${E.cesto.length} de ${VAGAS_CESTO}</span>`), l = el('div', 'encomendas');
+    const ficha = (o, grande) => {
+      const itens = o.itens.map((i, k) => (i.entregue ? 'entregue' : noCesto(E, o, k) ? 'noCesto' : '')), tem = itens.filter(Boolean).length;
+      const c = html('div', `encomenda${grande ? ' daSemana' : ''}${o.paga ? ' paga' : ''}`, `<div class="meio">${grande ? '<em>Da semana, até domingo</em>' : ''}<b>${o.texto}</b><span>${moedaTxt(o.premio)}${grande ? ` + ${GRANDE_BRINDE.qtd} iscas especiais` : ''}</span><div class="peixinhos">${itens.map((q) => `<i class="${q}">${icone('peixe', 18)}</i>`).join('')}</div></div>`);
+      const b = html('button', 'menor', o.paga ? 'Vendida' : o.aceita ? 'Desistir' : 'Aceitar'); b.disabled = o.paga;
+      if (o.aceita && !o.paga) b.classList.add('discreto');
+      b.onclick = () => {
+        som.toque();
+        if (!o.aceita) { acoes.aceitar(o.id); return loja('', true); }
+        if (!tem) { acoes.desistir(o.id); return loja('', true); }
+        perguntar('Desistir desta encomenda?', [['Desistir e esvaziar o pedido', () => { acoes.desistir(o.id); loja('', true); }]]);
+      };
+      c.append(b); return c;
+    };
+    l.append(...E.lista.map((o) => ficha(o)), ...(E.grande ? [ficha(E.grande, true)] : []));
+    const partes = [topoSecao, l];
+    if (E.cesto.length) {
+      const v = el('button', 'principal vender', `Vender ${E.cesto.length === 1 ? '1 peixe' : `${E.cesto.length} peixes`} do samburá`);
+      v.onclick = () => { const r = acoes.entregar(); som.moeda(); vibrar('forte'); topo(); acoes.mudou(); loja('', true); vendeu(r); };
+      partes.splice(1, 0, v);
+    } else partes.push(el('p', 'detalhe centro', 'Aceite um pedido e pesque: o peixe vai para o samburá. Depois volte aqui para vender.'));
+    return partes;
+  }
+  /** O que o armazém respondeu à venda. */
+  function vendeu(r) {
+    const texto = r.prontas.length ? `Encomenda ${r.prontas.length > 1 ? 'entregue' : 'completa'}: +${r.moedas} moedas${r.grande ? ` e ${GRANDE_BRINDE.qtd} iscas especiais` : ''}` : 'Peixe guardado. Falta completar o pedido para receber.';
+    const a = html('div', 'vendaFeita', `${icone(r.prontas.length ? 'moeda' : 'certo', 26)}<span>${texto}</span>`); document.body.append(a); setTimeout(() => a.remove(), 3200);
   }
   function tralha() {
     const l = el('div', 'tralhas');

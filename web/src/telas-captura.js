@@ -36,6 +36,7 @@ export function telaDaCaptura(kit, telas) {
         <div class="ganhos"><div>${icone('moeda', 26)}+${r.moedas}</div><div>${icone('estrela', 24)}+${r.xp} XP</div></div><div class="marcos"></div>`);
       const marcos = c.querySelector('.marcos'), marco = (ic, t, forte) => marcos.append(html('p', forte ? 'forte' : '', `${icone(ic, 18)}<span>${t}</span>`));
       if (r.novaRegiao) marco('mapa', `Nova região: ${r.novaRegiao.nome}`, true);
+      if (r.pedido) marco('loja', `No samburá para a encomenda: ${r.pedido}`, true);
       if (r.novoAqui) marco('estrela', `Novo no álbum: ${r.novoAqui}`);
       if (r.subiu) { const novos = PEIXES.filter((q) => q.nivel === r.subiu && !r.novaRegiao).map((q) => q.nome); marco('estrela', `Nível ${r.subiu}!${novos.length > 3 ? ` ${novos.length} peixes novos para pescar` : novos.length ? ` Novos peixes: ${novos.join(', ')}` : ''}`, true); }
       if (r.regiaoCompleta) marco('trofeu', `${r.regiaoCompleta.nome} completa! +${r.regiaoCompleta.premio} moedas`, true);

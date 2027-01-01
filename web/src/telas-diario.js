@@ -6,7 +6,7 @@ import { horaCerta, faltaDaSemana, numeroDoDia } from './relogio.js';
 
 /** Diário: o de hoje, a semana, as conquistas e o evento. */
 export function telasDoDiario(kit, telas) {
-  const { el, html, kg, icone, moedaTxt, estado, acoes, abrir, abas, topo, som, vibrar, figura } = kit, D = acoes.diario;
+  const { el, html, kg, icone, moedaTxt, estado, acoes, abrir, abas, topo, som, vibrar, figura, fechar } = kit, D = acoes.diario;
   const ganhou = () => { som.moeda(); vibrar('leve'); topo(); };
   function missao({ ic = 'missoes', titulo, feito, total, premio, pago, fn }) {
     const pronto = feito >= total, l = html('div', `tarefa${pago ? ' paga' : pronto ? ' pronta' : ''}`, `<div class="selo">${icone(pago ? 'certo' : ic, 26)}</div><div class="meio"><b>${titulo}</b><div class="trilho"><i style="width:${Math.min(100, (100 * feito) / total)}%"></i></div><span>${Math.floor(feito)} de ${total}</span></div>`);
@@ -24,6 +24,9 @@ export function telasDoDiario(kit, telas) {
     if (D.diaDoBrinde() !== null) { const b = html('button', 'faixaBrinde' + (D.temBrinde() ? ' tem' : ''), `${icone('carimbo', 30)}<div><b>${D.temBrinde() ? 'Prêmio diário disponível' : 'Prêmio de hoje recebido'}</b><span>Dia ${D.diaDoBrinde() + 1} de 7</span></div><i class="seta"></i>`); b.onclick = () => { som.toque(); brindes(); }; partes.push(b); }
     const c = html('button', 'peixeDia', ''); c.append(figura(() => acoes.fotoPeixe(dia, { silhueta: !estado.album[dia.id] })), html('div', '', `<span>Peixe do dia: moedas em dobro</span><b>${estado.album[dia.id] ? dia.nome : '???'}</b><small>${agora.length ? `No horário: ${[...agora.filter((p) => estado.album[p.id]).map((p) => p.nome), ...(agora.some((p) => !estado.album[p.id]) ? [`${agora.filter((p) => !estado.album[p.id]).length} por descobrir`] : [])].join(', ')}` : 'Nenhum peixe no horário preferido agora'}</small>`)); c.onclick = () => { som.toque(); telas.ficha(dia, () => diario('hoje')); };
     partes.push(c, el('h3', null, 'Missões de hoje'), ...estado.missoes.lista.map((m) => missao({ titulo: m.texto, feito: m.feito, total: m.total, premio: moedaTxt(m.premio), pago: m.pago, fn: () => { D.receber.missao(m); diario(); } })));
+    const E = acoes.encomendas(), abertas = [...E.lista, E.grande].filter((o) => o?.aceita && !o.paga).length;
+    const enc = html('button', 'armazem', `${icone('loja', 30)}<div><b>Encomendas do armazém</b><span>${E.cesto.length ? `${E.cesto.length} no samburá para vender` : abertas ? `${abertas} em andamento` : 'Pedidos novos no balcão'}</span></div><i class="seta"></i>`);
+    enc.onclick = () => { som.toque(); fechar(); acoes.irAoArmazem(); }; partes.push(enc);
     // previsão do tempo da região
     const hoje_ = dataDeHoje(), amanha = new Date(Date.parse(hoje_) + 864e5).toISOString().slice(0, 10); // depois da meia-noite, o tempo é o de amanhã
     const blocos = [0, 1, 2, 3].map((k) => { const q = ((Math.floor(h / 3) + k) * 3) % 24, cl = climaDe(estado.regiao, q, (Math.floor(h / 3) + k) * 3 < 24 ? hoje_ : amanha); return `<div class="${k ? '' : 'agora'}"><span>${k ? `${q}h` : 'Agora'}</span>${icone(cl === 'limpo' ? (q >= 19 || q < 5 ? 'lua' : 'sol') : cl, 30)}<b>${CLIMA[cl].nome}</b></div>`; });

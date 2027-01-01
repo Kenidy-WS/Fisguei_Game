@@ -154,7 +154,7 @@ export function telasDoAlbum(kit, telas) {
   }
   function molduras() {
     const med = totalMedalhas(estado), g = el('div', 'molduras');
-    for (const m of MOLDURAS) { const b = el('button', estado.moldura === m.id ? 'sel' : ''); b.append(quadroDele(m.id), el('b', null, m.nome), el('span', null, temMoldura(m, estado, med) ? '' : m.ouros ? `Ouro em ${m.ouros} peixes` : `${m.pede} medalhas`)); b.disabled = !temMoldura(m, estado, med); b.onclick = () => { som.toque(); estado.moldura = m.id; acoes.mudou(); molduras(); }; g.append(b); }
+    for (const m of MOLDURAS) { const b = el('button', estado.moldura === m.id ? 'sel' : ''); b.append(quadroDele(m.id), el('b', null, m.nome), el('span', null, temMoldura(m, estado, med) ? '' : m.encomendas ? 'Encomenda da semana' : m.ouros ? `Ouro em ${m.ouros} peixes` : `${m.pede} medalhas`)); b.disabled = !temMoldura(m, estado, med); b.onclick = () => { som.toque(); estado.moldura = m.id; acoes.mudou(); molduras(); }; g.append(b); }
     abrir('Moldura', g, voltarPerfil());
   }
   const voltarPerfil = () => comVolta(() => perfil());
