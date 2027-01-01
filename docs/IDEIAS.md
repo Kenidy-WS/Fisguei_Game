@@ -13,6 +13,7 @@ A ordem de fazer está em `ROADMAP.md`.
 | 31/12 | Mais peixes por mapa, coerentes com o bioma, e outras formas de o álbum não se completar tão rápido | proposta enviada; aguarda ele |
 | 31/12 | Variar os pontos de pesca dentro do mapa e dar mais motivos para voltar (antes de mapa novo) | proposta enviada; aguarda ele |
 | 31/12 | Juntar tudo numa versão grande (0.29.5): só enviar depois de ele decidir as propostas | aguardando |
+| 31/12 | Gostou do pacote: peixes novos, pontos de pesca, cardumes e encomendas do armazém; quer entender o funcionamento e o peso no aparelho antes de fechar | explicação enviada; aguarda ele |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
 | 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |
 | 28/12 | Tela da captura (antes da foto): mato na frente e pescador cortado no canto em alguns ângulos (vista no print do cachara) | a foto foi corrigida na 0.28.7; a tela ainda não |
