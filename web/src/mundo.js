@@ -100,6 +100,22 @@ const feitas = new Map(), guardada = (k, fn) => { if (!feitas.has(k)) feitas.set
 export const cil = (r1, r2, h, s = 10) => new THREE.CylinderGeometry(r1, r2, h, s);
 export const caixa = (x, y, z, r = 0.05) => { const q = Math.min(r, x / 2.2, y / 2.2, z / 2.2), mini = Math.min(x, y, z) < 0.2; return guardada([x, y, z, q].map((n) => n.toFixed(3)).join(), () => { const g = new RoundedBoxGeometry(x, y, z, mini ? 1 : 2, q); g.deleteAttribute('uv'); const m = mergeVertices(g); m.userData.guardar = true; return m; }); };
 
+/** Força da sombra pintada do mapa atual: nas formas repetidas, a conta é feita no desenhista. */
+const sombraCopa = { value: 0 };
+/**
+ * Forma que se repete (copa de árvore, tufo de capim): entra uma vez só, e cada cópia tem posição, tamanho, giro e cor próprios.
+ * Nos vértices vai só a luz pintada; a cor vem de cada cópia e a sombra de dentro da copa é calculada por cópia, na mesma conta das peças juntas.
+ */
+function formaRepetida(forma) {
+  const P = forma.attributes.position, tom = forma.attributes.tom, n = P.count, c = new Float32Array(n * 3);
+  for (let i = 0, j = 0; i < n; i++, j += 3) { const t = tom.getX(i); c[j] = t; c[j + 1] = t; c[j + 2] = t * 0.96; }
+  const g = new THREE.BufferGeometry(); g.setIndex(forma.index || [...Array(n).keys()]);
+  g.setAttribute('position', P); g.setAttribute('normal', forma.attributes.normal);
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  g.setAttribute('folha', new THREE.BufferAttribute(new Uint8Array(n).fill(255), 1, true));
+  return g;
+}
+
 const SOLO = {
   lago: { grama: ['#93bd55', '#a5c862', '#80ad49'], areia: '#dcc287', leito: '#8f8a5a' },
   jauru: { grama: ['#9cb24e', '#b4bc5c', '#7f9a44'], areia: '#e6c583', leito: '#80703f' },
@@ -173,6 +189,28 @@ function montar(id, festa) {
     for (const [k, l] of blocos) { const [x, z, sombra] = k.split(',').map(Number), m = malhaDe(l, !!sombra); partes.push({ m, x: x * LADO, z: z * LADO }); m.matrixAutoUpdate = false; if (sombra) { m.geometry.computeBoundingSphere(); fazSombra.push(m); } }
   };
   const partes = [], fazSombra = [], soltos = []; // soltos: o que se mexe
+  /** Formas que se repetem, agrupadas por trecho do mapa: o que está fora da tela continua sem ser desenhado. */
+  const repetidas = new Map(), TRECHO = 12;
+  const repetir = (forma, hex, pos, rotY, esc, sombra) => {
+    if (mudo) return;
+    cor.set(hex); const k = `${forma.id},${sombra ? 1 : 0},${Math.round(pos.x / TRECHO)},${Math.round(pos.z / TRECHO)}`;
+    if (!repetidas.has(k)) repetidas.set(k, { forma, sombra, lista: [] });
+    repetidas.get(k).lista.push([new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(E(0, rotY, 0)), esc), cor.clone(), inteiro || [0, 0, 0, 0]]);
+  };
+  const plantarRepetidas = () => {
+    const formas = new Map();
+    sombraCopa.value = FX;
+    for (const { forma, sombra, lista } of repetidas.values()) {
+      if (!formas.has(forma)) formas.set(forma, formaRepetida(forma));
+      const base = formas.get(forma), g = new THREE.BufferGeometry(), dono = new Float32Array(lista.length * 4);
+      g.setIndex(base.index); for (const [nome, a] of Object.entries(base.attributes)) g.setAttribute(nome, a);
+      const m = new THREE.InstancedMesh(g, material, lista.length);
+      lista.forEach(([onde, c, e], n) => { m.setMatrixAt(n, onde); m.setColorAt(n, c); for (let i = 0; i < 4; i++) dono[n * 4 + i] = e[i] / 40; });
+      g.setAttribute('inteiro', new THREE.InstancedBufferAttribute(dono, 4)); // a que objeto cada cópia pertence
+      m.computeBoundingSphere(); m.castShadow = sombra; m.receiveShadow = true; m.matrixAutoUpdate = false;
+      grupo.add(m); partes.push({ m }); if (sombra) fazSombra.push(m);
+    }
+  };
   const malhaDe = (lista, sombra = true) => { // miudeza (flor, capim) recebe sombra, mas não faz: metade do trabalho
     const m = new THREE.Mesh(mergeGeometries(lista), material);
     m.castShadow = sombra; m.receiveShadow = true;
@@ -189,7 +227,7 @@ function montar(id, festa) {
   const elipse = (hex, p, sx, sy, sz, g = G.bola, a = add) => a(g, hex, p, E(0, rnd(0, 6), 0), V(sx, sy, sz));
   /** Copa em camadas: três massas de folhas em alturas diferentes. gasta: quantos sorteios consome, para as árvores continuarem nos mesmos lugares de antes. */
   const copa_ = (folhas, p, sx, sy, sz, gasta) => { let h = 0; for (let i = 0; i < gasta; i++) h = rnd();
-    const poe = ([massa, folha], hex, c, x, y, z, g) => { const giro = E(0, g, 0), t = V(x, y, z); const q = quieta; quieta = true; add(folha, hex, c, giro, t); quieta = q; add(massa, hex, c, giro, t); }, hex = folhas[Math.floor(h * 97) % folhas.length], i = Math.floor(h * 1013) % 3, k_ = new THREE.Color(hex), A_ = k_.r > k_.g * 1.05 ? G.flores : G.copas;
+    const poe = ([massa, folha], hex, c, x, y, z, g) => { const t = V(x, y, z); repetir(folha, hex, c, g, t, false); repetir(massa, hex, c, g, t, !quieta); }, hex = folhas[Math.floor(h * 97) % folhas.length], i = Math.floor(h * 1013) % 3, k_ = new THREE.Color(hex), A_ = k_.r > k_.g * 1.05 ? G.flores : G.copas;
     const g = h * 40; // de cima para baixo: o que fica tapado é descartado antes de ser pintado
     poe(A_[(i + 2) % 3], hex, p.clone().add(V(Math.sin(g) * sx * 0.12, sy * 0.52, -Math.cos(g) * sz * 0.12)), sx * 0.60, sy * 0.52, sz * 0.60, g + 4); poe(A_[(i + 1) % 3], hex, p.clone().add(V(-Math.cos(g) * sx * 0.56, sy * 0.02, -Math.sin(g) * sz * 0.56)), sx * 0.62, sy * 0.50, sz * 0.62, g + 2); poe(A_[i], hex, p.clone().add(V(Math.cos(g) * sx * 0.46, -sy * 0.30, Math.sin(g) * sz * 0.46)), sx * 0.74, sy * 0.56, sz * 0.74, g); };
   const haste = (a, b, r1, r2, hex, ad = add, s = 8) => {
@@ -779,7 +817,7 @@ function montar(id, festa) {
     for (let z = X.z0; z < X.z1 + 4; z += 0.72) for (let x = -X.x; x < X.x; x += 0.72) {
       const a = x + (rc() - 0.5) * 0.7, b = z + (rc() - 0.5) * 0.7, mancha = Math.sin(a * 0.9 + Math.sin(b * 0.7) * 1.6) + Math.sin(b * 1.1 + a * 0.35), i = Math.round((a + larg / 2) / 0.25) + FAIXA, j = Math.round((b - meioZ + comp / 2) / 0.25) + FAIXA, c = j * LX + i, k = rc();
       if (mancha < -0.95 + k * 1.1 || dist[c] > -margem - 0.35 || terra[c] < 0.75 || (rancho && noTerreiro(a, b)) || solidos.some((q) => Math.hypot(q[0] - a, q[1] - b) < q[2])) continue;
-      const t = 1.0 + rc() * 0.9; add(G.tufos[Math.floor(rc() * 2.99)], `#${paleta[Math.floor(rc() * 2.99)].clone().multiplyScalar(0.92 + rc() * 0.14).getHexString()}`, V(a, 0, b), E(0, rc() * 6.283, 0), V(t, t * (0.8 + rc() * 0.5), t));
+      const t = 1.0 + rc() * 0.9; repetir(G.tufos[Math.floor(rc() * 2.99)], `#${paleta[Math.floor(rc() * 2.99)].clone().multiplyScalar(0.92 + rc() * 0.14).getHexString()}`, V(a, 0, b), rc() * 6.283, V(t, t * (0.8 + rc() * 0.5), t), false);
     }
     quieta = false; inteiro = null;
   }
@@ -792,7 +830,7 @@ function montar(id, festa) {
     if ((Math.abs(a) < X.x + 0.5 && b > X.z0 - 0.5 && b < X.z1 + 0.5) || d > (id === 'litoral' ? -7 : -1.9)) continue;
     const c = rnd() < 0.08 ? MATO[3] : MATO[Math.floor(rnd(0, 2.99))];
     inteiro = [a, 2 * s, b, 1.5 * s]; altos.push(inteiro); add(cil(0.13 * s, 0.2 * s, 1.5 * s, 5), '#7d5232', V(a, 0.7 * s, b));
-    { let h = 0; for (let i = 0; i < 6; i++) h = rnd(); add(G.longe[h > 0.5 ? 1 : 0], c, V(a, 2.1 * s, b), E(0, h * 40, 0), V(1.55 * s, 1.25 * s, 1.5 * s)); }
+    { let h = 0; for (let i = 0; i < 6; i++) h = rnd(); repetir(G.longe[h > 0.5 ? 1 : 0], c, V(a, 2.1 * s, b), h * 40, V(1.55 * s, 1.25 * s, 1.5 * s), true); }
     quieta = false; inteiro = null;
   }
 
@@ -805,7 +843,7 @@ function montar(id, festa) {
         const a = x + r_(-1, 1) * passo * 0.3, b = z + r_(-1, 1) * passo * 0.3, d = dFora(a, b), s = tam * r_(0.8, 1.25); if (d > (mar ? -2.5 : -1.5) - s || Math.hypot(a, b) > 73 - 1.8 * s) continue; // os morros do horizonte ficam a 75
         const c = r_() < 0.05 ? MATO[3] : MATO[Math.floor(r_(0, 2.99))], y = colina(a, b, d); inteiro = [a, y + 1.2 * s, b, 1.6 * s];
         add(cil(0.13 * s, 0.21 * s, 1.7 * s, 5), '#7d5232', V(a, y + 0.45 * s, b));
-        add(G.longe[r_() > 0.5 ? 1 : 0], c, V(a, y + 1.25 * s, b), E(0, r_(0, 40), 0), V(1.75 * s, 1.35 * s * r_(0.85, 1.25), 1.75 * s));
+        repetir(G.longe[r_() > 0.5 ? 1 : 0], c, V(a, y + 1.25 * s, b), r_(0, 40), V(1.75 * s, 1.35 * s * r_(0.85, 1.25), 1.75 * s), true);
       } }
     inteiro = null; quieta = false; }
 
@@ -813,6 +851,7 @@ function montar(id, festa) {
   if (festa) { festivo = true; decorar({ add, solto, V, E, caixa, cil, G, giram, bate, marcar(v) { inteiro = v[3] ? v : null; if (v[3]) altos.push(v); } }, mapa, festa, { trilhas, passarelas: passarelas(mapa), solidos: [...solidos, ...(rancho ? [[RANCHO.x - 0.8, RANCHO.z + 2, 6]] : [])], arvores: [...altos] }); inteiro = null; caminho = criarCaminho(mapa, solidos); }
   etapa('juntar');
   emBlocos(fixas);
+  plantarRepetidas();
   if (rancho) fazSombra.push(...rancho.malhas);
   etapa('obstáculos');
   const obstaculo = mapearObstaculos(grupo, extensao(mapa));
@@ -842,7 +881,7 @@ function montar(id, festa) {
     lampiaoAceso(v) { aguaMat.uniforms.lamp.value.set(vidro.position.x, vidro.position.z, +v); },
     descartar() {
       for (const m of fazSombra) if (m.userData.magra) m.geometry.setAttribute('magra', m.userData.magra); // some junto com a geometria
-      grupo.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+      grupo.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); if (o.isInstancedMesh) o.dispose(); });
     },
   };
 }
@@ -902,13 +941,25 @@ function abrirVista(material, some = true) {
   material.customProgramCacheKey = () => `cenario${some}`;
   material.alphaToCoverage = some; // translúcido limpo, sem ordenar os blocos do mapa
   material.onBeforeCompile = (sh) => {
-    sh.uniforms.furo = furo; sh.uniforms.foto = naFoto; sh.uniforms.mapaRuido = mapaRuido; sh.uniforms.vento = vento;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 inteiro; attribute float folha; uniform vec4 furo, foto; uniform vec2 vento; varying float vCheio, vFolha; varying vec3 vOnde;')
+    sh.uniforms.sombraCopa = sombraCopa; sh.uniforms.furo = furo; sh.uniforms.foto = naFoto; sh.uniforms.mapaRuido = mapaRuido; sh.uniforms.vento = vento;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 inteiro; attribute float folha; uniform vec4 furo, foto; uniform vec2 vento; uniform float sombraCopa; varying float vCheio, vFolha; varying vec3 vOnde;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n vFolha = folha;
-      { float alto_ = max(0.0, position.y - 0.05), mexe = folha*min(alto_*0.030 + alto_*alto_*0.0035, 0.16)*vento.y, f_ = vento.x*1.5 + position.x*0.42 + position.z*0.33;
-        transformed.x += (sin(f_) + 0.45*sin(f_*2.7 + position.y*2.0))*mexe; transformed.z += cos(f_*0.8 + 1.0)*mexe*0.6; transformed.y += folha*sin(f_*3.1 + position.x*5.0)*min(alto_, 1.0)*0.008*vento.y;
+      vec3 aqui_ = position;
+#ifdef USE_INSTANCING
+      aqui_ = (instanceMatrix*vec4(position, 1.0)).xyz;
+      if (inteiro.w*40.0 > 0.5) { // dentro e embaixo da copa é mais escuro; flor escurece na própria cor, folha para o azul
+        vec3 d_ = (aqui_ - inteiro.xyz*40.0)/(inteiro.w*40.0);
+        float k_ = 1.0 + sombraCopa*((0.34 + 0.66*smoothstep(0.38, 1.0, length(d_)))*(0.52 + 0.66*smoothstep(-0.45, 0.8, d_.y)) - 1.0), q_ = 1.0 - k_;
+        vColor.rgb *= instanceColor.r > instanceColor.g*1.05 ? vec3(k_*(1.0 + q_*0.35), k_, k_) : vec3(k_, 1.0 - q_*0.86, 1.0 - q_*0.45); }
+#endif
+      { float alto_ = max(0.0, aqui_.y - 0.05), mexe = folha*min(alto_*0.030 + alto_*alto_*0.0035, 0.16)*vento.y, f_ = vento.x*1.5 + aqui_.x*0.42 + aqui_.z*0.33;
+        vec3 bate_ = vec3((sin(f_) + 0.45*sin(f_*2.7 + aqui_.y*2.0))*mexe, folha*sin(f_*3.1 + aqui_.x*5.0)*min(alto_, 1.0)*0.008*vento.y, cos(f_*0.8 + 1.0)*mexe*0.6);
+#ifdef USE_INSTANCING
+        bate_ = (bate_*mat3(instanceMatrix)) / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)); // o vento é do mundo, não da cópia
+#endif
+        transformed += bate_;
         if (foto.w > 0.5 && (inteiro.w < 0.0 || (inteiro.w <= 0.0 && (folha > 0.5 || position.y > 0.36) && -(modelViewMatrix*vec4(position, 1.0)).z < -furo.z*0.96))) transformed.y = -0.7; }`).replace('#include <project_vertex>', `#include <project_vertex>
-      vOnde = (modelMatrix * vec4(position, 1.0)).xyz; vCheio = 1.0;
+      vOnde = (modelMatrix * vec4(aqui_, 1.0)).xyz; vCheio = 1.0;
       if (inteiro.w > 0.0) {
         vec3 c = (modelViewMatrix * vec4(inteiro.xyz * 40.0, 1.0)).xyz; float raio = inteiro.w * 40.0, pz = -furo.z, cz = max(0.1, -c.z);
         float r = length(c.xy / cz - furo.xy / pz) * pz, frente = smoothstep(0.1, 1.1, pz - cz);

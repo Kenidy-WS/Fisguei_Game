@@ -2,7 +2,12 @@
 
 Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 
-## Primeiro: 0.30.1 (fluidez)
+## Primeiro: 0.30.2 (fluidez)
+- [ ] Os cinco mapas com a mesma aparência; árvore na frente do pescador continua sumindo; foto da captura sem capim ou galho atravessando
+- [ ] Registro com viagem à Amazônia e ao Jauru (linhas "montagem" e "tempo montar")
+- [ ] Andar pelo mapa: quadros por segundo e engasgos; jogo sem recarregar sozinho
+
+## Da 0.30.1
 - [ ] Abrir o jogo duas vezes; na segunda, Loja, Álbum, Viveiro, Amigos e Itens abrem com as imagens prontas
 - [ ] Registro com o modo pouca energia **desligado** e bateria acima de 20%, para comparar
 - [ ] Registro: travadas com "depois de tocar em" e "foto da captura"

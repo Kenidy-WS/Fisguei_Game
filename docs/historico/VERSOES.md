@@ -55,3 +55,5 @@
 **Testado no navegador:** telas (110 toques), amigos com conta falsa e ponta a ponta com dois aparelhos, banco (91 conferências), junção de progresso, relógio, pesca automática em Jauru, tutorial de conta nova, desenhos por segundo. **Não testado:** iPhone. A lista está em `TESTES.md`.
 
 - 01/01, iPhone, 0.30.1: imagens guardadas confirmadas (0 na primeira abertura, 54 na segunda). Abertura no Litoral: 7,4 s e 6,4 s; Loja 314 ms.
+
+- 02/01, 0.30.2: copas de árvores e capim passam a ser um modelo repetido. No navegador: montagem de 3 a 19% menor, memória das formas de 15 a 45% menor, chamadas de desenho por quadro maiores. Capturas de antes e depois iguais (Amazônia, Jauru, Pantanal, Lago e abertura).

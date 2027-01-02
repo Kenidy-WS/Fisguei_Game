@@ -8,6 +8,9 @@ import { salvar } from './sistema.js';
 
 /** A mais nova primeiro. Só o que o jogador percebe. */
 export const NOVIDADES = [
+  ['0.30.2', [
+    'Mapas abrem um pouco mais rápido e usam menos memória do aparelho. A aparência continua a mesma.',
+  ]],
   ['0.30.1', [
     'Telas com peixes, varas e roupas abrem mais rápido: as imagens ficam guardadas no aparelho. Na primeira vez depois da atualização elas ainda são preparadas.',
   ]],

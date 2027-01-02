@@ -1,15 +1,15 @@
 # Retomada
 
-Atualizado em 31/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
+Atualizado em 02/01/2027. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
-**0.30.1 (01/01):** só fluidez, enviada ao TestFlight; **prioridade dele: congelamentos e demora ao tocar**. Próximo: com o registro do iPhone, atacar a montagem do mapa (3,7 a 4 s, quase não mudou na 0.30.0) e a primeira abertura após atualizar (24 s).
+**0.30.2 (02/01):** árvores e capim repetidos (um modelo, várias cópias): montagem 3 a 19% menor no navegador e formas do mapa com 15 a 45% menos memória; enviada ao TestFlight. **Prioridade dele: congelamentos e demora ao tocar.** Próximo: com o registro do iPhone, ver montagem, quadros por segundo (há mais chamadas de desenho por quadro) e recargas por memória.
 
 **0.30.0 (31/12):** enviada ao TestFlight; o que mudou está em `historico/VERSOES.md` e o que validar em `TESTES.md`. A cada versão, acrescentar o que o jogador percebe em `NOVIDADES`.
 
 **Pendências achadas:** perfil do amigo mostra só peixes nativos; o torneio do servidor não conhece os peixes novos (ficam fora das marcas); medalhas do torneio no Jauru ficaram fáceis com os visitantes. Mexer no servidor só com o sim dele.
 
-**Em aberto:** escurecimento na briga, não reproduzido; mapa pré-montado e foto do mapa guardada (não testados; decidir com o registro do iPhone).
+**Em aberto:** escurecimento na briga, não reproduzido; mapa guardado no aparelho descartado por ele (medido: 30 a 64 MB por mapa).
 
 **Falta:** vara animada ao recolher (ele avalia um protótipo antes; `pescador.js` e `varas3d.js` são do Visual).
 
@@ -31,7 +31,7 @@ Atualizado em 31/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.30.1 enviada; aguardando teste |
+| Jogo | `main` | 0.30.2 enviada; aguardando teste |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 
@@ -88,7 +88,3 @@ Recados: `NUVEM.md` §9.
 - **Briga por espécie:** `ferramentas/pesca-especie.js`. **Economia e pescaria:** topo de `ferramentas/economia.js` e de `ferramentas/pesca.js`.
 - **Músicas:** `arte/musica/temas.py`, tocadas por `tocar.py`; o resultado vai para `web/src/musicas/`.
 - **Enviar ao TestFlight:** subir o número nos três lugares (`CLAUDE.md`); criar `estavel-<versão no ar>` no commit do último envio (`gh run list -w "Enviar ao TestFlight" -L 1 --json headSha`); `git push origin main` e `git push -f origin main:testflight`. Conferir em Actions e anotar em `PUBLICACAO.md`.
-
-## Medição da montagem (01/01, navegador)
-- Gerar as peças fixas é cerca de metade da montagem; guardá-las ocuparia 30 a 64 MB por mapa.
-- Copas da mata distante: 24 a 28% dos vértices (Amazônia e Jauru). Próximo passo proposto: repetir o mesmo modelo (instancing); aguarda o ok dele.
