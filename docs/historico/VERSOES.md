@@ -1,5 +1,7 @@
 # Versões anteriores (só consulta)
 
+**0.30.1 (01/01):** fotos das telas guardadas no aparelho e retratos preparados no carregamento; adiantamento das fotos não desiste na primeira lenta; registro mede toque até a tela, foto da captura e o botão antes de cada travada.
+
 **0.30.0 (31/12):** 30 peixes novos (6 por mapa, só nos pontos de pesca); pontos de pesca e cardume visível; encomendas, samburá e venda no armazém; álbum por mapa; píer, ponte e luminárias detalhados; linha só até a ponta da vara; foto com menos memória; montagem dos mapas cerca de duas vezes mais rápida no navegador.
 
 **0.29.4 (30/12):** Correio (presentes e notícias) abaixo de Amigos; "Falta neste mapa" pelo contador de peixes; mochila pendurada na cadeirinha; borda de linha tensa anotada no registro.

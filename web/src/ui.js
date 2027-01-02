@@ -25,7 +25,7 @@ import pantanal from './img/pantanal.jpg';
 import amazonia from './img/amazonia.jpg';
 import litoral from './img/litoral.jpg';
 
-export const VERSAO = '0.30.0';
+export const VERSAO = '0.30.1';
 const NADO = { lago: 'blackbass', jauru: 'piraputanga', pantanal: 'dourado', amazonia: 'tucunare', litoral: 'robalo' };
 const FOTO = { lago, jauru, pantanal, amazonia, litoral };
 const $ = (s) => document.querySelector(s);
@@ -358,7 +358,7 @@ export function criarUI(estado, acoes) {
   addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true); addEventListener('click', () => { tocouEm = performance.now(); }, true);
   setInterval(() => {
     if (pesado || !janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
-    comecouEm ||= performance.now(); if (performance.now() - comecouEm < 12000) return; // os primeiros segundos do jogo ficam livres
+    comecouEm ||= performance.now(); if (performance.now() - comecouEm < 5000) return; // os primeiros segundos do jogo ficam livres
     const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}:${telas.maiorPeixe()?.p.id}:${estado.viveiro.peixes}`;
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
     while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; const t0 = performance.now(); try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } // uma foto lenta não encerra mais o adiantamento: o que sai fica guardado no aparelho

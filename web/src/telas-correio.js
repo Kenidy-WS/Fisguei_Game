@@ -8,6 +8,9 @@ import { salvar } from './sistema.js';
 
 /** A mais nova primeiro. Só o que o jogador percebe. */
 export const NOVIDADES = [
+  ['0.30.1', [
+    'Telas com peixes, varas e roupas abrem mais rápido: as imagens ficam guardadas no aparelho. Na primeira vez depois da atualização elas ainda são preparadas.',
+  ]],
   // o terceiro item mostra os peixes novos do mapa atual (em sombra até serem pegos)
   ['0.30.0', [
     '30 peixes novos, 6 em cada mapa. Eles mordem só nos pontos de pesca.',

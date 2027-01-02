@@ -3,6 +3,8 @@
 Atualizado em 31/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 
 ## Onde paramos
+**0.30.1 (01/01):** só fluidez, enviada ao TestFlight; **prioridade dele: congelamentos e demora ao tocar**. Próximo: com o registro do iPhone, atacar a montagem do mapa (3,7 a 4 s, quase não mudou na 0.30.0) e a primeira abertura após atualizar (24 s).
+
 **0.30.0 (31/12):** enviada ao TestFlight; o que mudou está em `historico/VERSOES.md` e o que validar em `TESTES.md`. A cada versão, acrescentar o que o jogador percebe em `NOVIDADES`.
 
 **Pendências achadas:** perfil do amigo mostra só peixes nativos; o torneio do servidor não conhece os peixes novos (ficam fora das marcas); medalhas do torneio no Jauru ficaram fáceis com os visitantes. Mexer no servidor só com o sim dele.
@@ -29,7 +31,7 @@ Atualizado em 31/12/2026. Versões no ar e versão mínima: `PUBLICACAO.md`.
 ## Três chats
 | Chat | Ramo | Agora |
 |---|---|---|
-| Jogo | `main` | 0.30.0 enviada; aguardando teste |
+| Jogo | `main` | 0.30.1 enviada; aguardando teste |
 | Nuvem | `nuvem` | tudo juntado ao `main`; sem pendência de código |
 | Visual | `visual` | tudo juntado ao `main`; trazer o `main` antes de mexer (ver recados) |
 

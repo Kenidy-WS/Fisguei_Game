@@ -7,6 +7,7 @@ A ordem de fazer está em `ROADMAP.md`.
 
 | Data | Ideia | Quando |
 |---|---|---|
+| 01/01 | Fluidez como prioridade: tocar e a tela abrir na hora; acabar com congelamentos, engasgos e lags (lutando desde o começo, ainda sem melhora sentida) | 0.30.1, em andamento |
 | 31/12 | Guardar mapas e itens prontos (cache) para abrir e trocar de mapa mais rápido | 0.30.0 deixou a montagem mais rápida; mapa pré-montado e foto do mapa guardada: decidir com o registro do iPhone |
 | 29/12 | Vara estática ao recolher: a ponta deve trabalhar conforme a técnica (stick, popper, sapo, boia) | protótipo antes (`pescador.js` é do Visual) |
 | 29/12 | Desempenho: briga com o peixe, calor e viagem entre mapas | próximas ondas (`RETOMADA.md`) |

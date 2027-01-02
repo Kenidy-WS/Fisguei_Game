@@ -837,7 +837,8 @@ function cenaDaFoto(caixa, ponta_ = false) {
 }
 /** Foto da captura numa moldura (`molduras.js`), pronta para guardar. A cena é tirada uma vez por enquadramento e solta ao fechar. */
 const cenasFoto = {}, soltarFoto = () => { for (const k of Object.keys(cenasFoto)) { cenasFoto[k].width = 0; delete cenasFoto[k]; } };
-function fotografar(moldura_) {
+const fotografar = (moldura_) => cronometrar('foto da captura', () => revelarFoto(moldura_), 150);
+function revelarFoto(moldura_) {
   const alta = moldura_ === 'retrato', f = cenasFoto[alta ? 'alta' : 'baixa'] ||= cenaDaFoto(alta ? [0.07, 0.185, 0.93, 0.73] : [0.07, 0.17, 0.92, 0.69], alta), reg = estado.album[peixe.id], grande = porteDe(peixe, peso) === 2;
   const t = emoldurar(moldura_, f, { nome: peixe.nome, medidas: `${peso < 1 ? `${Math.round(peso * 1000)} g` : `${peso.toFixed(1).replace('.', ',')} kg`}  ·  ${centimetros(peixe, peso)} cm`, pe: `${estado.nome ? `${estado.nome} · ` : ''}${REGIOES.find((r) => r.id === estado.regiao).nome} · ${new Date().toLocaleDateString('pt-BR')}`, rar: RARIDADE[peixe.raridade], cor: COR_RARIDADE[peixe.raridade], selo: reg && reg.recorde <= peso && reg.qtd > 1 ? 'Recorde' : grande ? 'Troféu' : '' }, marcaImg), img = t.toDataURL('image/jpeg', 0.9);
   t.width = 0; return img;
@@ -1676,12 +1677,15 @@ const camAlvo = new THREE.Vector3(), olhar = new THREE.Vector3(0, 0, 2.6), olhar
 // se o aparelho não acompanhar, desenha com um pouco menos de pontos em vez de engasgar
 const nitidez = criarNitidez([Math.min(devicePixelRatio, 2), 1.6, 1.35].filter((v, i) => !i || v < Math.min(devicePixelRatio, 2)));
 let soma = 0, quadros = 0, primeiro = 0, dtS = 1 / 60, emCalma = false, calculoMs = 0;
+// o último botão tocado acompanha a travada no registro: diz o que ele estava fazendo
+let botao = '', botaoEm = -1e9;
+addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b) { botao = (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 24); botaoEm = performance.now(); } }, true);
 let travadas = 0, travouEm = 0, memoriaEm = 300000;
 function medir(dt) {
   const agora = performance.now();
   if (agora > memoriaEm) { memoriaEm = agora + 300000; anotarMemoria(); }
   // travada de verdade (acima de um décimo de segundo): anota o que ele estava fazendo; até 40 por sessão, uma a cada 2 s
-  if (dt > 0.1 && dt < 15 && !document.hidden && !voltou && desenhados > 60 && travadas < 40 && agora - travouEm > 2000) { travadas++; travouEm = agora; anotar('travada', Math.round(dt * 1000), 'ms', estado.regiao, fase, ui.tela() || 'sem janela'); }
+  if (dt > 0.1 && dt < 15 && !document.hidden && !voltou && desenhados > 60 && travadas < 40 && agora - travouEm > 2000) { travadas++; travouEm = agora; anotar('travada', Math.round(dt * 1000), 'ms', estado.regiao, fase, ui.tela() || 'sem janela', agora - botaoEm < dt * 1000 + 3000 ? `· depois de tocar em "${botao}"` : ''); }
   if (dt > 1 || document.hidden) return;
   if (dt > 0.2) return;
   soma += dt; if (++quadros < 150) return;
