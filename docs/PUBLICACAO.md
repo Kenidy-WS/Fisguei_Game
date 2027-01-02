@@ -15,7 +15,7 @@
 ## Envio
 Pelo workflow "Enviar ao TestFlight": manual ou por envio ao ramo `testflight`. Cada envio consome um número de build.
 
-Versão e build no ar: tabela "Versões". Último envio: run 53238888984, sucesso. Os ramos `estavel-` guardam as versões anteriores.
+Versão e build no ar: tabela "Versões". Último envio: run 53246669452, sucesso. Os ramos `estavel-` guardam as versões anteriores.
 
 As compilações usam `macos-15-intel`: a fila das máquinas arm64 recusava o trabalho ("job was not acquired by Runner"). O GitHub encerra as Intel em 2027; até lá, voltar para arm64.
 
@@ -24,7 +24,7 @@ O envio só sai se o app assinado tiver a permissão "Entrar com a Apple".
 ## Versões
 | Onde | Versão | Desde |
 |---|---|---|
-| TestFlight interno (última enviada) | 0.30.1, build 66 | 01/01 |
+| TestFlight interno (última enviada) | 0.30.2, build 67 | 02/01 |
 | Beta externo (link público desde 28/12) | 0.29.4, build 64 | 31/12 |
 | Versão mínima no servidor | 0.29.4 | 31/12 |
 
