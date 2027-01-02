@@ -88,3 +88,7 @@ Recados: `NUVEM.md` §9.
 - **Briga por espécie:** `ferramentas/pesca-especie.js`. **Economia e pescaria:** topo de `ferramentas/economia.js` e de `ferramentas/pesca.js`.
 - **Músicas:** `arte/musica/temas.py`, tocadas por `tocar.py`; o resultado vai para `web/src/musicas/`.
 - **Enviar ao TestFlight:** subir o número nos três lugares (`CLAUDE.md`); criar `estavel-<versão no ar>` no commit do último envio (`gh run list -w "Enviar ao TestFlight" -L 1 --json headSha`); `git push origin main` e `git push -f origin main:testflight`. Conferir em Actions e anotar em `PUBLICACAO.md`.
+
+## Medição da montagem (01/01, navegador)
+- Gerar as peças fixas é cerca de metade da montagem; guardá-las ocuparia 30 a 64 MB por mapa.
+- Copas da mata distante: 24 a 28% dos vértices (Amazônia e Jauru). Próximo passo proposto: repetir o mesmo modelo (instancing); aguarda o ok dele.
