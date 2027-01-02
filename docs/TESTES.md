@@ -4,7 +4,6 @@ Atualizado em 29/12/2026. Lista única: ao validar, apague o item daqui.
 
 ## Primeiro: 0.30.1 (fluidez)
 - [ ] Abrir o jogo duas vezes; na segunda, Loja, Álbum, Viveiro, Amigos e Itens abrem com as imagens prontas
-- [ ] Registro: "fotos guardadas: N" com N maior que zero na segunda abertura
 - [ ] Registro com o modo pouca energia **desligado** e bateria acima de 20%, para comparar
 - [ ] Registro: travadas com "depois de tocar em" e "foto da captura"
 

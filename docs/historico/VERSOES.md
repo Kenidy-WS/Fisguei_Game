@@ -53,3 +53,5 @@
 **0.25.0: ramos `nuvem` e `visual` juntos no `main`.** Telas novas (botões, Loja em vitrine, Meus itens, Perfil, Viveiro, Amigos em três abas, Ajustes), rancho do Jauru com a placa "Recanto do Guerreiro", minimapa em vista real, óculos polarizado, vara envergando mais, desbloquear jogador (`0006`) e status online (`0007`). Inclui os ajustes da 0.24.1 e da 0.24.2.
 
 **Testado no navegador:** telas (110 toques), amigos com conta falsa e ponta a ponta com dois aparelhos, banco (91 conferências), junção de progresso, relógio, pesca automática em Jauru, tutorial de conta nova, desenhos por segundo. **Não testado:** iPhone. A lista está em `TESTES.md`.
+
+- 01/01, iPhone, 0.30.1: imagens guardadas confirmadas (0 na primeira abertura, 54 na segunda). Abertura no Litoral: 7,4 s e 6,4 s; Loja 314 ms.
