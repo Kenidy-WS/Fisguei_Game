@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { anotar } from './registro.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { abrirCofre, guardarFoto } from './cofre.js';
 
 // Varas em 3D. Cada modelo tem forma própria (cabo, passadores, molinete); a pintura (skin) troca só as cores.
 // Eixos de cada gomo: +Y ao longo da vara, +X para baixo, +Z para o lado do pescador.
@@ -198,6 +199,8 @@ export function criarVara(indice, pintura = 'original', grau = 0) {
 
 // ---------- retratos para as telas: o próprio modelo 3D, fotografado ----------
 const fotos = {};
+/** Carrega as fotos guardadas no aparelho (uma vez, ao abrir o jogo). */
+export const carregarFotos = (versao) => abrirCofre(versao, fotos);
 let estudio = null, soProntas_ = false;
 // um material de cada tipo fica vivo: descartando todos, o programa gráfico sai junto e é recompilado na foto seguinte (engasgo)
 const guardados = new Map();
@@ -225,6 +228,7 @@ export function retrato(renderer, chave, montar, W, H, meia, fundo = null, mante
   cena.add(obj); r.setSize(W * 3, H * 3, false); r.render(cena, cam); cena.remove(obj);
   if (!manter) obj.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) soltar(m); }); else pai?.add(obj);
   fotos[chave] = r.domElement.toDataURL(solto ? 'image/png' : 'image/jpeg', 0.9);
+  guardarFoto(chave, fotos[chave]);
   const ms = Math.round(performance.now() - t0); if (ms >= 80) anotar('tempo foto', ms, 'ms', chave.slice(0, 40));
   return fotos[chave];
 }

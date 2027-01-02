@@ -180,6 +180,8 @@ export function criarUI(estado, acoes) {
     rumo = 0; if (!vendo && (!eraTitulo || eraTitulo !== titulo)) animaAte = performance.now() + (eraTitulo ? 260 : 360);
     folha.replaceChildren(cab, area);
     if (janela.hidden) { janela.classList.add('preparando'); requestAnimationFrame(() => requestAnimationFrame(() => { animaAte = Math.max(animaAte, vendo ? 0 : performance.now() + 360); janela.classList.remove('preparando'); })); }
+    // quanto tempo entre o toque e a tela na frente dele: vai para o registro quando passa do aceitável
+    if (janela.hidden) { const t = tocouEm; requestAnimationFrame(() => requestAnimationFrame(() => { const ms = Math.round(performance.now() - t); if (ms > 250 && ms < 5000) anotar('abrir', titulo, ms, 'ms'); })); }
     janela.hidden = false; area.scrollTop = manter || 0; const tira = area.querySelector('.abas.rolar'); if (tira) tira.scrollLeft = tiraX;
   }
   let fechouEm = -1e9, presa = false; // presa: janela que só fecha escolhendo
@@ -351,15 +353,16 @@ export function criarUI(estado, acoes) {
     } };
   const fila = []; function revelar() { if (animando()) return requestAnimationFrame(revelar); const t0 = performance.now(); while (fila.length && performance.now() - t0 < 7) { const [i, fn] = fila.shift(); try { i.decoding = 'sync'; i.src = fn(); } catch (e) { anotar('foto falhou:', String(e)); } } if (fila.length) requestAnimationFrame(revelar); }
   // ----- fotos feitas antes: com o jogo parado, uma de cada vez, para as telas abrirem prontas -----
-  let tocouEm = performance.now(), feitas = '', porFazer = [], comecouEm = 0, pesado = false; // foto adiantada que trava o jogo encerra o adiantamento
+  let tocouEm = performance.now(), feitas = '', porFazer = [], comecouEm = 0, pesado = false, lentas = 0; // foto adiantada que trava o jogo encerra o adiantamento
   
-  addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true);
+  addEventListener('pointerdown', () => { tocouEm = performance.now(); }, true); addEventListener('click', () => { tocouEm = performance.now(); }, true);
   setInterval(() => {
     if (pesado || !janela.hidden || document.hidden || performance.now() - tocouEm < 2500 || !acoes.parado()) return;
     comecouEm ||= performance.now(); if (performance.now() - comecouEm < 12000) return; // os primeiros segundos do jogo ficam livres
     const agora = `${estado.regiao}:${estado.vara}:${JSON.stringify(estado.roupa)}:${telas.maiorPeixe()?.p.id}:${estado.viveiro.peixes}`;
     if (agora !== feitas) { feitas = agora; porFazer = telas.fotosDasTelas(); }
-    while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; const t0 = performance.now(); try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } if (performance.now() - t0 > 250) { pesado = true; anotar('fotos adiantadas: paradas, aparelho lento'); } break; }
+    while (porFazer.length) { const fn = porFazer.shift(); if (soProntas(fn)) continue; const t0 = performance.now(); try { fn(); } catch (e) { anotar('foto falhou:', String(e)); } // uma foto lenta não encerra mais o adiantamento: o que sai fica guardado no aparelho
+      if (performance.now() - t0 > 250) { tocouEm = performance.now(); if (++lentas >= 8) { pesado = true; anotar('fotos adiantadas: paradas, aparelho lento'); } } break; }
   }, 900);
   const telas = {}; Object.assign(telas, telasDoAlbum(kit, telas), telasDaLoja(kit, telas), telasDoDiario(kit, telas), telaDaCaptura(kit, telas), telasDaConta(kit, telas), telasDosAmigos(kit, telas), telasDoTorneio(kit, telas), telasDeAvisos(kit, telas), telasDoCorreio(kit, telas)); telas.regioes = abrirRegioes;
   telas.fotosDasTelas = () => [...[telas.maiorPeixe()].filter(Boolean).map((m) => () => acoes.fotoPeixe(m.p, { dourado: m.dourado, solto: true })), () => acoes.fotoVara(estado.vara, estado.roupa.vara), () => acoes.retratoDele(estado.roupa),

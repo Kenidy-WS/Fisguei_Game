@@ -9,7 +9,7 @@ import { criarIscas3d } from './iscas3d.js';
 import { NL } from './luzes.js';
 import { MAPAS, doca, naDoca, sobreTabua, naPonte, mergulho, cruzaPonte, pontoNaAgua, alturaDe, armazem, extensao } from './mapas.js';
 import { criarPescador } from './pescador.js';
-import { fotoVara, retrato } from './varas3d.js';
+import { fotoVara, retrato, carregarFotos } from './varas3d.js';
 import { criarSombras, criarParticulas, criarChuva, criarNeblina, criarAr } from './efeitos.js';
 import { criarProgresso } from './progresso.js';
 import { criarMapinha } from './mapinha.js';
@@ -23,7 +23,7 @@ import './visual.css';
 import { jeitoDe, abrirBriga, passoDaBriga, BRIGA } from './briga.js';
 import { rodear } from './obstaculos.js';
 import { carregar, salvar, vibrar, vibracaoLigada, som, iniciarSom, prepararSom, somLigado, ambiente, ajustarVolumes, pausarSom } from './sistema.js';
-import { criarUI } from './ui.js';
+import { criarUI, VERSAO } from './ui.js';
 import { criarNuvem } from './nuvem.js';
 import { criarPeixe3D, tamanhoNaCena, BOCA, fotoPeixe, centimetros, formaDe } from './peixe3d.js';
 import { abrirEspera, esperar, tocar, chanceDe, apelo, melhorIsca, TECNICAS, CHANCE } from './isca.js';
@@ -765,6 +765,7 @@ function adiantarDoPonto(tipo) {
 }
 function montarPeixe(p) { const m = criarPeixe3D(p); m.quente = true; prontos.set(p.id, m); m.grupo.traverse((o) => { if (o.material?.map) renderer.initTexture(o.material.map); }); renderer.compile(m.grupo, camera, cena); }
 /** Atrás da tela de carregar ou da viagem: monta os peixes da região, materiais e texturas, um pouco por quadro. */
+const cofre = Promise.race([carregarFotos(VERSAO).then((n) => anotar('fotos guardadas:', n)), new Promise((ok) => setTimeout(ok, 1500))]);
 async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   const t0 = performance.now(); let maior = 0;
   const faltam = PEIXES.filter((q) => !q.ponto && moraEm(q, estado.regiao) && q.nivel <= estado.nivel && !prontos.has(q.id)), folga = () => new Promise((ok) => setTimeout(ok, 0));
@@ -774,6 +775,8 @@ async function prepararTudo(passo_ = (k) => ui.carga(k)) {
   // o que só apareceria ao tocar na placa fica pronto aqui: o material sem recorte e a foto do mapinha
   mundo.vista(false); renderer.compile(cena, camera); mundo.vista(true); await folga(); (palco ??= criarPalco()).aquecer(renderer, pescador); await folga();
   mapinha.preparar(); if (naCapa) { await folga(); prepararSom(estado.regiao); ui.adiantar(); }
+  // o primeiro retrato prepara o desenhista das fotos: melhor aqui, atrás do carregamento, que ao abrir uma tela
+  if (naCapa) { await cofre; await folga(); cronometrar('retratos do começo', () => { retratoDele(); fotoVara(renderer, estado.vara, estado.roupa.vara); fotoPeixe(renderer, doMapa(estado.regiao)[0], { solto: true }); }, 100); }
   passo_(1); await folga();
   anotar('tempo preparo', Math.round(performance.now() - t0), 'ms', estado.regiao, faltam.length, 'peixes, o maior', Math.round(maior), 'ms'); anotarMemoria();
 }
